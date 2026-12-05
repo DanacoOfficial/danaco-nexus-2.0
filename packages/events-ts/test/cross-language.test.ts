@@ -1,6 +1,13 @@
 // Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
 // Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
 // https://github.com/DanacoOfficial | support@danaco-group.pl
+//
+// Module:           packages/events-ts/test/cross-language.test.ts
+// Responsibility:   Implements cross-language.test.
+// Dependencies:     none
+// Author:           Danaco Official
+// Version:          1.0.0, 2026-12-05
+// License:          see the LICENSE file or https://www.danaco-group.pl
 import { spawnSync } from "node:child_process";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -16,9 +23,9 @@ const PEER = join(HERE, "support", "python", "cross_peer.py");
 const PYTHON_PROJECT = resolve(HERE, "..", "..", "..", "..", "platforma");
 const STREAM = "nexus:events:cloud";
 
-/** Interpreter z biblioteką nexus-events: NEXUS_EVENTS_TEST_PYTHON albo `uv run --python 3.12` w projekcie Pythona repozytorium (platforma). */
+/** Interpreter z biblioteką nexus-events: DANACO_NEXUS_2_EVENTS_TEST_PYTHON albo `uv run --python 3.12` w projekcie Pythona repozytorium (platforma). */
 function pythonCommand(): string[] | null {
-  const explicit = process.env["NEXUS_EVENTS_TEST_PYTHON"];
+  const explicit = process.env["DANACO_NEXUS_2_EVENTS_TEST_PYTHON"];
   if (explicit) return [explicit];
   const uv = spawnSync("sh", ["-c", "command -v uv"]).stdout.toString().trim();
   if (uv === "") return null;
@@ -32,9 +39,9 @@ function pythonCommand(): string[] | null {
 }
 
 const python = pythonCommand();
-// pełna kontrola jakości ustawia NEXUS_EVENTS_TEST_REQUIRE_PYTHON=1: brak partnera Pythona jest wtedy błędem, nie pominięciem
-if (python === null && process.env["NEXUS_EVENTS_TEST_REQUIRE_PYTHON"] === "1") {
-  throw new Error("test krzyżowy wymaga interpretera z nexus_events (NEXUS_EVENTS_TEST_PYTHON albo uv sync w platforma/)");
+// pełna kontrola jakości ustawia DANACO_NEXUS_2_EVENTS_TEST_REQUIRE_PYTHON=1: brak partnera Pythona jest wtedy błędem, nie pominięciem
+if (python === null && process.env["DANACO_NEXUS_2_EVENTS_TEST_REQUIRE_PYTHON"] === "1") {
+  throw new Error("test krzyżowy wymaga interpretera z nexus_events (DANACO_NEXUS_2_EVENTS_TEST_PYTHON albo uv sync w platforma/)");
 }
 
 function runPeer(mode: "publish" | "consume", databaseUrl: string, socket: string): { id: string; bytes: string } {
@@ -87,3 +94,7 @@ describe.skipIf(!servicesAvailable || python === null)("test krzyżowy Python i 
     expect(received.bytes).toBe(streamBytes);
   });
 });
+
+// Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+// Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+// Support: support@danaco-group.pl

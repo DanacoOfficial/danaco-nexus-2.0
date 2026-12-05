@@ -1,6 +1,13 @@
 # Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
 # Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
 # https://github.com/DanacoOfficial | support@danaco-group.pl
+#
+# Module:           services/cloud-api/tests/test_clamd.py
+# Responsibility:   Implements test_clamd.
+# Dependencies:     none
+# Author:           Danaco Official
+# Version:          1.0.0, 2026-12-05
+# License:          see the LICENSE file or https://www.danaco-group.pl
 import asyncio
 import shutil
 import tempfile
@@ -59,3 +66,7 @@ def test_ping_fails_on_wrong_or_missing_reply(socket_path: Path, reply: bytes | 
             server.close()
 
     assert asyncio.run(scenario()) is False
+
+# Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+# Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+# Support: support@danaco-group.pl

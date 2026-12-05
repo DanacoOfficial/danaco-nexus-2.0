@@ -1,3 +1,14 @@
+// Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+// Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+// https://github.com/DanacoOfficial | support@danaco-group.pl
+//
+// Module:           tools/home-site-content/adapter.mjs
+// Responsibility:   Implements adapter.
+// Dependencies:     none
+// Author:           Danaco Official
+// Version:          1.0.0, 2026-12-05
+// License:          see the LICENSE file or https://www.danaco-group.pl
+
 /** Adapter eksportu treści: dzisiejszy format `wersja: 1` (portal Nexus AI) na kontrakt `version: 2` z centrum pomocy. */
 
 /** Adres pozycji w portalu sprzed przełączenia, według rodzaju z eksportu wersji 1. */
@@ -65,3 +76,7 @@ export function convertV1ToV2(exportV1, generatedAt = new Date().toISOString()) 
   }
   return { version: 2, generated_at: generatedAt, items };
 }
+
+// Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+// Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+// Support: support@danaco-group.pl

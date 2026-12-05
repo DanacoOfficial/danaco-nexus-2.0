@@ -2,6 +2,13 @@
 # Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
 # Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
 # https://github.com/DanacoOfficial | support@danaco-group.pl
+#
+# Module:           apps/one-browser/scripts/apply-patches.sh
+# Responsibility:   Implements apply-patches.
+# Dependencies:     none
+# Author:           Danaco Official
+# Version:          1.0.0, 2026-12-05
+# License:          see the LICENSE file or https://www.danaco-group.pl
 # Nakłada nakładkę Nexus na drzewo Chromium:
 #   1) montuje katalog src/ repozytorium jako src/nexus drzewa Chromium (dowiązanie — kod Nexus edytowany w repozytorium nakładki),
 #   2) kopiuje pliki z overrides/ do src/ (ścieżki 1:1),
@@ -53,3 +60,7 @@ fi
 # Nazwa produktu w napisach interfejsu i ich tłumaczeniach (ADR-0031).
 python3 "${repo_dir}/scripts/rebrand-strings.py" "${src}"
 echo "Nakładka Nexus nałożona na Chromium ${version}: łatek ${applied}"
+
+# Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+# Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+# Support: support@danaco-group.pl

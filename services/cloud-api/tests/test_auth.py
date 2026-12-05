@@ -1,6 +1,13 @@
 # Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
 # Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
 # https://github.com/DanacoOfficial | support@danaco-group.pl
+#
+# Module:           services/cloud-api/tests/test_auth.py
+# Responsibility:   Implements test_auth.
+# Dependencies:     none
+# Author:           Danaco Official
+# Version:          1.0.0, 2026-12-05
+# License:          see the LICENSE file or https://www.danaco-group.pl
 from fastapi.testclient import TestClient
 
 from conftest import serving
@@ -70,3 +77,7 @@ def test_internal_routes_are_not_served_by_api_port(runtime: Runtime) -> None:
     with serving(app, runtime) as client:
         response = client.get(INTERNAL_PING, headers=bearer(scope="nexus.cloud.internal"))
         assert response.status_code == 404
+
+# Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+# Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+# Support: support@danaco-group.pl

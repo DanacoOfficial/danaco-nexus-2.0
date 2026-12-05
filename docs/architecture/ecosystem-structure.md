@@ -1,6 +1,13 @@
 <!-- Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved. -->
 <!-- Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl -->
 <!-- https://github.com/DanacoOfficial | support@danaco-group.pl -->
+<!-- -->
+<!-- Module:           docs/architecture/ecosystem-structure.md -->
+<!-- Responsibility:   Documents ecosystem-structure.md. -->
+<!-- Dependencies:     none -->
+<!-- Author:           Danaco Official -->
+<!-- Version:          1.0.0, 2026-12-05 -->
+<!-- License:          see the LICENSE file or https://www.danaco-group.pl -->
 # Struktura ekosystemu Nexus 2.0 — perspektywa użytkownika i oferty
 
 > Nexus 2.0 startuje bez migracji danych z Nexusa 1.0 (decyzja właściciela 07.10.2026; `docs/adr/0010-start-without-data-migration.md`): klienci zakładają konta w 2.0 na pustych danych. Opisy trzech okien przełączenia migracji (tożsamość, płatności i profil Home; poczta, kalendarze i MX `nexus.mail.pl`; chmura, AI, strony i witryna), kroków `migracja.NN`, skryptów i tras importu oraz wartości `method=migration` w tym dokumencie są materiałem informacyjnym, nie wchodzą do planu budowy i nie są zależnością żadnego kroku.
@@ -648,3 +655,7 @@ Pełna lista: plan wykonawczy `overview` (poza repozytorium), rozdział „Decyz
 | D13 | znaczenie punktu w znaku marki | punkt = „Twoja AI” / punkt = „Ty” | „Ty”; AI wyraża osobny znak Agenta Nexus | znaki aplikacji (krok „`@nexus/design-brand`” planu Design) | decyzja 16 „Znaki marki aplikacji” |
 | D14 | kopie zapasowe | brak / automatyzacja zatwierdzona przez właściciela | decyzja wyłącznie właściciela; ryzyko utraty poczty i plików przy awarii dysku | okna przełączenia „poczta, kalendarze, MX `nexus.mail.pl`” i „chmura, AI, strony, witryna” | decyzja 30 „Kopie zapasowe i punkt cofnięcia” (usunięta z planu decyzją właściciela 07.10.2026) |
 | D15 | teksty dla użytkownika | odpowiedź z rozdz. 1, opisy kafelków, strona główna witryny | do akceptacji właściciela (porównanie treści 1:1 przed podmianą strony publicznej) | wydanie publiczne witryny | decyzja 13 „Cennik i plany”, kroki „Porównanie treści 1:1” (Witryna) do „Akceptacja właściciela” (Witryna) |
+
+<!-- Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved. -->
+<!-- Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl -->
+<!-- Support: support@danaco-group.pl -->

@@ -1,6 +1,13 @@
 <!-- Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved. -->
 <!-- Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl -->
 <!-- https://github.com/DanacoOfficial | support@danaco-group.pl -->
+<!-- -->
+<!-- Module:           docs/architecture/one/research/prefs-and-policy.md -->
+<!-- Responsibility:   Documents prefs-and-policy.md. -->
+<!-- Dependencies:     none -->
+<!-- Author:           Danaco Official -->
+<!-- Version:          1.0.0, 2026-12-05 -->
+<!-- License:          see the LICENSE file or https://www.danaco-group.pl -->
 # Preferencje i polityki
 
 | Element | Opis | Ścieżki |
@@ -19,3 +26,7 @@
 - Własne polityki (profil biznesowy): `NexusAssistantEnabled`, `NexusAssistantAllowedProviders`, `NexusCloudEnabled`,
   `NexusCloudDownloadTarget` — pliki YAML w `nexus/policy/definitions/` kopiowane do `policy_definitions/Nexus/`.
 - Na Linux katalog polityk: `/etc/nexus-one/policies/managed` (łatka ścieżki w `chrome/common/chrome_paths.cc`).
+
+<!-- Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved. -->
+<!-- Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl -->
+<!-- Support: support@danaco-group.pl -->

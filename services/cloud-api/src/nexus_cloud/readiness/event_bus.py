@@ -1,6 +1,13 @@
 # Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
 # Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
 # https://github.com/DanacoOfficial | support@danaco-group.pl
+#
+# Module:           services/cloud-api/src/nexus_cloud/readiness/event_bus.py
+# Responsibility:   Implements event_bus.
+# Dependencies:     none
+# Author:           Danaco Official
+# Version:          1.0.0, 2026-12-05
+# License:          see the LICENSE file or https://www.danaco-group.pl
 """Kontrole szyny zdarzeń: Valkey, wiek outboksu i opóźnienie grup składnika.
 
 Konto Valkey składnika ma w ACL tylko odczyt grup swoich strumieni, więc strumienie martwych
@@ -49,3 +56,7 @@ async def check_group_lag(runtime: Runtime) -> Check:
             stream = stream_name(environment, owner)
             lag = max(lag, (await stream_group_state(runtime.valkey, stream, group, now))[1])
     return _by_age("group_lag", lag)
+
+# Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+# Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+# Support: support@danaco-group.pl

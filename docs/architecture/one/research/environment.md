@@ -1,6 +1,13 @@
 <!-- Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved. -->
 <!-- Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl -->
 <!-- https://github.com/DanacoOfficial | support@danaco-group.pl -->
+<!-- -->
+<!-- Module:           docs/architecture/one/research/environment.md -->
+<!-- Responsibility:   Documents environment.md. -->
+<!-- Dependencies:     none -->
+<!-- Author:           Danaco Official -->
+<!-- Version:          1.0.0, 2026-12-05 -->
+<!-- License:          see the LICENSE file or https://www.danaco-group.pl -->
 # Środowisko wykonawcze (rozpoznanie wstępne przed pracą)
 
 Data pomiaru: 29.09.2026. Host: Nexus 1.0.
@@ -48,3 +55,7 @@ nie jest jeszcze Stable na wszystkich platformach, dlatego przypięto 154.
 - Host jest serwerem produkcyjnym (poczta, Caddy, API Danaco Nexus): budowa i pobieranie działają
   z `nice -n 19` i `ionice -c3`, a kompilacja z ograniczeniem `-j 24`.
 - Budowy Windows i macOS wymagają innych hostów (`BLOCKERS.md`).
+
+<!-- Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved. -->
+<!-- Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl -->
+<!-- Support: support@danaco-group.pl -->

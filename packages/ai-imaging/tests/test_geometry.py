@@ -1,6 +1,13 @@
 # Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
 # Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
 # https://github.com/DanacoOfficial | support@danaco-group.pl
+#
+# Module:           packages/ai-imaging/tests/test_geometry.py
+# Responsibility:   Implements test_geometry.
+# Dependencies:     none
+# Author:           Danaco Official
+# Version:          1.0.0, 2026-12-05
+# License:          see the LICENSE file or https://www.danaco-group.pl
 """Geometria: kadr, obrót, skala, proporcje, piony, dokument."""
 
 import cv2
@@ -117,3 +124,7 @@ def test_document_quad_found_and_warped() -> None:
 def test_document_quad_missing_on_plain_image(photo: Image.Image) -> None:
     assert find_document_quad(np.full((300, 300, 3), 128, np.uint8)) is None
     assert pil_to_bgr(photo).ndim == 3
+
+# Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+# Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+# Support: support@danaco-group.pl

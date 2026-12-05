@@ -1,6 +1,13 @@
 <!-- Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved. -->
 <!-- Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl -->
 <!-- https://github.com/DanacoOfficial | support@danaco-group.pl -->
+<!-- -->
+<!-- Module:           docs/adr/one/0025-assistant-model-gateway.md -->
+<!-- Responsibility:   Documents 0025-assistant-model-gateway.md. -->
+<!-- Dependencies:     none -->
+<!-- Author:           Danaco Official -->
+<!-- Version:          1.0.0, 2026-12-05 -->
+<!-- License:          see the LICENSE file or https://www.danaco-group.pl -->
 # ADR-0025: Asystent — proxy modeli, klucze użytkownika, model zapasowy i limity w PostgreSQL
 
 - Status: przyjęta
@@ -40,7 +47,7 @@ format).
 
 - **Klucze.** Kolejność wyboru:
   1. klucz użytkownika (AES-256-GCM, dane powiązane `provider-key:<użytkownik>:<dostawca>`, format koperty jak
-     w Nexus Account, rotacja kluczy przez `NEXUS_DATA_ENCRYPTION_KEYS`);
+     w Nexus Account, rotacja kluczy przez `DANACO_NEXUS_2_DATA_ENCRYPTION_KEYS`);
   2. klucz serwerowy z konfiguracji;
   3. `503 provider_unavailable`.
 
@@ -77,3 +84,7 @@ format).
 - Nowy dostawca to jeden adapter i atrapa formatu przewodowego w testach.
 - Zmiana formatu API dostawcy wymaga zmiany adaptera. Testy na atrapach formatów wykrywają regresje po naszej
   stronie, ale nie zmiany po stronie dostawcy. Test dymny z prawdziwymi kluczami trafia do F14.
+
+<!-- Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved. -->
+<!-- Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl -->
+<!-- Support: support@danaco-group.pl -->

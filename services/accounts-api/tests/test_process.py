@@ -1,6 +1,13 @@
 # Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
 # Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
 # https://github.com/DanacoOfficial | support@danaco-group.pl
+#
+# Module:           services/accounts-api/tests/test_process.py
+# Responsibility:   Implements test_process.
+# Dependencies:     none
+# Author:           Danaco Official
+# Version:          1.0.0, 2026-12-05
+# License:          see the LICENSE file or https://www.danaco-group.pl
 """Punkty wejścia procesów i pętle uruchomieniowe wykonane w procesie testu."""
 
 import asyncio
@@ -27,10 +34,10 @@ from nexus_identity.server import serve
 from nexus_identity.worker import work
 
 BASE = {
-    "NEXUS_IDENTITY_ENVIRONMENT": "test",
-    "NEXUS_IDENTITY_HTTP_PORT": "9217",
-    "NEXUS_IDENTITY_INTERNAL_PORT": "9218",
-    "NEXUS_IDENTITY_VALKEY_URL": "valkey://127.0.0.1:1/0",
+    "DANACO_NEXUS_2_IDENTITY_ENVIRONMENT": "test",
+    "DANACO_NEXUS_2_IDENTITY_HTTP_PORT": "9217",
+    "DANACO_NEXUS_2_IDENTITY_INTERNAL_PORT": "9218",
+    "DANACO_NEXUS_2_IDENTITY_VALKEY_URL": "valkey://127.0.0.1:1/0",
 }
 
 
@@ -103,12 +110,12 @@ def test_run_api_reports_missing_configuration(
     monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
 ) -> None:
     for name in list(os.environ):
-        if name.startswith("NEXUS_IDENTITY_"):
+        if name.startswith("DANACO_NEXUS_2_IDENTITY_"):
             monkeypatch.delenv(name)
     with pytest.raises(SystemExit) as stopped:
         process.run_api()
     assert stopped.value.code == process.CONFIGURATION_ERROR_EXIT_CODE == 78
-    assert "NEXUS_IDENTITY_ENVIRONMENT" in capsys.readouterr().err
+    assert "DANACO_NEXUS_2_IDENTITY_ENVIRONMENT" in capsys.readouterr().err
 
 
 @pytest.mark.parametrize(("runner", "role"), [("run_api", Role.API), ("run_worker", Role.WORKER)])
@@ -151,7 +158,7 @@ def test_prepared_process_registers_checks_and_reports_dependency_metric(
 
 
 def test_runner_configures_json_logging(monkeypatch: pytest.MonkeyPatch) -> None:
-    for name, value in {**BASE, "NEXUS_IDENTITY_LOG_LEVEL": "error"}.items():
+    for name, value in {**BASE, "DANACO_NEXUS_2_IDENTITY_LOG_LEVEL": "error"}.items():
         monkeypatch.setenv(name, value)
 
     async def no_work(*_: object) -> None:
@@ -172,3 +179,7 @@ def test_servers_do_not_log_access() -> None:
     app = FastAPI()
     servers = server_module._servers([Listener(app, 9999)], "WARNING")
     assert [(item.config.port, item.config.access_log) for item in servers] == [(9999, False)]
+
+# Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+# Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+# Support: support@danaco-group.pl

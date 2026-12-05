@@ -1,6 +1,13 @@
 /* Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved. */
 /* Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl */
 /* https://github.com/DanacoOfficial | support@danaco-group.pl */
+/* */
+/* Module:           apps/home-site/src/styles/content.css */
+/* Responsibility:   Configures content.css. */
+/* Dependencies:     none */
+/* Author:           Danaco Official */
+/* Version:          1.0.0, 2026-12-05 */
+/* License:          see the LICENSE file or https://www.danaco-group.pl */
 .content-hero .lead { margin-top: var(--space-4); }
 .content-meta { display: flex; flex-wrap: wrap; gap: var(--space-2) var(--space-5); margin-top: var(--space-5); color: var(--subtle); font: var(--text-style-body-sm); }
 .content-meta time, .content-meta span { white-space: nowrap; }
@@ -66,3 +73,7 @@
 .help-action { max-width: var(--layout-prose); padding: var(--space-8); border: var(--border-width-thin) solid var(--accent); border-radius: var(--radius-2xl); background: var(--accent-soft); }
 .help-action h2 { font: var(--text-style-h3); }
 .help-action p { margin-top: var(--space-3); line-height: var(--font-line-height-relaxed); }
+
+/* Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved. */
+/* Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl */
+/* Support: support@danaco-group.pl */

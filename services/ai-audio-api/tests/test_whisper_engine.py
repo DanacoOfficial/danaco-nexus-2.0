@@ -1,6 +1,13 @@
 # Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
 # Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
 # https://github.com/DanacoOfficial | support@danaco-group.pl
+#
+# Module:           services/ai-audio-api/tests/test_whisper_engine.py
+# Responsibility:   Implements test_whisper_engine.
+# Dependencies:     none
+# Author:           Danaco Official
+# Version:          1.0.0, 2026-12-05
+# License:          see the LICENSE file or https://www.danaco-group.pl
 from pathlib import Path
 
 import pytest
@@ -57,3 +64,7 @@ def test_missing_model_is_unavailable(tmp_path: Path) -> None:
     assert not engine.available()
     with pytest.raises(VoiceUnavailable):
         engine.warm_up()
+
+# Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+# Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+# Support: support@danaco-group.pl

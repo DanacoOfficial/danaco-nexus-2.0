@@ -1,6 +1,13 @@
 // Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
 // Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
 // https://github.com/DanacoOfficial | support@danaco-group.pl
+//
+// Module:           packages/api-contracts-ts/src/native-token-suite.ts
+// Responsibility:   Implements native-token-suite.
+// Dependencies:     none
+// Author:           Danaco Official
+// Version:          1.0.0, 2026-12-05
+// License:          see the LICENSE file or https://www.danaco-group.pl
 import { problemViolations, type ContractCase, type Sender } from "./contract-suite.js";
 
 /**
@@ -32,3 +39,7 @@ export async function assertNativeToken(target: NativeTokenTarget): Promise<void
   const issues = await nativeTokenViolations(target);
   if (issues.length > 0) throw new Error(`naruszenia trybu tokenowego:\n${issues.join("\n")}`);
 }
+
+// Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+// Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+// Support: support@danaco-group.pl

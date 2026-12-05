@@ -1,6 +1,13 @@
 # Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
 # Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
 # https://github.com/DanacoOfficial | support@danaco-group.pl
+#
+# Module:           tools/release-pipeline/src/nexus_releases/gate/checks/secrets_scan.py
+# Responsibility:   Implements secrets_scan.
+# Dependencies:     none
+# Author:           Danaco Official
+# Version:          1.0.0, 2026-12-05
+# License:          see the LICENSE file or https://www.danaco-group.pl
 """Kontrola „Sekrety w historii”: sekrety w całej historii git (gitleaks)."""
 
 from __future__ import annotations
@@ -62,3 +69,7 @@ def secrets(context: Context) -> Outcome:
         notes.append(f"gitleaks zakończył się kodem {result.code}: {result.output.strip()[-300:]}")
     version = tool_version("gitleaks", context.directory, "version")
     return Outcome.from_notes("gitleaks", notes, version, findings=findings)
+
+# Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+# Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+# Support: support@danaco-group.pl

@@ -1,6 +1,13 @@
 <!-- Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved. -->
 <!-- Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl -->
 <!-- https://github.com/DanacoOfficial | support@danaco-group.pl -->
+<!-- -->
+<!-- Module:           docs/adr/one/0040-downloads-and-profile-backup.md -->
+<!-- Responsibility:   Documents 0040-downloads-and-profile-backup.md. -->
+<!-- Dependencies:     none -->
+<!-- Author:           Danaco Official -->
+<!-- Version:          1.0.0, 2026-12-05 -->
+<!-- License:          see the LICENSE file or https://www.danaco-group.pl -->
 # ADR-0040: Zapis pobrań w chmurze i kopia zapasowa profilu (wymaganie PRD „Zapis pobrań do chmury, kopia zapasowa profilu”)
 
 - Status: przyjęta
@@ -59,3 +66,7 @@ zna haseł ani danych szyfrowanych frazą.
   danych, także gdy użytkownik wyłączył synchronizację niektórych typów.
 - Folder `Nexus/Pobrane` podlega limitom planu jak pozostałe pliki. Plik większy niż `maxFileBytes` jest odrzucany
   przed wysyłką części.
+
+<!-- Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved. -->
+<!-- Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl -->
+<!-- Support: support@danaco-group.pl -->

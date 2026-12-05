@@ -1,6 +1,13 @@
 # Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
 # Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
 # https://github.com/DanacoOfficial | support@danaco-group.pl
+#
+# Module:           services/platform-server/tests/test_registry_functions.py
+# Responsibility:   Implements test_registry_functions.
+# Dependencies:     none
+# Author:           Danaco Official
+# Version:          1.0.0, 2026-12-05
+# License:          see the LICENSE file or https://www.danaco-group.pl
 """Funkcje modułu rejestru: wczytywanie, zapis pamięci i limity przedsionków."""
 
 from __future__ import annotations
@@ -102,3 +109,7 @@ def test_limity_przedsionkow_rejestru_nie_przekraczaja_polowy_produkcji() -> Non
             for klucz in ("MemoryHigh", "MemoryMax"):
                 assert 2 * bajty(przedsionek[klucz], ram) <= bajty(produkcja[klucz], ram)
             assert 2 * przedsionek["TasksMax"] <= max(produkcja["TasksMax"], 2)
+
+# Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+# Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+# Support: support@danaco-group.pl

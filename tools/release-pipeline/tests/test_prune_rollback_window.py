@@ -1,6 +1,13 @@
 # Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
 # Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
 # https://github.com/DanacoOfficial | support@danaco-group.pl
+#
+# Module:           tools/release-pipeline/tests/test_prune_rollback_window.py
+# Responsibility:   Implements test_prune_rollback_window.
+# Dependencies:     none
+# Author:           Danaco Official
+# Version:          1.0.0, 2026-12-05
+# License:          see the LICENSE file or https://www.danaco-group.pl
 """Sprzątanie z ochroną okna cofnięcia: zamki wersji ekosystemu z kanałów i ich poprzednich."""
 
 from __future__ import annotations
@@ -110,7 +117,7 @@ def test_lockfile_without_our_component_protects_nothing(store: Store, ecosystem
 def test_pruning_waits_for_ecosystem_channel_lock(
     store: Store, ecosystem: Store, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    monkeypatch.setenv("NEXUS_RELEASES_WAIT_S", "0.2")
+    monkeypatch.setenv("DANACO_NEXUS_2_RELEASES_WAIT_S", "0.2")
     with Lock(ecosystem.lock_path("production"), wait_s=0), pytest.raises(LockBusy):
         prune(
             store,
@@ -133,3 +140,7 @@ def test_prune_command_protects_lockfile_versions(
     assert VERSIONS[6] in output and VERSIONS[7] in output and VERSIONS[5] not in output
     assert main([*arguments, "--ecosystem", "prune", "--keep-latest", "0"]) == 0
     assert "podgląd" in capsys.readouterr().out
+
+# Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+# Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+# Support: support@danaco-group.pl

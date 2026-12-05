@@ -1,6 +1,13 @@
 # Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
 # Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
 # https://github.com/DanacoOfficial | support@danaco-group.pl
+#
+# Module:           packages/ai-imaging/src/nexus_imaging/scan.py
+# Responsibility:   Implements scan.
+# Dependencies:     none
+# Author:           Danaco Official
+# Version:          1.0.0, 2026-12-05
+# License:          see the LICENSE file or https://www.danaco-group.pl
 """Czyszczenie skanu lub zdjęcia dokumentu do postaci czytelnej i gotowej do OCR."""
 
 from __future__ import annotations
@@ -90,3 +97,7 @@ def clean_scan(
             result if result.ndim == 2 else cv2.cvtColor(result, cv2.COLOR_BGR2GRAY), dpi
         )
     return result, applied
+
+# Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+# Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+# Support: support@danaco-group.pl

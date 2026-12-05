@@ -1,6 +1,13 @@
 # Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
 # Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
 # https://github.com/DanacoOfficial | support@danaco-group.pl
+#
+# Module:           services/cloud-api/tests/test_shared_contract.py
+# Responsibility:   Implements test_shared_contract.
+# Dependencies:     none
+# Author:           Danaco Official
+# Version:          1.0.0, 2026-12-05
+# License:          see the LICENSE file or https://www.danaco-group.pl
 """Test kontraktowy wspólny uruchomiony na prawdziwej aplikacji usługi.
 
 Zgodnie z rozdziałem „Test kontraktowy wspólny” konwencji API w overview.md.
@@ -73,3 +80,7 @@ def test_service_satisfies_shared_contract(
 def test_internal_route_without_client_list_fails_contract(runtime: Runtime) -> None:
     openapi = create_internal_app(runtime, [extra_routes.internal_routes(listed=False)]).openapi()
     assert routes_without_clients(openapi) == [f"GET {INTERNAL_PREFIX}/test-ping"]
+
+# Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+# Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+# Support: support@danaco-group.pl

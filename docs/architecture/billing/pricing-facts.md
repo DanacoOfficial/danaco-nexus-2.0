@@ -1,3 +1,14 @@
+<!-- Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved. -->
+<!-- Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl -->
+<!-- https://github.com/DanacoOfficial | support@danaco-group.pl -->
+<!-- -->
+<!-- Module:           docs/architecture/billing/pricing-facts.md -->
+<!-- Responsibility:   Documents pricing-facts.md. -->
+<!-- Dependencies:     none -->
+<!-- Author:           Danaco Official -->
+<!-- Version:          1.0.0, 2026-12-05 -->
+<!-- License:          see the LICENSE file or https://www.danaco-group.pl -->
+
 # Fakty o planach
 
 Plik generowany poleceniem `python -m nexus_billing.catalog.facts --write` z `pricing.json` i `tiers.yaml`. Nie edytuj go ręcznie.
@@ -122,3 +133,7 @@ Wersja katalogu: 2026-10-04. Ceny netto; VAT 23%; płatność roczna to 11 × ce
 | `mail.send_per_day` | 1000 |
 | `storage.bytes` | 2147483648 |
 | `wallet.passes` | 100 |
+
+<!-- Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved. -->
+<!-- Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl -->
+<!-- Support: support@danaco-group.pl -->

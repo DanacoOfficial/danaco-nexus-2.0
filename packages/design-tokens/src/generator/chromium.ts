@@ -1,6 +1,13 @@
 // Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
 // Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
 // https://github.com/DanacoOfficial | support@danaco-group.pl
+//
+// Module:           packages/design-tokens/src/generator/chromium.ts
+// Responsibility:   Implements chromium.
+// Dependencies:     none
+// Author:           Danaco Official
+// Version:          1.0.0, 2026-12-05
+// License:          see the LICENSE file or https://www.danaco-group.pl
 import { THEMES, type Theme } from "../index.ts";
 import type { ResolvedToken, TokenSet } from "./types.ts";
 
@@ -50,8 +57,8 @@ export function formatChromiumHeader(set: TokenSet): string {
     return `inline constexpr ThemeColors ${constantName(theme)} = {\n${values}\n};`;
   }).join("\n\n");
   return `// Plik generowany z tokens/ pakietu @nexus/design-tokens. Nie edytować ręcznie.
-#ifndef NEXUS_BROWSER_UI_COLOR_NEXUS_THEME_TOKENS_H_
-#define NEXUS_BROWSER_UI_COLOR_NEXUS_THEME_TOKENS_H_
+#ifndef DANACO_NEXUS_2_BROWSER_UI_COLOR_NEXUS_THEME_TOKENS_H_
+#define DANACO_NEXUS_2_BROWSER_UI_COLOR_NEXUS_THEME_TOKENS_H_
 
 #include "third_party/skia/include/core/SkColor.h"
 
@@ -65,6 +72,10 @@ ${instances}
 
 }  // namespace nexus::tokens
 
-#endif  // NEXUS_BROWSER_UI_COLOR_NEXUS_THEME_TOKENS_H_
+#endif  // DANACO_NEXUS_2_BROWSER_UI_COLOR_NEXUS_THEME_TOKENS_H_
 `;
 }
+
+// Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+// Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+// Support: support@danaco-group.pl

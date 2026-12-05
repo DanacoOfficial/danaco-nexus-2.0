@@ -1,6 +1,13 @@
 <!-- Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved. -->
 <!-- Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl -->
 <!-- https://github.com/DanacoOfficial | support@danaco-group.pl -->
+<!-- -->
+<!-- Module:           docs/adr/one/0014-sync-custom-passphrase-mandatory.md -->
+<!-- Responsibility:   Documents 0014-sync-custom-passphrase-mandatory.md. -->
+<!-- Dependencies:     none -->
+<!-- Author:           Danaco Official -->
+<!-- Version:          1.0.0, 2026-12-05 -->
+<!-- License:          see the LICENSE file or https://www.danaco-group.pl -->
 # ADR-0014: Obowiązkowe szyfrowanie end-to-end danych wrażliwych w synchronizacji
 
 - Status: przyjęta
@@ -19,3 +26,7 @@ Chromium domyślnie szyfruje dane synchronizacji kluczem Nigori typu Keystore �
   z włączonym E2E (flaga konta `sync_e2e_required`, domyślnie `true`).
 - Utrata frazy = utrata danych zaszyfrowanych; reset synchronizacji (`ClearServerData`) usuwa dane i pozwala ustawić nową frazę.
   Interfejs przeglądarki prowadzi przez utworzenie frazy przy pierwszym włączeniu synchronizacji.
+
+<!-- Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved. -->
+<!-- Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl -->
+<!-- Support: support@danaco-group.pl -->

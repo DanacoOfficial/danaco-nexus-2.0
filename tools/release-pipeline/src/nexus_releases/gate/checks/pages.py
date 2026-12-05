@@ -1,6 +1,13 @@
 # Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
 # Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
 # https://github.com/DanacoOfficial | support@danaco-group.pl
+#
+# Module:           tools/release-pipeline/src/nexus_releases/gate/checks/pages.py
+# Responsibility:   Implements pages.
+# Dependencies:     none
+# Author:           Danaco Official
+# Version:          1.0.0, 2026-12-05
+# License:          see the LICENSE file or https://www.danaco-group.pl
 """Ścieżki stron z `[accessibility]` i serwer podglądu uruchamiany na czas kontroli „Dostępność”, „Lighthouse” i „Język tekstów publicznych”."""
 
 from __future__ import annotations
@@ -76,3 +83,7 @@ def preview_server(context: Context, pages: Pages) -> Iterator[None]:
                 raise ReleaseError(f"serwer podglądu `{pages.server}` nie odpowiada na {pages.url}.")
             time.sleep(PROBE_INTERVAL_S)
         yield
+
+# Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+# Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+# Support: support@danaco-group.pl

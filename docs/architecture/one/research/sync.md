@@ -1,6 +1,13 @@
 <!-- Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved. -->
 <!-- Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl -->
 <!-- https://github.com/DanacoOfficial | support@danaco-group.pl -->
+<!-- -->
+<!-- Module:           docs/architecture/one/research/sync.md -->
+<!-- Responsibility:   Documents sync.md. -->
+<!-- Dependencies:     none -->
+<!-- Author:           Danaco Official -->
+<!-- Version:          1.0.0, 2026-12-05 -->
+<!-- License:          see the LICENSE file or https://www.danaco-group.pl -->
 # Silnik synchronizacji i protokół
 
 ## Klient (przeglądarka)
@@ -51,3 +58,7 @@ dostarcza access token (JWT) z `nexus-account`; serwer sync weryfikuje go przez 
 - Serwer Nexus Sync implementuje dokładnie powyższą semantykę; test zgodności porównuje zachowanie z `fake_server.cc`.
 - Adres serwera zmieniany łatką w `GetSyncServiceURL` (trzeci, ostatni element kolejności ustalania adresu z tabeli powyżej: adres domyślny) na adres Nexus z pliku konfiguracyjnego budowy.
   Chromium 154 nie ma polityki zmieniającej adres sync — dla firm adres ustawia się przełącznikiem w pliku `initial_preferences`/skrócie.
+
+<!-- Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved. -->
+<!-- Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl -->
+<!-- Support: support@danaco-group.pl -->

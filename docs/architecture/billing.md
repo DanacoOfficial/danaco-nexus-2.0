@@ -1,6 +1,13 @@
 <!-- Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved. -->
 <!-- Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl -->
 <!-- https://github.com/DanacoOfficial | support@danaco-group.pl -->
+<!-- -->
+<!-- Module:           docs/architecture/billing.md -->
+<!-- Responsibility:   Documents billing.md. -->
+<!-- Dependencies:     none -->
+<!-- Author:           Danaco Official -->
+<!-- Version:          1.0.0, 2026-12-05 -->
+<!-- License:          see the LICENSE file or https://www.danaco-group.pl -->
 # Architektura — płatności i uprawnienia (`platnosci`, repozytorium `nexus-billing`)
 
 > Nexus 2.0 startuje bez migracji danych z Nexusa 1.0 (decyzja właściciela 07.10.2026; `docs/adr/0010-start-without-data-migration.md`): klienci zakładają konta w 2.0 na pustych danych. Opisy trzech okien przełączenia migracji (tożsamość, płatności i profil Home; poczta, kalendarze i MX `nexus.mail.pl`; chmura, AI, strony i witryna), kroków `migracja.NN`, skryptów i tras importu oraz wartości `method=migration` w tym dokumencie są materiałem informacyjnym, nie wchodzą do planu budowy i nie są zależnością żadnego kroku.
@@ -73,7 +80,7 @@ Wymagania `docs/adr/0013-security-and-gdpr.md` (krok `r13.18`): pole `legal_ack_
 | Katalog planów | trzy plany sprzedażowe `osobisty`, `pro`, `zespol` (nazwa „Grupa”) + plan wewnętrzny `bez_limitu` („Właściciel”, poza cennikiem i Stripe) | `platnosci/plany.py:96-200` |
 | Limity w katalogu | `osobisty`: `zadania_rownolegle` 4, `kredyty_okresowo` 4000, `przestrzen_mb` 1024, `skrzynki_poczty` 1; `pro`: 8 / 20 000 / 2048 / 10, wersje i synchronizacja; `zespol`: 8 / 20 000 / 2048 na osobę / 10, `oplata_za_miejsce=True`, `konta` 5 jako wartość zastępcza | `plany.py:96-185` |
 | Okres próbny | nie jest osobnym planem: tryb planu `osobisty` — 7 dni, 300 kredytów, 100 MB, bez poczty, synchronizacji i wersji; karta podawana od razu | `plany.py:39-47, 122-125` |
-| Ceny | kwoty z `NEXUS_PLATNOSCI_KWOTY` (grosze), identyfikatory cen z `NEXUS_PLATNOSCI_CENY` (`plan:okres=price_…`, `miejsca:okres=price_…`); okresy `miesiac`, `rok`; pakiety kredytów wycofane 28.09.2026 (klucz `pakiet:` pomijany) | `konfiguracja.py:1-120` |
+| Ceny | kwoty z `DANACO_NEXUS_2_BILLING_AMOUNTS` (grosze), identyfikatory cen z `DANACO_NEXUS_2_BILLING_PRICES` (`plan:okres=price_…`, `miejsca:okres=price_…`); okresy `miesiac`, `rok`; pakiety kredytów wycofane 28.09.2026 (klucz `pakiet:` pomijany) | `konfiguracja.py:1-120` |
 | Cennik witryny | `cennik.json`: `osobisty` 89 zł, `pro` 249 zł, `grupa` 249 zł + 49 zł/użytkownika (2–20), tylko okres miesięczny; przedłużenia 20/50/100/150/200 zł | `danaco-nexus-pl/src/dane/cennik.json` |
 | **Rozbieżności** | `cennik.json` ma `zadaniaNaraz` 1 / 4 / 8, katalog aplikacji 4 / 8 / 8; kod planu Grupa: `grupa` (witryna) wobec `zespol` (aplikacja); witryna nie zna ceny rocznej | `cennik.json:15,42,66`; `plany.py:103,135,166` |
 | Kontrola spójności oferty | `fakty.py` buduje wiążące fakty z katalogu i porównuje liczby w tekstach powierzchni (aplikacja, portal, cennik) | `fakty.py:1-30, 939-1176` |
@@ -105,7 +112,7 @@ Wymagania `docs/adr/0013-security-and-gdpr.md` (krok `r13.18`): pole `legal_ack_
 | Sprawdzenie przed pracą | `sprawdz_przed_zleceniem`: saldo ≥ `PROG_ZLECENIA` (1), konto bez historii dostaje przydział startowy | `kredyty.py:395-407`; wywołanie `api/conversations.py:503` |
 | Obciążenie | po zakończeniu przebiegu: `koszt_przebiegu(usage, narzędzia)` i `obciaz` na koncie rozliczeniowym; saldo przycinane do zera (`faktyczna = -min(-zmiana, saldo)`) | `agent/runner.py:1518-1534`; `kredyty.py:247` |
 | Strażnik w trakcie | co `run_check_s` sumuje koszt trwających przebiegów konta (`_w_toku`, w pamięci procesu) i zatrzymuje przy `saldo − suma < 0` albo przekroczeniu pułapu | `agent/runner.py:2030-2070` |
-| Pułapy | `NEXUS_PULAP_PRZEBIEGU` „gosc=…,probny=…,osobisty=…,*=…”, bez wpisu brak pułapu (decyzja D12) | `pulapy.py` |
+| Pułapy | `DANACO_NEXUS_2_RUN_CREDIT_CAP` „gosc=…,probny=…,osobisty=…,*=…”, bez wpisu brak pułapu (decyzja D12) | `pulapy.py` |
 | Limit zadań naraz | liczony w `api/conversations.py:568-585` (409), dla Grupy wspólny (`konta_wspolnego_limitu_zadan`) | `conversations.py`, `grupy.py:211` |
 | Doładowanie | tylko kwoty 20/50/100/150/200 zł, 30 kredytów za złotówkę, Checkout `mode=payment` z metadaną `doladowanie` | `kredyty.py:425-449`, `uslugi.py:771-832` |
 | Ostrzeżenia | 85 % zużycia albo wyczerpanie → wiadomość raz na okres | `kredyty.py:58`, `powiadomienia.py:763-808` |
@@ -160,7 +167,7 @@ nexus-billing/
 │   ├── app_public.py                FastAPI na porcie HTTP: trasy klienta /api/billing/v1/*, /api/billing/v1/entitlements/me*, /health/*
 │   ├── app_internal.py              FastAPI na porcie wewnętrznym: trasy usług /api/billing/v1/internal/* (`docs/architecture/overview.md`, załącznik „Uwierzytelnianie między usługami”), /api/billing/v1/internal/import/*, /api/billing/v1/internal/queues*
 │   ├── app_webhooks.py              FastAPI na porcie webhooków: POST /api/billing/v1/webhooks/stripe
-│   ├── config.py                    ustawienia NEXUS_BILLING_*, odczyt sekretów z $CREDENTIALS_DIRECTORY
+│   ├── config.py                    ustawienia DANACO_NEXUS_2_BILLING_*, odczyt sekretów z $CREDENTIALS_DIRECTORY
 │   ├── db.py, models/               modele tabel z rozdz. 2.5
 │   ├── auth/                        weryfikacja tokenów użytkownika (JWKS nexus-identity) i tokenów usług (zakresy nexus.billing.internal)
 │   ├── idempotency.py               Idempotency-Key wg `docs/architecture/overview.md`, załącznik „Idempotencja (`Idempotency-Key`)” (tabela idempotency_requests)
@@ -219,7 +226,7 @@ Jednostki systemd i porty (rejestr `docs/architecture/platform.md`, część „
 
 | Element | Produkcja | Przedsionek ekosystemu | Przedsionek repozytorium |
 |---|---|---|---|
-| Identyfikator środowiska (`NEXUS_BILLING_ENVIRONMENT`, `--srodowisko`) | `produkcja` | `test` | `przedsionek` |
+| Identyfikator środowiska (`DANACO_NEXUS_2_BILLING_ENVIRONMENT`, `--srodowisko`) | `produkcja` | `test` | `przedsionek` |
 | Jednostki | `danaco-nexus-billing`, `danaco-nexus-billing-webhooks`, `danaco-nexus-billing-raport-marzy.{service,timer}` | `danaco-nexus-billing-test`, `danaco-nexus-billing-webhooks-test`, `danaco-nexus-billing-raport-marzy-test.{service,timer}` | `danaco-nexus-billing-przedsionek`, `danaco-nexus-billing-webhooks-przedsionek`, `danaco-nexus-billing-raport-marzy-przedsionek.{service,timer}` |
 | `target` składnika | `danaco-nexus-billing.target` | `danaco-nexus-billing-test.target` | `danaco-nexus-billing-przedsionek.target` |
 | Konto systemowe | `nexus-billing` (UID 1103) | `nexus-billing-test` (UID 1203) | `nexus-billing-przedsionek` (UID 1303) |
@@ -430,7 +437,7 @@ Każdy plik `backend/nexus/platnosci/`:
 | `platnosci/fakty.py` | wydzielić | fakty planów i porównanie z cennikiem → `catalog/facts.py`, generowanie `docs/FAKTY.md`; skanowanie tekstów powierzchni innych repozytoriów → wygasić (powierzchnie renderują liczby z `cennik.json` z artefaktu) |
 | `platnosci/grupy.py` | wydzielić | `konto_rozliczeniowe`, `miejsca_planu`, `miejsca_grupy`, `oplacony_plan_grupy`, `subskrypcja_grupy`, `plan_grupy_czlonka`, `konta_wspolnego_limitu_zadan` — **wygasić** (plan grupowy i miejsca nie przechodzą, załącznik „Oferta, ceny i limity planów (decyzja właściciela 04.10.2026)”); `zaloz`, `zapros`, `przyjmij`, `usun_czlonka`, `przekaz_zalozyciela`, `rozwiaz` → organizacje Business w `nexus-identity` (`tozsamosc`) i zaproszenia w `nexus-workspace` |
 | `platnosci/klient.py` | przechodzi | `stripe/client.py`; nowe metody: `pobierz_cene` (`GET /prices/{id}`), `metody_platnosci`, `ustaw_metadane_subskrypcji`, `ustaw_metadane_klienta` (migracja) |
-| `platnosci/konfiguracja.py` | przechodzi ze zmianami | `config.py`: sekrety z `$CREDENTIALS_DIRECTORY`, dwa sekrety webhooka, kwoty z `cennik.json` (wygasa `NEXUS_PLATNOSCI_KWOTY`), `NEXUS_BILLING_HOME_URL` do adresów powrotu; prefiks zmiennych `NEXUS_BILLING_` |
+| `platnosci/konfiguracja.py` | przechodzi ze zmianami | `config.py`: sekrety z `$CREDENTIALS_DIRECTORY`, dwa sekrety webhooka, kwoty z `cennik.json` (wygasa `DANACO_NEXUS_2_BILLING_AMOUNTS`), `NEXUS_BILLING_HOME_URL` do adresów powrotu; prefiks zmiennych `DANACO_NEXUS_2_BILLING_` |
 | `platnosci/kredyty.py` | przechodzi i rozbudować | `credits/ledger.py`, `credits/rates.py`, `credits/top_ups.py` (kwoty z `cennik.json`), nowe `credits/reservations.py`; naprawa wyścigu założenia salda |
 | `platnosci/model.py` | przechodzi | `models/` (tabele rozdz. 2.5, nazwy angielskie) |
 | `platnosci/plany.py` | wydzielić | ceny i opisy handlowe → `catalog/cennik.json`; wartości limitów → `entitlements/catalog/tiers.yaml` (część „Model uprawnień Free/Premium”), ładowane do `plans.limits`; `PLAN_BEZ_LIMITU` → subskrypcja `source='operator'` i poziom wg tematu „Cennik i lejek” (decyzja „Plan `bez_limitu` zastępowany nadpisaniami operatora lub planem `internal`” części „Model uprawnień Free/Premium”); `do_kupienia`, `synchronizuj_plany`, `wyzszy_plan_w_sprzedazy` → `catalog/` |
@@ -487,7 +494,7 @@ Do zbudowania od nowa: rezerwacje kredytów, noty korygujące (`credit_notes`), 
 | Zapis | wyłącznie `nexus-platform` `serwer/sekrety.py zaloz\|rotuj\|sprawdz billing <nazwa>` (`platforma`, część „Usługi serwera, środowiska, izolacja, panel operatora”); `nexus-billing` dostarcza manifest `deploy/sekrety.json`: `{"nazwa": "stripe-secret-key", "wzorzec": "^(sk\|rk)_(live\|test)_[A-Za-z0-9]{16,}$", "rotacja_dni": 365}`, `{"nazwa": "stripe-webhook-secret", "wzorzec": "^whsec_[A-Za-z0-9]{16,}$", "rotacja_dni": 365}`, `{"nazwa": "stripe-webhook-secret-previous", "wzorzec": "^whsec_[A-Za-z0-9]{16,}$", "opcjonalny": true}`; polecenie z `--srodowisko produkcja|test|przedsionek`; po zapisie `sekrety.py` restartuje `target` składnika w środowisku (`danaco-nexus-billing.target`, `-test.target`, `-przedsionek.target`) i sprawdza `GET /health/ready` |
 | Wymagania wobec `sekrety.py` (z audytu, kryteria kroku „Sekrety” planu płatności) | `umask 077`; działa wyłącznie jako root (inne konto → kod 2); zapis przez plik tymczasowy w katalogu celu i `rename` (dowiązanie w miejscu pliku jest podmieniane, cel dowiązania nienaruszony); wartość czytana bez echa, nigdy na ekranie i w dzienniku; wartość niezgodna ze wzorcem manifestu (w tym zawierająca `$`, `` ` ``, `\`, `"`, spację, znak nowej linii) → kod 4 bez zapisu; pułapka sprzątająca pliki tymczasowe; brak uprawnień do restartu → kod 3 z komunikatem, bez wołania `sudo` |
 | Rodzaj klucza | klucz ograniczony Stripe (`rk_live_…`/`rk_test_…`) z uprawnieniami: Customers zapis, Checkout Sessions zapis, Customer portal zapis, Subscriptions zapis, Invoices odczyt (+ podgląd), Prices odczyt, Promotion codes i Coupons odczyt, Payment methods odczyt |
-| Tryb | środowiska `test` i `przedsionek` odrzucają przy starcie klucz `*_live_*` (kod wyjścia 78); produkcja odrzuca klucz `*_test_*` bez `NEXUS_BILLING_ALLOW_TEST_KEY=1`; `/health/ready` podaje tryb i porównuje identyfikator konta Stripe z `NEXUS_BILLING_STRIPE_ACCOUNT_ID` |
+| Tryb | środowiska `test` i `przedsionek` odrzucają przy starcie klucz `*_live_*` (kod wyjścia 78); produkcja odrzuca klucz `*_test_*` bez `DANACO_NEXUS_2_BILLING_ALLOW_TEST_KEY=1`; `/health/ready` podaje tryb i porównuje identyfikator konta Stripe z `NEXUS_BILLING_STRIPE_ACCOUNT_ID` |
 | Rotacja klucza API | nowy klucz ograniczony w panelu Stripe → `sekrety.py rotuj billing stripe-secret-key` → restart → `ready` zielone → unieważnienie starego klucza w panelu; co 12 miesięcy i po każdym podejrzeniu wycieku |
 | Rotacja sekretu webhooka | „roll secret” w panelu Stripe z okresem nakładania (do 24 h): `sekrety.py rotuj billing stripe-webhook-secret` przenosi bieżący do `stripe-webhook-secret-previous`; weryfikator akceptuje podpis zgodny z którymkolwiek; po końcu okresu `sekrety.py usun billing stripe-webhook-secret-previous` |
 
@@ -764,7 +771,7 @@ Rozliczenia są dziś częścią monolitu Nexus AI: Stripe przez REST bez biblio
 |---|---|---|
 | Jedno repozytorium `nexus-billing` z bazą `nexus_billing`, jedyny posiadacz klucza Stripe, razem z modułem uprawnień część „Model uprawnień Free/Premium” | jedno miejsce prawdy o pieniądzach, kredytach i uprawnieniach; rezerwacja kredytów w jednej transakcji | billing jako biblioteka w każdej usłudze (wiele kopii klucza i księgi); uprawnienia w osobnej usłudze (dwie bazy, rozjazd stanu) |
 | Stripe przez REST (`httpx`) bez biblioteki `stripe` | kod działa produkcyjnie, atrapa protokołu w testach, pełna kontrola wersji API | oficjalna biblioteka — możliwa później przez inną implementację protokołu `KlientStripe` |
-| `cennik.json` w `nexus-billing/catalog` jako jedyne źródło cen; witryna bierze plik z artefaktu; liczby limitów jedynie w `tiers.yaml` (część „Model uprawnień Free/Premium”) i wstawiane do pliku dla witryny przy budowie; ceny Stripe weryfikowane przy starcie | każda liczba ma jedno miejsce zapisu; rozbieżność ze Stripe wykrywana maszynowo | ceny w zmiennych środowiska (`NEXUS_PLATNOSCI_KWOTY`) — dziś rozjechane z witryną; `cennik.json` w witrynie z kontrolą jakości porównującą z katalogiem billing (dwa pliki z cenami) |
+| `cennik.json` w `nexus-billing/catalog` jako jedyne źródło cen; witryna bierze plik z artefaktu; liczby limitów jedynie w `tiers.yaml` (część „Model uprawnień Free/Premium”) i wstawiane do pliku dla witryny przy budowie; ceny Stripe weryfikowane przy starcie | każda liczba ma jedno miejsce zapisu; rozbieżność ze Stripe wykrywana maszynowo | ceny w zmiennych środowiska (`DANACO_NEXUS_2_BILLING_AMOUNTS`) — dziś rozjechane z witryną; `cennik.json` w witrynie z kontrolą jakości porównującą z katalogiem billing (dwa pliki z cenami) |
 | Kredyty z rezerwacją przed pracą i obciążeniem idempotentnym po pracy w `nexus-billing` | usuwa całą klasę błędów z audytu 06; usługi Premium nie liczą salda | obciążenie po fakcie bez rezerwacji (dzisiejszy stan — praca bez zapłaty przy wyścigu) |
 | Koszt wywołań modelu liczy `nexus-billing` z pól `usage` odpowiedzi API, cennika modelu i mnożnika marży z konfiguracji (rozdz. 4.7) | użytkownik płaci za te same pozycje, które Anthropic nalicza Danaco; jedno miejsce cen; zmiana cen i marży bez wydań usług | stały przelicznik kredytów na żetony; koszt liczony przez wywołującego |
 | Kontrola przed każdym wywołaniem API (`count_tokens`, blokada kosztu maksymalnego, ograniczenie `max_tokens`); saldo nigdy poniżej zera, bez stanu „nieopłacone” | Danaco nie dopłaca za użytkownika; praca bez pokrycia nie rusza | przycinanie po fakcie z zapisem nadwyżki (`unpaid`); dług na koncie |
@@ -829,9 +836,9 @@ Plan z rozdz. 3 (plan wykonawczy `billing` (poza repozytorium), część „Pła
 | D22 | Kody planów według `docs/architecture/overview.md`, załącznik „Oferta, ceny i limity planów (decyzja właściciela 04.10.2026)”: `free`, `standard`, `premium`, `professional`, `business`, `ultra`, poza sprzedażą `internal_unlimited`; bez aliasów praw nabytych (brak płacących klientów) | tak |
 | D23 | Bez okresu próbnego w żadnym planie (decyzja właściciela 04.10.2026); tabela `trial_usages` i przełącznik `NEXUS_BILLING_TRIAL_PER_CARD` nie powstają | tak |
 | D24 | Noty korygujące i zwroty w `credit_notes`, zdarzenie `billing.credit_note.issued`; trzy tryby VAT (`NEXUS_BILLING_TAX_MODE`: `exempt`, `inclusive_fixed`, `stripe_tax`) | tak |
-| D25 | `Stripe-Version` przypięty (`NEXUS_BILLING_STRIPE_API_VERSION`); uzupełnianie luk co 15 min z `GET /v1/events` (okno 72 h) i dobowe uzgadnianie subskrypcji ze Stripe | tak |
+| D25 | `Stripe-Version` przypięty (`DANACO_NEXUS_2_BILLING_STRIPE_API_VERSION`); uzupełnianie luk co 15 min z `GET /v1/events` (okno 72 h) i dobowe uzgadnianie subskrypcji ze Stripe | tak |
 | D26 | Koszt pracy liczony z pól `usage` wywołań modelu (rozdz. 4.7) oraz z jednostek mediów `units` (`audio_s`, `chars`, `machine_s`) i programów serwera (stawki do decyzji „Ceny pozycji niebędących kosztem Anthropic”) | tak |
-| D27 | Most przejściowy: od okna przełączenia „tożsamość, płatności, profil Home” do okna przełączenia „chmura, AI, strony, witryna” monolit Nexus AI rozlicza pracę agenta i modułów przez `nexus-billing` (`nexus-billing-client`, przełącznik `NEXUS_KREDYTY_ZDALNE`), krok „Most przejściowy monolitu Nexus AI” | tak |
+| D27 | Most przejściowy: od okna przełączenia „tożsamość, płatności, profil Home” do okna przełączenia „chmura, AI, strony, witryna” monolit Nexus AI rozlicza pracę agenta i modułów przez `nexus-billing` (`nexus-billing-client`, przełącznik `DANACO_NEXUS_2_REMOTE_CREDITS`), krok „Most przejściowy monolitu Nexus AI” | tak |
 | D28 | Przydziału startowego (`start`) nie ma; konto z planem z AI dostaje przydział `plan` na okres | tak |
 | D29 | Jedno konto i jeden klucz API Anthropic dla wszystkich użytkowników; każde wywołanie (także wewnętrzne i podagentów) przypisane przez token przebiegu do użytkownika, który uruchomił czynność (decyzja właściciela 06.10.2026) | tak |
 | D30 | Koszt = pola `usage` × cennik modelu wywołania × mnożnik marży z konfiguracji (`NEXUS_BILLING_MARGIN`, bez wartości domyślnej); płatne także wywołania przerwane, z błędem i odrzucone | tak |
@@ -911,7 +918,7 @@ Plan z rozdz. 3 (plan wykonawczy `billing` (poza repozytorium), część „Pła
 | Liczba skrzynek `@nexus.mail.pl` | `skrzynki/uslugi.py` `powod_odmowy` w. 90–102, wpięcie w. 441–444 | 402 |
 | Limit miejsca skrzynki = cała przestrzeń planu (twarda jest tylko wysyłka plików) | `skrzynki/uslugi.py` `limit_planu` w. 261–268 | — |
 | Konto Nextcloud tylko przy `synchronizacja`; limit Nextcloud = przestrzeń planu | `chmura_konta.py` w. 375–400 | — |
-| Publikacja stron (kontrola planu `NEXUS_STRONY_LIMITY`) | `platnosci/uprawnienia.py` `limit_stron` w. 145–156; `api/modules/strony.py` w. 376–388 | 402 |
+| Publikacja stron (kontrola planu `DANACO_NEXUS_2_SITES_LIMITS`) | `platnosci/uprawnienia.py` `limit_stron` w. 145–156; `api/modules/strony.py` w. 376–388 | 402 |
 | Kredyty przed zleceniem (także szybka akcja rozszerzenia) | `api/modules/rozszerzenie.py` w. 97–101; `docs/platnosci/README.md` rozdz. 9 | 402 |
 | Pułap kredytów na przebieg wg klucza `gosc` / `probny` / kod planu | `platnosci/pulapy.py` w. 70–88 | — |
 | `automatyzacje`, `konta`, `wersjonowanie` — nigdzie nie sprawdzane | `docs/platnosci/README.md` rozdz. 9; `platnosci/plany.py` w. 9–17 | — |
@@ -1010,7 +1017,7 @@ Klucz cechy: `<id aplikacji>.<cecha>`; dla limitów ilościowych klucz cechy jes
 | Nexus AI | `nexus-ai` | `nexus.ai` | — | tak | kredyty wspólne z Agentem Nexus; szybkie akcje bez limitu planu w trakcie — szybkie akcje (rozszerzenie przeglądarki, działania z punktów rozszerzeń; `kind=quick_action`, rozdz. 4.5 p. 2); `ai.voice` = tak; `ai.ocr` = tak; plik do analizy wg `cloud.file_max_bytes` | czat, głos, OCR, analiza plików (`docs/architecture/product-vision.md` w. 32); jedna jednostka pracy — kredyt (część „Płatności, kredyty i rozliczenia”); szybka akcja rozszerzenia dziś bez rezerwacji (`api/modules/rozszerzenie.py` w. 97–101; audyt 06) — limit naraz i rezerwacja kredytów zamykają tę lukę; wartość 2 do przeglądu w temacie „Cennik i lejek” |
 | Nexus Memory | `nexus-memory` | `nexus.memory` | — | tak | `memory.items` — **do decyzji właściciela („Limity Memory, Workspace, Studio, Video, Audio”)**; `memory.app_access` = zgody per aplikacja (temat „Pamięć agenta między aplikacjami (Nexus Memory)”) | brak pamięci w Free (`docs/adr/0005-agent-memory-across-apps.md`) |
 | Nexus Workspace | `nexus-workspace` | `nexus.workspace` | — | tak | `workspace.spaces` wg `nexus_tier` — do decyzji („Limity Memory, Workspace, Studio, Video, Audio”) | przestrzenie projektowe; dziś `api/modules/kod.py` bez limitu |
-| Nexus Builder | `nexus-builder` | `nexus.builder` | — | tak | `builder.published_sites` wg `NEXUS_STRONY_LIMITY` (dziś kontrola planu, `uprawnienia.py` w. 145–156); zużycie mierzone `builder.storage_gb_hours` (bez limitu, do wyceny w temacie „Cennik i lejek”) | wartości ustala właściciel (decyzja D13 w kodzie) |
+| Nexus Builder | `nexus-builder` | `nexus.builder` | — | tak | `builder.published_sites` wg `DANACO_NEXUS_2_SITES_LIMITS` (dziś kontrola planu, `uprawnienia.py` w. 145–156); zużycie mierzone `builder.storage_gb_hours` (bez limitu, do wyceny w temacie „Cennik i lejek”) | wartości ustala właściciel (decyzja D13 w kodzie) |
 | Nexus Studio | `nexus-studio` | `nexus.studio` | — | tak | kredyty; `studio.render_max_px` — do decyzji („Limity Memory, Workspace, Studio, Video, Audio”) | obrazy przez modele i programy serwera |
 | Nexus Video | `nexus-video` | `nexus.video` | — | tak | kredyty; `video.render_minutes_month` — do decyzji („Limity Memory, Workspace, Studio, Video, Audio”) | render FFmpeg/Remotion zużywa CPU serwera |
 | Nexus Audio | `nexus-audio` | `nexus.audio` | — | tak | kredyty; `audio.tts_minutes_month` — do decyzji („Limity Memory, Workspace, Studio, Video, Audio”) | Piper, Whisper |
@@ -1645,3 +1652,7 @@ Produkcja nie ma płacących klientów (0 subskrypcji Stripe), więc plany nie s
 | aplikacje Free | biblioteki, middleware, `extensions/premium.json`, przypadki kontraktowe | wpięcie w każdej aplikacji, pomiary zajętości (Cloud, Mail), przyrosty (Mail, Search), zdarzenia `<id>.premium_extension.*` |
 | usługi Premium | `require_service`, problem `wymagany-premium`, limity w migawce | odrzucanie tokenów Free po stronie serwera, `extensions.json`, zgody dostępu agenta (temat „Pamięć agenta między aplikacjami (Nexus Memory)”, 403 `wymagana-zgoda`), rezerwacje kredytów według części „Płatności, kredyty i rozliczenia” rozdz. 4 |
 | temat „Powiadomienia w ekosystemie Nexus” (`docs/adr/0007-notifications.md`) | `billing.usage.threshold_reached`, `billing.entitlements.changed` | powiadomienia i kanał do wymuszenia odświeżenia tokenu w przeglądarce |
+
+<!-- Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved. -->
+<!-- Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl -->
+<!-- Support: support@danaco-group.pl -->

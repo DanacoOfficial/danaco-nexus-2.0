@@ -1,6 +1,13 @@
 <!-- Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved. -->
 <!-- Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl -->
 <!-- https://github.com/DanacoOfficial | support@danaco-group.pl -->
+<!-- -->
+<!-- Module:           docs/runbooks/one/runbook.md -->
+<!-- Responsibility:   Documents runbook.md. -->
+<!-- Dependencies:     none -->
+<!-- Author:           Danaco Official -->
+<!-- Version:          1.0.0, 2026-12-05 -->
+<!-- License:          see the LICENSE file or https://www.danaco-group.pl -->
 # Podręcznik operacyjny platformy Nexus One
 
 Dokument dla operatora wdrożenia produkcyjnego: usługi Nexus Account, Cloud, Assistant, serwer aktualizacji
@@ -41,7 +48,7 @@ przeglądarki. Szczegóły decyzji są w ADR, a polecenia deweloperskie w `CLAUD
 
 | Sekret | Gdzie | Rotacja |
 |---|---|---|
-| `NEXUS_DATA_ENCRYPTION_KEYS` (Account, Assistant) | `<kid>:<32 B base64>[,…]`, pierwszy klucz szyfruje | dopisz nowy klucz na początku listy, wdroż; stare koperty odszyfrowuje dalszy klucz; po ponownym zaszyfrowaniu danych usuń stary klucz |
+| `DANACO_NEXUS_2_DATA_ENCRYPTION_KEYS` (Account, Assistant) | `<kid>:<32 B base64>[,…]`, pierwszy klucz szyfruje | dopisz nowy klucz na początku listy, wdroż; stare koperty odszyfrowuje dalszy klucz; po ponownym zaszyfrowaniu danych usuń stary klucz |
 | Klucze podpisu JWT (Account) | tabela `signing_keys`, prywatne zaszyfrowane kluczem danych | automatyczna rotacja usługi; JWKS publikuje klucz aktywny i wycofane do wygaśnięcia tokenów |
 | Klucz CUP serwera aktualizacji | `nexus-update-server/cup.pem` | nowa para kluczy = nowa wersja `CUP_KEY_VERSION` i nowy `nexus_cup_public_key` w budowie przeglądarki; stary klucz obsługuje klientów do czasu ich aktualizacji (blokada „Klucz CUP serwera aktualizacji”) |
 | Klucze dostawców AI (Assistant) | `nexus-assistant` | wymiana wartości i restart wdrożenia |
@@ -50,7 +57,7 @@ przeglądarki. Szczegóły decyzji są w ADR, a polecenia deweloperskie w `CLAUD
 ## 4. Wydania przeglądarki
 
 1. CI buduje warianty `*_official` (ThinLTO, PGO), podpisuje pakiety (Authenticode — blokada „Podpis Authenticode”, notaryzacja — blokada „Podpis i notaryzacja macOS”) i liczy
-   SHA-256. Linux x64: kolejno `apps/one-browser/scripts/{sync,apply-patches,build,verify-linux-package}.sh` na hoście budowy (zmienne `NEXUS_CHROMIUM_ROOT`, `NEXUS_CUP_KEY_VERSION` i sekret `NEXUS_CUP_PUBLIC_KEY`)
+   SHA-256. Linux x64: kolejno `apps/one-browser/scripts/{sync,apply-patches,build,verify-linux-package}.sh` na hoście budowy (zmienne `NEXUS_CHROMIUM_ROOT`, `DANACO_NEXUS_2_CUP_KEY_VERSION` i sekret `DANACO_NEXUS_2_CUP_PUBLIC_KEY`)
    budują pakiety deb i rpm `nexus-one`; deb jest przed publikacją instalowany w czystym kontenerze Debiana.
 2. Katalog wydań (`catalog.json`, format w `update-server/internal/catalog`) otrzymuje wydanie w kanale
    `dev` → `beta` → `stable` z `rollout` 1–100. Zmianę wykonuje polecenie serwera aktualizacji, które waliduje
@@ -85,3 +92,7 @@ przeglądarki. Szczegóły decyzji są w ADR, a polecenia deweloperskie w `CLAUD
 - Dostęp administracyjny do klastra i baz: konta imienne z MFA, dziennik audytu.
 - Incydent z wyciekiem klucza danych: rotacja według sekcji 3 i ponowne zaszyfrowanie. Tokeny linków Cloud
   i poświadczenia przeglądarki są przechowywane jako skróty, więc wyciek bazy nie ujawnia ich wartości.
+
+<!-- Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved. -->
+<!-- Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl -->
+<!-- Support: support@danaco-group.pl -->

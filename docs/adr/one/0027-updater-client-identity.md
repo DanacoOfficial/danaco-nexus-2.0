@@ -1,6 +1,13 @@
 <!-- Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved. -->
 <!-- Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl -->
 <!-- https://github.com/DanacoOfficial | support@danaco-group.pl -->
+<!-- -->
+<!-- Module:           docs/adr/one/0027-updater-client-identity.md -->
+<!-- Responsibility:   Documents 0027-updater-client-identity.md. -->
+<!-- Dependencies:     none -->
+<!-- Author:           Danaco Official -->
+<!-- Version:          1.0.0, 2026-12-05 -->
+<!-- License:          see the LICENSE file or https://www.danaco-group.pl -->
 # ADR-0027: Klient aktualizacji Nexus One — tożsamość, serwer i klucz CUP
 
 - Status: przyjęta
@@ -44,3 +51,7 @@ ADR-0007 wybrał `//chrome/updater` z własnym serwerem Omaha 4 (`nexus-infra/up
   Jego wygenerowanie i wpisanie klucza publicznego do argumentów budów oficjalnych należy do właściciela — BLOCKERS, blokada „Klucz CUP serwera aktualizacji”.
 - Zmiana klucza oznacza nową wersję klucza: serwer odrzuca `cup2key` z nieznaną wersją (403), a klient nowej wersji
   przeglądarki wysyła nową wersję.
+
+<!-- Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved. -->
+<!-- Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl -->
+<!-- Support: support@danaco-group.pl -->

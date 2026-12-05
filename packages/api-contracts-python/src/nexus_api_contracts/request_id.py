@@ -1,6 +1,13 @@
 # Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
 # Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
 # https://github.com/DanacoOfficial | support@danaco-group.pl
+#
+# Module:           packages/api-contracts-python/src/nexus_api_contracts/request_id.py
+# Responsibility:   Implements request_id.
+# Dependencies:     none
+# Author:           Danaco Official
+# Version:          1.0.0, 2026-12-05
+# License:          see the LICENSE file or https://www.danaco-group.pl
 """Nagłówek `X-Request-Id` (overview.md, załącznik „Konwencje API”, sekcja `X-Request-Id`): UUID kanoniczny, małe litery."""
 
 import re
@@ -32,3 +39,7 @@ def resolve_request_id(headers: Mapping[str, str]) -> str:
 
 def response_headers(request_id: str) -> dict[str, str]:
     return {HEADER: request_id}
+
+# Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+# Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+# Support: support@danaco-group.pl

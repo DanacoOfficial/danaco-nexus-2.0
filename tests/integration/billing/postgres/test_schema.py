@@ -1,6 +1,13 @@
 # Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
 # Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
 # https://github.com/DanacoOfficial | support@danaco-group.pl
+#
+# Module:           tests/integration/billing/postgres/test_schema.py
+# Responsibility:   Implements test_schema.
+# Dependencies:     none
+# Author:           Danaco Official
+# Version:          1.0.0, 2026-12-05
+# License:          see the LICENSE file or https://www.danaco-group.pl
 """Schemat bazy po `alembic upgrade head`: tabele modelu danych, kolumny i uprawnienia roli aplikacji."""
 
 import pytest
@@ -94,3 +101,7 @@ def test_premium_plan_requires_active_account(migrated: Cluster) -> None:
     with pytest.raises(Exception, match="exit status"):
         migrated.psql("-c", insert, database=DATABASE)
     migrated.psql("-c", "DELETE FROM plans WHERE code = 'premium_probe'", database=DATABASE)
+
+# Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+# Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+# Support: support@danaco-group.pl

@@ -1,6 +1,13 @@
 # Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
 # Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
 # https://github.com/DanacoOfficial | support@danaco-group.pl
+#
+# Module:           packages/events-python/tests/test_bus_acl_instance.py
+# Responsibility:   Implements test_bus_acl_instance.
+# Dependencies:     none
+# Author:           Danaco Official
+# Version:          1.0.0, 2026-12-05
+# License:          see the LICENSE file or https://www.danaco-group.pl
 """Biblioteka na instancji Valkey z prawdziwym `users.acl`: używa wyłącznie dozwolonych poleceń."""
 
 import hashlib
@@ -111,3 +118,7 @@ async def test_skladnik_nie_publikuje_do_cudzego_strumienia(acl_valkey: ValkeyIn
     with pytest.raises(NoPermissionError):
         await client.xadd("nexus:events:mail", {"envelope": "{}"})
     await client.aclose()
+
+# Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+# Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+# Support: support@danaco-group.pl

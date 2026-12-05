@@ -1,6 +1,13 @@
 # Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
 # Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
 # https://github.com/DanacoOfficial | support@danaco-group.pl
+#
+# Module:           services/billing-api/tests/unit/test_ports_and_auth.py
+# Responsibility:   Implements test_ports_and_auth.
+# Dependencies:     none
+# Author:           Danaco Official
+# Version:          1.0.0, 2026-12-05
+# License:          see the LICENSE file or https://www.danaco-group.pl
 """Podział tras między porty i uwierzytelnianie tras usług."""
 
 from pathlib import Path
@@ -66,3 +73,7 @@ async def test_every_response_carries_request_id() -> None:
     async with client(app_public) as http:
         response = await http.get("/health/live", headers={"X-Request-Id": "not-a-uuid"})
     assert len(response.headers["X-Request-Id"]) == 36
+
+# Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+# Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+# Support: support@danaco-group.pl

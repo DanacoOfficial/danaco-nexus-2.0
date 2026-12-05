@@ -1,6 +1,13 @@
 <!-- Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved. -->
 <!-- Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl -->
 <!-- https://github.com/DanacoOfficial | support@danaco-group.pl -->
+<!-- -->
+<!-- Module:           docs/architecture/identity.md -->
+<!-- Responsibility:   Documents identity.md. -->
+<!-- Dependencies:     none -->
+<!-- Author:           Danaco Official -->
+<!-- Version:          1.0.0, 2026-12-05 -->
+<!-- License:          see the LICENSE file or https://www.danaco-group.pl -->
 # Architektura — tożsamość (`tozsamosc`, repozytorium `nexus-identity`)
 
 > Nexus 2.0 startuje bez migracji danych z Nexusa 1.0 (decyzja właściciela 07.10.2026; `docs/adr/0010-start-without-data-migration.md`): klienci zakładają konta w 2.0 na pustych danych. Opisy trzech okien przełączenia migracji (tożsamość, płatności i profil Home; poczta, kalendarze i MX `nexus.mail.pl`; chmura, AI, strony i witryna), kroków planu migracji, skryptów i tras importu oraz wartości `method=migration` w tym dokumencie są materiałem informacyjnym, nie wchodzą do planu budowy i nie są zależnością żadnego kroku.
@@ -167,7 +174,7 @@ Repozytorium `nexus-home/kod/konta`. Stos: Python 3.12 (jak produkcja Nexus AI, 
 nexus-identity/
 ├── apps/api/src/nexus_identity/
 │   ├── app.py                 # fabryka FastAPI: router publiczny (port 9210) i wewnętrzny (port 9211)
-│   ├── config.py              # ustawienia (zmienne NEXUS_IDENTITY_*), walidacja przy starcie
+│   ├── config.py              # ustawienia (zmienne DANACO_NEXUS_2_IDENTITY_*), walidacja przy starcie
 │   ├── db.py, models/         # SQLAlchemy: konta, poświadczenia, sesje, urządzenia, klienci, zdarzenia
 │   ├── accounts/              # rejestracja, konta próbne, adres, stany konta, projekcja preferencji z Nexus Home
 │   ├── login/                 # hasło (Argon2), licznik prób (Valkey), wyzwanie MFA, sesja __Host-nexus_id
@@ -211,7 +218,7 @@ Usługi systemd (`docs/architecture/overview.md`, załącznik „Konwencja środ
 
 ### Trasy OIDC/OAuth (bez prefiksu `/api`, port publiczny 9210)
 
-Ścieżki zostają pod `/oauth/…` jak dziś — Nexus One ma je w konfiguracji (`NEXUS_TOKEN_URL` domyślnie `<NEXUS_ISSUER>/oauth/…`, `nexus-sync/config.ts`; ADR-0050 pkt 1). Decyzja „Trasy OAuth pod `/oauth/…`”. Caddy kieruje do identity: `/.well-known/openid-configuration`, `/.well-known/oauth-authorization-server`, `/.well-known/jwks.json`, `/.well-known/apple-developer-domain-association.txt`, `/oauth/*`, `/api/identity/v1/*` (wpis `identity` w `nexus-platform/uslugi/skladniki.json`, render z rozdziału „Caddy: jedno źródło konfiguracji” w `docs/architecture/platform.md`, część E). Na tym samym hoście `/zaloguj*` kieruje do plików `nexus-home`.
+Ścieżki zostają pod `/oauth/…` jak dziś — Nexus One ma je w konfiguracji (`DANACO_NEXUS_2_TOKEN_URL` domyślnie `<DANACO_NEXUS_2_ISSUER>/oauth/…`, `nexus-sync/config.ts`; ADR-0050 pkt 1). Decyzja „Trasy OAuth pod `/oauth/…`”. Caddy kieruje do identity: `/.well-known/openid-configuration`, `/.well-known/oauth-authorization-server`, `/.well-known/jwks.json`, `/.well-known/apple-developer-domain-association.txt`, `/oauth/*`, `/api/identity/v1/*` (wpis `identity` w `nexus-platform/uslugi/skladniki.json`, render z rozdziału „Caddy: jedno źródło konfiguracji” w `docs/architecture/platform.md`, część E). Na tym samym hoście `/zaloguj*` kieruje do plików `nexus-home`.
 
 | Metoda | Ścieżka | Opis | Stan |
 |---|---|---|---|
@@ -646,7 +653,7 @@ Implementacje po stronie aplikacji należą do planów `nexus-cloud`, `nexus-mai
 
 | Element | Kontrakt (stan dziś utrzymany) |
 |---|---|
-| Weryfikacja | `jwtVerify` z JWKS `{issuer}/.well-known/jwks.json`, `issuer` = `NEXUS_ISSUER`, `audience` = `nexus-one-sync` (w okresie przejściowym także `nexus-one`, `docs/architecture/overview.md`, załącznik „Tokeny użytkownika i oświadczenia planu”), `algorithms` = [`ES256`], zakres `nexus.sync` albo `nexus.one.sync` (`nexus-sync/nexus-token.guard.ts:56-69`) |
+| Weryfikacja | `jwtVerify` z JWKS `{issuer}/.well-known/jwks.json`, `issuer` = `DANACO_NEXUS_2_ISSUER`, `audience` = `nexus-one-sync` (w okresie przejściowym także `nexus-one`, `docs/architecture/overview.md`, załącznik „Tokeny użytkownika i oświadczenia planu”), `algorithms` = [`ES256`], zakres `nexus.sync` albo `nexus.one.sync` (`nexus-sync/nexus-token.guard.ts:56-69`) |
 | Warstwa Gaia | serwer Sync przekazuje do identity `POST /oauth/token` (`grant_type`, `refresh_token`, `client_id`), `GET /oauth/userinfo`, `POST /oauth/revoke` (`gaia-bridge.controller.ts`); identity przy niedostępności → serwer Sync odpowiada Chromium 503 `temporarily_unavailable` (ADR-0050 pkt 5) — to umożliwia okno przełączenia migracji (tożsamość, płatności, profil Home) bez wylogowania przeglądarek |
 | Ścieżki i klienci | bez zmian: `/oauth/*`, `nexus-one-desktop`, `nexus-one-android` |
 | Oświadczenia czytane przez przeglądarkę | `sub`, `email`, `name`, `nexus_plan`, `nexus_active` (`oidc_tokens.cc:137`); zmiana wartości `nexus_plan` na `free`/`premium` wymaga wydania przeglądarki czytającej `nexus_tier` do wyświetlania planu (decyzja „`nexus_plan` zmienia wartości na `free`/`premium`”, krok „Migracja oświadczeń bez zrywania Nexus One”, styk z `nexus-one`) |
@@ -868,3 +875,7 @@ sequenceDiagram
 | `docs/architecture/overview.md` (kontrakty wspólne) | zdarzenia `identity.*` zgodne z załącznikiem „Katalog zdarzeń fundamentu”; rejestr klientów (rozdział „Rejestr klientów OIDC (25 repozytoriów)”, 55 wpisów; 51 po kroku „Wygaszenie” w `docs/adr/0009-mobile-and-desktop-clients.md`); trasy wewnętrzne identity (rozdział „Zakresy wewnętrzne obsługiwane przez identity”); procedury usunięcia i eksportu (rozdział „Usunięcie konta — jedna procedura”, załącznik „Usunięcie konta i eksport danych”); odstępstwa: decyzja „Trasy OAuth pod `/oauth/…`” i decyzja „Błędy `/oauth/*` w formacie RFC 6749 §5.2, a nie RFC 9457” | konwencje załączników „Adresy, format, opis”, „Katalog typów błędów (RFC 9457)”, „Tokeny użytkownika i oświadczenia planu”, „Uwierzytelnianie między usługami”, „Koperta zdarzeń i publikacja” oraz „Konwencja środowisk” w `docs/architecture/overview.md` bez zmian w trakcie wykonania; każda zmiana kontraktu przez kontrolę zgodności (`oasdiff`, schematy zdarzeń) |
 | Aplikacje Free (`docs/architecture/mail.md`, `docs/architecture/one.md`, `docs/architecture/cloud.md` i pozostałe) | kontrakty załącznika „Usunięcie konta i eksport danych”, rejestr klientów (`-web` BFF, `-service`), zdarzenia, pakiet `nexus-identity-client`, kontrakt potwierdzenia usunięcia (`receipts`) i części eksportu (`parts`), tokeny wymienione z `act.sub` | katalog OIDC Stalwarta, `user_oidc` w Nextcloud, odbiorcy `identity.account.deleted` potwierdzający `receipts/{skladnik}` (także dla nieznanego konta), trasa usuwania w serwerze Sync (sprawa „Docelowy serwer Sync produkcji dla usuwania danych”), `PUT /api/identity/v1/internal/accounts/{sub}/mailbox` z `nexus-mail`, transport szyny (`docs/adr/0004-shared-data-and-sync.md`) |
 | Usługi Premium (`docs/architecture/agent-nexus.md`, `docs/architecture/agents.md`, `docs/architecture/memory.md`, `docs/architecture/ai.md` i pozostałe; `docs/adr/0005-agent-memory-across-apps.md`, `docs/adr/0009-mobile-and-desktop-clients.md`, `docs/adr/0013-security-and-gdpr.md`) | kontrakt `stop-runs` (rozdział „Kontrakt zatrzymania przebiegów `nexus-agent` i `nexus-agents`”), klienci natywni, wymiana tokenu (krok „Wymiana tokenu RFC 8693”), sprawdzanie kluczy `nxd_` przez introspekcję | `POST /api/agent/v1/internal/accounts/{sub}/stop-runs` i `POST /api/agents/v1/internal/accounts/{sub}/stop-runs` (`409 konflikt` z `conflict=runs_in_progress` i `running_runs`), odbiorcy usunięcia i eksportu na trasach `receipts` i `parts`, `POST /api/memory/v1/internal/grants/authorize` dla wymiany tokenu, wydania klientów rozwiązania „Aplikacje mobilne i desktop: jeden stos klientów ekosystemu Nexus” (warunek wygaszenia kluczy `nxd_`), procedura RODO całości (rozwiązanie „Bezpieczeństwo i RODO ekosystemu Nexus”) korzystająca z rozdziału „Usunięcie konta — jedna procedura” |
+
+<!-- Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved. -->
+<!-- Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl -->
+<!-- Support: support@danaco-group.pl -->

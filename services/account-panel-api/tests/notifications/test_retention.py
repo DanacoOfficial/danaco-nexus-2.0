@@ -1,6 +1,13 @@
 # Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
 # Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
 # https://github.com/DanacoOfficial | support@danaco-group.pl
+#
+# Module:           services/account-panel-api/tests/notifications/test_retention.py
+# Responsibility:   Implements test_retention.
+# Dependencies:     none
+# Author:           Danaco Official
+# Version:          1.0.0, 2026-12-05
+# License:          see the LICENSE file or https://www.danaco-group.pl
 """Sprzątanie retencji schematu notifications na PostgreSQL 18."""
 
 import uuid
@@ -189,3 +196,7 @@ async def test_custom_policy_changes_thresholds(connection: AsyncConnection) -> 
 async def test_empty_schema_is_purged_without_effect(connection: AsyncConnection) -> None:
     result = await purge_expired(connection, NOW)
     assert result == RetentionResult(notifications=0, deliveries=0, devices=0, email_variables=0)
+
+# Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+# Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+# Support: support@danaco-group.pl

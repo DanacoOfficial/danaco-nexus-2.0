@@ -1,6 +1,13 @@
 # Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
 # Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
 # https://github.com/DanacoOfficial | support@danaco-group.pl
+#
+# Module:           services/cloud-api/tests/test_health_routes.py
+# Responsibility:   Implements test_health_routes.
+# Dependencies:     none
+# Author:           Danaco Official
+# Version:          1.0.0, 2026-12-05
+# License:          see the LICENSE file or https://www.danaco-group.pl
 from pathlib import Path
 
 import pytest
@@ -93,9 +100,13 @@ def test_request_id_is_available_to_handlers(runtime: Runtime) -> None:
 def test_metrics_scrape_survives_unreachable_event_bus(
     environment: dict[str, str], tmp_path: Path
 ) -> None:
-    unreachable = {**environment, "NEXUS_EVENTS_VALKEY_SOCKET": str(tmp_path / "missing.sock")}
+    unreachable = {**environment, "DANACO_NEXUS_2_EVENTS_VALKEY_SOCKET": str(tmp_path / "missing.sock")}
     runtime = Runtime.open(Settings.from_environment(unreachable))
     with serving(create_internal_app(runtime), runtime) as client:
         response = client.get("/metrics")
     assert response.status_code == 200
     assert "nexus_cloud_http_requests_total" in response.text
+
+# Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+# Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+# Support: support@danaco-group.pl

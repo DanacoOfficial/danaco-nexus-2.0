@@ -1,6 +1,13 @@
 // Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
 // Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
 // https://github.com/DanacoOfficial | support@danaco-group.pl
+//
+// Module:           apps/design-gallery/tests/preset-tokens.spec.ts
+// Responsibility:   Implements preset-tokens.spec.
+// Dependencies:     none
+// Author:           Danaco Official
+// Version:          1.0.0, 2026-12-05
+// License:          see the LICENSE file or https://www.danaco-group.pl
 import { expect, test as base, type Page } from "@playwright/test";
 
 const THEMES = ["light", "dark", "amoled"] as const;
@@ -112,3 +119,7 @@ test("punkty przerwania presetu zmieniają układ przy 640 px", async ({ page })
   expect(narrow).toBe(1);
   expect(wide).toBe(2);
 });
+
+// Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+// Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+// Support: support@danaco-group.pl

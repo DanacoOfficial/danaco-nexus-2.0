@@ -4,7 +4,7 @@
 # databases/migrations/ai/studio
 
 ## Cel
-Migracje schematu `studio` (Alembic). Tabela wersji `studio.alembic_version` leży w schemacie `studio`, więc moduł nie koliduje z migracjami innych modułów w tej samej bazie. Adres bazy: zmienna `NEXUS_STUDIO_DATABASE_URL` (np. `postgresql+psycopg://…`).
+Migracje schematu `studio` (Alembic). Tabela wersji `studio.alembic_version` leży w schemacie `studio`, więc moduł nie koliduje z migracjami innych modułów w tej samej bazie. Adres bazy: zmienna `DANACO_NEXUS_2_STUDIO_DATABASE_URL` (np. `postgresql+psycopg://…`).
 
 ## Kto korzysta
 Moduł studio, potok wydań `nexus-releases`.

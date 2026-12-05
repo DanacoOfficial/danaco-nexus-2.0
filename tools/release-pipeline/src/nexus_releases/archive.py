@@ -1,6 +1,13 @@
 # Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
 # Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
 # https://github.com/DanacoOfficial | support@danaco-group.pl
+#
+# Module:           tools/release-pipeline/src/nexus_releases/archive.py
+# Responsibility:   Implements archive.
+# Dependencies:     none
+# Author:           Danaco Official
+# Version:          1.0.0, 2026-12-05
+# License:          see the LICENSE file or https://www.danaco-group.pl
 """Archiwum artefaktu (`tar` + `zstd`): deterministyczne pakowanie i bezpieczne rozpakowanie."""
 
 from __future__ import annotations
@@ -74,3 +81,7 @@ def unpack(archive: Path, directory: Path) -> None:
         raise ReleaseError(
             f"zstd -d (kod {decompressor.returncode}): {error_output.decode(errors='replace')[-300:]}"
         )
+
+# Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+# Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+# Support: support@danaco-group.pl

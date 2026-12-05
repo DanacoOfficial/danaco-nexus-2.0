@@ -1,6 +1,13 @@
 # Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
 # Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
 # https://github.com/DanacoOfficial | support@danaco-group.pl
+#
+# Module:           tests/integration/ai/workspace/db/test_workspace_schema.py
+# Responsibility:   Implements test_workspace_schema.
+# Dependencies:     none
+# Author:           Danaco Official
+# Version:          1.0.0, 2026-12-05
+# License:          see the LICENSE file or https://www.danaco-group.pl
 """Ograniczenia tabel schematu workspace; dane zakłada właściciel schematu (poza RLS)."""
 
 from collections.abc import Iterator
@@ -447,3 +454,7 @@ def test_event_tables_defaults_and_keys(db: psycopg.Connection[tuple[object, ...
     statement = "INSERT INTO workspace.processed_events (group_name, event_id) VALUES ('g', %s)"
     db.execute(statement, (event,))
     assert rejected(db, statement, event) == UNIQUE
+
+# Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+# Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+# Support: support@danaco-group.pl

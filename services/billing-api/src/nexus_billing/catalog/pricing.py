@@ -1,6 +1,13 @@
 # Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
 # Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
 # https://github.com/DanacoOfficial | support@danaco-group.pl
+#
+# Module:           services/billing-api/src/nexus_billing/catalog/pricing.py
+# Responsibility:   Implements pricing.
+# Dependencies:     none
+# Author:           Danaco Official
+# Version:          1.0.0, 2026-12-05
+# License:          see the LICENSE file or https://www.danaco-group.pl
 """Wczytanie `pricing.json`: ceny netto, kody planów, klucze cen Stripe i kwoty przedłużenia."""
 
 from __future__ import annotations
@@ -104,3 +111,7 @@ def _plan(item: Mapping[str, Any]) -> PlanPricing:
         featured=bool(item.get("featured", False)),
         includes=tuple(item["contents"]),
     )
+
+# Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+# Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+# Support: support@danaco-group.pl

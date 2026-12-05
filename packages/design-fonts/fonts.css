@@ -1,6 +1,13 @@
 /* Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved. */
 /* Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl */
 /* https://github.com/DanacoOfficial | support@danaco-group.pl */
+/* */
+/* Module:           packages/design-fonts/fonts.css */
+/* Responsibility:   Configures fonts.css. */
+/* Dependencies:     none */
+/* Author:           Danaco Official */
+/* Version:          1.0.0, 2026-12-05 */
+/* License:          see the LICENSE file or https://www.danaco-group.pl */
 @font-face {
   font-family: "Inter Variable";
   src: url("./woff2/inter.woff2") format("woff2");
@@ -34,3 +41,7 @@
     U+0020-007E, U+00A0-017F, U+2010-2011, U+2013-2015, U+2017-201E, U+2020-2022, U+2024, U+2026,
     U+2030, U+2032-2033, U+2039-203A, U+20AC, U+2190-2193, U+2212, U+2713;
 }
+
+/* Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved. */
+/* Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl */
+/* Support: support@danaco-group.pl */

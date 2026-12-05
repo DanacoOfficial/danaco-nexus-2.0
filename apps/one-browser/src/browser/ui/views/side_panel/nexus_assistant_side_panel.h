@@ -1,6 +1,13 @@
 // Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
 // Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
 // https://github.com/DanacoOfficial | support@danaco-group.pl
+//
+// Module:           apps/one-browser/src/browser/ui/views/side_panel/nexus_assistant_side_panel.h
+// Responsibility:   Implements nexus_assistant_side_panel.
+// Dependencies:     none
+// Author:           Danaco Official
+// Version:          1.0.0, 2026-12-05
+// License:          see the LICENSE file or https://www.danaco-group.pl
 // Nexus One — wpis panelu bocznego asystenta i jego akcja paska narzędzi (ADR-0028).
 
 #ifndef NEXUS_BROWSER_UI_VIEWS_SIDE_PANEL_NEXUS_ASSISTANT_SIDE_PANEL_H_
@@ -28,3 +35,7 @@ std::unique_ptr<actions::ActionItem> CreateAssistantSidePanelAction(
 }  // namespace nexus
 
 #endif  // NEXUS_BROWSER_UI_VIEWS_SIDE_PANEL_NEXUS_ASSISTANT_SIDE_PANEL_H_
+
+// Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+// Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+// Support: support@danaco-group.pl

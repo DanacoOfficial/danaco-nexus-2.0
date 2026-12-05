@@ -1,6 +1,13 @@
 # Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
 # Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
 # https://github.com/DanacoOfficial | support@danaco-group.pl
+#
+# Module:           services/billing-api/src/nexus_billing/migration_import/subscriptions.py
+# Responsibility:   Implements subscriptions.
+# Dependencies:     none
+# Author:           Danaco Official
+# Version:          1.0.0, 2026-12-05
+# License:          see the LICENSE file or https://www.danaco-group.pl
 """Import subskrypcji i klientów Stripe: `POST …/import/subscriptions`, klucz idempotencji `account_sub`."""
 
 from __future__ import annotations
@@ -98,3 +105,7 @@ async def import_subscriptions(
             else:
                 outcome.accepted += 1
     return outcome
+
+# Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+# Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+# Support: support@danaco-group.pl

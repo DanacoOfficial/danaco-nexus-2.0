@@ -1,6 +1,13 @@
 # Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
 # Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
 # https://github.com/DanacoOfficial | support@danaco-group.pl
+#
+# Module:           services/cloud-api/src/nexus_cloud/settings.py
+# Responsibility:   Implements settings.
+# Dependencies:     none
+# Author:           Danaco Official
+# Version:          1.0.0, 2026-12-05
+# License:          see the LICENSE file or https://www.danaco-group.pl
 """Ustawienia usługi ze zmiennych środowiska, walidowane przy starcie (S14).
 
 Sekrety nie trafiają do zmiennych wprost: zmienna `*_FILE` wskazuje plik, a ścieżka względna
@@ -19,16 +26,16 @@ from nexus_events.config import EventBusSettings
 from nexus_cloud import ports
 
 CREDENTIALS_DIRECTORY = "CREDENTIALS_DIRECTORY"
-ISSUER = "NEXUS_ISSUER"
-JWKS_URL = "NEXUS_JWKS_URL"
-DATABASE_URL_FILE = "NEXUS_CLOUD_DATABASE_URL_FILE"
-NEXTCLOUD_URL = "NEXUS_CLOUD_NEXTCLOUD_URL"
-CLAMD_SOCKET = "NEXUS_CLOUD_CLAMD_SOCKET"
-API_PORT = "NEXUS_CLOUD_API_PORT"
-INTERNAL_PORT = "NEXUS_CLOUD_INTERNAL_PORT"
-PROBE_USER = "NEXUS_CLOUD_PROBE_USER"
-PROBE_PASSWORD_FILE = "NEXUS_CLOUD_PROBE_PASSWORD_FILE"  # noqa: S105 - nazwa zmiennej
-VERSION = "NEXUS_CLOUD_VERSION"
+ISSUER = "DANACO_NEXUS_2_ISSUER"
+JWKS_URL = "DANACO_NEXUS_2_JWKS_URL"
+DATABASE_URL_FILE = "DANACO_NEXUS_2_CLOUD_DATABASE_URL_FILE"
+NEXTCLOUD_URL = "DANACO_NEXUS_2_CLOUD_NEXTCLOUD_URL"
+CLAMD_SOCKET = "DANACO_NEXUS_2_CLOUD_CLAMD_SOCKET"
+API_PORT = "DANACO_NEXUS_2_CLOUD_API_PORT"
+INTERNAL_PORT = "DANACO_NEXUS_2_CLOUD_INTERNAL_PORT"
+PROBE_USER = "DANACO_NEXUS_2_CLOUD_PROBE_USER"
+PROBE_PASSWORD_FILE = "DANACO_NEXUS_2_CLOUD_PROBE_PASSWORD_FILE"  # noqa: S105 - nazwa zmiennej
+VERSION = "DANACO_NEXUS_2_CLOUD_VERSION"
 LISTEN_HOST = "127.0.0.1"
 PACKAGE_NAME = "nexus-cloud-api"
 REQUIRED = (
@@ -142,3 +149,7 @@ def _build(environ: Mapping[str, str]) -> Settings:
         event_bus=_event_bus(environ),
         probe_account=_probe_account(environ),
     )
+
+# Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+# Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+# Support: support@danaco-group.pl

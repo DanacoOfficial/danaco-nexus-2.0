@@ -1,6 +1,13 @@
 # Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
 # Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
 # https://github.com/DanacoOfficial | support@danaco-group.pl
+#
+# Module:           services/platform-server/src/platform_server/valkey_client.py
+# Responsibility:   Implements valkey_client.
+# Dependencies:     none
+# Author:           Danaco Official
+# Version:          1.0.0, 2026-12-05
+# License:          see the LICENSE file or https://www.danaco-group.pl
 """Minimalny klient RESP2 przez gniazdo uniksowe: kontrola i przeładowanie ACL bez `valkey-cli`.
 
 Hasło idzie wyłącznie gniazdem (polecenie AUTH), nigdy w argumentach procesu.
@@ -83,3 +90,7 @@ def jako_uzytkownik(
     """Polecenia po uwierzytelnieniu; nieudane AUTH zwraca jako pierwszy element."""
     odpowiedzi = wyslij(gniazdo, [("AUTH", uzytkownik, haslo), *polecenia])
     return odpowiedzi[1:] if odpowiedzi[0] == "OK" else odpowiedzi[:1]
+
+# Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+# Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+# Support: support@danaco-group.pl

@@ -1,6 +1,13 @@
 // Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
 // Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
 // https://github.com/DanacoOfficial | support@danaco-group.pl
+//
+// Module:           packages/design-shell/src/core/urls.ts
+// Responsibility:   Implements urls.
+// Dependencies:     none
+// Author:           Danaco Official
+// Version:          1.0.0, 2026-12-05
+// License:          see the LICENSE file or https://www.danaco-group.pl
 /** Adresy przyjmowane od BFF: wyłącznie `https:` albo ścieżka tego samego pochodzenia. */
 
 export interface UrlPolicy {
@@ -44,3 +51,7 @@ export function withQueryParam(target: string, name: string, value: string): str
   const relative = !/^[a-z][a-z0-9+.-]*:/iu.test(target);
   return relative ? `${url.pathname}${url.search}${url.hash}` : url.toString();
 }
+
+// Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+// Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+// Support: support@danaco-group.pl

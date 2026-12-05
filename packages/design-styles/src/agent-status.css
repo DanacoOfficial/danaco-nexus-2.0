@@ -1,6 +1,13 @@
 /* Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved. */
 /* Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl */
 /* https://github.com/DanacoOfficial | support@danaco-group.pl */
+/* */
+/* Module:           packages/design-styles/src/agent-status.css */
+/* Responsibility:   Configures agent-status.css. */
+/* Dependencies:     none */
+/* Author:           Danaco Official */
+/* Version:          1.0.0, 2026-12-05 */
+/* License:          see the LICENSE file or https://www.danaco-group.pl */
 /* Karta pracy agenta: obrys Aurora i poświata tylko w trakcie pracy. */
 .nx-agent-status {
   border: var(--nx-border-width-thin) solid var(--nx-line);
@@ -204,3 +211,7 @@
 .nx-agent-status__chevron[data-expanded="true"] {
   transform: rotate(180deg);
 }
+
+/* Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved. */
+/* Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl */
+/* Support: support@danaco-group.pl */

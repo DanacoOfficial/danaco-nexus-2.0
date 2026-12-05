@@ -1,6 +1,13 @@
 # Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
 # Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
 # https://github.com/DanacoOfficial | support@danaco-group.pl
+#
+# Module:           packages/api-contracts-python/src/nexus_api_contracts/service_auth.py
+# Responsibility:   Implements service_auth.
+# Dependencies:     none
+# Author:           Danaco Official
+# Version:          1.0.0, 2026-12-05
+# License:          see the LICENSE file or https://www.danaco-group.pl
 """Token usługi `client_credentials` z `private_key_jwt` (RFC 7523), overview.md, załącznik „Uwierzytelnianie między usługami”."""
 
 import time
@@ -91,3 +98,7 @@ class ServiceTokenClient:
             raise ServiceTokenError("odpowiedź punktu tokenów bez access_token albo expires_in")
         self._cache[service_id] = _CachedToken(token, self._clock() + lifetime)
         return token
+
+# Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+# Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+# Support: support@danaco-group.pl

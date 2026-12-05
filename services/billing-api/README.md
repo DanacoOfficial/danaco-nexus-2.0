@@ -1,6 +1,13 @@
 <!-- Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved. -->
 <!-- Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl -->
 <!-- https://github.com/DanacoOfficial | support@danaco-group.pl -->
+<!-- -->
+<!-- Module:           services/billing-api/README.md -->
+<!-- Responsibility:   Documents README.md. -->
+<!-- Dependencies:     none -->
+<!-- Author:           Danaco Official -->
+<!-- Version:          1.0.0, 2026-12-05 -->
+<!-- License:          see the LICENSE file or https://www.danaco-group.pl -->
 # services/billing-api
 
 ## Cel
@@ -18,7 +25,7 @@ Agenci budowy Nexus 2.0, jednostki systemd `danaco-nexus-billing` i `danaco-nexu
 | `src/nexus_billing/app_webhooks.py` | aplikacja portu webhooków | danaco-official | tak |
 | `src/nexus_billing/app_common.py` | wspólny szkielet aplikacji i trasy `/health/*` | danaco-official | tak |
 | `src/nexus_billing/serve.py` | uruchomienie ról `api` i `webhooks` | danaco-official | tak |
-| `src/nexus_billing/config.py`, `db.py` | ustawienia `NEXUS_BILLING_*`, silnik bazy | danaco-official | tak |
+| `src/nexus_billing/config.py`, `db.py` | ustawienia `DANACO_NEXUS_2_BILLING_*`, silnik bazy | danaco-official | tak |
 | `src/nexus_billing/auth/` | weryfikacja tokenów użytkowników i usług | danaco-official | tak |
 | `src/nexus_billing/idempotency.py` | `Idempotency-Key` w tabeli `idempotency_requests` | danaco-official | tak |
 | `src/nexus_billing/problems.py` | problem+json i `X-Request-Id` | danaco-official | tak |
@@ -33,3 +40,7 @@ Agenci budowy Nexus 2.0, jednostki systemd `danaco-nexus-billing` i `danaco-nexu
 | `src/nexus_billing/cli.py` | polecenie `nexus-billing-cli` (`catalog check`, `catalog build`, `catalog stripe-prices`) | danaco-official | tak |
 ## Sprzątanie
 Zawartość zarządzana przez git.
+
+<!-- Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved. -->
+<!-- Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl -->
+<!-- Support: support@danaco-group.pl -->

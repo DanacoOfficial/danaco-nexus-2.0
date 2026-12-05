@@ -1,6 +1,13 @@
 <!-- Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved. -->
 <!-- Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl -->
 <!-- https://github.com/DanacoOfficial | support@danaco-group.pl -->
+<!-- -->
+<!-- Module:           docs/adr/one/0029-nexus-url-scheme-alias.md -->
+<!-- Responsibility:   Documents 0029-nexus-url-scheme-alias.md. -->
+<!-- Dependencies:     none -->
+<!-- Author:           Danaco Official -->
+<!-- Version:          1.0.0, 2026-12-05 -->
+<!-- License:          see the LICENSE file or https://www.danaco-group.pl -->
 # ADR-0029: Alias schematu `nexus://` dla stron wewnętrznych
 
 - Status: przyjęta
@@ -45,3 +52,7 @@ Stałe schematu są w `nexus/common/nexus_url_constants.h`.
 - Test przeglądarkowy `test/e2e/nexus-scheme.mjs`: adres startowy `nexus://version` otwiera stronę wersji
   z marką Nexus One, a `nexus://collections` pełną stronę kolekcji panelu Nexus (ADR-0038). Omniboks używa
   tego samego poprawiacza adresów.
+
+<!-- Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved. -->
+<!-- Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl -->
+<!-- Support: support@danaco-group.pl -->

@@ -1,6 +1,13 @@
 # Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
 # Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
 # https://github.com/DanacoOfficial | support@danaco-group.pl
+#
+# Module:           packages/ai-media-core/src/nexus_media/frames/chrome.py
+# Responsibility:   Implements chrome.
+# Dependencies:     none
+# Author:           Danaco Official
+# Version:          1.0.0, 2026-12-05
+# License:          see the LICENSE file or https://www.danaco-group.pl
 """Przypięta wersja chrome i lokalizacja programów potrzebnych do renderu."""
 
 from __future__ import annotations
@@ -16,9 +23,9 @@ from pathlib import Path
 
 from .errors import ChromeVersionMismatch, RenderEnvironmentError
 
-CHROME_ENV = "NEXUS_CHROME_PATH"
-NODE_ENV = "NEXUS_NODE_PATH"
-PLAYWRIGHT_MODULES_ENV = "NEXUS_PLAYWRIGHT_MODULES"
+CHROME_ENV = "DANACO_NEXUS_2_CHROME_PATH"
+NODE_ENV = "DANACO_NEXUS_2_NODE_PATH"
+PLAYWRIGHT_MODULES_ENV = "DANACO_NEXUS_2_PLAYWRIGHT_MODULES"
 VERSION_PATTERN = re.compile(r"(\d+\.\d+\.\d+\.\d+)")
 
 
@@ -75,3 +82,7 @@ def verify_chrome(chrome: str) -> str:
             f"Zainstalowany chrome {installed} różni się od przypiętego {pinned}."
         )
     return installed
+
+# Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+# Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+# Support: support@danaco-group.pl

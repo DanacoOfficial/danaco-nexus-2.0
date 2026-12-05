@@ -1,6 +1,13 @@
 <!-- Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved. -->
 <!-- Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl -->
 <!-- https://github.com/DanacoOfficial | support@danaco-group.pl -->
+<!-- -->
+<!-- Module:           CONTRIBUTING.md -->
+<!-- Responsibility:   Documents CONTRIBUTING.md. -->
+<!-- Dependencies:     none -->
+<!-- Author:           Danaco Official -->
+<!-- Version:          1.0.0, 2026-12-05 -->
+<!-- License:          see the LICENSE file or https://www.danaco-group.pl -->
 # Zasady pracy w repozytorium
 
 Repozytorium działa w dowolnym środowisku: nie zawiera ścieżek ani nazw żadnego serwera. Konfiguracja zależna od
@@ -48,3 +55,7 @@ Akcje GitHub są w tym repozytorium wyłączone: wszystkie kontrole wykonują lo
 ## Zmiany kontraktów i migracji
 Zmiana w `contracts/` wymaga wygenerowania plików pochodnych (`tools/`) i zaktualizowania testów kontraktów.
 Migracja jest zgodna ze starą i nową wersją kodu; migracja nieodwracalna wymaga procedury w `docs/runbooks/`.
+
+<!-- Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved. -->
+<!-- Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl -->
+<!-- Support: support@danaco-group.pl -->

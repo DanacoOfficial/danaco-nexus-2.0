@@ -1,6 +1,13 @@
 // Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
 // Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
 // https://github.com/DanacoOfficial | support@danaco-group.pl
+//
+// Module:           services/one-update-server/internal/cup/cup.go
+// Responsibility:   Implements cup.
+// Dependencies:     none
+// Author:           Danaco Official
+// Version:          1.0.0, 2026-12-05
+// License:          see the LICENSE file or https://www.danaco-group.pl
 // Package cup podpisuje odpowiedzi serwera protokołem Client Update Protocol (CUP-ECDSA), zgodnie z
 // //components/client_update_protocol/cup.cc Chromium: podpis ECDSA-SHA256 (DER) nad
 // SHA256(request) ‖ SHA256(response) ‖ cup2key, przekazany w nagłówku X-Cup-Server-Proof jako "sig:hreq".
@@ -96,3 +103,7 @@ func (s *Signer) Proof(requestBody, responseBody []byte, cup2key string) (string
 func (s *Signer) PublicKeyDER() ([]byte, error) {
 	return x509.MarshalPKIXPublicKey(&s.key.PublicKey)
 }
+
+// Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+// Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+// Support: support@danaco-group.pl

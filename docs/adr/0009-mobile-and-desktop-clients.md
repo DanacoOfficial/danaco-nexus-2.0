@@ -1,6 +1,13 @@
 <!-- Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved. -->
 <!-- Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl -->
 <!-- https://github.com/DanacoOfficial | support@danaco-group.pl -->
+<!-- -->
+<!-- Module:           docs/adr/0009-mobile-and-desktop-clients.md -->
+<!-- Responsibility:   Documents 0009-mobile-and-desktop-clients.md. -->
+<!-- Dependencies:     none -->
+<!-- Author:           Danaco Official -->
+<!-- Version:          1.0.0, 2026-12-05 -->
+<!-- License:          see the LICENSE file or https://www.danaco-group.pl -->
 # Aplikacje mobilne i desktop: jeden stos klientów ekosystemu Nexus
 
 > Nexus 2.0 startuje bez migracji danych z Nexusa 1.0 (decyzja właściciela 07.10.2026; `docs/adr/0010-start-without-data-migration.md`): klienci zakładają konta w 2.0 na pustych danych. Opisy trzech okien przełączenia migracji (tożsamość, płatności i profil Home; poczta, kalendarze i MX `nexus.mail.pl`; chmura, AI, strony i witryna), kroków `migracja.NN`, skryptów i tras importu oraz wartości `method=migration` w tym dokumencie są materiałem informacyjnym, nie wchodzą do planu budowy i nie są zależnością żadnego kroku.
@@ -548,3 +555,7 @@ Ustalenia tego rozwiązania są naniesione w plikach składników (2026-10-04):
 | R09-6 | Serwer aktualizacji zostaje w `nexus-one`, nowe trasy pod `/api/one/v1/updates/` | zgodność z dokumentami fundamentu i `docs/architecture/one.md`; zmiana mieści się w jednym module Go | tak |
 | R09-7 | Moduły Premium nigdy w paczce, pobierane po uprawnieniu z 402 po stronie serwera | „Free bez AI” sprawdzalne na binariach | tak |
 | R09-8 | Wygaszenie Electron, Expo, osobnego Tauri Nexus Mail i kluczy `nxd_` | jeden stos; tokeny OIDC zamiast kluczy | **nie** po kroku „Wygaszenie” (usunięcie klientów i katalogów; dane użytkowników bez zmian) |
+
+<!-- Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved. -->
+<!-- Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl -->
+<!-- Support: support@danaco-group.pl -->

@@ -1,6 +1,13 @@
 # Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
 # Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
 # https://github.com/DanacoOfficial | support@danaco-group.pl
+#
+# Module:           tools/release-pipeline/tests/repository/test_check.py
+# Responsibility:   Implements test_check.
+# Dependencies:     none
+# Author:           Danaco Official
+# Version:          1.0.0, 2026-12-05
+# License:          see the LICENSE file or https://www.danaco-group.pl
 """Kontrola repozytorium: układ katalogów, deklaracja i dryf plików szablonu."""
 
 from __future__ import annotations
@@ -154,3 +161,7 @@ def test_eslint_config_js_shadowing_template_config_is_reported(tmp_path: Path) 
     (directory / "eslint.config.js").write_text("export default [];\n", encoding="utf-8")
     _commit(directory)
     assert _check(directory) == ["szablon: eslint.config.js przesłania eslint.config.mjs"]
+
+# Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+# Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+# Support: support@danaco-group.pl

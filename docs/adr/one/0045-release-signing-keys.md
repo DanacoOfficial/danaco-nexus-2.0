@@ -1,6 +1,13 @@
 <!-- Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved. -->
 <!-- Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl -->
 <!-- https://github.com/DanacoOfficial | support@danaco-group.pl -->
+<!-- -->
+<!-- Module:           docs/adr/one/0045-release-signing-keys.md -->
+<!-- Responsibility:   Documents 0045-release-signing-keys.md. -->
+<!-- Dependencies:     none -->
+<!-- Author:           Danaco Official -->
+<!-- Version:          1.0.0, 2026-12-05 -->
+<!-- License:          see the LICENSE file or https://www.danaco-group.pl -->
 # ADR-0045: Klucze CUP i podpisu repozytoriów pakietów generowane na Nexus 1.0
 
 - Status: przyjęta
@@ -28,3 +35,7 @@ Klucze generuje wykonawca na Nexus 1.0:
 - Klucze bez sprzętowej ochrony: bezpieczeństwo zależy od konta admin na Nexus 1.0 i kopii zapasowej
   `~/.sekrety`. Zmiana klucza CUP wymaga nowej wersji (`nexus_cup_key_version`) i wydania przeglądarki.
 - Przedłużenie klucza OpenPGP przed 2029-09-29.
+
+<!-- Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved. -->
+<!-- Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl -->
+<!-- Support: support@danaco-group.pl -->

@@ -1,6 +1,13 @@
 // Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
 // Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
 // https://github.com/DanacoOfficial | support@danaco-group.pl
+//
+// Module:           apps/one-browser/src/browser/resources/assistant/assistant_app.ts
+// Responsibility:   Implements assistant_app.
+// Dependencies:     none
+// Author:           Danaco Official
+// Version:          1.0.0, 2026-12-05
+// License:          see the LICENSE file or https://www.danaco-group.pl
 // Nexus One — panel boczny asystenta: rozmowy, odpowiedzi strumieniowe, podsumowanie i tłumaczenie bieżącej
 // strony na jawne żądanie (PRD „Czat ze streamingiem”, „Podsumowanie strony”, ADR-0028); tryb lokalny z Ollamą na urządzeniu (PRD „Tryb lokalny (Ollama)”, ADR-0030).
 
@@ -273,3 +280,7 @@ declare global {
 }
 
 customElements.define(NexusAssistantAppElement.is, NexusAssistantAppElement);
+
+// Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+// Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+// Support: support@danaco-group.pl

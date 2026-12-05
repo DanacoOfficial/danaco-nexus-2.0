@@ -1,6 +1,13 @@
 <!-- Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved. -->
 <!-- Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl -->
 <!-- https://github.com/DanacoOfficial | support@danaco-group.pl -->
+<!-- -->
+<!-- Module:           docs/architecture/workspace.md -->
+<!-- Responsibility:   Documents workspace.md. -->
+<!-- Dependencies:     none -->
+<!-- Author:           Danaco Official -->
+<!-- Version:          1.0.0, 2026-12-05 -->
+<!-- License:          see the LICENSE file or https://www.danaco-group.pl -->
 # Architektura — Nexus Workspace (`workspace`)
 
 > Nexus 2.0 startuje bez migracji danych z Nexusa 1.0 (decyzja właściciela 07.10.2026; `docs/adr/0010-start-without-data-migration.md`): klienci zakładają konta w 2.0 na pustych danych. Opisy trzech okien przełączenia migracji (tożsamość, płatności i profil Home; poczta, kalendarze i MX `nexus.mail.pl`; chmura, AI, strony i witryna), kroków `migracja.NN`, skryptów i tras importu oraz wartości `method=migration` w tym dokumencie są materiałem informacyjnym, nie wchodzą do planu budowy i nie są zależnością żadnego kroku.
@@ -174,7 +181,7 @@ Reguły wspólne:
 | Zakaz | żaden moduł `nexus-workspace` nie wywołuje `git` ani programu z katalogu projektu poza `code/sandbox_exec.py`; kontrola jakości: `semgrep` z regułą „`subprocess`/`asyncio.create_subprocess_*` z `git` poza `sandbox_exec.py`” → błąd |
 | Gdy piaskownica nie działa | `bwrap` albo `systemd-run --user` niedostępne → terminal, polecenia, klon i wszystkie trasy `git/*` odpowiadają 503 `usluga-niedostepna` (`dependency` = `sandbox`); odczyt plików bez gita działa; `GET /health/ready` odpowiada 503 z kontrolą `sandbox` na liście nieudanych (wzorzec `terminal_dostepny`; `docs/adr/0012-observability.md`, decyzja „Punkty HTTP każdego procesu z portem”) |
 | Zgodność z `docs/architecture/agent-nexus.md` | kroki „Zadania w tle” i „Izolacja trybu Kod i przeglądarki” (plan wykonawczy `agent-nexus` (poza repozytorium)) nie dostają nowych rodzajów zadań; krok „Izolacja trybu Kod i przeglądarki” obejmuje montowanie projektu z `mount` i `.git` z deskryptora po stronie przebiegu; `engine/code_sessions.py` w `docs/architecture/agent-nexus.md` nie zakłada ani nie usuwa worktree (robi to `workspace`, rozdział „Moduł Kod”) — wymaganie zapisane w rozdziale „Wymagania wobec innych dokumentów” |
-| Testy | wymagania „`.git` bez zapisu” i „git w piaskownicy” z `docs/adr/0013-security-and-gdpr.md`, rozdział „Piaskownica agenta i izolacja kodu obcego”, oraz kryterium kroku „Piaskownica operacji kodu w Workspace” z `docs/adr/0013-security-and-gdpr.md`, rozdział „Wpływ na aplikacje i usługi” (`tests/test_git_piaskownica.py::test_diff_external_nie_wykonuje`, `::test_git_bez_sieci`, p95 `GET …/git/status` < 2 s na repozytorium 10 000 plików) uruchamiane w kontroli jakości przedsionka `nexus-workspace` z `NEXUS_WYMAGAJ_PIASKOWNICY=1` (kroki „Kod — magazyn i odczyt/zapis” oraz „Sesje kodu”). Według reguły odliczania `docs/adr/0013-security-and-gdpr.md` (wymaganie wykonywane przez krok składnika jest tylko kryterium tego kroku) krok „Piaskownica operacji kodu w Workspace” jest wyłącznie kryterium tych kroków; nakład wnosi `workspace` (pkt „Wkład do planu głównego”) |
+| Testy | wymagania „`.git` bez zapisu” i „git w piaskownicy” z `docs/adr/0013-security-and-gdpr.md`, rozdział „Piaskownica agenta i izolacja kodu obcego”, oraz kryterium kroku „Piaskownica operacji kodu w Workspace” z `docs/adr/0013-security-and-gdpr.md`, rozdział „Wpływ na aplikacje i usługi” (`tests/test_git_piaskownica.py::test_diff_external_nie_wykonuje`, `::test_git_bez_sieci`, p95 `GET …/git/status` < 2 s na repozytorium 10 000 plików) uruchamiane w kontroli jakości przedsionka `nexus-workspace` z `DANACO_NEXUS_2_REQUIRE_SANDBOX=1` (kroki „Kod — magazyn i odczyt/zapis” oraz „Sesje kodu”). Według reguły odliczania `docs/adr/0013-security-and-gdpr.md` (wymaganie wykonywane przez krok składnika jest tylko kryterium tego kroku) krok „Piaskownica operacji kodu w Workspace” jest wyłącznie kryterium tych kroków; nakład wnosi `workspace` (pkt „Wkład do planu głównego”) |
 
 ## 3. Repozytorium i moduły
 
@@ -754,3 +761,6 @@ Wymagania z opracowania „Obserwowalność ekosystemu Nexus” (`docs/adr/0012-
 
 Sprawy otwarte (NIEZNANE — do decyzji): podawanie plików z CSP `sandbox` wspólne z `nexus-builder` (`docs/architecture/builder.md`); limity liczby przestrzeni i członków spoza organizacji (opracowanie „Cennik i lejek”, `docs/adr/0014-pricing-and-funnel.md`); autor commitów usuniętego konta w repozytoriach współdzielonych (`docs/adr/0013-security-and-gdpr.md`, rozdział „Kontrakt prywatności” w tym dokumencie); wykonalność konta `nexus-sandbox` (`docs/adr/0013-security-and-gdpr.md`, decyzja „Piaskownica: jeden kod `nexus-agent/apps/api/src/nexus_agent/sandbox/`, wydawany jako koło `nexus_agent_sandbox`, używany też przez `nexus-workspace`”).
 
+<!-- Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved. -->
+<!-- Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl -->
+<!-- Support: support@danaco-group.pl -->

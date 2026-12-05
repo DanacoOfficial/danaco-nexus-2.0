@@ -1,6 +1,13 @@
 -- Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
 -- Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
 -- https://github.com/DanacoOfficial | support@danaco-group.pl
+--
+-- Module:           deploy/home/postgres/roles.sql
+-- Responsibility:   Implements roles.
+-- Dependencies:     none
+-- Author:           Danaco Official
+-- Version:          1.0.0, 2026-12-05
+-- License:          see the LICENSE file or https://www.danaco-group.pl
 -- Role i baza składnika home w jednym środowisku. Wywołanie rolą administratora klastra:
 --   psql -X -v ON_ERROR_STOP=1 -v database=nexus_home -v app_role=nexus_home_app \
 --        -v migrator_role=nexus_home_migrator -f deploy/postgres/roles.sql
@@ -41,3 +48,7 @@ ALTER DEFAULT PRIVILEGES FOR ROLE :"migrator_role" IN SCHEMA notifications
     GRANT SELECT, INSERT, UPDATE, DELETE ON TABLES TO :"app_role";
 ALTER DEFAULT PRIVILEGES FOR ROLE :"migrator_role" IN SCHEMA notifications
     GRANT USAGE, SELECT ON SEQUENCES TO :"app_role";
+
+-- Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+-- Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+-- Support: support@danaco-group.pl

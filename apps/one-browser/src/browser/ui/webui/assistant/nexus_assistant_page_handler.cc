@@ -136,7 +136,7 @@ GURL AssistantServiceUrl() {
       return url;
     }
   }
-  return GURL(BUILDFLAG(NEXUS_ASSISTANT_URL));
+  return GURL(BUILDFLAG(DANACO_NEXUS_2_ASSISTANT_URL));
 }
 
 NexusAssistantPageHandler::ApiResponse::ApiResponse() = default;

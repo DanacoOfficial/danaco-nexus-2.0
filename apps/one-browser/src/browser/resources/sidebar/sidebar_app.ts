@@ -1,6 +1,13 @@
 // Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
 // Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
 // https://github.com/DanacoOfficial | support@danaco-group.pl
+//
+// Module:           apps/one-browser/src/browser/resources/sidebar/sidebar_app.ts
+// Responsibility:   Implements sidebar_app.
+// Dependencies:     none
+// Author:           Danaco Official
+// Version:          1.0.0, 2026-12-05
+// License:          see the LICENSE file or https://www.danaco-group.pl
 // Nexus One — panel boczny Nexus: historia (lokalna), chmura, notatki i kolekcje w Nexus Cloud (wymaganie PRD „Sidebar z modułami”, ADR-0038).
 
 import type {PropertyValues} from '//resources/lit/v3_0/lit.rollup.js';
@@ -348,3 +355,7 @@ declare global {
 }
 
 customElements.define(NexusSidebarAppElement.is, NexusSidebarAppElement);
+
+// Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+// Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+// Support: support@danaco-group.pl

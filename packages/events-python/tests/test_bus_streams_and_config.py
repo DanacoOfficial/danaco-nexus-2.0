@@ -1,6 +1,13 @@
 # Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
 # Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
 # https://github.com/DanacoOfficial | support@danaco-group.pl
+#
+# Module:           packages/events-python/tests/test_bus_streams_and_config.py
+# Responsibility:   Implements test_bus_streams_and_config.
+# Dependencies:     none
+# Author:           Danaco Official
+# Version:          1.0.0, 2026-12-05
+# License:          see the LICENSE file or https://www.danaco-group.pl
 import pytest
 from nexus_events.config import EventBusSettings, SettingsError, consumer_name
 from nexus_events.streams import (
@@ -35,19 +42,19 @@ def test_ustawienia_ze_srodowiska_czytaja_haslo_tylko_z_pliku(
 ) -> None:
     password_file = tmp_path / "valkey-password"
     password_file.write_text("tajne\n", encoding="utf-8")
-    monkeypatch.setenv("NEXUS_ENVIRONMENT", "test")
-    monkeypatch.setenv("NEXUS_EVENTS_VALKEY_SOCKET", "/run/x.sock")
-    monkeypatch.setenv("NEXUS_EVENTS_VALKEY_USER", "nexus_cloud_test")
-    monkeypatch.setenv("NEXUS_EVENTS_VALKEY_PASSWORD_FILE", str(password_file))
+    monkeypatch.setenv("DANACO_NEXUS_2_ENVIRONMENT", "test")
+    monkeypatch.setenv("DANACO_NEXUS_2_EVENTS_VALKEY_SOCKET", "/run/x.sock")
+    monkeypatch.setenv("DANACO_NEXUS_2_EVENTS_VALKEY_USER", "nexus_cloud_test")
+    monkeypatch.setenv("DANACO_NEXUS_2_EVENTS_VALKEY_PASSWORD_FILE", str(password_file))
     settings = EventBusSettings.from_environment()
     assert (settings.environment, settings.valkey_username) == ("test", "nexus_cloud_test")
     assert settings.valkey_password == "tajne"
 
 
 def test_brak_zmiennych_srodowiska_daje_czytelny_blad(monkeypatch: pytest.MonkeyPatch) -> None:
-    monkeypatch.delenv("NEXUS_ENVIRONMENT", raising=False)
-    monkeypatch.delenv("NEXUS_EVENTS_VALKEY_SOCKET", raising=False)
-    with pytest.raises(SettingsError, match="NEXUS_ENVIRONMENT"):
+    monkeypatch.delenv("DANACO_NEXUS_2_ENVIRONMENT", raising=False)
+    monkeypatch.delenv("DANACO_NEXUS_2_EVENTS_VALKEY_SOCKET", raising=False)
+    with pytest.raises(SettingsError, match="DANACO_NEXUS_2_ENVIRONMENT"):
         EventBusSettings.from_environment()
 
 
@@ -55,3 +62,7 @@ def test_nazwa_konsumenta_to_host_i_pid() -> None:
     host, _, pid = consumer_name().rpartition("-")
     assert host
     assert pid.isdigit()
+
+# Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+# Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+# Support: support@danaco-group.pl

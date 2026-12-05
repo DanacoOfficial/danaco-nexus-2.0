@@ -1,3 +1,14 @@
+// Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+// Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+// https://github.com/DanacoOfficial | support@danaco-group.pl
+//
+// Module:           tests/e2e/one/nexus-scheme.mjs
+// Responsibility:   Implements nexus-scheme.
+// Dependencies:     none
+// Author:           Danaco Official
+// Version:          1.0.0, 2026-12-05
+// License:          see the LICENSE file or https://www.danaco-group.pl
+
 // Nexus One — test aliasu nexus:// (ADR-0029): adres `nexus://version` z wiersza poleceń przechodzi przez
 // poprawiacz adresów i otwiera stronę `chrome://version` z nazwą Nexus One (ADR-0031), a `nexus://collections`
 // pełną stronę kolekcji panelu Nexus (ADR-0038). Przeglądarka jest uruchamiana bezpośrednio (Playwright nie pozwala
@@ -84,3 +95,7 @@ await new Harness('scheme').run(async (harness) => {
   await openAliasTarget('nexus://collections', 'chrome://collections/', 'Panel Nexus');
   console.log('WYNIK POZYTYWNY: alias nexus:// otwiera strony wewnętrzne');
 });
+
+// Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+// Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+// Support: support@danaco-group.pl

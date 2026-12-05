@@ -1,6 +1,13 @@
 # Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
 # Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
 # https://github.com/DanacoOfficial | support@danaco-group.pl
+#
+# Module:           tests/integration/ai/video/db/test_accounting_schema.py
+# Responsibility:   Implements test_accounting_schema.
+# Dependencies:     none
+# Author:           Danaco Official
+# Version:          1.0.0, 2026-12-05
+# License:          see the LICENSE file or https://www.danaco-group.pl
 """Tabele workspace_links, privacy_requests, audit_log, usage_outbox oraz schemat app."""
 
 from __future__ import annotations
@@ -205,3 +212,7 @@ def test_processed_events_are_idempotent_per_group(insert: Insert) -> None:
     insert("app.processed_events", group_name="audio.events", event_id=event_id)
     with pytest.raises(IntegrityError, match="processed_events_pkey"):
         insert("app.processed_events", group_name="video.events", event_id=event_id)
+
+# Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+# Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+# Support: support@danaco-group.pl

@@ -3,6 +3,13 @@
 # Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
 # https://github.com/DanacoOfficial | support@danaco-group.pl
 #
+# Module:           deploy/one/build-sync-server.sh
+# Responsibility:   Implements build-sync-server.
+# Dependencies:     none
+# Author:           Danaco Official
+# Version:          1.0.0, 2026-12-05
+# License:          see the LICENSE file or https://www.danaco-group.pl
+#
 # Buduje artefakt serwera Sync Nexus One (services/one-sync-server, ADR-0042) z zatwierdzonego kodu.
 # Użycie: deploy/one/build-sync-server.sh <katalog wyjściowy> [katalog repozytorium]
 # Artefakt (katalog wyjściowy): dist/, drizzle/ (migracje SQL), node_modules produkcyjne, package.json, COMMIT.
@@ -44,3 +51,7 @@ git -C "${source_dir}" rev-parse HEAD > "${work}/artifact/COMMIT"
 mkdir -p "${output}"
 cp -a "${work}/artifact/." "${output}/"
 echo "Artefakt serwera Sync zapisany w ${output} (commit $(cat "${output}/COMMIT"))"
+
+# Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+# Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+# Support: support@danaco-group.pl

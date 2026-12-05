@@ -30,13 +30,13 @@ index 7fadea3345..942d3a4b78 100644
 -inline constexpr char kSyncServerUrl[] =
 -    "https://clients4.google.com/chrome-sync";
 +// Default sync server URL: Nexus Account (nexus_sync_url, ADR-0023).
-+inline constexpr char kSyncServerUrl[] = BUILDFLAG(NEXUS_SYNC_URL);
++inline constexpr char kSyncServerUrl[] = BUILDFLAG(DANACO_NEXUS_2_SYNC_URL);
  
 -// Sync server URL for dev channel users. Visible for testing.
 -inline constexpr char kSyncDevServerUrl[] =
 -    "https://clients4.google.com/chrome-sync/dev";
 +// Sync server URL for dev channel users — the same Nexus server.
-+inline constexpr char kSyncDevServerUrl[] = BUILDFLAG(NEXUS_SYNC_URL);
++inline constexpr char kSyncDevServerUrl[] = BUILDFLAG(DANACO_NEXUS_2_SYNC_URL);
  
  // Formats user agent string from system string and channel. Visible for
  // testing.
@@ -70,7 +70,7 @@ index c7a68b1e2b..6f23d1822e 100644
  const char kDefaultGoogleUrl[] = "http://google.com";
  const char kDefaultGaiaUrl[] = "https://accounts.google.com";
 -const char kDefaultGoogleApisBaseUrl[] = "https://www.googleapis.com";
-+const char kDefaultGoogleApisBaseUrl[] = BUILDFLAG(NEXUS_ACCOUNT_URL);
++const char kDefaultGoogleApisBaseUrl[] = BUILDFLAG(DANACO_NEXUS_2_ACCOUNT_URL);
  const char kDefaultOAuth2MtlsBaseUrl[] = "https://oauth2.mtls.googleapis.com";
  const char kDefaultOAuthAccountManagerBaseUrl[] =
      "https://oauthaccountmanager.googleapis.com";

@@ -1,6 +1,13 @@
 <!-- Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved. -->
 <!-- Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl -->
 <!-- https://github.com/DanacoOfficial | support@danaco-group.pl -->
+<!-- -->
+<!-- Module:           packages/events-python/README.md -->
+<!-- Responsibility:   Documents README.md. -->
+<!-- Dependencies:     none -->
+<!-- Author:           Danaco Official -->
+<!-- Version:          1.0.0, 2026-12-05 -->
+<!-- License:          see the LICENSE file or https://www.danaco-group.pl -->
 # nexus-events (Python)
 
 ## Cel
@@ -14,10 +21,10 @@ Procesy `api` i `worker` składników z backendem w Pythonie (nadawcy i konsumen
 ## Konfiguracja
 | Zmienna | Znaczenie |
 |---|---|
-| `NEXUS_ENVIRONMENT` | `produkcja`, `test` albo `przedsionek`; `produkcja` nie ma prefiksu, pozostałe dają `test:` i `staging:` |
-| `NEXUS_EVENTS_VALKEY_SOCKET` | gniazdo uniksowe instancji szyny |
-| `NEXUS_EVENTS_VALKEY_USER` | użytkownik ACL składnika (`nexus_<id>`) |
-| `NEXUS_EVENTS_VALKEY_PASSWORD_FILE` | plik z hasłem (0600); hasło nigdy nie idzie zmienną ani argumentem |
+| `DANACO_NEXUS_2_ENVIRONMENT` | `produkcja`, `test` albo `przedsionek`; `produkcja` nie ma prefiksu, pozostałe dają `test:` i `staging:` |
+| `DANACO_NEXUS_2_EVENTS_VALKEY_SOCKET` | gniazdo uniksowe instancji szyny |
+| `DANACO_NEXUS_2_EVENTS_VALKEY_USER` | użytkownik ACL składnika (`nexus_<id>`) |
+| `DANACO_NEXUS_2_EVENTS_VALKEY_PASSWORD_FILE` | plik z hasłem (0600); hasło nigdy nie idzie zmienną ani argumentem |
 
 ## Użycie
 | Zadanie | Wywołanie |
@@ -49,3 +56,7 @@ Migracje: `nexus_api_contracts.outbox_migration.upgrade(op)` (`event_outbox`, `p
 
 ## Sprzątanie
 Zawartość zarządzana przez git. Instancje próbne testów znikają po teście.
+
+<!-- Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved. -->
+<!-- Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl -->
+<!-- Support: support@danaco-group.pl -->

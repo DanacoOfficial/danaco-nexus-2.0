@@ -1,6 +1,13 @@
 <!-- Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved. -->
 <!-- Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl -->
 <!-- https://github.com/DanacoOfficial | support@danaco-group.pl -->
+<!-- -->
+<!-- Module:           docs/architecture/overview.md -->
+<!-- Responsibility:   Documents overview.md. -->
+<!-- Dependencies:     none -->
+<!-- Author:           Danaco Official -->
+<!-- Version:          1.0.0, 2026-12-05 -->
+<!-- License:          see the LICENSE file or https://www.danaco-group.pl -->
 # Architektura Nexus 2.0 — ekosystem pod kontem Nexus Home
 
 > Nexus 2.0 startuje bez migracji danych z Nexusa 1.0 (decyzja właściciela 07.10.2026; `docs/adr/0010-start-without-data-migration.md`): klienci zakładają konta w 2.0 na pustych danych. Opisy trzech okien przełączenia migracji (tożsamość, płatności i profil Home; poczta, kalendarze i MX `nexus.mail.pl`; chmura, AI, strony i witryna), kroków `migracja.NN`, skryptów i tras importu oraz wartości `method=migration` w tym dokumencie są materiałem informacyjnym, nie wchodzą do planu budowy i nie są zależnością żadnego kroku.
@@ -1734,3 +1741,7 @@ Oznaczenia: ● zależność obowiązkowa, ○ zależność częściowa (opis w 
 | 62 | NISKI | zależności npm z podatnościami | `platforma` (kontrola jakości) i każde repozytorium | „Naprawy audytu 06 w obecnym potoku Nexus 1.0” oraz „Wspólna kontrola jakości `nexus-wydania kontrola` z profilami, uruchamiana na serwerze” (`platforma`; osv-scanner w kontroli jakości) |
 
 Podział według składnika głównego: fundament 31 (`tozsamosc` 8, `platforma` 22, `platnosci` 1), aplikacje Free 5 (`cloud` 2, `one` 2, `mail` 1), usługi Premium 26 (`agent-nexus` 22, `ai` 2, `memory` 1, `studio` 1). Krytyczne: diagnostyka serwera publicznie pod adresem Sync (`platforma`, `one`) oraz `.git` w trybie Kod zapisywalny dla agenta i git poza piaskownicą (`agent-nexus`, `workspace`).
+
+<!-- Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved. -->
+<!-- Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl -->
+<!-- Support: support@danaco-group.pl -->

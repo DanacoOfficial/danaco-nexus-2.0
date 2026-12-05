@@ -1,6 +1,13 @@
 # Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
 # Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
 # https://github.com/DanacoOfficial | support@danaco-group.pl
+#
+# Module:           tools/release-pipeline/tests/gate/sample_repository.py
+# Responsibility:   Implements sample_repository.
+# Dependencies:     none
+# Author:           Danaco Official
+# Version:          1.0.0, 2026-12-05
+# License:          see the LICENSE file or https://www.danaco-group.pl
 """Wspólne elementy repozytorium próbnego kontroli jakości: pliki czystego repozytorium i celowe błędy."""
 
 from __future__ import annotations
@@ -190,7 +197,7 @@ def package_json() -> str:
 def clean_files(sample_base: SampleBase) -> dict[str, str]:
     """Szkielet repozytorium z kodem i blokadami pierwszego PR; kod leży w układzie z załącznika „Układ repozytorium i struktura kodu (model Vercel / Turborepo)”."""
     return skeleton_files() | {
-        ".env.example": "NEXUS_URL=http://127.0.0.1:9201\n",
+        ".env.example": "DANACO_NEXUS_2_URL=http://127.0.0.1:9201\n",
         "pyproject.toml": pyproject("==3.12.*", ("nexus-api-contracts",)),
         "uv.lock": sample_base.uv_lock(),
         "package.json": package_json(),
@@ -305,3 +312,7 @@ def checksum_differs_from_register(
     _files: dict[str, str], _sample_base: SampleBase, environment: Environment
 ) -> None:
     environment.checksum_in_register = "0" * 64
+
+# Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+# Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+# Support: support@danaco-group.pl

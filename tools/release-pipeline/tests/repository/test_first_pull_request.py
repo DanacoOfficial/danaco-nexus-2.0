@@ -1,6 +1,13 @@
 # Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
 # Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
 # https://github.com/DanacoOfficial | support@danaco-group.pl
+#
+# Module:           tools/release-pipeline/tests/repository/test_first_pull_request.py
+# Responsibility:   Implements test_first_pull_request.
+# Dependencies:     none
+# Author:           Danaco Official
+# Version:          1.0.0, 2026-12-05
+# License:          see the LICENSE file or https://www.danaco-group.pl
 """Repozytorium próbne `trial`: szkielet z pierwszym PR przechodzi całą kontrolę jakości."""
 
 from __future__ import annotations
@@ -44,7 +51,7 @@ def trial(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Path:
         monkeypatch.setenv(name, value)
     rules = tmp_path / "rules.yaml"
     rules.write_text(SEMGREP_RULES, encoding="utf-8")
-    monkeypatch.setenv("NEXUS_RELEASES_SEMGREP_CONFIGS", str(rules))
+    monkeypatch.setenv("DANACO_NEXUS_2_RELEASES_SEMGREP_CONFIGS", str(rules))
     directory = tmp_path / "nexus-trial"
     versions = _tool_versions(tmp_path / "tool-versions.toml")
     arguments = ["repository", "--tool-versions", str(versions)]
@@ -102,3 +109,7 @@ def test_manual_managed_file_change_stops_the_gate(trial: Path, tmp_path: Path) 
 def test_backend_directory_stops_the_gate(trial: Path, tmp_path: Path) -> None:
     _pull_request(trial, FIRST_PULL_REQUEST | {"backend/README.md": "# backend\n"})
     assert _red(_gate(trial, tmp_path)) == [2, 32]
+
+# Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+# Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+# Support: support@danaco-group.pl

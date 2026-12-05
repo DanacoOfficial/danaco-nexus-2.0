@@ -1,6 +1,13 @@
 # Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
 # Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
 # https://github.com/DanacoOfficial | support@danaco-group.pl
+#
+# Module:           packages/ai-builder/src/nexus_builder_api/storage/sites.py
+# Responsibility:   Implements sites.
+# Dependencies:     none
+# Author:           Danaco Official
+# Version:          1.0.0, 2026-12-05
+# License:          see the LICENSE file or https://www.danaco-group.pl
 """Wiersze stron (`builder.sites`): zakładanie, wyszukiwanie po adresie i blokada na czas zapisu."""
 
 from __future__ import annotations
@@ -86,3 +93,7 @@ def touch_site(connection: Connection, site: SiteRef) -> None:
     connection.execute(
         "UPDATE builder.sites SET updated_at = clock_timestamp() WHERE id = %s", (site.id,)
     )
+
+# Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+# Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+# Support: support@danaco-group.pl

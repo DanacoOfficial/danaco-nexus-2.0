@@ -1,6 +1,13 @@
 # Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
 # Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
 # https://github.com/DanacoOfficial | support@danaco-group.pl
+#
+# Module:           packages/ai-media-core/tests/ffmpeg/test_loudness.py
+# Responsibility:   Implements test_loudness.
+# Dependencies:     none
+# Author:           Danaco Official
+# Version:          1.0.0, 2026-12-05
+# License:          see the LICENSE file or https://www.danaco-group.pl
 import pytest
 from nexus_media.ffmpeg.loudness import (
     LoudnessError,
@@ -39,3 +46,7 @@ def test_measurement_errors() -> None:
 
 def test_measure_filter_targets_default_levels() -> None:
     assert measure_filter(LoudnessTarget()) == "loudnorm=I=-16.0:TP=-1.5:LRA=11.0:print_format=json"
+
+# Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+# Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+# Support: support@danaco-group.pl

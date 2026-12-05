@@ -1,6 +1,13 @@
 # Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
 # Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
 # https://github.com/DanacoOfficial | support@danaco-group.pl
+#
+# Module:           packages/ai-builder/tests/test_metrics.py
+# Responsibility:   Implements test_metrics.
+# Dependencies:     none
+# Author:           Danaco Official
+# Version:          1.0.0, 2026-12-05
+# License:          see the LICENSE file or https://www.danaco-group.pl
 from nexus_builder_domain.metrics import Metrics
 from prometheus_client import generate_latest
 
@@ -24,3 +31,7 @@ def test_dependency_gauge_is_labelled() -> None:
         'nexus_builder_dependency_up{dependency="database"} 0.0'
         in generate_latest(metrics.registry).decode()
     )
+
+# Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+# Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+# Support: support@danaco-group.pl

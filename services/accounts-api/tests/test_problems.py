@@ -1,6 +1,13 @@
 # Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
 # Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
 # https://github.com/DanacoOfficial | support@danaco-group.pl
+#
+# Module:           services/accounts-api/tests/test_problems.py
+# Responsibility:   Implements test_problems.
+# Dependencies:     none
+# Author:           Danaco Official
+# Version:          1.0.0, 2026-12-05
+# License:          see the LICENSE file or https://www.danaco-group.pl
 """Katalog błędów RFC 9457: typ, tytuł i opis dla każdego statusu."""
 
 import json
@@ -63,3 +70,7 @@ def test_problem_body_matches_catalog(status: int) -> None:
 def test_unknown_status_falls_back_to_internal_error_type() -> None:
     body = problem(make_request(), 418).body
     assert b"internal-error" in body
+
+# Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+# Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+# Support: support@danaco-group.pl

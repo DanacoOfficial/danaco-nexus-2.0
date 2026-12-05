@@ -1,6 +1,13 @@
 # Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
 # Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
 # https://github.com/DanacoOfficial | support@danaco-group.pl
+#
+# Module:           services/billing-api/src/nexus_billing/migration_import/outcome.py
+# Responsibility:   Implements outcome.
+# Dependencies:     none
+# Author:           Danaco Official
+# Version:          1.0.0, 2026-12-05
+# License:          see the LICENSE file or https://www.danaco-group.pl
 """Wynik jednego wsadu importu: przyjęte, pominięte i odrzucone rekordy."""
 
 from __future__ import annotations
@@ -79,3 +86,7 @@ async def existing_accounts(connection: AsyncConnection, subs: list[uuid.UUID]) 
     """Konta znane projekcji `account_projection`; pozostałe rekordy są osierocone."""
     rows = await connection.execute(_ACCOUNTS, {"subs": subs})
     return {row.account_sub for row in rows}
+
+# Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+# Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+# Support: support@danaco-group.pl

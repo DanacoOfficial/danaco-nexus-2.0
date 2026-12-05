@@ -1,6 +1,13 @@
 <!-- Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved. -->
 <!-- Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl -->
 <!-- https://github.com/DanacoOfficial | support@danaco-group.pl -->
+<!-- -->
+<!-- Module:           docs/architecture/naming-glossary.md -->
+<!-- Responsibility:   Documents naming-glossary.md. -->
+<!-- Dependencies:     none -->
+<!-- Author:           Danaco Official -->
+<!-- Version:          1.0.0, 2026-12-05 -->
+<!-- License:          see the LICENSE file or https://www.danaco-group.pl -->
 # Słownik nazw w kodzie (rozstrzygnięcie wiążące 26)
 
 > Nexus 2.0 startuje bez migracji danych z Nexusa 1.0 (decyzja właściciela 07.10.2026; `solutions/10-r10.md`): klienci zakładają konta w 2.0 na pustych danych. Opisy trzech okien przełączenia migracji (tożsamość, płatności i profil Home; poczta, kalendarze i MX `nexus.mail.pl`; chmura, AI, strony i witryna), kroków `migracja.NN`, skryptów i tras importu oraz wartości `method=migration` w tym dokumencie są materiałem informacyjnym, nie wchodzą do planu budowy i nie są zależnością żadnego kroku.
@@ -674,25 +681,29 @@ Tabela jest posortowana według rodzaju, potem alfabetycznie według polskiej na
 | `kasa_otwarta` | `checkout_opened` | zdarzenie lejka | `kasa_otwarta` — `docs/adr/0014-pricing-and-funnel.md` |
 | `plany_obejrzane` | `plans_viewed` | zdarzenie lejka | `plany_obejrzane` — `docs/adr/0014-pricing-and-funnel.md` |
 | `platnosc_udana` | `payment_succeeded` | zdarzenie lejka | `platnosc_udana` — `docs/adr/0014-pricing-and-funnel.md` |
-| `NEXUS_BILLING_ENVIRONMENT=przedsionek` | `NEXUS_BILLING_ENVIRONMENT=staging` | zmienna środowiska | `NEXUS_BILLING_ENVIRONMENT=przedsionek` — plan wykonawczy `billing` (poza repozytorium) |
-| `NEXUS_KONTROLA_PELNA_CO_H` | `NEXUS_FULL_GATE_INTERVAL_H` | zmienna środowiska | `NEXUS_KONTROLA_PELNA_CO_H` — `docs/architecture/platform.md` |
-| `NEXUS_KREDYT_1K_WEJSCIE` | `NEXUS_CREDITS_PER_1K_INPUT` | zmienna środowiska | `NEXUS_KREDYT_1K_WEJSCIE` — `docs/adr/0014-pricing-and-funnel.md` |
-| `NEXUS_KREDYTY_ZDALNE` | `NEXUS_REMOTE_CREDITS` | zmienna środowiska | `NEXUS_KREDYTY_ZDALNE=1` — `docs/adr/0003-billing-and-payments.md` |
-| `NEXUS_MIN_OBSERWACJA_MIN` | `NEXUS_MIN_OBSERVATION_MIN` | zmienna środowiska | `NEXUS_MIN_OBSERWACJA_MIN` — plan wykonawczy `one` (poza repozytorium) |
-| `NEXUS_OIDC_WYSTAWCA` | `NEXUS_OIDC_ISSUER` | zmienna środowiska | `NEXUS_OIDC_WYSTAWCA` — `docs/architecture/identity.md` |
-| `NEXUS_PIASKOWNICA_SIEC` | `NEXUS_SANDBOX_NETWORK` | zmienna środowiska | `NEXUS_PIASKOWNICA_SIEC=host` — `docs/architecture/agent-nexus.md` |
-| `NEXUS_PLATNOSCI_CENY` | `NEXUS_BILLING_PRICES` | zmienna środowiska | `NEXUS_PLATNOSCI_CENY` — `docs/architecture/billing.md` |
-| `NEXUS_PLATNOSCI_KWOTY` | `NEXUS_BILLING_AMOUNTS` | zmienna środowiska | `NEXUS_PLATNOSCI_KWOTY` — `docs/architecture/billing.md` |
-| `NEXUS_POBIERANIE_Z_WYDANIA` | `NEXUS_DOWNLOADS_FROM_RELEASE` | zmienna środowiska | `NEXUS_POBIERANIE_Z_WYDANIA` — `docs/architecture/platform.md` |
-| `NEXUS_PROXY_PORTY` | `NEXUS_PROXY_PORTS` | zmienna środowiska | `NEXUS_PROXY_PORTY` — `docs/architecture/agent-nexus.md` |
-| `NEXUS_PROMOCJA_CZEKAJ_S` | `NEXUS_PROMOTION_WAIT_S` | zmienna środowiska | `NEXUS_PROMOCJA_CZEKAJ_S` — `docs/architecture/platform.md` |
-| `NEXUS_PULAP_PRZEBIEGU` | `NEXUS_RUN_CREDIT_CAP` | zmienna środowiska | `NEXUS_PULAP_PRZEBIEGU` — `docs/architecture/billing.md` |
-| `NEXUS_REJESTR_DIR` | `NEXUS_RELEASES_DIR` | zmienna środowiska | `NEXUS_REJESTR_DIR` — plan wykonawczy `platform` (poza repozytorium) |
-| `NEXUS_SKRZYNKI_KONTA` | `NEXUS_MAILBOXES_PER_ACCOUNT` | zmienna środowiska | `NEXUS_SKRZYNKI_KONTA` — plan wykonawczy `mail` (poza repozytorium) |
-| `NEXUS_SRODOWISKA_DIR` | `NEXUS_ENVIRONMENTS_DIR` | zmienna środowiska | `NEXUS_SRODOWISKA_DIR` — `docs/architecture/platform.md` |
-| `NEXUS_SRODOWISKO` | `NEXUS_ENVIRONMENT` | zmienna środowiska | `NEXUS_SRODOWISKO` — `docs/adr/0004-shared-data-and-sync.md` |
-| `NEXUS_STRONY_KARENCJA_DNI` | `NEXUS_SITES_GRACE_DAYS` | zmienna środowiska | `NEXUS_STRONY_KARENCJA_DNI` — `docs/architecture/builder.md` |
-| `NEXUS_STRONY_LIMITY` | `NEXUS_SITES_LIMITS` | zmienna środowiska | `NEXUS_STRONY_LIMITY` — `docs/architecture/builder.md` |
-| `NEXUS_TWORCZY_SITE_MAX_MB` | `NEXUS_CREATIVE_SITE_MAX_MB` | zmienna środowiska | `NEXUS_TWORCZY_SITE_MAX_MB` — `docs/architecture/builder.md` |
-| `NEXUS_WERSJA` | `NEXUS_VERSION` | zmienna środowiska | `Environment=NEXUS_WERSJA=<w>` — `docs/architecture/platform.md` |
-| `NEXUS_WYMAGAJ_PIASKOWNICY` | `NEXUS_REQUIRE_SANDBOX` | zmienna środowiska | `NEXUS_WYMAGAJ_PIASKOWNICY=1` — plan wykonawczy `agent-nexus` (poza repozytorium) |
+| `DANACO_NEXUS_2_BILLING_ENVIRONMENT=przedsionek` | `DANACO_NEXUS_2_BILLING_ENVIRONMENT=staging` | zmienna środowiska | `DANACO_NEXUS_2_BILLING_ENVIRONMENT=przedsionek` — plan wykonawczy `billing` (poza repozytorium) |
+| `NEXUS_FULL_GATE_INTERVAL_H` | `DANACO_NEXUS_2_FULL_GATE_INTERVAL_H` | zmienna środowiska | `DANACO_NEXUS_2_FULL_GATE_INTERVAL_H` — `docs/architecture/platform.md` |
+| `NEXUS_CREDITS_PER_1K_INPUT` | `DANACO_NEXUS_2_CREDITS_PER_1K_INPUT` | zmienna środowiska | `DANACO_NEXUS_2_CREDITS_PER_1K_INPUT` — `docs/adr/0014-pricing-and-funnel.md` |
+| `NEXUS_REMOTE_CREDITS` | `DANACO_NEXUS_2_REMOTE_CREDITS` | zmienna środowiska | `DANACO_NEXUS_2_REMOTE_CREDITS=1` — `docs/adr/0003-billing-and-payments.md` |
+| `NEXUS_MIN_OBSERWACJA_MIN` | `DANACO_NEXUS_2_MIN_OBSERVATION_MIN` | zmienna środowiska | `DANACO_NEXUS_2_MIN_OBSERWACJA_MIN` — plan wykonawczy `one` (poza repozytorium) |
+| `NEXUS_OIDC_WYSTAWCA` | `DANACO_NEXUS_2_OIDC_ISSUER` | zmienna środowiska | `NEXUS_OIDC_WYSTAWCA` — `docs/architecture/identity.md` |
+| `NEXUS_SANDBOX_NETWORK` | `DANACO_NEXUS_2_SANDBOX_NETWORK` | zmienna środowiska | `DANACO_NEXUS_2_SANDBOX_NETWORK=host` — `docs/architecture/agent-nexus.md` |
+| `NEXUS_BILLING_PRICES` | `DANACO_NEXUS_2_BILLING_PRICES` | zmienna środowiska | `DANACO_NEXUS_2_BILLING_PRICES` — `docs/architecture/billing.md` |
+| `NEXUS_BILLING_AMOUNTS` | `DANACO_NEXUS_2_BILLING_AMOUNTS` | zmienna środowiska | `DANACO_NEXUS_2_BILLING_AMOUNTS` — `docs/architecture/billing.md` |
+| `NEXUS_DOWNLOADS_FROM_RELEASE` | `DANACO_NEXUS_2_DOWNLOADS_FROM_RELEASE` | zmienna środowiska | `DANACO_NEXUS_2_DOWNLOADS_FROM_RELEASE` — `docs/architecture/platform.md` |
+| `NEXUS_PROXY_PORTS` | `DANACO_NEXUS_2_PROXY_PORTS` | zmienna środowiska | `DANACO_NEXUS_2_PROXY_PORTS` — `docs/architecture/agent-nexus.md` |
+| `NEXUS_PROMOTION_WAIT_S` | `DANACO_NEXUS_2_PROMOTION_WAIT_S` | zmienna środowiska | `DANACO_NEXUS_2_PROMOTION_WAIT_S` — `docs/architecture/platform.md` |
+| `NEXUS_RUN_CREDIT_CAP` | `DANACO_NEXUS_2_RUN_CREDIT_CAP` | zmienna środowiska | `DANACO_NEXUS_2_RUN_CREDIT_CAP` — `docs/architecture/billing.md` |
+| `NEXUS_REJESTR_DIR` | `DANACO_NEXUS_2_RELEASES_DIR` | zmienna środowiska | `NEXUS_REJESTR_DIR` — plan wykonawczy `platform` (poza repozytorium) |
+| `NEXUS_MAILBOXES_PER_ACCOUNT` | `DANACO_NEXUS_2_MAILBOXES_PER_ACCOUNT` | zmienna środowiska | `DANACO_NEXUS_2_MAILBOXES_PER_ACCOUNT` — plan wykonawczy `mail` (poza repozytorium) |
+| `DANACO_NEXUS_2_SRODOWISKA_DIR` | `DANACO_NEXUS_2_ENVIRONMENTS_DIR` | zmienna środowiska | `DANACO_NEXUS_2_SRODOWISKA_DIR` — `docs/architecture/platform.md` |
+| `DANACO_NEXUS_2_SRODOWISKO` | `DANACO_NEXUS_2_ENVIRONMENT` | zmienna środowiska | `DANACO_NEXUS_2_SRODOWISKO` — `docs/adr/0004-shared-data-and-sync.md` |
+| `NEXUS_SITES_GRACE_DAYS` | `DANACO_NEXUS_2_SITES_GRACE_DAYS` | zmienna środowiska | `DANACO_NEXUS_2_SITES_GRACE_DAYS` — `docs/architecture/builder.md` |
+| `NEXUS_SITES_LIMITS` | `DANACO_NEXUS_2_SITES_LIMITS` | zmienna środowiska | `DANACO_NEXUS_2_SITES_LIMITS` — `docs/architecture/builder.md` |
+| `NEXUS_CREATIVE_SITE_MAX_MB` | `DANACO_NEXUS_2_CREATIVE_SITE_MAX_MB` | zmienna środowiska | `DANACO_NEXUS_2_CREATIVE_SITE_MAX_MB` — `docs/architecture/builder.md` |
+| `DANACO_NEXUS_2_WERSJA` | `DANACO_NEXUS_2_VERSION` | zmienna środowiska | `Environment=DANACO_NEXUS_2_WERSJA=<w>` — `docs/architecture/platform.md` |
+| `NEXUS_REQUIRE_SANDBOX` | `DANACO_NEXUS_2_REQUIRE_SANDBOX` | zmienna środowiska | `DANACO_NEXUS_2_REQUIRE_SANDBOX=1` — plan wykonawczy `agent-nexus` (poza repozytorium) |
+
+<!-- Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved. -->
+<!-- Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl -->
+<!-- Support: support@danaco-group.pl -->

@@ -1,6 +1,13 @@
 # Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
 # Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
 # https://github.com/DanacoOfficial | support@danaco-group.pl
+#
+# Module:           services/chat-api/src/nexus_chat/internal_app.py
+# Responsibility:   Implements internal_app.
+# Dependencies:     none
+# Author:           Danaco Official
+# Version:          1.0.0, 2026-12-05
+# License:          see the LICENSE file or https://www.danaco-group.pl
 """Aplikacja FastAPI portu wewnętrznego (9351): `/api/chat/v1/internal/*` i `/metrics`."""
 
 from collections.abc import Sequence
@@ -19,3 +26,7 @@ def create_internal_app(runtime: Runtime, routers: Sequence[APIRouter] = ()) -> 
     for router in routers:
         app.include_router(router, prefix=ports.INTERNAL_PREFIX)
     return app
+
+# Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+# Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+# Support: support@danaco-group.pl

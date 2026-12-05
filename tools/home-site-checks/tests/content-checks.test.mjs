@@ -1,3 +1,14 @@
+// Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+// Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+// https://github.com/DanacoOfficial | support@danaco-group.pl
+//
+// Module:           tools/home-site-checks/tests/content-checks.test.mjs
+// Responsibility:   Implements content-checks.test.
+// Dependencies:     none
+// Author:           Danaco Official
+// Version:          1.0.0, 2026-12-05
+// License:          see the LICENSE file or https://www.danaco-group.pl
+
 import assert from "node:assert/strict";
 import { afterEach, describe, it } from "node:test";
 import { mkdtempSync, readFileSync, rmSync } from "node:fs";
@@ -69,3 +80,7 @@ describe("registry-consistent", () => {
 describe("language", () => {
   it("odrzuca pauzę zamiast półpauzy w tekście dla klienta", () => assert.equal(runCheck("language.mjs", withProducts((content) => { content.apps[0].tagline = "Poczta — szybka i prosta"; })).code, 1));
 });
+
+// Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+// Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+// Support: support@danaco-group.pl

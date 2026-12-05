@@ -3,6 +3,13 @@
 # Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
 # https://github.com/DanacoOfficial | support@danaco-group.pl
 #
+# Module:           deploy/steps/lib.sh
+# Responsibility:   Implements lib.
+# Dependencies:     none
+# Author:           Danaco Official
+# Version:          1.0.0, 2026-12-05
+# License:          see the LICENSE file or https://www.danaco-group.pl
+#
 # Funkcje wspólne skryptów deploy/steps/build-<element> i deploy/steps/activate-<element>; plik jest wczytywany
 # (`source`), nie uruchamiany. Skrypty budowy kopiują go do wydania, bo skrypty aktywacji działają z katalogu wydania.
 
@@ -76,10 +83,10 @@ web_dist() {
   cp -a "${directory}/dist" "${output}/web/${name}"
 }
 
-# Wczytuje zmienne aktywacji (adresy baz ról migratora) z pliku wskazanego zmienną NEXUS_ACTIVATION_ENV_FILE albo
+# Wczytuje zmienne aktywacji (adresy baz ról migratora) z pliku wskazanego zmienną DANACO_NEXUS_2_ACTIVATION_ENV_FILE albo
 # z pliku config/activate.env elementu w katalogu środowiska projektu; brak pliku oznacza zmienne już ustawione.
 load_activation_env() {
-  local file="${NEXUS_ACTIVATION_ENV_FILE:-${DANACO_PROJECT_DIR:-}/environments/${DANACO_STAGE:-}/${DANACO_ELEMENT:-}/config/activate.env}"
+  local file="${DANACO_NEXUS_2_ACTIVATION_ENV_FILE:-${DANACO_PROJECT_DIR:-}/environments/${DANACO_STAGE:-}/${DANACO_ELEMENT:-}/config/activate.env}"
   if [ -f "${file}" ]; then
     set -a
     # shellcheck disable=SC1090
@@ -102,3 +109,7 @@ verify_release() {
     exit 1
   }
 }
+
+# Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+# Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+# Support: support@danaco-group.pl

@@ -1,9 +1,16 @@
 # Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
 # Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
 # https://github.com/DanacoOfficial | support@danaco-group.pl
+#
+# Module:           tools/platform-check-retired-names/check_retired_names.py
+# Responsibility:   Implements check_retired_names.
+# Dependencies:     none
+# Author:           Danaco Official
+# Version:          1.0.0, 2026-12-05
+# License:          see the LICENSE file or https://www.danaco-group.pl
 """Kontrola nazw wycofanych (overview.md, rozdział „Kontrola zgodności dokumentacji i kodu”).
 
-Każdy wiersz pliku wzorców (domyślnie contracts/schemas/retired-names.txt, zmienna NEXUS_RETIRED_NAMES_FILE) to jedno wyrażenie regularne.
+Każdy wiersz pliku wzorców (domyślnie contracts/schemas/retired-names.txt, zmienna DANACO_NEXUS_2_RETIRED_NAMES_FILE) to jedno wyrażenie regularne.
 Wyjątki (materiał negatywnych testów, pliki blokad, liczby bez związku z portami)
 wymienia contracts/schemas/retired-names-exceptions.txt: wiersz `ścieżka` wyłącza plik
 albo katalog (wzorzec glob), wiersz `ścieżka :: wyrażenie` wyłącza tylko pasujące wiersze pliku.
@@ -19,11 +26,11 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
 PATTERNS_FILE = Path(
-    os.environ.get("NEXUS_RETIRED_NAMES_FILE", ROOT / "contracts" / "schemas" / "retired-names.txt")
+    os.environ.get("DANACO_NEXUS_2_RETIRED_NAMES_FILE", ROOT / "contracts" / "schemas" / "retired-names.txt")
 )
 EXCEPTIONS_FILE = Path(
     os.environ.get(
-        "NEXUS_RETIRED_NAMES_EXCEPTIONS_FILE", ROOT / "contracts" / "schemas" / "retired-names-exceptions.txt"
+        "DANACO_NEXUS_2_RETIRED_NAMES_EXCEPTIONS_FILE", ROOT / "contracts" / "schemas" / "retired-names-exceptions.txt"
     )
 )
 CHECKED_DIRECTORIES = (
@@ -129,3 +136,7 @@ def main(argv: list[str]) -> int:
 
 if __name__ == "__main__":
     sys.exit(main(sys.argv[1:]))
+
+# Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+# Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+# Support: support@danaco-group.pl

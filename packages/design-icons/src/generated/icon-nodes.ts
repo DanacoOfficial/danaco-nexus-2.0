@@ -1,3 +1,14 @@
+// Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+// Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+// https://github.com/DanacoOfficial | support@danaco-group.pl
+//
+// Module:           packages/design-icons/src/generated/icon-nodes.ts
+// Responsibility:   Implements icon-nodes.
+// Dependencies:     none
+// Author:           Danaco Official
+// Version:          1.0.0, 2026-12-05
+// License:          see the LICENSE file or https://www.danaco-group.pl
+
 // Plik generowany poleceniem `pnpm --filter @nexus/design-icons generate` z svg/ i icons.json. Nie edytować ręcznie.
 
 import type { IconNode } from "../svg.ts";
@@ -121,3 +132,7 @@ export const iconNodes = {
   "windows": [["path",{"d":"M4 5.5 10.5 4.6v6.9H4ZM13 4.2 20 3.2v8.3h-7ZM4 13h6.5v6.9L4 19ZM13 13h7v7.8l-7-1Z"}]],
   "workflow": [["path",{"d":"M5 3h4a2 2 0 0 1 2 2v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2zM15 13h4a2 2 0 0 1 2 2v4a2 2 0 0 1-2 2h-4a2 2 0 0 1-2-2v-4a2 2 0 0 1 2-2zM7 11v3a3 3 0 0 0 3 3h3"}]],
 } as const satisfies Readonly<Record<string, readonly IconNode[]>>;
+
+// Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+// Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+// Support: support@danaco-group.pl

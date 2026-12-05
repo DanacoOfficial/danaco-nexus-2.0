@@ -1,6 +1,13 @@
 <!-- Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved. -->
 <!-- Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl -->
 <!-- https://github.com/DanacoOfficial | support@danaco-group.pl -->
+<!-- -->
+<!-- Module:           services/chat-api/README.md -->
+<!-- Responsibility:   Documents README.md. -->
+<!-- Dependencies:     none -->
+<!-- Author:           Danaco Official -->
+<!-- Version:          1.0.0, 2026-12-05 -->
+<!-- License:          see the LICENSE file or https://www.danaco-group.pl -->
 # chat-api
 
 ## Cel
@@ -9,13 +16,13 @@ Usługa API Nexus Chat (FastAPI, Python 3.12). Port API (domyślnie 9350) obsłu
 ## Wymagania
 - Python 3.12 i `uv`;
 - pakiety kontraktów z korzenia repozytorium: `packages/api-contracts-python`, `packages/app-contract-python`, `packages/events-python` (obszar roboczy `uv` w korzeniu);
-- PostgreSQL dostępny pod adresem z pliku wskazanego zmienną `NEXUS_CHAT_DATABASE_URL_FILE`.
+- PostgreSQL dostępny pod adresem z pliku wskazanego zmienną `DANACO_NEXUS_2_CHAT_DATABASE_URL_FILE`.
 
 ## Szybki start
 ```
 uv sync --all-packages
-NEXUS_ENVIRONMENT=development \
-NEXUS_CHAT_DATABASE_URL_FILE=/ścieżka/do/pliku-z-adresem-bazy \
+DANACO_NEXUS_2_ENVIRONMENT=development \
+DANACO_NEXUS_2_CHAT_DATABASE_URL_FILE=/ścieżka/do/pliku-z-adresem-bazy \
 uv run nexus-chat-api
 ```
 
@@ -32,11 +39,11 @@ Ostatnie polecenie zapisuje `contracts/schemas/chat/openapi.json`; test `tests/c
 ## Zmienne środowiska
 | Zmienna | Znaczenie | Domyślnie |
 |---|---|---|
-| `NEXUS_ENVIRONMENT` | nazwa środowiska (wymagana) | brak |
-| `NEXUS_CHAT_DATABASE_URL_FILE` | plik z adresem bazy; ścieżka względna liczona od `CREDENTIALS_DIRECTORY` (wymagana) | brak |
-| `NEXUS_CHAT_API_PORT` | port API (1024-65535) | 9350 |
-| `NEXUS_CHAT_INTERNAL_PORT` | port wewnętrzny (1024-65535, różny od portu API) | 9351 |
-| `NEXUS_CHAT_VERSION` | wersja zgłaszana w metrykach | wersja pakietu |
+| `DANACO_NEXUS_2_ENVIRONMENT` | nazwa środowiska (wymagana) | brak |
+| `DANACO_NEXUS_2_CHAT_DATABASE_URL_FILE` | plik z adresem bazy; ścieżka względna liczona od `CREDENTIALS_DIRECTORY` (wymagana) | brak |
+| `DANACO_NEXUS_2_CHAT_API_PORT` | port API (1024-65535) | 9350 |
+| `DANACO_NEXUS_2_CHAT_INTERNAL_PORT` | port wewnętrzny (1024-65535, różny od portu API) | 9351 |
+| `DANACO_NEXUS_2_CHAT_VERSION` | wersja zgłaszana w metrykach | wersja pakietu |
 | `CREDENTIALS_DIRECTORY` | katalog plików z sekretami | pusty |
 
 ## Układ
@@ -47,3 +54,7 @@ Ostatnie polecenie zapisuje `contracts/schemas/chat/openapi.json`; test `tests/c
 | `pyproject.toml`, `ruff.toml` | pakiet `nexus-chat-api`, konfiguracja testów, typów i reguł ruff |
 
 Kontrakty usługi leżą w `contracts/schemas/chat/` (`openapi.json`, `events.json`, `premium-extensions.json`, `app-manifest.json`).
+
+<!-- Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved. -->
+<!-- Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl -->
+<!-- Support: support@danaco-group.pl -->

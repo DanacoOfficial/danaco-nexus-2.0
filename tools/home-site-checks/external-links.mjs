@@ -1,3 +1,14 @@
+// Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+// Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+// https://github.com/DanacoOfficial | support@danaco-group.pl
+//
+// Module:           tools/home-site-checks/external-links.mjs
+// Responsibility:   Implements external-links.
+// Dependencies:     none
+// Author:           Danaco Official
+// Version:          1.0.0, 2026-12-05
+// License:          see the LICENSE file or https://www.danaco-group.pl
+
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { distDirectory, finish, readJson } from "./shared.mjs";
@@ -34,3 +45,7 @@ for (const [url, page] of links) {
   if (typeof result !== "number" || result >= 400) errors.push(`${page}: ${url} (${result})`);
 }
 finish("external-links", errors, `${links.size} odnośników zewnętrznych odpowiada`);
+
+// Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+// Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+// Support: support@danaco-group.pl

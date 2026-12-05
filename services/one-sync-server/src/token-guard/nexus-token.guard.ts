@@ -1,6 +1,13 @@
 // Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
 // Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
 // https://github.com/DanacoOfficial | support@danaco-group.pl
+//
+// Module:           services/one-sync-server/src/token-guard/nexus-token.guard.ts
+// Responsibility:   Implements nexus-token.guard.
+// Dependencies:     none
+// Author:           Danaco Official
+// Version:          1.0.0, 2026-12-05
+// License:          see the LICENSE file or https://www.danaco-group.pl
 import {
   Inject,
   Injectable,
@@ -26,14 +33,14 @@ export interface NexusIdentity {
   readonly userId: string;
 }
 
-export const NEXUS_JWKS = Symbol('NEXUS_JWKS');
+export const DANACO_NEXUS_2_JWKS = Symbol('DANACO_NEXUS_2_JWKS');
 
 /** Klucze publiczne wystawcy z pamięcią podręczną i ograniczeniem częstości pobierania (jose). */
 export const nexusJwksFactory = {
-  provide: NEXUS_JWKS,
+  provide: DANACO_NEXUS_2_JWKS,
   inject: [APP_CONFIG],
   useFactory: (config: AppConfig): JWTVerifyGetKey =>
-    createRemoteJWKSet(new URL(config.NEXUS_JWKS_URL)),
+    createRemoteJWKSet(new URL(config.DANACO_NEXUS_2_JWKS_URL)),
 };
 
 type IdentifiedRequest = FastifyRequest & { nexus?: NexusIdentity };
@@ -47,7 +54,7 @@ type IdentifiedRequest = FastifyRequest & { nexus?: NexusIdentity };
 export class NexusTokenGuard implements CanActivate {
   constructor(
     @Inject(APP_CONFIG) private readonly config: AppConfig,
-    @Inject(NEXUS_JWKS) private readonly jwks: JWTVerifyGetKey,
+    @Inject(DANACO_NEXUS_2_JWKS) private readonly jwks: JWTVerifyGetKey,
   ) {}
 
   async canActivate(context: ExecutionContext): Promise<boolean> {
@@ -58,7 +65,7 @@ export class NexusTokenGuard implements CanActivate {
     let payload;
     try {
       ({ payload } = await jwtVerify(match[1], this.jwks, {
-        issuer: this.config.NEXUS_ISSUER,
+        issuer: this.config.DANACO_NEXUS_2_ISSUER,
         audience: SYNC_AUDIENCE,
         algorithms: ['ES256'],
         typ: 'at+jwt',
@@ -86,3 +93,7 @@ export const NexusAuth = createParamDecorator(
   (_data: unknown, context: ExecutionContext): NexusIdentity =>
     context.switchToHttp().getRequest<IdentifiedRequest>().nexus as NexusIdentity,
 );
+
+// Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+// Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+// Support: support@danaco-group.pl

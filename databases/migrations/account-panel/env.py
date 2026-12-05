@@ -11,7 +11,7 @@ from home_api.notifications import models as notification_models  # noqa: F401
 from sqlalchemy import Connection
 from sqlalchemy.ext.asyncio import create_async_engine
 
-DATABASE_URL_VARIABLE = "NEXUS_HOME_MIGRATOR_DATABASE_URL"
+DATABASE_URL_VARIABLE = "DANACO_NEXUS_2_HOME_MIGRATOR_DATABASE_URL"
 
 config = context.config
 target_metadata = Base.metadata

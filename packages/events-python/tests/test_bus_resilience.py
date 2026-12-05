@@ -1,6 +1,13 @@
 # Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
 # Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
 # https://github.com/DanacoOfficial | support@danaco-group.pl
+#
+# Module:           packages/events-python/tests/test_bus_resilience.py
+# Responsibility:   Implements test_bus_resilience.
+# Dependencies:     none
+# Author:           Danaco Official
+# Version:          1.0.0, 2026-12-05
+# License:          see the LICENSE file or https://www.danaco-group.pl
 """Scenariusze awarii na prawdziwym Valkey i PostgreSQL (kryteria ukończenia biblioteki szyny zdarzeń w Pythonie)."""
 
 import asyncio
@@ -28,7 +35,7 @@ valkey_instance = bus_fixtures.valkey_instance
 STREAM = "nexus:events:cloud"
 CLAIM_DEADLINE_SECONDS = 90
 DRAIN_DEADLINE_SECONDS = 60
-OUTAGE_SECONDS = int(os.environ.get("NEXUS_EVENTS_TEST_OUTAGE_SECONDS", "70"))
+OUTAGE_SECONDS = int(os.environ.get("DANACO_NEXUS_2_EVENTS_TEST_OUTAGE_SECONDS", "70"))
 TOTAL_EVENTS = 10_000
 
 
@@ -162,3 +169,7 @@ async def test_przerwa_szyny_nie_gubi_zdarzen_a_outbox_oprozni_sie_w_60_sekund(
     client = connect(valkey_instance.settings())
     assert await client.xlen(STREAM) == total
     await client.aclose()
+
+# Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+# Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+# Support: support@danaco-group.pl

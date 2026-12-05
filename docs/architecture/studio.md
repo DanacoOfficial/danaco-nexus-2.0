@@ -1,6 +1,13 @@
 <!-- Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved. -->
 <!-- Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl -->
 <!-- https://github.com/DanacoOfficial | support@danaco-group.pl -->
+<!-- -->
+<!-- Module:           docs/architecture/studio.md -->
+<!-- Responsibility:   Documents studio.md. -->
+<!-- Dependencies:     none -->
+<!-- Author:           Danaco Official -->
+<!-- Version:          1.0.0, 2026-12-05 -->
+<!-- License:          see the LICENSE file or https://www.danaco-group.pl -->
 # Architektura — Nexus Studio (`studio`)
 
 | Pole | Wartość |
@@ -693,3 +700,6 @@ Wymagania z opracowania r12 (`docs/adr/0012-observability.md`), odfiltrowane do 
 | D-27 | Pakiet narzędzi agenta rejestrowany punktem wejścia `nexus_agent.tools`, tryby `studio_logo`, `studio_image` przez `nexus_agent.modes` (`docs/architecture/agent-nexus.md`, decyzja „Punkty wejścia pakietów: `nexus_agent.tools`, `nexus_agent.modes`, `nexus_agent.routers`”) | jedna konwencja nazw grup punktów wejścia w ekosystemie | tak |
 | D-28 | Wydanie Studio kończy się przypięciem wpisu `components.studio` w `components.lock.json` (zamek ekosystemu w `materialy/potok/wydania/ecosystem/`) przez potok (`docs/architecture/platform.md`, część „Potok repozytoriów i wydań, budowa główna”, rozdziały „`components.lock.json`” i „Aktualizacja zamka”); ten wpis jest jedynym źródłem wersji pakietu narzędzi agenta, listy dozwolonej i `nexus-imaging` dla innych składników | budowa główna składa ekosystem wyłącznie z zamka; cofnięcie przez poprzedni wpis zamka | tak |
 
+<!-- Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved. -->
+<!-- Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl -->
+<!-- Support: support@danaco-group.pl -->

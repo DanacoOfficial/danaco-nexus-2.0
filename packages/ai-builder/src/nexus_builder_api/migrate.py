@@ -1,6 +1,13 @@
 # Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
 # Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
 # https://github.com/DanacoOfficial | support@danaco-group.pl
+#
+# Module:           packages/ai-builder/src/nexus_builder_api/migrate.py
+# Responsibility:   Implements migrate.
+# Dependencies:     none
+# Author:           Danaco Official
+# Version:          1.0.0, 2026-12-05
+# License:          see the LICENSE file or https://www.danaco-group.pl
 """Polecenie `nexus-builder-migrate`: uruchamianie migracji schematu `builder` (rola migratora)."""
 
 from __future__ import annotations
@@ -50,10 +57,10 @@ def _parser() -> argparse.ArgumentParser:
 
 
 def _configuration() -> tuple[str, Path]:
-    url = read_secret("NEXUS_BUILDER_MIGRATOR_DATABASE_URL", "migrator-database-url")
-    versions = Path(required_variable("NEXUS_BUILDER_MIGRATIONS_PATH"))
+    url = read_secret("DANACO_NEXUS_2_BUILDER_MIGRATOR_DATABASE_URL", "migrator-database-url")
+    versions = Path(required_variable("DANACO_NEXUS_2_BUILDER_MIGRATIONS_PATH"))
     if not url:
-        raise SettingsError("Brak adresu bazy roli migratora (NEXUS_BUILDER_MIGRATOR_DATABASE_URL).")
+        raise SettingsError("Brak adresu bazy roli migratora (DANACO_NEXUS_2_BUILDER_MIGRATOR_DATABASE_URL).")
     return url, versions
 
 
@@ -74,3 +81,7 @@ def main(argv: Sequence[str] | None = None) -> int:
         case "heads":
             command.heads(config)
     return 0
+
+# Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+# Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+# Support: support@danaco-group.pl

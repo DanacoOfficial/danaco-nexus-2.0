@@ -1,6 +1,13 @@
 # Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
 # Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
 # https://github.com/DanacoOfficial | support@danaco-group.pl
+#
+# Module:           services/account-panel-api/tests/test_migrations.py
+# Responsibility:   Implements test_migrations.
+# Dependencies:     none
+# Author:           Danaco Official
+# Version:          1.0.0, 2026-12-05
+# License:          see the LICENSE file or https://www.danaco-group.pl
 from pathlib import Path
 
 import pytest
@@ -31,10 +38,14 @@ def test_upgrade_head_runs_offline(capsys: pytest.CaptureFixture[str]) -> None:
 
 
 def test_missing_database_url_is_reported(monkeypatch: pytest.MonkeyPatch) -> None:
-    monkeypatch.delenv("NEXUS_HOME_MIGRATOR_DATABASE_URL", raising=False)
-    with pytest.raises(RuntimeError, match="NEXUS_HOME_MIGRATOR_DATABASE_URL"):
+    monkeypatch.delenv("DANACO_NEXUS_2_HOME_MIGRATOR_DATABASE_URL", raising=False)
+    with pytest.raises(RuntimeError, match="DANACO_NEXUS_2_HOME_MIGRATOR_DATABASE_URL"):
         command.upgrade(alembic_config(None), "head")
 
 
 def test_metadata_contains_all_tables() -> None:
     assert len(Base.metadata.tables) == 20
+
+# Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+# Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+# Support: support@danaco-group.pl

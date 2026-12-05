@@ -1,6 +1,13 @@
 <!-- Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved. -->
 <!-- Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl -->
 <!-- https://github.com/DanacoOfficial | support@danaco-group.pl -->
+<!-- -->
+<!-- Module:           docs/architecture/product-vision.md -->
+<!-- Responsibility:   Documents product-vision.md. -->
+<!-- Dependencies:     none -->
+<!-- Author:           Danaco Official -->
+<!-- Version:          1.0.0, 2026-12-05 -->
+<!-- License:          see the LICENSE file or https://www.danaco-group.pl -->
 # Zlecenie właściciela: Nexus 2.0 — ekosystem pod kontem Nexus Home
 
 Źródło: polecenie Danaco Official.
@@ -81,3 +88,7 @@ Razem: Nexus Home, 10 aplikacji usługowych (Mail, One, Cloud, Photos, Calendar,
 
 ## Stan wyjściowy (do przeczytania, tylko odczyt)
 - Źródła z Nexusa 1.0: opis drzewa projektu; Nexus AI (backend FastAPI, frontend React PWA, Android, desktop, rozszerzenie, chmura Nextcloud, poczta Stalwart, wydania przez przedsionek: `deploy/wydania`); Nexus Mail (repozytoria `nexus-mail-*`); Nexus One linii 2; witryna rodziny produktów (Astro); działająca aplikacja (produkcja, przedsionek, wydania).
+
+<!-- Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved. -->
+<!-- Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl -->
+<!-- Support: support@danaco-group.pl -->

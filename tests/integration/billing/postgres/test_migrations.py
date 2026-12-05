@@ -1,6 +1,13 @@
 # Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
 # Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
 # https://github.com/DanacoOfficial | support@danaco-group.pl
+#
+# Module:           tests/integration/billing/postgres/test_migrations.py
+# Responsibility:   Implements test_migrations.
+# Dependencies:     none
+# Author:           Danaco Official
+# Version:          1.0.0, 2026-12-05
+# License:          see the LICENSE file or https://www.danaco-group.pl
 """Migracje Alembic i uprawnienia ról na PostgreSQL 18."""
 
 import pytest
@@ -62,3 +69,7 @@ def test_app_role_has_dml_but_no_ddl(migrated: Cluster) -> None:
     cluster.psql("-c", "DELETE FROM idempotency_requests", database=DATABASE, role=APP_ROLE)
     with pytest.raises(Exception, match="permission denied|exit status"):
         cluster.psql("-c", "CREATE TABLE intruder (id int)", database=DATABASE, role=APP_ROLE)
+
+# Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+# Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+# Support: support@danaco-group.pl

@@ -1,3 +1,14 @@
+// Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+// Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+// https://github.com/DanacoOfficial | support@danaco-group.pl
+//
+// Module:           tests/e2e/one/native-side-panels.mjs
+// Responsibility:   Implements native-side-panels.
+// Dependencies:     none
+// Author:           Danaco Official
+// Version:          1.0.0, 2026-12-05
+// License:          see the LICENSE file or https://www.danaco-group.pl
+
 // Nexus One — test wymagania PRD „Sidebar z modułami” (moduły z Chromium): panele boczne zakładek i listy czytelniczej działają
 // w budowie Nexus One i pokazują dane profilu (ADR-0038).
 //
@@ -83,3 +94,7 @@ await new Harness('panels').run(async (harness) => {
     server.close();
   }
 });
+
+// Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+// Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+// Support: support@danaco-group.pl

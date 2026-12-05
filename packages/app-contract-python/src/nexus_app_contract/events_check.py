@@ -1,6 +1,13 @@
 # Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
 # Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
 # https://github.com/DanacoOfficial | support@danaco-group.pl
+#
+# Module:           packages/app-contract-python/src/nexus_app_contract/events_check.py
+# Responsibility:   Implements events_check.
+# Dependencies:     none
+# Author:           Danaco Official
+# Version:          1.0.0, 2026-12-05
+# License:          see the LICENSE file or https://www.danaco-group.pl
 """Podpolecenie `nexus-contract check-events`."""
 
 import argparse
@@ -55,3 +62,7 @@ def run(args: argparse.Namespace) -> int:
     if not problems:
         print("zdarzenia zgodne z rejestrem typów")
     return 1 if problems else 0
+
+# Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+# Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+# Support: support@danaco-group.pl

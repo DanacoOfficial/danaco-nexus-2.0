@@ -1,6 +1,13 @@
 # Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
 # Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
 # https://github.com/DanacoOfficial | support@danaco-group.pl
+#
+# Module:           tests/integration/billing/postgres/test_serve.py
+# Responsibility:   Implements test_serve.
+# Dependencies:     none
+# Author:           Danaco Official
+# Version:          1.0.0, 2026-12-05
+# License:          see the LICENSE file or https://www.danaco-group.pl
 """Proces usługi: porty HTTP i wewnętrzny w jednym procesie, nasłuch na 127.0.0.1."""
 
 import asyncio
@@ -39,12 +46,12 @@ async def test_api_role_serves_client_and_internal_ports(migrated: Cluster, tmp_
     (tmp_path / "stripe-secret-key").write_text("rk_test_" + "a" * 24)
     env = {
         **migrated.environment("nexus_billing_test_app"),
-        "NEXUS_BILLING_ENVIRONMENT": "test",
-        "NEXUS_BILLING_STRIPE_API_VERSION": "2025-09-30.clover",
-        "NEXUS_BILLING_OIDC_ISSUER": ISSUER,
-        "NEXUS_BILLING_JWKS_URL": JWKS_URL,
-        "NEXUS_BILLING_HTTP_PORT": str(http_port),
-        "NEXUS_BILLING_INTERNAL_PORT": str(internal_port),
+        "DANACO_NEXUS_2_BILLING_ENVIRONMENT": "test",
+        "DANACO_NEXUS_2_BILLING_STRIPE_API_VERSION": "2025-09-30.clover",
+        "DANACO_NEXUS_2_BILLING_OIDC_ISSUER": ISSUER,
+        "DANACO_NEXUS_2_BILLING_JWKS_URL": JWKS_URL,
+        "DANACO_NEXUS_2_BILLING_HTTP_PORT": str(http_port),
+        "DANACO_NEXUS_2_BILLING_INTERNAL_PORT": str(internal_port),
         "CREDENTIALS_DIRECTORY": str(tmp_path),
     }
     task = asyncio.create_task(serve("api", env))
@@ -62,4 +69,8 @@ async def test_api_role_serves_client_and_internal_ports(migrated: Cluster, tmp_
 
 def test_port_setting_must_be_numeric() -> None:
     with pytest.raises(ConfigError, match="HTTP_PORT"):
-        port_from({"NEXUS_BILLING_HTTP_PORT": "abc"}, "HTTP_PORT")
+        port_from({"DANACO_NEXUS_2_BILLING_HTTP_PORT": "abc"}, "HTTP_PORT")
+
+# Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+# Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+# Support: support@danaco-group.pl

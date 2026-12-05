@@ -1,6 +1,13 @@
 <!-- Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved. -->
 <!-- Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl -->
 <!-- https://github.com/DanacoOfficial | support@danaco-group.pl -->
+<!-- -->
+<!-- Module:           docs/adr/0004-shared-data-and-sync.md -->
+<!-- Responsibility:   Documents 0004-shared-data-and-sync.md. -->
+<!-- Dependencies:     none -->
+<!-- Author:           Danaco Official -->
+<!-- Version:          1.0.0, 2026-12-05 -->
+<!-- License:          see the LICENSE file or https://www.danaco-group.pl -->
 # Wspólne dane i synchronizacja
 
 > Nexus 2.0 startuje bez migracji danych z Nexusa 1.0 (decyzja właściciela 07.10.2026; `docs/adr/0010-start-without-data-migration.md`): klienci zakładają konta w 2.0 na pustych danych. Opisy trzech okien przełączenia migracji (tożsamość, płatności i profil Home; poczta, kalendarze i MX `nexus.mail.pl`; chmura, AI, strony i witryna), kroków migracji, skryptów i tras importu oraz wartości `method=migration` w tym dokumencie są materiałem informacyjnym, nie wchodzą do planu budowy i nie są zależnością żadnego kroku.
@@ -207,7 +214,7 @@ flowchart LR
 | prefiks strumieni | `nexus:events:<id>` | `test:nexus:events:<id>`, `przedsionek:nexus:events:<id>` |
 | limity jednostki | `MemoryMax=2G`, `TasksMax=64` | `MemoryMax=512M`, `TasksMax=64` |
 
-Biblioteka szyny bierze prefiks z `NEXUS_SRODOWISKO` (`produkcja` → brak prefiksu), więc kod składnika jest identyczny we wszystkich środowiskach. Przedsionek składnika sprawdza konsumentów zdarzeniami wstrzykniętymi `nexus-events emit --plik contracts/zdarzenia/fixtures/valid/<typ>.json` (konto `nexus-<id>-przedsionek`, tylko instancja przedsionków).
+Biblioteka szyny bierze prefiks z `DANACO_NEXUS_2_SRODOWISKO` (`produkcja` → brak prefiksu), więc kod składnika jest identyczny we wszystkich środowiskach. Przedsionek składnika sprawdza konsumentów zdarzeniami wstrzykniętymi `nexus-events emit --plik contracts/zdarzenia/fixtures/valid/<typ>.json` (konto `nexus-<id>-przedsionek`, tylko instancja przedsionków).
 
 Uprawnienia ACL generuje `nexus-events acl --rejestr contracts/zdarzenia/registry.json --srodowisko <srod>` do `users.acl` renderowanego przez `nexus-platform uslugi/renderuj.py`:
 
@@ -742,7 +749,7 @@ Kontrakt obowiązuje 10 repozytoriów aplikacji Free i `nexus-home` (punkty pane
 | 2. Kod | brak adresów hostów i tras warstwy 3 (`/api/agent/`, `/api/ai/`, `/api/memory/` … — lista z rejestru aplikacji `kind=premium`) w kodzie źródłowym i w zbudowanych paczkach | `nexus-contract check-extensions --warstwa kod` | kontrola jakości czerwona |
 | 3. Deklaracja i budowa główna | deklaracja zgodna ze schematem; `status: active` tylko z rejestracją dostawcy; `premium_provider` równy składnikowi rejestrującemu | `nexus-contract validate-manifest`, `build-registry` w budowie głównej | budowa główna czerwona |
 | 4. Przeglądarka | konto Free: 0 żądań do hostów i tras warstwy 3; slot `hidden` bez węzła DOM, `teaser` z zaślepką i jednym `viewed` na sesję; konto Premium: kliknięcie wysyła `POST {agent}/api/agent/v1/actions` do BFF Agenta (`docs/architecture/overview.md`, załącznik „Punkty rozszerzeń Premium”) | wygenerowany test Playwright `premium-free-guard.spec.ts` z pomocnikiem `loginAsFreeUser` | kontrola jakości czerwona |
-| 5. Serwer | proces aplikacji Free nie wysyła żądań do hostów i tras warstwy 3 | strażnik wyjścia `NEXUS_PREMIUM_EGRESS_GUARD=fail` dla `httpx` i `undici`/`fetch` (moduł `premium` pakietu kontraktu) | wyjątek, licznik `nexus_app_contract_egress_violations_total`, alert |
+| 5. Serwer | proces aplikacji Free nie wysyła żądań do hostów i tras warstwy 3 | strażnik wyjścia `DANACO_NEXUS_2_PREMIUM_EGRESS_GUARD=fail` dla `httpx` i `undici`/`fetch` (moduł `premium` pakietu kontraktu) | wyjątek, licznik `nexus_app_contract_egress_violations_total`, alert |
 
 ### 15.3 Wymagania dla usług Premium jako dostawców działań
 
@@ -768,7 +775,7 @@ Miejsce: `repozytorium/platforma`; wykonuje zespół kontraktu razem z krokami o
 | `r04.K02` | Specyfikacja zachowania slotu i testy kontraktowe slotu w `testing/` (implementację komponentów `ExtensionSlot` i `nx-extension-slot` wykonuje krok „@nexus/design-shell” planu `design`) | testy w galerii `nexus-design`: Free `hidden` → brak węzła DOM; `teaser` → zaślepka i jedno `viewed` na sesję; kliknięcie zaślepki → `activated` i przejście na `{home}/premium?from=<extension_id>`; Premium → dokładnie jedno `POST {agent}/api/agent/v1/actions`; Free → 0 żądań poza własnym BFF | krok „Schemat deklaracji `premium-extensions.schema.json`” | 1,5 |
 | `r04.K03` | `nexus-contract check-extensions` — warstwy 1 i 2 z listą `free-bez-ai.json` | repozytorium wzorcowe z 4 naruszeniami → kod 1 i 4 wykryte naruszenia; repozytorium czyste → kod 0; czas dla repozytorium wielkości `nexus-mail` ≤ 60 s | krok „Schemat deklaracji `premium-extensions.schema.json`” i krok „Przypadki Free bez AI dla scenariusza E2E przedsionka ekosystemu” planu `platnosci` | 2 |
 | `r04.K04` | Generator testu E2E warstwy 4 (`premium-free-guard.spec.ts`) i pomocnik `loginAsFreeUser` | test wygenerowany dla aplikacji wzorcowej: zielony dla zgodnej, czerwony po dodaniu do slotu żądania do `/api/agent/v1/actions` z konta Free | kroki „Specyfikacja zachowania slotu i testy kontraktowe slotu” i „nexus-contract check-extensions” oraz krok „Rejestr klientów i serwerów zasobów w bazie” planu `tozsamosc` | 3 |
-| `r04.K05` | Strażnik wyjścia HTTP (warstwa 5) dla `httpx` i `undici`/`fetch` | wywołanie trasy `/api/agent/v1/…` z serwera aplikacji wzorcowej przy `NEXUS_PREMIUM_EGRESS_GUARD=fail` → wyjątek i licznik naruszeń = 1; przy `warn` → wpis w dzienniku i licznik | krok „Schemat deklaracji `premium-extensions.schema.json`” | 2 |
+| `r04.K05` | Strażnik wyjścia HTTP (warstwa 5) dla `httpx` i `undici`/`fetch` | wywołanie trasy `/api/agent/v1/…` z serwera aplikacji wzorcowej przy `DANACO_NEXUS_2_PREMIUM_EGRESS_GUARD=fail` → wyjątek i licznik naruszeń = 1; przy `warn` → wpis w dzienniku i licznik | krok „Schemat deklaracji `premium-extensions.schema.json`” | 2 |
 | `r04.K06` | `nexus-contract validate-manifest`, `build-registry` (budowa główna) i `--catalog` (cennik i lejek `docs/adr/0014-pricing-and-funnel.md`) | scalenie 11 deklaracji wzorcowych: duplikat `id` → kod 1; `active` bez rejestracji dostawcy → kod 1; rejestracja z nieistniejącym `extension_id` → kod 1; `funnel` spoza rejestru zdarzeń → kod 1; wynik zgodny ze schematem `registry/extensions.json` | krok „Schemat deklaracji `premium-extensions.schema.json`”, krok „Budowa główna” planu `platforma` i krok „Punkty styku i odpowiedzi 402” (rozstrzygnięcie „Cennik i lejek”) | 1,5 |
 | `r04.K07` | Zestaw zgodności `conformance/service` szkieletu usługi (rozdział „Składniki kontraktu”, obowiązki 4 i 7) w Pythonie i TypeScripcie | zestaw zielony na usłudze wzorcowej FastAPI i NestJS; trasa spoza `/health/live`, `/health/ready` → 404; `/metrics` na porcie `+0` → 404; trasa wewnętrzna bez klienta z listy `x-nexus-clients` → 403 | kroki „events-python” i „events-ts”, krok „`doctor/`” planu `platforma` i krok „Pakiety klienckie `nexus-identity-client` (Python) i `@nexus/identity-client` (TS)” planu `tozsamosc` | 3 |
 | `r04.K08` | Wpięcie kontraktu w szablon repozytorium: kroki kontroli jakości (`check-events`, `check-extensions`, `conformance/*`, zadanie `free-no-ai`), plik `extensions/premium.json`, katalog `meta/` w artefakcie | nowe repozytorium z szablonu przechodzi kontrolę jakości bez zmian; usunięcie `extensions/premium.json` → kontrola jakości czerwona | kroki od „nexus-contract check-extensions” do „Zestaw zgodności `conformance/service` szkieletu usługi”, krok „Szkielet repozytorium” planu `platforma` i krok „Przypadki Free bez AI dla scenariusza E2E przedsionka ekosystemu” planu `platnosci` | 1,5 |
@@ -776,3 +783,7 @@ Miejsce: `repozytorium/platforma`; wykonuje zespół kontraktu razem z krokami o
 | | **Razem kontrakt** | | | **18** |
 
 Nakład po stronie aplikacji (wpięcie slotu, deklaracja, trasa lejka, testy) jest w krokach planów aplikacji Free. Implementacja komponentów slotu jest w kroku „@nexus/design-shell” planu `design` i nie jest tu liczona.
+
+<!-- Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved. -->
+<!-- Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl -->
+<!-- Support: support@danaco-group.pl -->

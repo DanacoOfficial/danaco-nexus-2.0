@@ -13,7 +13,7 @@ Polecenie `nexus-workspace-migrate` (rola bazy `nexus_workspace_migrator`, tylko
 | Plik/katalog | Rola | Kto tworzy | Trwały |
 |---|---|---|---|
 | `README.md` | opis katalogu | danaco-official | tak |
-| `versions/` | rewizje Alembic modułu; ścieżka w zmiennej `NEXUS_WORKSPACE_MIGRATIONS_PATH` | danaco-official | tak |
+| `versions/` | rewizje Alembic modułu; ścieżka w zmiennej `DANACO_NEXUS_2_WORKSPACE_MIGRATIONS_PATH` | danaco-official | tak |
 
 Środowisko Alembic (`env.py`, szablon rewizji) leży w pakiecie `packages/workspace/api` (`nexus_workspace_api/migration_env`), tablica wersji w schemacie `workspace`.
 

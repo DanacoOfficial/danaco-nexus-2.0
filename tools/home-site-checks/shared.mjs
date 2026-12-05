@@ -1,9 +1,20 @@
+// Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+// Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+// https://github.com/DanacoOfficial | support@danaco-group.pl
+//
+// Module:           tools/home-site-checks/shared.mjs
+// Responsibility:   Implements shared.
+// Dependencies:     none
+// Author:           Danaco Official
+// Version:          1.0.0, 2026-12-05
+// License:          see the LICENSE file or https://www.danaco-group.pl
+
 import { readFileSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 
-/** Korzeń repozytorium; testy wskazują katalog z danymi próbnymi zmienną NEXUS_WEBSITE_ROOT. */
-export const root = process.env.NEXUS_WEBSITE_ROOT ?? join(dirname(fileURLToPath(import.meta.url)), "..", "..");
+/** Korzeń repozytorium; testy wskazują katalog z danymi próbnymi zmienną DANACO_NEXUS_2_WEBSITE_ROOT. */
+export const root = process.env.DANACO_NEXUS_2_WEBSITE_ROOT ?? join(dirname(fileURLToPath(import.meta.url)), "..", "..");
 
 export const productsPath = join(root, "apps/home-site/src/data/products.json");
 export const legalContentPath = join(root, "apps/home-site/src/data/legal-content.json");
@@ -60,3 +71,7 @@ export function isCustomerText(path) {
   const last = path.replace(/\[\d+\]/g, "").split(".").pop();
   return !TECHNICAL_FIELDS.has(last);
 }
+
+// Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+// Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+// Support: support@danaco-group.pl

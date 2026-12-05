@@ -1,6 +1,13 @@
 // Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
 // Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
 // https://github.com/DanacoOfficial | support@danaco-group.pl
+//
+// Module:           packages/ai-media-timeline/src/time.ts
+// Responsibility:   Implements time.
+// Dependencies:     none
+// Author:           Danaco Official
+// Version:          1.0.0, 2026-12-05
+// License:          see the LICENSE file or https://www.danaco-group.pl
 /** Czas w sekundach jako „m:ss” lub „h:mm:ss” (z dziesiątymi częściami, gdy są). */
 export function formatTime(seconds: number): string {
   if (!Number.isFinite(seconds) || seconds < 0) return "0:00";
@@ -35,3 +42,7 @@ export function ffmpegTime(seconds: number): string {
   const [whole, fraction] = rounded.toFixed(1).split(".");
   return `${pad(hours)}:${pad(minutes)}:${pad(Number(whole))}${fraction !== "0" ? `.${fraction}` : ""}`;
 }
+
+// Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+// Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+// Support: support@danaco-group.pl

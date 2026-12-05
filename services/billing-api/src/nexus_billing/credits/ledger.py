@@ -1,6 +1,13 @@
 # Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
 # Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
 # https://github.com/DanacoOfficial | support@danaco-group.pl
+#
+# Module:           services/billing-api/src/nexus_billing/credits/ledger.py
+# Responsibility:   Implements ledger.
+# Dependencies:     none
+# Author:           Danaco Official
+# Version:          1.0.0, 2026-12-05
+# License:          see the LICENSE file or https://www.danaco-group.pl
 """Księga kredytów: saldo konta rozliczeniowego i dopisywane ruchy w jednej transakcji.
 
 Każdy zapis zakłada wiersz salda (`INSERT … ON CONFLICT DO NOTHING`), blokuje go
@@ -232,3 +239,7 @@ async def book(connection: AsyncConnection, posting: Posting) -> Entry:
         },
     )
     return Entry(entry_id, posting.account, delta, balance + delta, posting.reason, False)
+
+# Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+# Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+# Support: support@danaco-group.pl

@@ -1,10 +1,7 @@
-# Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
-# Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
-# https://github.com/DanacoOfficial | support@danaco-group.pl
 # phase: expand
 """Tabele event_outbox i processed_events schematu app.
 
-Definicja wzorcowa: overview.md, rozdział „Koperta zdarzeń i publikacja”.
+Definicja wzorcowa: architektura-nexus.md, rozdział „Koperta zdarzeń i publikacja”.
 
 Revision ID: 0005
 Revises: 0004

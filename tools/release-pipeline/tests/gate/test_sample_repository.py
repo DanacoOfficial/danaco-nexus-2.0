@@ -1,6 +1,13 @@
 # Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
 # Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
 # https://github.com/DanacoOfficial | support@danaco-group.pl
+#
+# Module:           tools/release-pipeline/tests/gate/test_sample_repository.py
+# Responsibility:   Implements test_sample_repository.
+# Dependencies:     none
+# Author:           Danaco Official
+# Version:          1.0.0, 2026-12-05
+# License:          see the LICENSE file or https://www.danaco-group.pl
 """Repozytorium próbne: czyste przechodzi kontrolę jakości, a każdy z 11 błędów ją zatrzymuje właściwą kontrolą."""
 
 from __future__ import annotations
@@ -92,7 +99,7 @@ CASES: dict[str, tuple[Mutation, int, frozenset[int]]] = {
 def semgrep_rules(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
     file = tmp_path / "rules.yaml"
     file.write_text(SEMGREP_RULE, encoding="utf-8")
-    monkeypatch.setenv("NEXUS_RELEASES_SEMGREP_CONFIGS", str(file))
+    monkeypatch.setenv("DANACO_NEXUS_2_RELEASES_SEMGREP_CONFIGS", str(file))
 
 
 def server_tool_versions(file: Path) -> Path:
@@ -173,3 +180,7 @@ def test_nexus_platform_has_one_free_list_file() -> None:
     ).stdout.splitlines()
     assert sum(1 for file in files if file.endswith("free-without-ai.json")) == 1
     assert not [file for file in files if "forbidden-free-deps" in file]
+
+# Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+# Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+# Support: support@danaco-group.pl

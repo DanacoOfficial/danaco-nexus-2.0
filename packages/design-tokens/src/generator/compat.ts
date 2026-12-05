@@ -1,6 +1,13 @@
 // Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
 // Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
 // https://github.com/DanacoOfficial | support@danaco-group.pl
+//
+// Module:           packages/design-tokens/src/generator/compat.ts
+// Responsibility:   Implements compat.
+// Dependencies:     none
+// Author:           Danaco Official
+// Version:          1.0.0, 2026-12-05
+// License:          see the LICENSE file or https://www.danaco-group.pl
 import { readFile } from "node:fs/promises";
 import { join } from "node:path";
 import { declarations } from "./css.ts";
@@ -74,3 +81,7 @@ export function formatCompatCss(layer: CompatLayer, set: TokenSet): string {
   }
   return `${blocks.join("\n\n")}\n`;
 }
+
+// Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+// Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+// Support: support@danaco-group.pl

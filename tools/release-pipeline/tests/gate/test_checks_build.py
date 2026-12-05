@@ -1,6 +1,13 @@
 # Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
 # Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
 # https://github.com/DanacoOfficial | support@danaco-group.pl
+#
+# Module:           tools/release-pipeline/tests/gate/test_checks_build.py
+# Responsibility:   Implements test_checks_build.
+# Dependencies:     none
+# Author:           Danaco Official
+# Version:          1.0.0, 2026-12-05
+# License:          see the LICENSE file or https://www.danaco-group.pl
 """Kontrole „Budowa”, „Skan artefaktu” i „SBOM”: budowa, skan artefaktu i SBOM."""
 
 from __future__ import annotations
@@ -93,3 +100,7 @@ def test_sbom_empty_with_non_empty_lockfile(create_repository, run_checks, monke
     report = run_checks(repo, 26, event="push")
     assert check_result(report, 26) == "red"
     assert "bez komponentów" in check_notes(report, 26)
+
+# Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+# Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+# Support: support@danaco-group.pl

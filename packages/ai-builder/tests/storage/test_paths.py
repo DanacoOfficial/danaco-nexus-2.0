@@ -1,6 +1,13 @@
 # Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
 # Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
 # https://github.com/DanacoOfficial | support@danaco-group.pl
+#
+# Module:           packages/ai-builder/tests/storage/test_paths.py
+# Responsibility:   Implements test_paths.
+# Dependencies:     none
+# Author:           Danaco Official
+# Version:          1.0.0, 2026-12-05
+# License:          see the LICENSE file or https://www.danaco-group.pl
 import pytest
 from nexus_builder_domain.storage.errors import SiteError
 from nexus_builder_domain.storage.limits import SiteLimits
@@ -86,3 +93,7 @@ def test_text_and_media_type_follow_suffix() -> None:
     assert media_type("fonty/a.woff2") == "font/woff2"
     assert media_type("manifest.webmanifest") == "application/manifest+json"
     assert media_type("noext") == "application/octet-stream"
+
+# Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+# Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+# Support: support@danaco-group.pl

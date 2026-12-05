@@ -1,6 +1,13 @@
 <!-- Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved. -->
 <!-- Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl -->
 <!-- https://github.com/DanacoOfficial | support@danaco-group.pl -->
+<!-- -->
+<!-- Module:           docs/architecture/one/research/build-system.md -->
+<!-- Responsibility:   Documents build-system.md. -->
+<!-- Dependencies:     none -->
+<!-- Author:           Danaco Official -->
+<!-- Version:          1.0.0, 2026-12-05 -->
+<!-- License:          see the LICENSE file or https://www.danaco-group.pl -->
 # System budowy
 
 | Element | Opis | Ścieżki |
@@ -22,3 +29,7 @@ Uzupełniane po pierwszej budowie `linux_x64_dev` (czas pełnej budowy, czas bud
   „compile: version go1.26.0 does not match go tool version” — `scripts/build.sh` usuwa `GOROOT` przed budową.
 - `gsutil` z depot_tools zapisuje stan w `~/.gsutil`; na hostach z katalogiem domowym tylko do odczytu trzeba ustawić
   `BOTO_CONFIG` z `[GSUtil] state_dir` wskazującym katalog zapisywalny.
+
+<!-- Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved. -->
+<!-- Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl -->
+<!-- Support: support@danaco-group.pl -->

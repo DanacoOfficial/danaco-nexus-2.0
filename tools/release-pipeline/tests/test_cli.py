@@ -1,6 +1,13 @@
 # Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
 # Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
 # https://github.com/DanacoOfficial | support@danaco-group.pl
+#
+# Module:           tools/release-pipeline/tests/test_cli.py
+# Responsibility:   Implements test_cli.
+# Dependencies:     none
+# Author:           Danaco Official
+# Version:          1.0.0, 2026-12-05
+# License:          see the LICENSE file or https://www.danaco-group.pl
 """Polecenie `python -m nexus_releases` na rejestrze próbnym, także w osobnych procesach."""
 
 from __future__ import annotations
@@ -153,3 +160,7 @@ def test_parallel_set_second_run_exits_with_code_1_after_limit(
     assert 1 <= elapsed < 4
     # Stan kanału to wynik pierwszego przebiegu.
     assert current_version(store, "internal") == VERSIONS[1]
+
+# Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+# Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+# Support: support@danaco-group.pl

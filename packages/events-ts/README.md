@@ -1,6 +1,13 @@
 <!-- Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved. -->
 <!-- Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl -->
 <!-- https://github.com/DanacoOfficial | support@danaco-group.pl -->
+<!-- -->
+<!-- Module:           packages/events-ts/README.md -->
+<!-- Responsibility:   Documents README.md. -->
+<!-- Dependencies:     none -->
+<!-- Author:           Danaco Official -->
+<!-- Version:          1.0.0, 2026-12-05 -->
+<!-- License:          see the LICENSE file or https://www.danaco-group.pl -->
 # @nexus/events (TypeScript)
 
 ## Cel
@@ -14,10 +21,10 @@ Procesy `api` i `worker` składników w TypeScripcie (nadawcy i konsumenci) oraz
 ## Konfiguracja
 | Zmienna | Znaczenie |
 |---|---|
-| `NEXUS_ENVIRONMENT` | `produkcja`, `test` albo `przedsionek`; `produkcja` nie ma prefiksu |
-| `NEXUS_EVENTS_VALKEY_SOCKET` | gniazdo uniksowe instancji szyny |
-| `NEXUS_EVENTS_VALKEY_USER` | użytkownik ACL składnika (`nexus_<id>`) |
-| `NEXUS_EVENTS_VALKEY_PASSWORD_FILE` | plik z hasłem (0600); hasło nigdy nie idzie zmienną ani argumentem |
+| `DANACO_NEXUS_2_ENVIRONMENT` | `produkcja`, `test` albo `przedsionek`; `produkcja` nie ma prefiksu |
+| `DANACO_NEXUS_2_EVENTS_VALKEY_SOCKET` | gniazdo uniksowe instancji szyny |
+| `DANACO_NEXUS_2_EVENTS_VALKEY_USER` | użytkownik ACL składnika (`nexus_<id>`) |
+| `DANACO_NEXUS_2_EVENTS_VALKEY_PASSWORD_FILE` | plik z hasłem (0600); hasło nigdy nie idzie zmienną ani argumentem |
 
 ## Użycie
 | Zadanie | Wywołanie |
@@ -31,7 +38,7 @@ Procesy `api` i `worker` składników w TypeScripcie (nadawcy i konsumenci) oraz
 | metryki | `new Metrics(component).render()` do `/metrics` szkieletu usługi |
 
 ## Testy
-`pnpm --filter @nexus/events test` uruchamia testy na prawdziwym Valkey i PostgreSQL (instancje na gniazdach w katalogu tymczasowym; bez `valkey-server`, `initdb` i `pg_ctl` w `PATH` testy z usługami są pomijane). `resilience.test.ts` trwa ponad 2 minuty (przejęcie wpisu po zabitym konsumencie, restart Valkey z AOF przy dziesięciu tysiącach zdarzeń, przerwa szyny 70 s; długość przerwy: `NEXUS_EVENTS_TEST_OUTAGE_SECONDS`). `cross-language.test.ts` używa partnera w Pythonie: `NEXUS_EVENTS_TEST_PYTHON` (interpreter z `nexus-events`) albo `uv run --python 3.12 --no-sync python` w projekcie Pythona `services/platform-server/` (po `uv sync --all-groups` w `services/platform-server/`); gdy żaden interpreter nie importuje `nexus_events`, test jest pomijany, a przy `NEXUS_EVENTS_TEST_REQUIRE_PYTHON=1` (pełna kontrola jakości) kończy się błędem.
+`pnpm --filter @nexus/events test` uruchamia testy na prawdziwym Valkey i PostgreSQL (instancje na gniazdach w katalogu tymczasowym; bez `valkey-server`, `initdb` i `pg_ctl` w `PATH` testy z usługami są pomijane). `resilience.test.ts` trwa ponad 2 minuty (przejęcie wpisu po zabitym konsumencie, restart Valkey z AOF przy dziesięciu tysiącach zdarzeń, przerwa szyny 70 s; długość przerwy: `DANACO_NEXUS_2_EVENTS_TEST_OUTAGE_SECONDS`). `cross-language.test.ts` używa partnera w Pythonie: `DANACO_NEXUS_2_EVENTS_TEST_PYTHON` (interpreter z `nexus-events`) albo `uv run --python 3.12 --no-sync python` w projekcie Pythona `services/platform-server/` (po `uv sync --all-groups` w `services/platform-server/`); gdy żaden interpreter nie importuje `nexus_events`, test jest pomijany, a przy `DANACO_NEXUS_2_EVENTS_TEST_REQUIRE_PYTHON=1` (pełna kontrola jakości) kończy się błędem.
 
 ## Wykaz
 | Plik/katalog | Rola | Kto tworzy | Trwały |
@@ -48,3 +55,7 @@ Procesy `api` i `worker` składników w TypeScripcie (nadawcy i konsumenci) oraz
 
 ## Sprzątanie
 Zawartość zarządzana przez git. `dist/` i `node_modules/` powstają przy budowie i nie są w repozytorium. Instancje próbne testów znikają po teście.
+
+<!-- Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved. -->
+<!-- Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl -->
+<!-- Support: support@danaco-group.pl -->

@@ -1,6 +1,13 @@
 # Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
 # Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
 # https://github.com/DanacoOfficial | support@danaco-group.pl
+#
+# Module:           tools/release-pipeline/tests/release/test_intake.py
+# Responsibility:   Implements test_intake.
+# Dependencies:     none
+# Author:           Danaco Official
+# Version:          1.0.0, 2026-12-05
+# License:          see the LICENSE file or https://www.danaco-group.pl
 """`accept`: odmowy z powodem i przyjęcie poprawnego artefaktu do rejestru wydań."""
 
 from __future__ import annotations
@@ -245,3 +252,7 @@ def test_corrupt_archive_is_rejected_with_reason(environment: Environment, tmp_p
     assert not result.accepted
     assert manifest["version"]
     assert "rozpakować" in (result.reason or "") or "zstd" in (result.reason or "")
+
+# Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+# Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+# Support: support@danaco-group.pl

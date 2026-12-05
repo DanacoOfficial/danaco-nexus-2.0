@@ -1,6 +1,13 @@
 # Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
 # Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
 # https://github.com/DanacoOfficial | support@danaco-group.pl
+#
+# Module:           tools/release-pipeline/src/nexus_releases/manifest.py
+# Responsibility:   Implements manifest.
+# Dependencies:     none
+# Author:           Danaco Official
+# Version:          1.0.0, 2026-12-05
+# License:          see the LICENSE file or https://www.danaco-group.pl
 """Manifest wersji `nexus-release-manifest/1`: opis, wersja składnika i walidacja bez pól dodatkowych."""
 
 from __future__ import annotations
@@ -206,3 +213,7 @@ def new_version(commit: str, moment: datetime | None = None) -> str:
     """`<RRRRMMDD>-<GGMMSS>-<commit 8 znaków>` w UTC (platform.md, rozdział „Wersja”)."""
     moment = moment or datetime.now(UTC)
     return f"{moment.astimezone(UTC):%Y%m%d-%H%M%S}-{commit[:8]}"
+
+# Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+# Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+# Support: support@danaco-group.pl

@@ -1,6 +1,13 @@
 # Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
 # Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
 # https://github.com/DanacoOfficial | support@danaco-group.pl
+#
+# Module:           packages/ai-media-core/tests/ffmpeg/test_transitions.py
+# Responsibility:   Implements test_transitions.
+# Dependencies:     none
+# Author:           Danaco Official
+# Version:          1.0.0, 2026-12-05
+# License:          see the LICENSE file or https://www.danaco-group.pl
 import pytest
 from nexus_media.ffmpeg.transitions import (
     BUILTIN_TRANSITIONS,
@@ -45,3 +52,7 @@ def test_unknown_transition_is_rejected() -> None:
 def test_invalid_catalog_is_rejected(text: str) -> None:
     with pytest.raises(ValueError):
         parse_custom_transitions(text)
+
+# Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+# Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+# Support: support@danaco-group.pl

@@ -1,3 +1,14 @@
+// Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+// Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+// https://github.com/DanacoOfficial | support@danaco-group.pl
+//
+// Module:           tools/home-site-checks/tests/build-checks.test.mjs
+// Responsibility:   Implements build-checks.test.
+// Dependencies:     none
+// Author:           Danaco Official
+// Version:          1.0.0, 2026-12-05
+// License:          see the LICENSE file or https://www.danaco-group.pl
+
 import assert from "node:assert/strict";
 import { afterEach, describe, it } from "node:test";
 import { FOOTER, SITE_URLS, createWorkspace, page, products, runCheck, seller, sitemapFiles } from "./workspace.mjs";
@@ -127,3 +138,7 @@ describe("two-builds", () => {
   it("przepuszcza różnice tylko w adresach", () => assert.equal(runCheck("two-builds.mjs", withBodies('<a href="https://danaco-nexus.pl/x">x</a>', '<a href="https://website.staging.danaco-nexus.pl/x">x</a>')).code, 0));
   it("odrzuca różnicę w treści", () => assert.equal(runCheck("two-builds.mjs", withBodies("<p>Jeden.</p>", "<p>Dwa.</p>")).code, 1));
 });
+
+// Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+// Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+// Support: support@danaco-group.pl

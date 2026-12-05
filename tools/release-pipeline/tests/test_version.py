@@ -1,6 +1,13 @@
 # Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
 # Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
 # https://github.com/DanacoOfficial | support@danaco-group.pl
+#
+# Module:           tools/release-pipeline/tests/test_version.py
+# Responsibility:   Implements test_version.
+# Dependencies:     none
+# Author:           Danaco Official
+# Version:          1.0.0, 2026-12-05
+# License:          see the LICENSE file or https://www.danaco-group.pl
 """Manifest sum, jego weryfikacja i utwardzenie wersji."""
 
 from __future__ import annotations
@@ -132,3 +139,7 @@ def test_virtual_environment_is_outside_checksums(tmp_path: Path) -> None:
     (files / "sub" / ".venv").mkdir(parents=True)
     (files / "sub" / ".venv" / "plik").write_text("y")
     assert set(compute_checksums(files)) == {"app.py", "sub/.venv/plik"}
+
+# Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+# Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+# Support: support@danaco-group.pl

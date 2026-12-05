@@ -1,6 +1,13 @@
 # Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
 # Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
 # https://github.com/DanacoOfficial | support@danaco-group.pl
+#
+# Module:           services/accounts-api/src/nexus_identity/middleware.py
+# Responsibility:   Implements middleware.
+# Dependencies:     none
+# Author:           Danaco Official
+# Version:          1.0.0, 2026-12-05
+# License:          see the LICENSE file or https://www.danaco-group.pl
 """Warstwy pośrednie: pomiar żądań i odrzucanie kontroli stanu przekazanych przez proxy."""
 
 from __future__ import annotations
@@ -51,3 +58,7 @@ async def reject_proxied_health(request: Request, call_next: Next) -> Response:
     ):
         return problem(request, FORBIDDEN_STATUS)
     return await call_next(request)
+
+# Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+# Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+# Support: support@danaco-group.pl

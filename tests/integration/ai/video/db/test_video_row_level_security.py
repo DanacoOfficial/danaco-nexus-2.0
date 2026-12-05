@@ -1,6 +1,13 @@
 # Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
 # Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
 # https://github.com/DanacoOfficial | support@danaco-group.pl
+#
+# Module:           tests/integration/ai/video/db/test_video_row_level_security.py
+# Responsibility:   Implements test_video_row_level_security.
+# Dependencies:     none
+# Author:           Danaco Official
+# Version:          1.0.0, 2026-12-05
+# License:          see the LICENSE file or https://www.danaco-group.pl
 """Polityki RLS: rola aplikacji widzi wyłącznie wiersze konta z `app.sub`."""
 
 from __future__ import annotations
@@ -196,3 +203,7 @@ def test_audit_log_accepts_system_entries_without_subject(migrated: Engine, app_
 def test_empty_account_setting_returns_nothing(migrated: Engine, app_role: str) -> None:
     with _as_app(migrated, app_role, "") as connection:
         assert _count(connection, "projects") == 0
+
+# Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+# Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+# Support: support@danaco-group.pl

@@ -1,6 +1,13 @@
 <!-- Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved. -->
 <!-- Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl -->
 <!-- https://github.com/DanacoOfficial | support@danaco-group.pl -->
+<!-- -->
+<!-- Module:           docs/architecture/agents.md -->
+<!-- Responsibility:   Documents agents.md. -->
+<!-- Dependencies:     none -->
+<!-- Author:           Danaco Official -->
+<!-- Version:          1.0.0, 2026-12-05 -->
+<!-- License:          see the LICENSE file or https://www.danaco-group.pl -->
 # Architektura — Nexus Agents (`agents`)
 
 | Pole | Wartość |
@@ -678,7 +685,7 @@ Wymagania z rozstrzygnięcia „Bezpieczeństwo i RODO ekosystemu Nexus” (`doc
 | 54 | serwer → przeglądarka Nexus One | I | treść stron (bankowość, poczta, dane osób trzecich) trafia do modelu i dziennika | obserwacja jako blok danych, `text` ≤ 60 000 znaków; dziennik kroków bez wartości wpisywanych w pola (`params_redacted`), retencja 30 dni; zrzuty ekranu tylko na żądanie, do Cloud użytkownika; informacja przed pierwszym zadaniem (rozdział „Obowiązek informacyjny o dostawcy modelu (Premium)”) | `agents`, `agent-nexus` | test: `type` w pole e-mail → `browser_task_steps.params_redacted` zawiera tylko długość i rodzaj pola; zadanie retencji usuwa kroki starsze niż 30 dni | — |
 | 55 | serwer → przeglądarka Nexus One | D | zalew kanału, zawieszone zadania blokujące urządzenie | jedno połączenie na urządzenie (4409 dla starego), 1 aktywne zadanie, `max_steps=200`, `step_timeout_s=30`, czas zadania ≤ 30 min, `device_offline` → `paused` 5 min → `failed` | `agents` | `test_second_task_on_device_409`; test przekroczenia `max_steps` → `failed` | — |
 
-### 13.2 Wymagania dla piaskownicy Agenta Nexus (sprawdzalne testem) (`docs/adr/0013-security-and-gdpr.md`, rozdział „Wymagania P1–P24 (testy `nexus-agent/tests/piaskownica/`, znacznik `serwer`, `NEXUS_WYMAGAJ_PIASKOWNICY=1`)”)
+### 13.2 Wymagania dla piaskownicy Agenta Nexus (sprawdzalne testem) (`docs/adr/0013-security-and-gdpr.md`, rozdział „Wymagania P1–P24 (testy `nexus-agent/tests/piaskownica/`, znacznik `serwer`, `DANACO_NEXUS_2_REQUIRE_SANDBOX=1`)”)
 
 | Nr | Wymaganie | Test (asercja) | Źródło |
 |---|---|---|---|
@@ -817,3 +824,6 @@ Wymagania z rozstrzygnięcia „Obserwowalność ekosystemu Nexus” (`docs/adr/
 | D27 | Dopłata z rozstrzygnięcia „Obserwowalność ekosystemu Nexus”, krok „Standard obserwowalności dla składnika agents” (0,5 osobodnia: `scheduler_leader`, takt, kontrola dzierżawy, alerty) wliczona w krok „Obserwowalność i kontrakt prywatności” (4,5); w planie głównym dopłata z tego rozstrzygnięcia dla `agents` = 0 | reguła odliczania `docs/adr/0012-observability.md` (decyzja o regule odliczania nakładu): do planu wchodzi nakład kroku składnika, dopłata tylko za zakres spoza kroku — po dopisaniu zakresu do kroku „Obserwowalność i kontrakt prywatności” nie ma różnicy; w tabeli odliczania `docs/adr/0012-observability.md` ten krok = 4,5 (wynik formuły `max(0; 2,5 − 4,5)` = 0) | tak |
 | D28 | Nazwy jednostek `danaco-nexus-agents`, `-scheduler`, `-triggers`, `-kontrola`; punkty wejścia `nexus_agent.tools`, `nexus_agent.routers`; podgląd na żywo pod `/api/agent/v1/ext/agents/browser-live` | zasady serwera (prefiks `danaco-`, wzorzec `danaco-nexus-<repo>-<proces>`); `docs/architecture/agent-nexus.md`, decyzja „Punkty wejścia pakietów”, i rozdział „Rejestr narzędzi i ich składniki docelowe” (jedna konwencja punktów wejścia, prefiks routerów pakietów `/api/agent/v1/ext/<składnik>/`) | tak |
 
+<!-- Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved. -->
+<!-- Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl -->
+<!-- Support: support@danaco-group.pl -->

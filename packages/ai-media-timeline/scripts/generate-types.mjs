@@ -1,6 +1,13 @@
 // Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
 // Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
 // https://github.com/DanacoOfficial | support@danaco-group.pl
+//
+// Module:           packages/ai-media-timeline/scripts/generate-types.mjs
+// Responsibility:   Implements generate-types.
+// Dependencies:     none
+// Author:           Danaco Official
+// Version:          1.0.0, 2026-12-05
+// License:          see the LICENSE file or https://www.danaco-group.pl
 // Generuje src/generated/timeline.ts z JSON Schema w contracts/schemas/ai/media-timeline.
 // Z flagą --check nie zapisuje pliku, tylko kończy się błędem, gdy plik jest nieaktualny.
 import { readFile, writeFile, mkdir } from "node:fs/promises";
@@ -31,3 +38,7 @@ if (process.argv.includes("--check")) {
   await mkdir(dirname(outputPath), { recursive: true });
   await writeFile(outputPath, generated, "utf8");
 }
+
+// Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+// Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+// Support: support@danaco-group.pl

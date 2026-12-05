@@ -1,6 +1,13 @@
 # Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
 # Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
 # https://github.com/DanacoOfficial | support@danaco-group.pl
+#
+# Module:           packages/ai-media-core/src/nexus_media/ffmpeg/graph_layers.py
+# Responsibility:   Implements graph_layers.
+# Dependencies:     none
+# Author:           Danaco Official
+# Version:          1.0.0, 2026-12-05
+# License:          see the LICENSE file or https://www.danaco-group.pl
 """Warstwy nałożone na wideo: klipy i obrazy (overlay) oraz napisy (`drawtext` z `textfile`)."""
 
 import textwrap
@@ -109,3 +116,7 @@ def add_layers(
         else:
             current = add_overlay(builder, current, item, resolve(item), canvas)
     return current
+
+# Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+# Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+# Support: support@danaco-group.pl

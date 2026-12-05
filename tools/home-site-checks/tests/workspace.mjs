@@ -1,3 +1,14 @@
+// Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+// Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+// https://github.com/DanacoOfficial | support@danaco-group.pl
+//
+// Module:           tools/home-site-checks/tests/workspace.mjs
+// Responsibility:   Implements workspace.
+// Dependencies:     none
+// Author:           Danaco Official
+// Version:          1.0.0, 2026-12-05
+// License:          see the LICENSE file or https://www.danaco-group.pl
+
 import { cpSync, mkdirSync, mkdtempSync, readFileSync, writeFileSync, rmSync } from "node:fs";
 import { spawnSync } from "node:child_process";
 import { dirname, join } from "node:path";
@@ -50,7 +61,7 @@ export function createWorkspace({ production = {}, staging = null, data = {}, ex
 export function runCheck(script, workspace, args = [], env = {}) {
   const result = spawnSync("node", [join(repository, "tools/home-site-checks", script), "--dist", workspace.dist, ...args], {
     encoding: "utf8",
-    env: { ...process.env, NEXUS_WEBSITE_ROOT: workspace.root, GITHUB_EVENT_NAME: "pull_request", ...env },
+    env: { ...process.env, DANACO_NEXUS_2_WEBSITE_ROOT: workspace.root, GITHUB_EVENT_NAME: "pull_request", ...env },
   });
   return { code: result.status, output: `${result.stdout}${result.stderr}` };
 }
@@ -66,3 +77,7 @@ export const SITE_URLS = { addresses: [...sitemap.pages.map((entry) => entry.pat
 /** Pliki wariantu dla wszystkich stron stałych z mapy witryny (kanały jako pliki XML). */
 export const sitemapFiles = (content = page()) =>
   Object.fromEntries([...sitemap.pages.map((entry) => entry.path), ...DYNAMIC_PAGES].filter((path) => path !== "/").map((path) => [/\.[a-z0-9]+$/.test(path) ? path.slice(1) : `${path.slice(1)}.html`, /\.[a-z0-9]+$/.test(path) ? "<feed/>" : content]));
+
+// Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+// Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+// Support: support@danaco-group.pl

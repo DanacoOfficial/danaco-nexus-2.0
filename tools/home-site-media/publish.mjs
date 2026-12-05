@@ -1,3 +1,14 @@
+// Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+// Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+// https://github.com/DanacoOfficial | support@danaco-group.pl
+//
+// Module:           tools/home-site-media/publish.mjs
+// Responsibility:   Implements publish.
+// Dependencies:     none
+// Author:           Danaco Official
+// Version:          1.0.0, 2026-12-05
+// License:          see the LICENSE file or https://www.danaco-group.pl
+
 import { cpSync, existsSync, mkdirSync, rmSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -5,7 +16,7 @@ import { exceedances, sum } from "./manifest.mjs";
 import { readUsedMedia } from "./used.mjs";
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "..", "..");
-const mediaRoot = process.env.NEXUS_MEDIA_DIR ?? join(root, "apps/home-site/inputs/media");
+const mediaRoot = process.env.DANACO_NEXUS_2_MEDIA_DIR ?? join(root, "apps/home-site/inputs/media");
 const target = join(root, "apps/home-site/public/media");
 const require = process.argv.includes("--require");
 
@@ -19,7 +30,7 @@ for (const exceeded of exceedances(files.filter((file) => bySha.has(file)).map((
 }
 
 if (!existsSync(mediaRoot)) {
-  if (require) errors.push(`brak katalogu mediów ${mediaRoot} (ustaw NEXUS_MEDIA_DIR)`);
+  if (require) errors.push(`brak katalogu mediów ${mediaRoot} (ustaw DANACO_NEXUS_2_MEDIA_DIR)`);
   else console.log(`publish-media: brak katalogu mediów ${mediaRoot}; pliki mediów dostarcza krok dostarczania (${files.length} użytych)`);
 } else if (!errors.length) {
   rmSync(target, { recursive: true, force: true });
@@ -43,3 +54,7 @@ if (errors.length) {
   errors.forEach((error) => console.error(`publish-media: ${error}`));
   process.exit(1);
 }
+
+// Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+// Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+// Support: support@danaco-group.pl

@@ -1,6 +1,13 @@
 <!-- Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved. -->
 <!-- Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl -->
 <!-- https://github.com/DanacoOfficial | support@danaco-group.pl -->
+<!-- -->
+<!-- Module:           docs/architecture/builder.md -->
+<!-- Responsibility:   Documents builder.md. -->
+<!-- Dependencies:     none -->
+<!-- Author:           Danaco Official -->
+<!-- Version:          1.0.0, 2026-12-05 -->
+<!-- License:          see the LICENSE file or https://www.danaco-group.pl -->
 # Architektura — Nexus Builder (`builder`)
 
 > Nexus 2.0 startuje bez migracji danych z Nexusa 1.0 (decyzja właściciela 07.10.2026; `docs/adr/0010-start-without-data-migration.md`): klienci zakładają konta w 2.0 na pustych danych. Opisy trzech okien przełączenia migracji (tożsamość, płatności i profil Home; poczta, kalendarze i MX `nexus.mail.pl`; chmura, AI, strony i witryna), kroków `migracja.NN`, skryptów i tras importu oraz wartości `method=migration` w tym dokumencie są materiałem informacyjnym, nie wchodzą do planu budowy i nie są zależnością żadnego kroku.
@@ -111,13 +118,13 @@ Nexus Builder to usługa Premium, w której Agent Nexus buduje dla klienta stron
 | Obszar | Stan w Nexus AI | Źródło |
 |---|---|---|
 | Magazyn | pliki na dysku `<dane>/pages/`: szkic `<adres>/`, publikacja `.opublikowane/<adres>/`, wersje `.wersje/<adres>/v0001…` (pełne kopie katalogu, najwyżej 50), metadane `.meta/<adres>.json` (bez bazy danych) | `tworczy/strony.py` w. 1–12, 58, 356–378 |
-| Walidacja | adres `^[a-z0-9](?:[a-z0-9-]{0,46}[a-z0-9])?$` (globalny, 48 znaków), ścieżki bez `..`, ukrytych segmentów i ścieżek bezwzględnych, do 8 poziomów; 28 dozwolonych rozszerzeń; plik tekstowy 2 MB, plik 50 MB, 2000 plików, strona 200 MB (`NEXUS_TWORCZY_SITE_MAX_MB`) | `tworczy/strony.py` w. 28–58, 87–126, 278–284 |
+| Walidacja | adres `^[a-z0-9](?:[a-z0-9-]{0,46}[a-z0-9])?$` (globalny, 48 znaków), ścieżki bez `..`, ukrytych segmentów i ścieżek bezwzględnych, do 8 poziomów; 28 dozwolonych rozszerzeń; plik tekstowy 2 MB, plik 50 MB, 2000 plików, strona 200 MB (`DANACO_NEXUS_2_CREATIVE_SITE_MAX_MB`) | `tworczy/strony.py` w. 28–58, 87–126, 278–284 |
 | Izolacja kont | `owner` w metadanych; cudza strona zwraca „nie istnieje” (404) | `tworczy/strony.py` w. 151–190 |
 | Publikacja | agent tylko prosi (`publish_request`), publikuje użytkownik przyciskiem; publikacja = kopia szkicu przez katalog `.nowa` i podmianę `rename`, potem migawka „Publikacja” | `tworczy/strony.py` w. 399–427, `tools/strony.py` w. 166–206 |
 | Cofnięcie | przywrócenie wersji do **szkicu** (z migawką „Przed przywróceniem”); cofnięcie publikacji wymaga ponownej publikacji | `tworczy/strony.py` w. 380–395 |
 | Podgląd | token HMAC-SHA256 ważny 12 h, klucz `strony/.klucz` (0600), adres `/api/strony/<adres>/podglad/<token>/…`, ramka `iframe sandbox` bez `allow-same-origin`, opcjonalny skrypt narzędzi inspekcji | `api/modules/strony.py` w. 1–8, 100–133, 421–451, 556–571 |
 | Serwowanie | `/s/<adres>/…` z CSP `sandbox` (pochodzenie „null”), `Cache-Control: public, max-age=300`, przekierowanie 308 katalogów bez ukośnika, własne `404.html` | `api/modules/strony.py` w. 37–46, 454–553 |
-| Limity planu | `NEXUS_STRONY_LIMITY` (liczba opublikowanych stron na plan, okres próbny 0), 402 przy przekroczeniu; pętla `wycofaj_ponad_limit` z karencją `NEXUS_STRONY_KARENCJA_DNI` i wiadomością `strony-wycofanie` | `platnosci/publikacja.py` |
+| Limity planu | `DANACO_NEXUS_2_SITES_LIMITS` (liczba opublikowanych stron na plan, okres próbny 0), 402 przy przekroczeniu; pętla `wycofaj_ponad_limit` z karencją `DANACO_NEXUS_2_SITES_GRACE_DAYS` i wiadomością `strony-wycofanie` | `platnosci/publikacja.py` |
 | Uwagi przed publikacją | wykrywanie zasobów z cudzych serwerów i cudzego `canonical` (`do_sprzatniecia`) | `tworczy/uwagi_witryny.py`, `tools/strony.py` w. 189–205 |
 | Katalog szablonów | Danaco Web Kit (Astro + Tailwind 4): 12 presetów branżowych, 52 motywy, 261 sekcji w 34 rodzinach, 2 aplikacje (`landing-single`, `next-dashboard`); kolekcja 1032 szablonów otwartych, 79 z gotową witryną | `tools/kit_www.py`, `<zestaw narzędzi web>`, `…/kolekcja/szablony` (odczyt 2026-10-03) |
 | Szablony aplikacji | `app_templates`, `app_from_template` — kopia do projektu modułu Kod (zestaw Danaco + pozycje kolekcji z `charakter` ∈ {aplikacja, panel}); docelowo `app_templates` w `builder`, `app_from_template` w `workspace` (`docs/architecture/agent-nexus.md`, decyzja „Przypisania sporne”, `docs/architecture/workspace.md`) | `tools/aplikacje.py` |
@@ -547,7 +554,7 @@ Builder **nie tworzy własnych kopii** (zasada właściciela). Instancje i magaz
 
 | Limit | Dziś | Docelowo (wartości ustala `r14`) | Egzekwowanie |
 |---|---|---|---|
-| opublikowane strony | `NEXUS_STRONY_LIMITY` na plan, próbny 0, karencja `NEXUS_STRONY_KARENCJA_DNI` | limit planu Premium z API uprawnień (`r02`) | `POST /deployments` → 402; proces roboczy: `retire_after` + wycofanie po karencji (logika `wycofaj_ponad_limit`) |
+| opublikowane strony | `DANACO_NEXUS_2_SITES_LIMITS` na plan, próbny 0, karencja `DANACO_NEXUS_2_SITES_GRACE_DAYS` | limit planu Premium z API uprawnień (`r02`) | `POST /deployments` → 402; proces roboczy: `retire_after` + wycofanie po karencji (logika `wycofaj_ponad_limit`) |
 | rozmiar strony | 200 MB (`tworczy_site_max_mb`), 2000 plików, plik 50 MB, tekst 2 MB | bez zmian, z konfiguracji | `storage/drafts.py` |
 | wersje | 50 na stronę | bez zmian | `storage/versions.py` |
 | domeny własne | brak funkcji | NIEZNANE — do decyzji (`r14`) | `POST /domains` → 402 |
@@ -832,3 +839,6 @@ Wymagania z opracowania r12 (`docs/adr/0012-observability.md`), odfiltrowane do 
 | D23 | Jednostki systemd z prefiksem `danaco-`: `danaco-nexus-builder`, `danaco-nexus-builder-hosting`, `danaco-nexus-builder-worker`, szablon `danaco-nexus-builder-instance@`; pomocnik `danaco-builder-instancja` bez zmian | zasady serwera (jednostki z prefiksem `danaco-`), `docs/adr/0012-observability.md` R5 i wzorzec `danaco-nexus-<repo>-<proces>`; warunek jednostki kontroli i `OnFailure=` z `docs/adr/0012-observability.md` | odwracalna (zmiana nazw przed pierwszym wydaniem) | nie |
 | D24 | (zmienione 2026-10-04 według rozstrzygnięcia wiążącego „Usunięcie konta”) Jedynym wyzwalaczem usunięcia danych konta w Builder jest zdarzenie `identity.account.deleted` (konsument w grupie `builder.events`); potwierdzeniem jest `POST /api/identity/v1/internal/deletions/{sub}/receipts/builder` | jeden koordynator (`nexus-identity`), jedna nazwa sygnału usunięcia (`docs/architecture/overview.md` 9.4) | odwracalna | nie |
 
+<!-- Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved. -->
+<!-- Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl -->
+<!-- Support: support@danaco-group.pl -->

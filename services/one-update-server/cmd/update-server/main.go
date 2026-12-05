@@ -1,6 +1,13 @@
 // Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
 // Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
 // https://github.com/DanacoOfficial | support@danaco-group.pl
+//
+// Module:           services/one-update-server/cmd/update-server/main.go
+// Responsibility:   Implements main.
+// Dependencies:     none
+// Author:           Danaco Official
+// Version:          1.0.0, 2026-12-05
+// License:          see the LICENSE file or https://www.danaco-group.pl
 // update-server — serwer aktualizacji Nexus One (Omaha 4 + CUP-ECDSA, ADR-0007).
 //
 // Konfiguracja ze zmiennych środowiskowych:
@@ -123,3 +130,7 @@ func run(logger *slog.Logger) error {
 	defer done()
 	return httpServer.Shutdown(shutdown)
 }
+
+// Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+// Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+// Support: support@danaco-group.pl

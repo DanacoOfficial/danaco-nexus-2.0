@@ -1,3 +1,14 @@
+// Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+// Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+// https://github.com/DanacoOfficial | support@danaco-group.pl
+//
+// Module:           tools/home-site-content/prepare-inputs.mjs
+// Responsibility:   Implements prepare-inputs.
+// Dependencies:     none
+// Author:           Danaco Official
+// Version:          1.0.0, 2026-12-05
+// License:          see the LICENSE file or https://www.danaco-group.pl
+
 /**
  * Przygotowuje wejścia budowy w apps/home-site/inputs: content.json (eksport treści wersja 2) i problems.json (katalog typów problemów).
  * Istniejących plików nie nadpisuje (zapisuje je potok); `--force` wymusza ponowny zapis.
@@ -32,3 +43,7 @@ writeOnce("problems.json", () => {
   const source = option("problems", process.env.PROBLEMS_FILE);
   return source ? JSON.parse(readFileSync(source, "utf8")) : readJson(data("problems.snapshot.json"));
 });
+
+// Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+// Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+// Support: support@danaco-group.pl

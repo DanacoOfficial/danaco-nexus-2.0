@@ -1,6 +1,13 @@
 <!-- Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved. -->
 <!-- Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl -->
 <!-- https://github.com/DanacoOfficial | support@danaco-group.pl -->
+<!-- -->
+<!-- Module:           docs/architecture/search.md -->
+<!-- Responsibility:   Documents search.md. -->
+<!-- Dependencies:     none -->
+<!-- Author:           Danaco Official -->
+<!-- Version:          1.0.0, 2026-12-05 -->
+<!-- License:          see the LICENSE file or https://www.danaco-group.pl -->
 # Architektura — Nexus Search (`search`)
 
 | Pole | Wartość |
@@ -675,3 +682,7 @@ Sekcje „Cofnięcie wydania” i „Odtworzenie z kopii” mają treść wspól
 | Rotacja sekretów | klucz klientów `nexus-search-web` i `nexus-search-service`, klucz sesji BFF, klucz API dostawcy wyszukiwania w sieci (po decyzji właściciela „Wyszukiwanie w sieci bez AI”) |
 | Odbudowa | `nexus-search-cli reindex --all --rate 50/s`; zaległe błędy `nexus-search-cli failures retry` (`index_failures` > 1000 → alert) |
 | Swoiste awarie | `ready` 503 przy braku słownika → plik `pl_pl.dict` w `tsearch_data` PostgreSQL; wynik z danych innego konta → incydent bezpieczeństwa, natychmiastowe zatrzymanie API (`systemctl stop danaco-nexus-search`), test izolacji z kroku „Zestaw testów izolacji”; brak potwierdzenia `receipts/search` po 15 min → alert koordynatora |
+
+<!-- Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved. -->
+<!-- Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl -->
+<!-- Support: support@danaco-group.pl -->

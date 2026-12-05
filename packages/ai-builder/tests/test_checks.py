@@ -1,6 +1,13 @@
 # Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
 # Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
 # https://github.com/DanacoOfficial | support@danaco-group.pl
+#
+# Module:           packages/ai-builder/tests/test_checks.py
+# Responsibility:   Implements test_checks.
+# Dependencies:     none
+# Author:           Danaco Official
+# Version:          1.0.0, 2026-12-05
+# License:          see the LICENSE file or https://www.danaco-group.pl
 import stat
 from pathlib import Path
 
@@ -88,3 +95,7 @@ def test_missing_dependency_setting_is_a_configuration_error(missing: str, tmp_p
     settings = make_settings(Role.API, tmp_path, **{missing: None})
     with pytest.raises(SettingsError):
         register_checks(settings, health)
+
+# Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+# Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+# Support: support@danaco-group.pl

@@ -1,6 +1,13 @@
 # Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
 # Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
 # https://github.com/DanacoOfficial | support@danaco-group.pl
+#
+# Module:           services/billing-api/src/nexus_billing/stripe/settings.py
+# Responsibility:   Implements settings.
+# Dependencies:     none
+# Author:           Danaco Official
+# Version:          1.0.0, 2026-12-05
+# License:          see the LICENSE file or https://www.danaco-group.pl
 """Ustawienia połączenia ze Stripe: wersja API, klucz, sekrety webhooka i zgodność trybu klucza."""
 
 from __future__ import annotations
@@ -87,3 +94,7 @@ def _timeout(env: Mapping[str, str]) -> float:
     if value <= 0:
         raise ConfigError(f"{PREFIX}STRIPE_TIMEOUT_S musi być liczbą dodatnią.")
     return value
+
+# Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+# Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+# Support: support@danaco-group.pl

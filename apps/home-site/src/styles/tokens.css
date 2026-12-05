@@ -1,3 +1,14 @@
+/* Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved. */
+/* Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl */
+/* https://github.com/DanacoOfficial | support@danaco-group.pl */
+/* */
+/* Module:           apps/home-site/src/styles/tokens.css */
+/* Responsibility:   Configures tokens.css. */
+/* Dependencies:     none */
+/* Author:           Danaco Official */
+/* Version:          1.0.0, 2026-12-05 */
+/* License:          see the LICENSE file or https://www.danaco-group.pl */
+
 /* Tokeny skopiowane z witryny 1.0 (generowane z design-tokens). Zastępuje je pakiet @nexus/design-tokens w kroku migracji witryny na system projektowy. */
 :root {
   --blur-lg: 48px;
@@ -348,3 +359,7 @@
   --shadow-medium: 0px 4px 12px -2px #00000066, 0px 1px 3px 0px #00000040;
   --shadow-soft: 0px 1px 2px 0px #0000004C;
 }
+
+/* Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved. */
+/* Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl */
+/* Support: support@danaco-group.pl */

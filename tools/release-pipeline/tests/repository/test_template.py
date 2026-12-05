@@ -1,6 +1,13 @@
 # Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
 # Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
 # https://github.com/DanacoOfficial | support@danaco-group.pl
+#
+# Module:           tools/release-pipeline/tests/repository/test_template.py
+# Responsibility:   Implements test_template.
+# Dependencies:     none
+# Author:           Danaco Official
+# Version:          1.0.0, 2026-12-05
+# License:          see the LICENSE file or https://www.danaco-group.pl
 """Szkielet repozytorium: renderowanie szablonu dla wszystkich wpisów rejestru."""
 
 from __future__ import annotations
@@ -95,3 +102,7 @@ def test_python_files_only_for_python_profile() -> None:
 
 def test_turbo_does_not_write_agent_guidance() -> None:
     assert json.loads(_render("chat")["turbo.json"])["agentGuidance"] is False
+
+# Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+# Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+# Support: support@danaco-group.pl

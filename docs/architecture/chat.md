@@ -1,6 +1,13 @@
 <!-- Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved. -->
 <!-- Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl -->
 <!-- https://github.com/DanacoOfficial | support@danaco-group.pl -->
+<!-- -->
+<!-- Module:           docs/architecture/chat.md -->
+<!-- Responsibility:   Documents chat.md. -->
+<!-- Dependencies:     none -->
+<!-- Author:           Danaco Official -->
+<!-- Version:          1.0.0, 2026-12-05 -->
+<!-- License:          see the LICENSE file or https://www.danaco-group.pl -->
 # Architektura — Nexus Chat (`chat`)
 
 | Pole | Wartość |
@@ -540,3 +547,7 @@ Sekcje „Cofnięcie wydania” i „Odtworzenie z kopii” mają treść wspól
 | Zimny start | PostgreSQL → `-migracje` → Valkey ulotny i Valkey szyny → `danaco-nexus-chat@1`, `@2` → `ready` na 9350 i 9352; klienci łączą się sami i dostają `resync_required`, jeśli strumienie zniknęły |
 | Rotacja sekretów | dane dostępowe PostgreSQL i Valkey, klucz klientów `nexus-chat-web` i `nexus-chat-service`, klucz sesji BFF, klucz HMAC kursorów |
 | Swoiste awarie | zerwane połączenia po restarcie — ramka `1012` i wznowienie od `stream_id`; spam i nadużycia — rozstrzygnięcia zgłoszeń i sankcje w panelu operatora (`docs/adr/0015-support-and-operations.md`, rozdział „API panelu operatora”); brak Valkey ulotnego → tryb odpytywania; utrata sesji BFF → ponowne logowanie; kontrole `doctor` `chat-ready`, `chat-valkey-acl`, `chat-outbox-lag` |
+
+<!-- Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved. -->
+<!-- Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl -->
+<!-- Support: support@danaco-group.pl -->

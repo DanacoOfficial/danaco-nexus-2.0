@@ -1,6 +1,13 @@
 // Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
 // Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
 // https://github.com/DanacoOfficial | support@danaco-group.pl
+//
+// Module:           apps/one-browser/src/browser/policy/nexus_policy_service.h
+// Responsibility:   Implements nexus_policy_service.
+// Dependencies:     none
+// Author:           Danaco Official
+// Version:          1.0.0, 2026-12-05
+// License:          see the LICENSE file or https://www.danaco-group.pl
 // Nexus One — pobieranie zasad profilu z konta Nexus i przekazywanie ich do NexusPolicyProvider (ADR-0037).
 //
 // Usługa profilu (KeyedService) tworzona razem z profilem:
@@ -96,3 +103,7 @@ class NexusPolicyService : public KeyedService,
 }  // namespace nexus
 
 #endif  // NEXUS_BROWSER_POLICY_NEXUS_POLICY_SERVICE_H_
+
+// Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+// Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+// Support: support@danaco-group.pl

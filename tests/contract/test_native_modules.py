@@ -1,6 +1,13 @@
 # Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
 # Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
 # https://github.com/DanacoOfficial | support@danaco-group.pl
+#
+# Module:           tests/contract/test_native_modules.py
+# Responsibility:   Implements test_native_modules.
+# Dependencies:     none
+# Author:           Danaco Official
+# Version:          1.0.0, 2026-12-05
+# License:          see the LICENSE file or https://www.danaco-group.pl
 import copy
 
 import pytest
@@ -63,3 +70,7 @@ def test_optional_areas_and_nested_entry_are_accepted():
     document = changed(lambda d: d["modules"][0].update(entry="web/index.html"))
     document["modules"][0]["native"]["optional"] = ["files", "voice"]
     assert VALIDATOR.is_valid(document)
+
+# Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+# Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+# Support: support@danaco-group.pl

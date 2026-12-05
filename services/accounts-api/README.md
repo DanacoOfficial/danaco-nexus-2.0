@@ -1,6 +1,13 @@
 <!-- Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved. -->
 <!-- Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl -->
 <!-- https://github.com/DanacoOfficial | support@danaco-group.pl -->
+<!-- -->
+<!-- Module:           services/accounts-api/README.md -->
+<!-- Responsibility:   Documents README.md. -->
+<!-- Dependencies:     none -->
+<!-- Author:           Danaco Official -->
+<!-- Version:          1.0.0, 2026-12-05 -->
+<!-- License:          see the LICENSE file or https://www.danaco-group.pl -->
 # accounts-api
 
 ## Cel
@@ -23,4 +30,8 @@ bash tools/run-tests.sh tests/integration/accounts      # testy z bazą i Valkey
 ```
 
 ## Zmienne środowiska
-Przedrostek `NEXUS_IDENTITY_`: `NEXUS_IDENTITY_ENVIRONMENT`, `NEXUS_IDENTITY_HTTP_PORT`, `NEXUS_IDENTITY_INTERNAL_PORT`, `NEXUS_IDENTITY_LOG_LEVEL`, `NEXUS_IDENTITY_VALKEY_URL`, `NEXUS_IDENTITY_VALKEY_PASSWORD`, adresy baz i klucze podpisu; sekrety podaje środowisko uruchomieniowe.
+Przedrostek `DANACO_NEXUS_2_IDENTITY_`: `DANACO_NEXUS_2_IDENTITY_ENVIRONMENT`, `DANACO_NEXUS_2_IDENTITY_HTTP_PORT`, `DANACO_NEXUS_2_IDENTITY_INTERNAL_PORT`, `DANACO_NEXUS_2_IDENTITY_LOG_LEVEL`, `DANACO_NEXUS_2_IDENTITY_VALKEY_URL`, `DANACO_NEXUS_2_IDENTITY_VALKEY_PASSWORD`, adresy baz i klucze podpisu; sekrety podaje środowisko uruchomieniowe.
+
+<!-- Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved. -->
+<!-- Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl -->
+<!-- Support: support@danaco-group.pl -->

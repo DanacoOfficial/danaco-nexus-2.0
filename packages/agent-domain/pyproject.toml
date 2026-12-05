@@ -1,0 +1,52 @@
+# Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+# Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+# https://github.com/DanacoOfficial | support@danaco-group.pl
+#
+# Module:           packages/agent-domain/pyproject.toml
+# Responsibility:   Configures pyproject.toml.
+# Dependencies:     none
+# Author:           Danaco Official
+# Version:          1.0.0, 2026-12-05
+# License:          see the LICENSE file or https://www.danaco-group.pl
+
+[project]
+name = "nexus-agent-domain"
+version = "0.0.0"
+description = "Moduł agent aplikacji Nexus AI: silnik przebiegu, piaskownica, narzędzia i model danych."
+requires-python = "==3.12.*"
+dependencies = [
+    "mcp>=2.2,<3",
+    "redis>=5.2,<8",
+    "sqlalchemy[asyncio]>=2.0.54,<2.1",
+    "asyncpg>=0.31,<1",
+    "pydantic>=2.13,<3",
+    "pydantic-settings>=2.12,<3",
+    "httpx>=0.28,<1",
+    "pymupdf>=1.28,<1.29",
+    "pikepdf>=10.13,<11",
+    "reportlab>=5.0,<6",
+    "python-docx>=1.2,<2",
+    "python-pptx>=1.0,<2",
+    "pillow>=12.3,<13",
+    "opencv-python-headless>=4.12,<5",
+    "numpy>=2.3,<3",
+    "qdrant-client>=1.19,<2",
+    "fastembed>=0.8,<1",
+    "faster-whisper>=1.2,<2",
+    "lxml>=5,<7",
+    "defusedxml>=0.7,<1",
+]
+
+[project.scripts]
+agent-programs = "nexus_agent.programs.listing:main"
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/nexus_agent"]
+
+# Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+# Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+# Support: support@danaco-group.pl

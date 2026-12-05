@@ -1,6 +1,13 @@
 # Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
 # Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
 # https://github.com/DanacoOfficial | support@danaco-group.pl
+#
+# Module:           services/platform-server/tests/test_qdrant_tokens.py
+# Responsibility:   Implements test_qdrant_tokens.
+# Dependencies:     none
+# Author:           Danaco Official
+# Version:          1.0.0, 2026-12-05
+# License:          see the LICENSE file or https://www.danaco-group.pl
 """Klucz administratora, JWT i wybór kolekcji tokenu `memory` bez uruchamiania Qdranta."""
 
 from __future__ import annotations
@@ -149,3 +156,7 @@ def test_key_create_writes_key_and_never_prints_it(
     assert qdrant.main(["--root", str(tmp_path), "key", "create", "production"]) == 0
     key = read_admin_key(admin_key_path(tmp_path, "production"))
     assert key not in capsys.readouterr().out
+
+# Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+# Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+# Support: support@danaco-group.pl

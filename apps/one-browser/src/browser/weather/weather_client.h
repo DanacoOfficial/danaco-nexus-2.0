@@ -1,6 +1,13 @@
 // Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
 // Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
 // https://github.com/DanacoOfficial | support@danaco-group.pl
+//
+// Module:           apps/one-browser/src/browser/weather/weather_client.h
+// Responsibility:   Implements weather_client.
+// Dependencies:     none
+// Author:           Danaco Official
+// Version:          1.0.0, 2026-12-05
+// License:          see the LICENSE file or https://www.danaco-group.pl
 // Nexus One — klient Open-Meteo dla plakietki pogody nowej karty (ADR-0048): wyszukanie miasta i bieżąca
 // pogoda z prognozy; odpowiedź prognozy w pamięci profilu przez 30 min, żeby kolejne karty nie pytały usługi.
 
@@ -77,3 +84,7 @@ class WeatherClient : public base::SupportsUserData::Data {
 }  // namespace nexus::weather
 
 #endif  // NEXUS_BROWSER_WEATHER_WEATHER_CLIENT_H_
+
+// Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+// Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+// Support: support@danaco-group.pl

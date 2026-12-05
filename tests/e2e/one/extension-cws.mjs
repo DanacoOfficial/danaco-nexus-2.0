@@ -1,3 +1,14 @@
+// Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+// Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+// https://github.com/DanacoOfficial | support@danaco-group.pl
+//
+// Module:           tests/e2e/one/extension-cws.mjs
+// Responsibility:   Implements extension-cws.
+// Dependencies:     none
+// Author:           Danaco Official
+// Version:          1.0.0, 2026-12-05
+// License:          see the LICENSE file or https://www.danaco-group.pl
+
 // Nexus One — test wymagania PRD „Rozszerzenia MV3”: rozszerzenie MV3 instalowane z Chrome Web Store. Organizacja w Nexus Account
 // wymusza instalację rozszerzenia zasadą ExtensionInstallForcelist (adres aktualizacji CWS); przeglądarka
 // zalogowana kontem członka pobiera zasady profilu (łatka 0010) i instaluje rozszerzenie z CWS.
@@ -72,3 +83,7 @@ await new Harness('cws').run(async (harness) => {
   console.log(`[przeglądarka] nowa karta: ${label}`);
   console.log('WYNIK POZYTYWNY: rozszerzenie MV3 zainstalowane z Chrome Web Store, profil firmowy widoczny');
 });
+
+// Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+// Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+// Support: support@danaco-group.pl

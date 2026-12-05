@@ -143,7 +143,7 @@ GURL CloudServiceUrl() {
       return url;
     }
   }
-  return GURL(BUILDFLAG(NEXUS_CLOUD_URL));
+  return GURL(BUILDFLAG(DANACO_NEXUS_2_CLOUD_URL));
 }
 
 NexusSidebarPageHandler::Response::Response() = default;

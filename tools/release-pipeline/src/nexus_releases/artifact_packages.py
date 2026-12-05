@@ -1,6 +1,13 @@
 # Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
 # Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
 # https://github.com/DanacoOfficial | support@danaco-group.pl
+#
+# Module:           tools/release-pipeline/src/nexus_releases/artifact_packages.py
+# Responsibility:   Implements artifact_packages.
+# Dependencies:     none
+# Author:           Danaco Official
+# Version:          1.0.0, 2026-12-05
+# License:          see the LICENSE file or https://www.danaco-group.pl
 """Pakiety rodzaju `package` z `[[packages]]`: koła Pythona (`uv build`) i paczki npm (`pnpm pack`)."""
 
 from __future__ import annotations
@@ -92,3 +99,7 @@ def build_packages(
         shutil.rmtree(target)
         entries.append(entry)
     return entries
+
+# Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+# Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+# Support: support@danaco-group.pl

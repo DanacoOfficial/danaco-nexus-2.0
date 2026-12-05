@@ -1,6 +1,13 @@
 # Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
 # Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
 # https://github.com/DanacoOfficial | support@danaco-group.pl
+#
+# Module:           services/ai-video-api/src/nexus_video_api/migration_env/env.py
+# Responsibility:   Implements env.
+# Dependencies:     none
+# Author:           Danaco Official
+# Version:          1.0.0, 2026-12-05
+# License:          see the LICENSE file or https://www.danaco-group.pl
 """Środowisko Alembic schematu media bazy nexus_video: tabela wersji leży w schemacie media."""
 
 import os
@@ -11,7 +18,7 @@ from sqlalchemy.schema import CreateSchema
 
 SCHEMAS = ("media", "app")
 VERSION_SCHEMA = "media"
-DATABASE_URL_VARIABLE = "NEXUS_VIDEO_DATABASE_URL"
+DATABASE_URL_VARIABLE = "DANACO_NEXUS_2_VIDEO_DATABASE_URL"
 
 
 def database_url() -> str:
@@ -53,3 +60,7 @@ if context.is_offline_mode():
     run_migrations_offline()
 else:
     run_migrations_online()
+
+# Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+# Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+# Support: support@danaco-group.pl

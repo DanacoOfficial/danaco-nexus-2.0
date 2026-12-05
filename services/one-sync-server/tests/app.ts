@@ -1,6 +1,13 @@
 // Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
 // Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
 // https://github.com/DanacoOfficial | support@danaco-group.pl
+//
+// Module:           services/one-sync-server/tests/app.ts
+// Responsibility:   Implements app.
+// Dependencies:     none
+// Author:           Danaco Official
+// Version:          1.0.0, 2026-12-05
+// License:          see the LICENSE file or https://www.danaco-group.pl
 import 'reflect-metadata';
 import { randomBytes } from 'node:crypto';
 import { mkdtempSync, writeFileSync } from 'node:fs';
@@ -46,14 +53,14 @@ export async function startTestApp(): Promise<TestApp> {
   writeFileSync(join(secretDir, 'secret'), `${SECRET}\n`);
   const env: Record<string, string> = {
     NODE_ENV: 'test',
-    NEXUS_ONE_SYNC_DATABASE_URL: await createTestDatabase(),
-    NEXUS_DATA_ENCRYPTION_KEYS: `k1:${TEST_KEY}`,
-    NEXUS_ISSUER: ISSUER,
-    NEXUS_JWKS_URL: `${nexus.baseUrl}/.well-known/jwks.json`,
-    NEXUS_TOKEN_URL: `${nexus.baseUrl}/oauth/token`,
-    NEXUS_USERINFO_URL: `${nexus.baseUrl}/oauth/userinfo`,
-    NEXUS_REVOKE_URL: `${nexus.baseUrl}/oauth/revoke`,
-    NEXUS_ONE_SYNC_SECRET_FILE: join(secretDir, 'secret'),
+    DANACO_NEXUS_2_ONE_SYNC_DATABASE_URL: await createTestDatabase(),
+    DANACO_NEXUS_2_DATA_ENCRYPTION_KEYS: `k1:${TEST_KEY}`,
+    DANACO_NEXUS_2_ISSUER: ISSUER,
+    DANACO_NEXUS_2_JWKS_URL: `${nexus.baseUrl}/.well-known/jwks.json`,
+    DANACO_NEXUS_2_TOKEN_URL: `${nexus.baseUrl}/oauth/token`,
+    DANACO_NEXUS_2_USERINFO_URL: `${nexus.baseUrl}/oauth/userinfo`,
+    DANACO_NEXUS_2_REVOKE_URL: `${nexus.baseUrl}/oauth/revoke`,
+    DANACO_NEXUS_2_ONE_SYNC_SECRET_FILE: join(secretDir, 'secret'),
     LOG_LEVEL: 'fatal',
   };
   const app = await listen(env);
@@ -71,3 +78,7 @@ export async function startTestApp(): Promise<TestApp> {
     },
   };
 }
+
+// Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+// Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+// Support: support@danaco-group.pl

@@ -1,6 +1,13 @@
 # Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
 # Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
 # https://github.com/DanacoOfficial | support@danaco-group.pl
+#
+# Module:           tests/integration/ai/workspace/db/test_role_privileges.py
+# Responsibility:   Implements test_role_privileges.
+# Dependencies:     none
+# Author:           Danaco Official
+# Version:          1.0.0, 2026-12-05
+# License:          see the LICENSE file or https://www.danaco-group.pl
 """Uprawnienia ról: aplikacja bez DDL, `audit_log` tylko do dopisywania i oznaczania przekazania."""
 
 from uuid import uuid4
@@ -134,3 +141,7 @@ def test_security_definer_functions_are_not_executable_by_public(schema_database
                 connection.execute("SELECT workspace.is_member(gen_random_uuid())")
         finally:
             connection.rollback()
+
+# Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+# Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+# Support: support@danaco-group.pl

@@ -1,6 +1,13 @@
 # Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
 # Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
 # https://github.com/DanacoOfficial | support@danaco-group.pl
+#
+# Module:           services/cloud-api/tests/test_server_process.py
+# Responsibility:   Implements test_server_process.
+# Dependencies:     none
+# Author:           Danaco Official
+# Version:          1.0.0, 2026-12-05
+# License:          see the LICENSE file or https://www.danaco-group.pl
 import os
 import signal
 import socket
@@ -45,8 +52,8 @@ def server_ports(
     process_environment = {
         **os.environ,
         **environment,
-        "NEXUS_CLOUD_API_PORT": str(api_port),
-        "NEXUS_CLOUD_INTERNAL_PORT": str(internal_port),
+        "DANACO_NEXUS_2_CLOUD_API_PORT": str(api_port),
+        "DANACO_NEXUS_2_CLOUD_INTERNAL_PORT": str(internal_port),
     }
     process = subprocess.Popen([sys.executable, "-c", SERVER_START], env=process_environment)
     try:
@@ -97,4 +104,8 @@ def test_server_exits_with_message_on_invalid_configuration() -> None:
         check=False,
     )
     assert result.returncode != 0
-    assert "NEXUS_ENVIRONMENT" in result.stderr
+    assert "DANACO_NEXUS_2_ENVIRONMENT" in result.stderr
+
+# Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+# Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+# Support: support@danaco-group.pl

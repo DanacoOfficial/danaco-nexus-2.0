@@ -1,6 +1,13 @@
 // Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
 // Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
 // https://github.com/DanacoOfficial | support@danaco-group.pl
+//
+// Module:           packages/api-contracts-ts/test/tokens-and-scopes.test.ts
+// Responsibility:   Implements tokens-and-scopes.test.
+// Dependencies:     none
+// Author:           Danaco Official
+// Version:          1.0.0, 2026-12-05
+// License:          see the LICENSE file or https://www.danaco-group.pl
 import { exportJWK, exportPKCS8, generateKeyPair, jwtVerify, SignJWT, type JWK, type CryptoKey } from "jose";
 import { beforeAll, describe, expect, it } from "vitest";
 import {
@@ -163,3 +170,7 @@ describe("ServiceTokenClient", () => {
     await expect(service.tokenFor("billing")).rejects.toBeInstanceOf(ServiceTokenError);
   });
 });
+
+// Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+// Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+// Support: support@danaco-group.pl

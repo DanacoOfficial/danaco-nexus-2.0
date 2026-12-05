@@ -1,6 +1,13 @@
 <!-- Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved. -->
 <!-- Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl -->
 <!-- https://github.com/DanacoOfficial | support@danaco-group.pl -->
+<!-- -->
+<!-- Module:           docs/adr/one/0026-browser-signin-page.md -->
+<!-- Responsibility:   Documents 0026-browser-signin-page.md. -->
+<!-- Dependencies:     none -->
+<!-- Author:           Danaco Official -->
+<!-- Version:          1.0.0, 2026-12-05 -->
+<!-- License:          see the LICENSE file or https://www.danaco-group.pl -->
 # ADR-0026: Strona logowania przeglądarki `chrome://nexus-signin` i adresy usług w budowie
 
 - Status: przyjęta
@@ -68,3 +75,7 @@ Wariant „formularz WebUI, API Account wołane przez proces przeglądarki” te
   identyfikatory GRIT, widoczność Lit dla `//nexus/*` i dwie stałe adresów.
 - Do czasu wariantu B konta wyłącznie z passkey lub OAuth logują się do przeglądarki kodem zapasowym albo po
   ustawieniu hasła w portalu.
+
+<!-- Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved. -->
+<!-- Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl -->
+<!-- Support: support@danaco-group.pl -->

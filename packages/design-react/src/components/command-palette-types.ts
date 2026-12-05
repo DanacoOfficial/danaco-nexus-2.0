@@ -1,6 +1,13 @@
 // Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
 // Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
 // https://github.com/DanacoOfficial | support@danaco-group.pl
+//
+// Module:           packages/design-react/src/components/command-palette-types.ts
+// Responsibility:   Implements command-palette-types.
+// Dependencies:     none
+// Author:           Danaco Official
+// Version:          1.0.0, 2026-12-05
+// License:          see the LICENSE file or https://www.danaco-group.pl
 import type { ReactNode } from "react";
 import type { BaseProps, IconSlot, Shortcut } from "../types.ts";
 
@@ -44,3 +51,7 @@ export interface CommandPaletteProps extends BaseProps {
   /** Opis pod komunikatem „Nic nie pasuje”. */
   emptyDescription?: string;
 }
+
+// Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+// Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+// Support: support@danaco-group.pl

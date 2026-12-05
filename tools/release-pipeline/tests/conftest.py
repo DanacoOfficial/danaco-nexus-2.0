@@ -1,6 +1,13 @@
 # Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
 # Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
 # https://github.com/DanacoOfficial | support@danaco-group.pl
+#
+# Module:           tools/release-pipeline/tests/conftest.py
+# Responsibility:   Implements conftest.
+# Dependencies:     none
+# Author:           Danaco Official
+# Version:          1.0.0, 2026-12-05
+# License:          see the LICENSE file or https://www.danaco-group.pl
 """Wspólne przygotowanie rejestru próbnego w katalogu tymczasowym."""
 
 from __future__ import annotations
@@ -27,8 +34,8 @@ def create_version(store: Store, wersje: list[str]) -> None:
 @pytest.fixture(autouse=True)
 def package_registries(monkeypatch: pytest.MonkeyPatch) -> None:
     """Adresy rejestrów pakietów wewnętrznych: kontrola `internal_packages` wymaga ich konfiguracji."""
-    monkeypatch.setenv("NEXUS_RELEASES_NPM_REGISTRY", "http://npm-registry.example.test/")
-    monkeypatch.setenv("NEXUS_RELEASES_PYTHON_INDEX", "http://python-index.example.test/simple/")
+    monkeypatch.setenv("DANACO_NEXUS_2_RELEASES_NPM_REGISTRY", "http://npm-registry.example.test/")
+    monkeypatch.setenv("DANACO_NEXUS_2_RELEASES_PYTHON_INDEX", "http://python-index.example.test/simple/")
 
 
 @pytest.fixture
@@ -71,3 +78,7 @@ def build_ecosystem(registry: Path, locks: Path, version: str, lockfile: object)
     (store.wersje / version / LOCKFILE_NAME).write_text(json.dumps(lockfile))
     set_channel(store, "production", version, wait_s=0)
     return store
+
+# Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+# Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+# Support: support@danaco-group.pl

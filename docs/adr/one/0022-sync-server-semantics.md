@@ -1,6 +1,13 @@
 <!-- Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved. -->
 <!-- Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl -->
 <!-- https://github.com/DanacoOfficial | support@danaco-group.pl -->
+<!-- -->
+<!-- Module:           docs/adr/one/0022-sync-server-semantics.md -->
+<!-- Responsibility:   Documents 0022-sync-server-semantics.md. -->
+<!-- Dependencies:     none -->
+<!-- Author:           Danaco Official -->
+<!-- Version:          1.0.0, 2026-12-05 -->
+<!-- License:          see the LICENSE file or https://www.danaco-group.pl -->
 # ADR-0022: Semantyka serwera Nexus Sync i egzekwowanie szyfrowania end-to-end
 
 - Status: przyjęta; doprecyzowuje ADR-0014
@@ -45,3 +52,7 @@ Nigori klienta (`NigoriSyncBridgeImpl` oczekuje kluczy Keystore przed migracją)
 - Dane wrażliwe na serwerze są wyłącznie szyfrogramami; test integracyjny sprawdza to na poziomie bazy.
 - Serwer działa z nowszymi klientami bez zmian schematu, dopóki nie zmieni się kontrakt `SyncEntity`.
 - Test zgodności z przeglądarką (dwa profile) wymaga łatek klienta z F8 (adres serwera, token konta Nexus).
+
+<!-- Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved. -->
+<!-- Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl -->
+<!-- Support: support@danaco-group.pl -->

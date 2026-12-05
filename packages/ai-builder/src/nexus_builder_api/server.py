@@ -1,6 +1,13 @@
 # Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
 # Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
 # https://github.com/DanacoOfficial | support@danaco-group.pl
+#
+# Module:           packages/ai-builder/src/nexus_builder_api/server.py
+# Responsibility:   Implements server.
+# Dependencies:     none
+# Author:           Danaco Official
+# Version:          1.0.0, 2026-12-05
+# License:          see the LICENSE file or https://www.danaco-group.pl
 """Uruchomienie kilku nasłuchów HTTP w jednym procesie z wspólnym zamknięciem na sygnał."""
 
 from __future__ import annotations
@@ -60,3 +67,7 @@ async def serve(listeners: list[Listener], health: HealthRegistry, log_level: st
         await asyncio.gather(*(server.serve() for server in servers))
     finally:
         await health.stop()
+
+# Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+# Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+# Support: support@danaco-group.pl

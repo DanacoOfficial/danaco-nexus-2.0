@@ -1,6 +1,13 @@
 # Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
 # Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
 # https://github.com/DanacoOfficial | support@danaco-group.pl
+#
+# Module:           services/ai-audio-api/src/nexus_audio_api/engines/whisper_engine.py
+# Responsibility:   Implements whisper_engine.
+# Dependencies:     none
+# Author:           Danaco Official
+# Version:          1.0.0, 2026-12-05
+# License:          see the LICENSE file or https://www.danaco-group.pl
 """Model faster-whisper wczytany do pamięci procesu; dostęp szeregowany blokadą."""
 
 import logging
@@ -107,3 +114,7 @@ class WhisperEngine:
             )
             text = " ".join(segment.text.strip() for segment in segments).strip()
         return Transcript(text=text, language=info.language, duration=round(info.duration, 2))
+
+# Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+# Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+# Support: support@danaco-group.pl

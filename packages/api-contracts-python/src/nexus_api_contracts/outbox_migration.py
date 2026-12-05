@@ -1,6 +1,13 @@
 # Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
 # Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
 # https://github.com/DanacoOfficial | support@danaco-group.pl
+#
+# Module:           packages/api-contracts-python/src/nexus_api_contracts/outbox_migration.py
+# Responsibility:   Implements outbox_migration.
+# Dependencies:     none
+# Author:           Danaco Official
+# Version:          1.0.0, 2026-12-05
+# License:          see the LICENSE file or https://www.danaco-group.pl
 """Wzorcowa migracja Alembic tabel `event_outbox` i `processed_events` (overview.md, załącznik „Koperta zdarzeń i publikacja”).
 
 Wywołanie z migracji składnika: `from nexus_api_contracts.outbox_migration import upgrade, downgrade`
@@ -58,3 +65,7 @@ def downgrade(op: Any, schema: str = SCHEMA) -> None:
     op.drop_table("processed_events", schema=schema)
     op.drop_index("event_outbox_pending", table_name="event_outbox", schema=schema)
     op.drop_table("event_outbox", schema=schema)
+
+# Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+# Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+# Support: support@danaco-group.pl

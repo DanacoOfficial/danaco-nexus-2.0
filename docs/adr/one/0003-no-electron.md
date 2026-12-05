@@ -1,6 +1,13 @@
 <!-- Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved. -->
 <!-- Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl -->
 <!-- https://github.com/DanacoOfficial | support@danaco-group.pl -->
+<!-- -->
+<!-- Module:           docs/adr/one/0003-no-electron.md -->
+<!-- Responsibility:   Documents 0003-no-electron.md. -->
+<!-- Dependencies:     none -->
+<!-- Author:           Danaco Official -->
+<!-- Version:          1.0.0, 2026-12-05 -->
+<!-- License:          see the LICENSE file or https://www.danaco-group.pl -->
 # ADR-0003: Electron nie jest używany
 
 - Status: przyjęta
@@ -43,3 +50,7 @@ Electron nie jest używany. Każda funkcja jest realizowana w Chromium albo jako
 | Liczba silników do łatania | 1 | 2 |
 | Pamięć (panel otwarty) | + renderer WebUI | + cały proces Electron |
 | Integracja z kartą i treścią strony | bezpośrednia (Mojo) | przez IPC między aplikacjami |
+
+<!-- Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved. -->
+<!-- Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl -->
+<!-- Support: support@danaco-group.pl -->

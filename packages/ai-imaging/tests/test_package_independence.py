@@ -1,6 +1,13 @@
 # Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
 # Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
 # https://github.com/DanacoOfficial | support@danaco-group.pl
+#
+# Module:           packages/ai-imaging/tests/test_package_independence.py
+# Responsibility:   Implements test_package_independence.
+# Dependencies:     none
+# Author:           Danaco Official
+# Version:          1.0.0, 2026-12-05
+# License:          see the LICENSE file or https://www.danaco-group.pl
 """Pakiet nie importuje modułów studio i działa samodzielnie."""
 
 import ast
@@ -36,3 +43,7 @@ def test_sources_do_not_import_studio_modules() -> None:
 def test_package_declares_no_studio_dependency() -> None:
     pyproject = (SOURCE.parents[1] / "pyproject.toml").read_text()
     assert "nexus-studio" not in pyproject
+
+# Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+# Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+# Support: support@danaco-group.pl

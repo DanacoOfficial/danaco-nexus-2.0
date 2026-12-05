@@ -1,6 +1,13 @@
 <!-- Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved. -->
 <!-- Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl -->
 <!-- https://github.com/DanacoOfficial | support@danaco-group.pl -->
+<!-- -->
+<!-- Module:           docs/architecture/calendar.md -->
+<!-- Responsibility:   Documents calendar.md. -->
+<!-- Dependencies:     none -->
+<!-- Author:           Danaco Official -->
+<!-- Version:          1.0.0, 2026-12-05 -->
+<!-- License:          see the LICENSE file or https://www.danaco-group.pl -->
 # Architektura — Nexus Calendar (`calendar`)
 
 > Nexus 2.0 startuje bez migracji danych z Nexusa 1.0 (decyzja właściciela 07.10.2026; `docs/adr/0010-start-without-data-migration.md`): klienci zakładają konta w 2.0 na pustych danych. Opisy trzech okien przełączenia migracji (tożsamość, płatności i profil Home; poczta, kalendarze i MX `nexus.mail.pl`; chmura, AI, strony i witryna), kroków `migracja.NN`, skryptów i tras importu oraz wartości `method=migration` w tym dokumencie są materiałem informacyjnym, nie wchodzą do planu budowy i nie są zależnością żadnego kroku.
@@ -468,7 +475,7 @@ Kolejność: (1) wdrożenie API notatek na produkcji wewnętrznej (krok „Wydan
 
 ## 11. Punkty rozszerzeń Premium (`docs/architecture/overview.md`, załącznik „Punkty rozszerzeń Premium”)
 
-W kotwicy widoku stoi wyłącznie komponent `ExtensionSlot` z `@nexus/design-shell` (krok „@nexus/design-shell” planu `design`); uprawnienie sprawdza powłoka na podstawie kontekstu z BFF gospodarza (`plan`, `services`) bez wywołania sieciowego z kodu aplikacji. W Free: `hidden` — slot nie tworzy węzła DOM i nie wysyła zdarzenia lejka; `teaser` — zaślepka z `data-testid` = `place.trigger`; pokazanie (raz na sesję i punkt) i użycie idą do własnego API (`POST /api/calendar/v1/premium-extension-events`, `kind` `viewed` / `activated`), użycie prowadzi do `{home}/premium?from=<extension_id>`. W Premium powłoka wywołuje `POST /api/agent/v1/actions`; serwer `nexus-calendar` nigdy nie wywołuje usług Premium. Źródłem prawdy jest `extensions/premium.json` w korzeniu repozytorium (w artefakcie `meta/premium-extensions.json`, schemat `nexus-platform/contracts/rozszerzenia/premium-extensions.schema.json`). Zgodność sprawdza `nexus-contract check-extensions` (warstwa 3), zadanie `free-no-ai` (warstwy 1–2), wygenerowany `premium-free-guard.spec.ts` na przedsionku repozytorium (warstwa 4) i strażnik wyjścia `NEXUS_PREMIUM_EGRESS_GUARD=fail` (warstwa 5). Pole `data` dopuszcza wyłącznie typy `uuid`, `jmap-id`, `iso-date`, `enum`, `integer`; treść usługa Premium pobiera przez API `nexus-calendar` tokenem z wymiany (RFC 8693, krok „Wymiana tokenu RFC 8693” planu tożsamości).
+W kotwicy widoku stoi wyłącznie komponent `ExtensionSlot` z `@nexus/design-shell` (krok „@nexus/design-shell” planu `design`); uprawnienie sprawdza powłoka na podstawie kontekstu z BFF gospodarza (`plan`, `services`) bez wywołania sieciowego z kodu aplikacji. W Free: `hidden` — slot nie tworzy węzła DOM i nie wysyła zdarzenia lejka; `teaser` — zaślepka z `data-testid` = `place.trigger`; pokazanie (raz na sesję i punkt) i użycie idą do własnego API (`POST /api/calendar/v1/premium-extension-events`, `kind` `viewed` / `activated`), użycie prowadzi do `{home}/premium?from=<extension_id>`. W Premium powłoka wywołuje `POST /api/agent/v1/actions`; serwer `nexus-calendar` nigdy nie wywołuje usług Premium. Źródłem prawdy jest `extensions/premium.json` w korzeniu repozytorium (w artefakcie `meta/premium-extensions.json`, schemat `nexus-platform/contracts/rozszerzenia/premium-extensions.schema.json`). Zgodność sprawdza `nexus-contract check-extensions` (warstwa 3), zadanie `free-no-ai` (warstwy 1–2), wygenerowany `premium-free-guard.spec.ts` na przedsionku repozytorium (warstwa 4) i strażnik wyjścia `DANACO_NEXUS_2_PREMIUM_EGRESS_GUARD=fail` (warstwa 5). Pole `data` dopuszcza wyłącznie typy `uuid`, `jmap-id`, `iso-date`, `enum`, `integer`; treść usługa Premium pobiera przez API `nexus-calendar` tokenem z wymiany (RFC 8693, krok „Wymiana tokenu RFC 8693” planu tożsamości).
 
 | `id` | `place` (`view`, `placement`, `anchor`, `route`) | `trigger` | `action` | `data` | `user_input` | `required_scopes` | `free_behavior` | Uwagi |
 |---|---|---|---|---|---|---|---|---|
@@ -628,3 +635,7 @@ Sekcje „Cofnięcie wydania” i „Odtworzenie z kopii” mają treść wspól
 | Rotacja sekretów | sekret klienta `nexus-calendar-web` (BFF), `nexus-calendar-service`; klucze kont usługowych Stalwarta `svc-calendar-reminders` (decyzja „Dostęp procesów w tle bez tokenu użytkownika”) i `svc-calendar-api` (decyzja „Dostęp usługi API do Stalwarta kluczem konta usługowego”) |
 | Odtworzenie bazy pomocniczej | `worker --rebuild` (harmonogram 14 dni, `note_index`); `public_links` nieodtwarzalne bez kopii — użytkownicy tworzą odnośniki ponownie |
 | Swoiste awarie | przypomnienia nie wychodzą (dzierżawa, Valkey, `calendar_reminders_lag_seconds`); zaproszenia iMIP odrzucane (DNS i reputacja — Mail); Stalwart niedostępny → 503 `usluga-niedostepna` (`dependency: "mail"`), web w trybie offline z repliki |
+
+<!-- Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved. -->
+<!-- Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl -->
+<!-- Support: support@danaco-group.pl -->

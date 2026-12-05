@@ -1,6 +1,13 @@
 # Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
 # Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
 # https://github.com/DanacoOfficial | support@danaco-group.pl
+#
+# Module:           services/cloud-api/tests/support/tokens.py
+# Responsibility:   Implements tokens.
+# Dependencies:     none
+# Author:           Danaco Official
+# Version:          1.0.0, 2026-12-05
+# License:          see the LICENSE file or https://www.danaco-group.pl
 """Klucz ES256, dokument JWKS i tokeny dostępu w formacie `nexus-identity`."""
 
 import json
@@ -44,3 +51,7 @@ def access_token(
 
 def bearer(**kwargs: Any) -> dict[str, str]:
     return {"Authorization": f"Bearer {access_token(**kwargs)}"}
+
+# Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+# Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+# Support: support@danaco-group.pl

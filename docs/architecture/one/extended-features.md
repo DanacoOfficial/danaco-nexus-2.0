@@ -1,6 +1,13 @@
 <!-- Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved. -->
 <!-- Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl -->
 <!-- https://github.com/DanacoOfficial | support@danaco-group.pl -->
+<!-- -->
+<!-- Module:           docs/architecture/one/extended-features.md -->
+<!-- Responsibility:   Documents extended-features.md. -->
+<!-- Dependencies:     none -->
+<!-- Author:           Danaco Official -->
+<!-- Version:          1.0.0, 2026-12-05 -->
+<!-- License:          see the LICENSE file or https://www.danaco-group.pl -->
 # Nexus One — funkcje rozszerzone (zakres zgłoszony przez właściciela 01.10.2026)
 
 Faza funkcji rozszerzonych. Każda grupa przed wdrożeniem dostaje projekt (makietę) do akceptacji właściciela i ADR. Funkcje
@@ -61,3 +68,7 @@ programu; brak dostępu agenta do haseł i danych płatniczych; dziennik czynno�
 | Tryb skupienia | ukrycie rozpraszaczy, blokada wybranych stron na czas pracy |
 | Rozbudowane ustawienia przeglądarki | sekcje Nexus w `chrome://settings` (konto, asystent, wygląd, prywatność, karty) |
 | Wyłączenie „Trybu AI” Google w omniboksie | ADR-0010 |
+
+<!-- Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved. -->
+<!-- Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl -->
+<!-- Support: support@danaco-group.pl -->

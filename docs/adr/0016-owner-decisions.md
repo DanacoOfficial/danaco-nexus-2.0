@@ -1,6 +1,13 @@
 <!-- Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved. -->
 <!-- Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl -->
 <!-- https://github.com/DanacoOfficial | support@danaco-group.pl -->
+<!-- -->
+<!-- Module:           docs/adr/0016-owner-decisions.md -->
+<!-- Responsibility:   Documents 0016-owner-decisions.md. -->
+<!-- Dependencies:     none -->
+<!-- Author:           Danaco Official -->
+<!-- Version:          1.0.0, 2026-12-05 -->
+<!-- License:          see the LICENSE file or https://www.danaco-group.pl -->
 # ADR 0016 — Decyzje właściciela
 
 | Pole | Wartość |
@@ -54,3 +61,7 @@ Tabela zawiera wyłącznie rozstrzygnięcia. Terminy, kroki blokowane i rekomend
 | D39 | SLA i dyżury wsparcia | **przyjęte 04.10.2026 według rekomendacji:** wartości `docs/adr/0015-support-and-operations.md`, publikacja po 30 dniach pomiaru |
 | D40 | Sprawy witryny (osiem spraw w `docs/architecture/website.md`, rozdział „Sprawy do decyzji właściciela”) | **przyjęte 04.10.2026 według rekomendacji:** sprawa „teksty AI” = wariant a (teksty AI tylko na `/premium`), sprawa „artykuły pomocy” = wariant b (szybka ścieżka dla artykułów pomocy); pozostałe sprawy jak rozstrzygnięto |
 | D41 | Potwierdzenie rozstrzygnięć planu głównego (rozdział „Rejestr decyzji planu głównego”) i rejestrów decyzji plików składników | **przyjęte 04.10.2026 według rekomendacji:** potwierdzić |
+
+<!-- Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved. -->
+<!-- Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl -->
+<!-- Support: support@danaco-group.pl -->

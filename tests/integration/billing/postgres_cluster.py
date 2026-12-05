@@ -1,6 +1,13 @@
 # Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
 # Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
 # https://github.com/DanacoOfficial | support@danaco-group.pl
+#
+# Module:           tests/integration/billing/postgres_cluster.py
+# Responsibility:   Implements postgres_cluster.
+# Dependencies:     none
+# Author:           Danaco Official
+# Version:          1.0.0, 2026-12-05
+# License:          see the LICENSE file or https://www.danaco-group.pl
 """Tymczasowy klaster PostgreSQL 18 na gnieździe uniksowym: role z `deploy/postgres/roles.sql`."""
 
 from __future__ import annotations
@@ -106,3 +113,7 @@ def app_url(cluster: Cluster) -> URL:
         port=int(cluster.port),
         query={"host": cluster.socket_dir},
     )
+
+# Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+# Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+# Support: support@danaco-group.pl

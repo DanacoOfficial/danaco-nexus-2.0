@@ -1,6 +1,13 @@
 # Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
 # Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
 # https://github.com/DanacoOfficial | support@danaco-group.pl
+#
+# Module:           tools/release-pipeline/tests/release/test_artifact_application.py
+# Responsibility:   Implements test_artifact_application.
+# Dependencies:     none
+# Author:           Danaco Official
+# Version:          1.0.0, 2026-12-05
+# License:          see the LICENSE file or https://www.danaco-group.pl
 """Artefakt aplikacji z częściami: jedna wersja z całego `kod/`, części w podkatalogach."""
 
 from __future__ import annotations
@@ -90,3 +97,7 @@ def test_missing_part_report_blocks_the_application(environment: Environment) ->
     (code / "strona" / "gate-report.json").unlink()
     with pytest.raises(ReleaseError, match="Brak raportu kontroli jakości części"):
         _build(environment, code)
+
+# Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+# Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+# Support: support@danaco-group.pl

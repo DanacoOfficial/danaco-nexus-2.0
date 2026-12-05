@@ -1,6 +1,13 @@
 # Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
 # Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
 # https://github.com/DanacoOfficial | support@danaco-group.pl
+#
+# Module:           packages/app-contract-python/tests/test_nexus_contract_command.py
+# Responsibility:   Implements test_nexus_contract_command.
+# Dependencies:     none
+# Author:           Danaco Official
+# Version:          1.0.0, 2026-12-05
+# License:          see the LICENSE file or https://www.danaco-group.pl
 import json
 from pathlib import Path
 
@@ -48,3 +55,7 @@ def test_premium_targets_niepoprawny_rejestr_kod_1(tmp_path: Path, capsys):
     broken.write_text("[]", encoding="utf-8")
     assert main(["premium-targets", "--registry", str(broken)]) == 1
     assert "niezgodny ze schematem" in capsys.readouterr().err
+
+# Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+# Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+# Support: support@danaco-group.pl

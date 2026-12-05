@@ -1,3 +1,14 @@
+// Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+// Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+// https://github.com/DanacoOfficial | support@danaco-group.pl
+//
+// Module:           tests/e2e/one/search-choice.mjs
+// Responsibility:   Implements search-choice.
+// Dependencies:     none
+// Author:           Danaco Official
+// Version:          1.0.0, 2026-12-05
+// License:          see the LICENSE file or https://www.danaco-group.pl
+
 // Nexus One — test ekranu wyboru wyszukiwarki (ADR-0010, ADR-0036): nowy profil jest kwalifikowany do ekranu
 // wyboru niezależnie od regionu. Warunek kwalifikacji przeglądarka zapisuje przy ładowaniu profilu w histogramie
 // Search.ChoiceScreenProfileInitConditions (kEligible = 6, kNotInRegionalScope = 2).
@@ -42,3 +53,7 @@ await new Harness('search-choice').run(async (harness) => {
   }
   console.log('WYNIK POZYTYWNY: nowy profil kwalifikowany do ekranu wyboru wyszukiwarki, podpowiedzi wyłączone');
 });
+
+// Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+// Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+// Support: support@danaco-group.pl

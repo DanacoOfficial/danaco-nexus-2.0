@@ -1,6 +1,13 @@
 # Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
 # Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
 # https://github.com/DanacoOfficial | support@danaco-group.pl
+#
+# Module:           services/billing-api/src/nexus_billing/auth/tokens.py
+# Responsibility:   Implements tokens.
+# Dependencies:     none
+# Author:           Danaco Official
+# Version:          1.0.0, 2026-12-05
+# License:          see the LICENSE file or https://www.danaco-group.pl
 """Weryfikacja tokenu dostępu i zakresów; wspólna dla tras klienta i tras usług."""
 
 from __future__ import annotations
@@ -51,3 +58,7 @@ def service_caller(*allowed_clients: str) -> Callable[[UserClaims], tokens.Token
         return claims
 
     return dependency
+
+# Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+# Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+# Support: support@danaco-group.pl

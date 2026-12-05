@@ -1,6 +1,13 @@
 # Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
 # Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
 # https://github.com/DanacoOfficial | support@danaco-group.pl
+#
+# Module:           services/chat-api/src/nexus_chat/config.py
+# Responsibility:   Implements config.
+# Dependencies:     none
+# Author:           Danaco Official
+# Version:          1.0.0, 2026-12-05
+# License:          see the LICENSE file or https://www.danaco-group.pl
 """Ustawienia usługi ze zmiennych środowiska, walidowane przy starcie (S14).
 
 Sekrety nie trafiają do zmiennych wprost: zmienna `*_FILE` wskazuje plik, a ścieżka względna
@@ -16,11 +23,11 @@ from pathlib import Path
 from nexus_chat import ports
 
 CREDENTIALS_DIRECTORY = "CREDENTIALS_DIRECTORY"
-ENVIRONMENT = "NEXUS_ENVIRONMENT"
-DATABASE_URL_FILE = "NEXUS_CHAT_DATABASE_URL_FILE"
-API_PORT = "NEXUS_CHAT_API_PORT"
-INTERNAL_PORT = "NEXUS_CHAT_INTERNAL_PORT"
-VERSION = "NEXUS_CHAT_VERSION"
+ENVIRONMENT = "DANACO_NEXUS_2_ENVIRONMENT"
+DATABASE_URL_FILE = "DANACO_NEXUS_2_CHAT_DATABASE_URL_FILE"
+API_PORT = "DANACO_NEXUS_2_CHAT_API_PORT"
+INTERNAL_PORT = "DANACO_NEXUS_2_CHAT_INTERNAL_PORT"
+VERSION = "DANACO_NEXUS_2_CHAT_VERSION"
 LISTEN_HOST = "127.0.0.1"
 PACKAGE_NAME = "nexus-chat-api"
 MIN_PORT = 1024
@@ -93,3 +100,7 @@ def _build(environ: Mapping[str, str]) -> Settings:
         internal_port=internal_port,
         database_url=database_url,
     )
+
+# Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+# Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+# Support: support@danaco-group.pl

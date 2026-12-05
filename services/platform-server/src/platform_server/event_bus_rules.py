@@ -1,9 +1,16 @@
 # Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
 # Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
 # https://github.com/DanacoOfficial | support@danaco-group.pl
+#
+# Module:           services/platform-server/src/platform_server/event_bus_rules.py
+# Responsibility:   Implements event_bus_rules.
+# Dependencies:     none
+# Author:           Danaco Official
+# Version:          1.0.0, 2026-12-05
+# License:          see the LICENSE file or https://www.danaco-group.pl
 """Plik `users.acl` instancji szyny zdarzeń Valkey, wyprowadzany z rejestru typów zdarzeń.
 
-Uprawnienia składnika wynikają z rejestru typów zdarzeń `registry.json` (zmienna `NEXUS_EVENT_REGISTRY_FILE`):
+Uprawnienia składnika wynikają z rejestru typów zdarzeń `registry.json` (zmienna `DANACO_NEXUS_2_EVENT_REGISTRY_FILE`):
 publikuje tylko do strumienia `nexus:events:<id>`, czyta strumienie typów, które konsumują jego
 grupy, zapisuje martwe wpisy swoich grup i klucze deduplikacji. Każde uprawnienie to osobny
 selektor ACL, bo klucze zwykłego użytkownika obowiązują dla wszystkich jego poleceń naraz.
@@ -31,7 +38,7 @@ from .valkey_users import (
 
 EVENT_REGISTRY_FILE = Path(
     os.environ.get(
-        "NEXUS_EVENT_REGISTRY_FILE",
+        "DANACO_NEXUS_2_EVENT_REGISTRY_FILE",
         Path(__file__).resolve().parents[4] / "contracts" / "schemas" / "events" / "registry.json",
     )
 )
@@ -169,3 +176,7 @@ def parse_acl(text: str) -> dict[str, list[str]]:
 
 def normalize_hash(rules: list[str]) -> list[str]:
     return [HASH_PLACEHOLDER if _HASH.fullmatch(rule) else rule for rule in rules]
+
+# Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+# Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+# Support: support@danaco-group.pl

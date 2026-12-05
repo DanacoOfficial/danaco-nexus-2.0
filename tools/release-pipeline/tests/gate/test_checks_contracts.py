@@ -1,6 +1,13 @@
 # Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
 # Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
 # https://github.com/DanacoOfficial | support@danaco-group.pl
+#
+# Module:           tools/release-pipeline/tests/gate/test_checks_contracts.py
+# Responsibility:   Implements test_checks_contracts.
+# Dependencies:     none
+# Author:           Danaco Official
+# Version:          1.0.0, 2026-12-05
+# License:          see the LICENSE file or https://www.danaco-group.pl
 """Kontrole „Schematy kontraktów”, „Schematy rejestru aplikacji i rozszerzeń” i „Wzór środowiska”: kontrakty, rejestr aplikacji i rozszerzeń, wzór środowiska."""
 
 from __future__ import annotations
@@ -229,26 +236,30 @@ def test_extension_files_depend_on_layer(
 
 def test_variable_without_entry_in_template(create_repository, run_checks) -> None:
     files = {
-        "app/a.py": 'import os\nX = os.environ["NEXUS_URL"]\nY = os.getenv("NEXUS_PORT")\n',
-        ".env.example": "NEXUS_URL=http://127.0.0.1\n",
+        "app/a.py": 'import os\nX = os.environ["DANACO_NEXUS_2_URL"]\nY = os.getenv("DANACO_NEXUS_2_PORT")\n',
+        ".env.example": "DANACO_NEXUS_2_URL=http://127.0.0.1\n",
     }
     report = run_checks(create_repository(files), 31)
     assert check_result(report, 31) == "red"
-    assert "NEXUS_PORT" in check_notes(report, 31)
-    assert "NEXUS_URL" not in check_notes(report, 31)
+    assert "DANACO_NEXUS_2_PORT" in check_notes(report, 31)
+    assert "DANACO_NEXUS_2_URL" not in check_notes(report, 31)
 
 
 def test_variables_node_tests_and_system(create_repository, run_checks) -> None:
     files = {
-        "src/a.ts": "const a = process.env.NEXUS_A;\nconst h = process.env.HOME;\n",
+        "src/a.ts": "const a = process.env.DANACO_NEXUS_2_A;\nconst h = process.env.HOME;\n",
         "tests/test_a.py": 'import os\nos.environ["TYLKO_W_TESTACH"]\n',
-        "api.example.env.example": "# NEXUS_A=1\n",
-        ".env.example": "NEXUS_A=\n",
+        "api.example.env.example": "# DANACO_NEXUS_2_A=1\n",
+        ".env.example": "DANACO_NEXUS_2_A=\n",
     }
     report = run_checks(create_repository(files), 31)
     assert check_result(report, 31) == "green", check_notes(report, 31)
 
 
 def test_variables_from_environment_manifest(create_repository, run_checks) -> None:
-    files = {"environment.json": '{"variables": ["NEXUS_X"]}', ".env.example": "A=1\n"}
-    assert "NEXUS_X" in check_notes(run_checks(create_repository(files), 31), 31)
+    files = {"environment.json": '{"variables": ["DANACO_NEXUS_2_X"]}', ".env.example": "A=1\n"}
+    assert "DANACO_NEXUS_2_X" in check_notes(run_checks(create_repository(files), 31), 31)
+
+# Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+# Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+# Support: support@danaco-group.pl

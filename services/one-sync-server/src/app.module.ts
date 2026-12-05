@@ -1,6 +1,13 @@
 // Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
 // Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
 // https://github.com/DanacoOfficial | support@danaco-group.pl
+//
+// Module:           services/one-sync-server/src/app.module.ts
+// Responsibility:   Implements app.module.
+// Dependencies:     none
+// Author:           Danaco Official
+// Version:          1.0.0, 2026-12-05
+// License:          see the LICENSE file or https://www.danaco-group.pl
 import { Module, type DynamicModule } from '@nestjs/common';
 import type { Logger } from 'pino';
 import { InternalController } from './api/internal.controller.js';
@@ -24,7 +31,7 @@ export class CoreModule {
       providers: [
         { provide: APP_CONFIG, useValue: config },
         { provide: LOGGER, useValue: logger },
-        { provide: FIELD_CIPHER, useValue: new FieldCipher(config.NEXUS_DATA_ENCRYPTION_KEYS) },
+        { provide: FIELD_CIPHER, useValue: new FieldCipher(config.DANACO_NEXUS_2_DATA_ENCRYPTION_KEYS) },
       ],
       exports: [APP_CONFIG, LOGGER, FIELD_CIPHER],
     };
@@ -51,3 +58,7 @@ export class AppModule {
     };
   }
 }
+
+// Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+// Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+// Support: support@danaco-group.pl

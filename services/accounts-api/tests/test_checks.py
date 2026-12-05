@@ -1,6 +1,13 @@
 # Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
 # Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
 # https://github.com/DanacoOfficial | support@danaco-group.pl
+#
+# Module:           services/accounts-api/tests/test_checks.py
+# Responsibility:   Implements test_checks.
+# Dependencies:     none
+# Author:           Danaco Official
+# Version:          1.0.0, 2026-12-05
+# License:          see the LICENSE file or https://www.danaco-group.pl
 """Rejestracja kontroli i limity czasu połączeń, bez uruchamiania usług."""
 
 import psycopg
@@ -56,3 +63,7 @@ async def test_valkey_check_limits_connect_time(monkeypatch: pytest.MonkeyPatch)
     with pytest.raises(Stop):
         await valkey_check("valkey://127.0.0.1:1/0", None)()
     assert captured["socket_connect_timeout"] == CONNECT_TIMEOUT
+
+# Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+# Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+# Support: support@danaco-group.pl

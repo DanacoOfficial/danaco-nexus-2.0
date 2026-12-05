@@ -1,10 +1,17 @@
 <!-- Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved. -->
 <!-- Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl -->
 <!-- https://github.com/DanacoOfficial | support@danaco-group.pl -->
+<!-- -->
+<!-- Module:           packages/app-contract-ts/README.md -->
+<!-- Responsibility:   Documents README.md. -->
+<!-- Dependencies:     none -->
+<!-- Author:           Danaco Official -->
+<!-- Version:          1.0.0, 2026-12-05 -->
+<!-- License:          see the LICENSE file or https://www.danaco-group.pl -->
 # @nexus/app-contract (TypeScript)
 
 ## Cel
-Strażnik wyjścia HTTP (serwerowa warstwa ochrony „Free bez AI” kontraktu aplikacji Free, dokument „Wspólne dane i synchronizacja”, rozdział „Pięć warstw ochrony „Free bez AI””) dla `undici` i globalnego `fetch`: żądanie serwera aplikacji Free do hosta lub trasy usługi Premium z `premium-targets.json` jest zliczane w `nexus_app_contract_egress_violations_total` i, zależnie od `NEXUS_PREMIUM_EGRESS_GUARD` (`off`, `warn`, `fail`), zapisywane jako ostrzeżenie albo kończy się wyjątkiem `PremiumEgressViolation`.
+Strażnik wyjścia HTTP (serwerowa warstwa ochrony „Free bez AI” kontraktu aplikacji Free, dokument „Wspólne dane i synchronizacja”, rozdział „Pięć warstw ochrony „Free bez AI””) dla `undici` i globalnego `fetch`: żądanie serwera aplikacji Free do hosta lub trasy usługi Premium z `premium-targets.json` jest zliczane w `nexus_app_contract_egress_violations_total` i, zależnie od `DANACO_NEXUS_2_PREMIUM_EGRESS_GUARD` (`off`, `warn`, `fail`), zapisywane jako ostrzeżenie albo kończy się wyjątkiem `PremiumEgressViolation`.
 
 Podścieżka `@nexus/app-contract/testing` (krok testów kontraktowych slotu rozszerzeń) zawiera testy kontraktowe slotu punktów rozszerzeń (`ExtensionSlot`, `nx-extension-slot`): zestaw `defineSlotContract` uruchamia opisane w `platforma/docs/extension-slot-spec.md` zachowania na dowolnej implementacji podłączonej przez adapter `SlotHarness`.
 
@@ -24,3 +31,7 @@ Serwery aplikacji Free i `nexus-home` (wywołanie `activateEgressGuard` przy sta
 
 ## Sprzątanie
 Zawartość zarządzana przez git.
+
+<!-- Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved. -->
+<!-- Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl -->
+<!-- Support: support@danaco-group.pl -->

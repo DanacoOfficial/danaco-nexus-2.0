@@ -1,6 +1,13 @@
 <!-- Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved. -->
 <!-- Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl -->
 <!-- https://github.com/DanacoOfficial | support@danaco-group.pl -->
+<!-- -->
+<!-- Module:           docs/architecture/home.md -->
+<!-- Responsibility:   Documents home.md. -->
+<!-- Dependencies:     none -->
+<!-- Author:           Danaco Official -->
+<!-- Version:          1.0.0, 2026-12-05 -->
+<!-- License:          see the LICENSE file or https://www.danaco-group.pl -->
 # Architektura — Nexus Home (`home`)
 
 > Nexus 2.0 startuje bez migracji danych z Nexusa 1.0 (decyzja właściciela 07.10.2026; `docs/adr/0010-start-without-data-migration.md`): klienci zakładają konta w 2.0 na pustych danych. Opisy trzech okien przełączenia migracji (tożsamość, płatności i profil Home; poczta, kalendarze i MX `nexus.mail.pl`; chmura, AI, strony i witryna), kroków `migracja.NN`, skryptów i tras importu oraz wartości `method=migration` w tym dokumencie są materiałem informacyjnym, nie wchodzą do planu budowy i nie są zależnością żadnego kroku.
@@ -209,7 +216,7 @@ panel-konta/
 │       │   ├── main.py             aplikacja HTTP na 127.0.0.1:<port>: trasy publiczne /api/home/v1/*, wewnętrzne
 │       │   │                       /api/home/v1/internal/*, /health/live, /health/ready; middleware request_id
 │       │   ├── metrics_main.py     /metrics na 127.0.0.1:<port>
-│       │   ├── config.py           ustawienia ze zmiennych środowiskowych (NEXUS_HOME_*)
+│       │   ├── config.py           ustawienia ze zmiennych środowiskowych (DANACO_NEXUS_2_HOME_*)
 │       │   ├── problems.py         odpowiedzi application/problem+json (katalog nexus-platform/contracts/problemy.json)
 │       │   ├── csrf.py             X-Nexus-Request: 1 + Origin z listy pochodzeń rejestru
 │       │   ├── health.py           /health/live, /health/ready (bez tokenu, tylko pętla zwrotna)
@@ -871,3 +878,7 @@ Centrum powiadomień ekosystemu działa w repozytorium `nexus-home`; projekt szc
 | `nexus-memory` | — | obsługa `identity.account.deleted` i `identity.account.export_requested` (część eksportu) |
 | r13 | przepływ interfejsu eksportu i usunięcia, część `home` eksportu | format części eksportu i procedura usunięcia we wszystkich aplikacjach (koordynacja `nexus-identity`) |
 | r09 | ekran `/zaloguj` jako wspólny dla klientów natywnych (przeglądarka systemowa) | decyzja o kluczach urządzeń i aplikacjach natywnych (sprawa „Formularz wydawania kluczy urządzeń `nxd_`” z rozdziału „Sprawy do decyzji właściciela”) |
+
+<!-- Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved. -->
+<!-- Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl -->
+<!-- Support: support@danaco-group.pl -->

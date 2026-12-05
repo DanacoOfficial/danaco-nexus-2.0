@@ -1,7 +1,14 @@
 # Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
 # Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
 # https://github.com/DanacoOfficial | support@danaco-group.pl
-"""Konfiguracja potoku wydań ze zmiennych środowiska `NEXUS_RELEASES_*`."""
+#
+# Module:           tools/release-pipeline/src/nexus_releases/environment.py
+# Responsibility:   Implements environment.
+# Dependencies:     none
+# Author:           Danaco Official
+# Version:          1.0.0, 2026-12-05
+# License:          see the LICENSE file or https://www.danaco-group.pl
+"""Konfiguracja potoku wydań ze zmiennych środowiska `DANACO_NEXUS_2_RELEASES_*`."""
 
 from __future__ import annotations
 
@@ -10,22 +17,22 @@ from pathlib import Path
 
 from .errors import UsageError
 
-RELEASES_VARIABLE = "NEXUS_RELEASES_DIR"
-LOCKS_VARIABLE = "NEXUS_RELEASES_LOCKS_DIR"
-PUBLISHED_VARIABLE = "NEXUS_RELEASES_PUBLISHED_FILE"
-SOURCES_VARIABLE = "NEXUS_RELEASES_SOURCES_DIR"
-SIGNING_KEY_VARIABLE = "NEXUS_RELEASES_SIGNING_KEY"
-SIGNING_PASSWORD_VARIABLE = "NEXUS_RELEASES_SIGNING_PASSWORD_FILE"  # noqa: S105 - nazwa zmiennej środowiska, nie hasło
-PUBLIC_KEY_VARIABLE = "NEXUS_RELEASES_PUBLIC_KEY"
-SEAL_COMMAND_VARIABLE = "NEXUS_RELEASES_SEAL_COMMAND"
-REMOVE_COMMAND_VARIABLE = "NEXUS_RELEASES_REMOVE_COMMAND"
-WAIT_VARIABLE = "NEXUS_RELEASES_WAIT_S"
-NPM_REGISTRY_VARIABLE = "NEXUS_RELEASES_NPM_REGISTRY"
-PYTHON_INDEX_VARIABLE = "NEXUS_RELEASES_PYTHON_INDEX"
-TEST_TIMEOUT_VARIABLE = "NEXUS_RELEASES_TEST_TIMEOUT_S"
-FREE_LIST_VARIABLE = "NEXUS_RELEASES_FREE_LIST"
-TOOL_VERSIONS_VARIABLE = "NEXUS_RELEASES_TOOL_VERSIONS"
-TEMPLATE_VARIABLE = "NEXUS_RELEASES_TEMPLATE_DIR"
+RELEASES_VARIABLE = "DANACO_NEXUS_2_RELEASES_DIR"
+LOCKS_VARIABLE = "DANACO_NEXUS_2_RELEASES_LOCKS_DIR"
+PUBLISHED_VARIABLE = "DANACO_NEXUS_2_RELEASES_PUBLISHED_FILE"
+SOURCES_VARIABLE = "DANACO_NEXUS_2_RELEASES_SOURCES_DIR"
+SIGNING_KEY_VARIABLE = "DANACO_NEXUS_2_RELEASES_SIGNING_KEY"
+SIGNING_PASSWORD_VARIABLE = "DANACO_NEXUS_2_RELEASES_SIGNING_PASSWORD_FILE"  # noqa: S105 - nazwa zmiennej środowiska, nie hasło
+PUBLIC_KEY_VARIABLE = "DANACO_NEXUS_2_RELEASES_PUBLIC_KEY"
+SEAL_COMMAND_VARIABLE = "DANACO_NEXUS_2_RELEASES_SEAL_COMMAND"
+REMOVE_COMMAND_VARIABLE = "DANACO_NEXUS_2_RELEASES_REMOVE_COMMAND"
+WAIT_VARIABLE = "DANACO_NEXUS_2_RELEASES_WAIT_S"
+NPM_REGISTRY_VARIABLE = "DANACO_NEXUS_2_RELEASES_NPM_REGISTRY"
+PYTHON_INDEX_VARIABLE = "DANACO_NEXUS_2_RELEASES_PYTHON_INDEX"
+TEST_TIMEOUT_VARIABLE = "DANACO_NEXUS_2_RELEASES_TEST_TIMEOUT_S"
+FREE_LIST_VARIABLE = "DANACO_NEXUS_2_RELEASES_FREE_LIST"
+TOOL_VERSIONS_VARIABLE = "DANACO_NEXUS_2_RELEASES_TOOL_VERSIONS"
+TEMPLATE_VARIABLE = "DANACO_NEXUS_2_RELEASES_TEMPLATE_DIR"
 
 
 def optional_path(variable: str) -> Path | None:
@@ -52,3 +59,7 @@ def python_index() -> str | None:
     """Adres indeksu pakietów Pythona (PEP 503), z końcowym ukośnikiem."""
     value = os.environ.get(PYTHON_INDEX_VARIABLE)
     return value.rstrip("/") + "/" if value else None
+
+# Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+# Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+# Support: support@danaco-group.pl

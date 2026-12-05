@@ -5,8 +5,8 @@
 // vector_icons.h.template is used to generate vector_icons.h. Edit the former
 // rather than the latter.
 
-#ifndef NEXUS_BROWSER_UI_VECTOR_ICONS_VECTOR_ICONS_H_
-#define NEXUS_BROWSER_UI_VECTOR_ICONS_VECTOR_ICONS_H_
+#ifndef DANACO_NEXUS_2_BROWSER_UI_VECTOR_ICONS_VECTOR_ICONS_H_
+#define DANACO_NEXUS_2_BROWSER_UI_VECTOR_ICONS_VECTOR_ICONS_H_
 
 namespace gfx {
 struct VectorIcon;
@@ -19,4 +19,4 @@ TEMPLATE_PLACEHOLDER
 
 #undef VECTOR_ICON_TEMPLATE_H
 
-#endif  // NEXUS_BROWSER_UI_VECTOR_ICONS_VECTOR_ICONS_H_
+#endif  // DANACO_NEXUS_2_BROWSER_UI_VECTOR_ICONS_VECTOR_ICONS_H_

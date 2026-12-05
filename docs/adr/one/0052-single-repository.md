@@ -1,6 +1,13 @@
 <!-- Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved. -->
 <!-- Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl -->
 <!-- https://github.com/DanacoOfficial | support@danaco-group.pl -->
+<!-- -->
+<!-- Module:           docs/adr/one/0052-single-repository.md -->
+<!-- Responsibility:   Documents 0052-single-repository.md. -->
+<!-- Dependencies:     none -->
+<!-- Author:           Danaco Official -->
+<!-- Version:          1.0.0, 2026-12-05 -->
+<!-- License:          see the LICENSE file or https://www.danaco-group.pl -->
 # ADR-0052: Jedno repozytorium git całego projektu ze zdalnym repozytorium na GitHubie
 
 - Status: przyjęta
@@ -32,3 +39,7 @@ repozytorium na GitHubie.
 - Zależność portalu konta od design systemu (`link:`) jest w obrębie repozytorium, bez drugiego pobierania w CI.
 - Pierwotne repozytoria nie są przechowywane osobno: ich pełna historia jest w tym repozytorium (kopie zapasowe
   sprzed połączenia usunięte 01.10.2026 decyzją właściciela).
+
+<!-- Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved. -->
+<!-- Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl -->
+<!-- Support: support@danaco-group.pl -->

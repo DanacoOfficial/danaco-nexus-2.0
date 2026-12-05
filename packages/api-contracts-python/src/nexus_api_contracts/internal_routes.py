@@ -1,6 +1,13 @@
 # Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
 # Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
 # https://github.com/DanacoOfficial | support@danaco-group.pl
+#
+# Module:           packages/api-contracts-python/src/nexus_api_contracts/internal_routes.py
+# Responsibility:   Implements internal_routes.
+# Dependencies:     none
+# Author:           Danaco Official
+# Version:          1.0.0, 2026-12-05
+# License:          see the LICENSE file or https://www.danaco-group.pl
 """Trasy wewnętrzne i lista klientów `x-nexus-clients` (overview.md, załączniki „Konwencje API”, sekcja „Adresy, format, opis”, oraz „Uwierzytelnianie między usługami”)."""
 
 import re
@@ -50,3 +57,7 @@ def routes_without_clients(openapi: Mapping[str, Any]) -> list[str]:
 def clients_of(openapi: Mapping[str, Any], method: str, path: str) -> list[str]:
     operation = openapi["paths"][path][method.lower()]
     return list(operation.get(CLIENTS_EXTENSION, []))
+
+# Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+# Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+# Support: support@danaco-group.pl

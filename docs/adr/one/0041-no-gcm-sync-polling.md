@@ -1,6 +1,13 @@
 <!-- Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved. -->
 <!-- Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl -->
 <!-- https://github.com/DanacoOfficial | support@danaco-group.pl -->
+<!-- -->
+<!-- Module:           docs/adr/one/0041-no-gcm-sync-polling.md -->
+<!-- Responsibility:   Documents 0041-no-gcm-sync-polling.md. -->
+<!-- Dependencies:     none -->
+<!-- Author:           Danaco Official -->
+<!-- Version:          1.0.0, 2026-12-05 -->
+<!-- License:          see the LICENSE file or https://www.danaco-group.pl -->
 # ADR-0041: Bez GCM/FCM — Sync przez odpytywanie z interwałem ustalanym przez serwer
 
 - Status: przyjęta
@@ -48,3 +55,7 @@ PRD nie wymaga Web Push (BR-*, SY-*, AS-*).
   sekundę (100 tys. przeglądarek ≈ 830 żądań/s). Interwał można zwiększyć zmienną bez wydania przeglądarki.
   Pomiar wydajności API (p95 poniżej 200 ms przy 1000 żądań/s na instancję Account) obejmuje prostsze żądania, więc skalowanie Sync jest
   sprawdzane osobno przed wdrożeniem (blokada „Hosting usług Nexus One”).
+
+<!-- Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved. -->
+<!-- Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl -->
+<!-- Support: support@danaco-group.pl -->

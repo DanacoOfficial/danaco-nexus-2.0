@@ -1,6 +1,13 @@
 # Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
 # Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
 # https://github.com/DanacoOfficial | support@danaco-group.pl
+#
+# Module:           services/billing-api/src/nexus_billing/idempotency.py
+# Responsibility:   Implements idempotency.
+# Dependencies:     none
+# Author:           Danaco Official
+# Version:          1.0.0, 2026-12-05
+# License:          see the LICENSE file or https://www.danaco-group.pl
 """`Idempotency-Key` (overview.md, załącznik „Konwencje API”, rozdział „Idempotencja (`Idempotency-Key`)”) w tabeli `idempotency_requests`: odpowiedź zapisana na 24 h."""
 
 from __future__ import annotations
@@ -175,3 +182,7 @@ async def _complete(
 async def _release(engine: AsyncEngine, reservation: Reservation) -> None:
     async with engine.begin() as connection:
         await connection.execute(_RELEASE, reservation.parameters())
+
+# Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+# Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+# Support: support@danaco-group.pl

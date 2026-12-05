@@ -1,6 +1,13 @@
 # Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
 # Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
 # https://github.com/DanacoOfficial | support@danaco-group.pl
+#
+# Module:           services/billing-api/src/nexus_billing/app_public.py
+# Responsibility:   Implements app_public.
+# Dependencies:     none
+# Author:           Danaco Official
+# Version:          1.0.0, 2026-12-05
+# License:          see the LICENSE file or https://www.danaco-group.pl
 """Aplikacja na porcie HTTP: trasy klienta `/api/billing/v1/*` i `/health/*`.
 
 Trasy usług (`/api/billing/v1/internal/*`, `/metrics`) działają wyłącznie w `app_internal`.
@@ -47,3 +54,7 @@ def create_app(
     app.state.catalog = service
     app.include_router(catalog_api.router)
     return app
+
+# Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+# Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+# Support: support@danaco-group.pl

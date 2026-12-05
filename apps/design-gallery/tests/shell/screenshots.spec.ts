@@ -1,6 +1,13 @@
 // Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
 // Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
 // https://github.com/DanacoOfficial | support@danaco-group.pl
+//
+// Module:           apps/design-gallery/tests/shell/screenshots.spec.ts
+// Responsibility:   Implements screenshots.spec.
+// Dependencies:     none
+// Author:           Danaco Official
+// Version:          1.0.0, 2026-12-05
+// License:          see the LICENSE file or https://www.danaco-group.pl
 import type { Page } from "@playwright/test";
 import { openAccountMenu, openSwitcher } from "./actions.ts";
 import { PAGE_ORIGIN } from "./bff.ts";
@@ -10,7 +17,7 @@ import { expect, LIBRARIES, test, waitReady } from "./fixtures.ts";
 
 test.use({ baseURL: PAGE_ORIGIN });
 
-const OUTPUT_DIR = process.env["NEXUS_DESIGN_SCREENSHOT_DIR"];
+const OUTPUT_DIR = process.env["DANACO_NEXUS_2_DESIGN_SCREENSHOT_DIR"];
 const WIDTHS = [360, 1280] as const;
 const THEMES = ["light", "dark"] as const;
 const UPGRADE = "https://home.danaco-nexus.pl/premium?from=mail";
@@ -103,3 +110,7 @@ for (const library of LIBRARIES) {
     }
   }
 }
+
+// Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+// Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+// Support: support@danaco-group.pl

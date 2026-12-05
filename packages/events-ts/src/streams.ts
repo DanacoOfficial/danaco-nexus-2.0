@@ -1,6 +1,13 @@
 // Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
 // Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
 // https://github.com/DanacoOfficial | support@danaco-group.pl
+//
+// Module:           packages/events-ts/src/streams.ts
+// Responsibility:   Implements streams.
+// Dependencies:     none
+// Author:           Danaco Official
+// Version:          1.0.0, 2026-12-05
+// License:          see the LICENSE file or https://www.danaco-group.pl
 /**
  * Nazwy strumieni, strumieni martwych wpisów i kluczy deduplikacji z prefiksem środowiska.
  *
@@ -41,3 +48,7 @@ export function deadStreamName(environment: string, group: string): string {
 export function dedupKey(environment: string, group: string, eventId: string): string {
   return `${keyPrefix(environment)}${DEDUP_ROOT}${group}:${eventId}`;
 }
+
+// Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+// Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+// Support: support@danaco-group.pl

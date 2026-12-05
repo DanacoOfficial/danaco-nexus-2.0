@@ -1,6 +1,13 @@
 <!-- Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved. -->
 <!-- Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl -->
 <!-- https://github.com/DanacoOfficial | support@danaco-group.pl -->
+<!-- -->
+<!-- Module:           services/one-sync-server/README.md -->
+<!-- Responsibility:   Documents README.md. -->
+<!-- Dependencies:     none -->
+<!-- Author:           Danaco Official -->
+<!-- Version:          1.0.0, 2026-12-05 -->
+<!-- License:          see the LICENSE file or https://www.danaco-group.pl -->
 # one-sync-server
 
 ## Cel
@@ -30,8 +37,8 @@ Z korzenia repozytorium:
 ```bash
 pnpm install --frozen-lockfile
 pnpm --filter @nexus/one-sync-server build
-export NEXUS_ONE_SYNC_DATABASE_URL=postgres://użytkownik@127.0.0.1:5432/nexus_one_sync
-export NEXUS_ONE_SYNC_MIGRATIONS_DIR="$PWD/databases/migrations/one"
+export DANACO_NEXUS_2_ONE_SYNC_DATABASE_URL=postgres://użytkownik@127.0.0.1:5432/nexus_one_sync
+export DANACO_NEXUS_2_ONE_SYNC_MIGRATIONS_DIR="$PWD/databases/migrations/one"
 # pozostałe zmienne: deploy/one/env.example
 node services/one-sync-server/dist/main.js
 ```
@@ -48,11 +55,11 @@ node services/one-sync-server/dist/main.js
 
 ## Zmienne środowiska
 
-Pełny wzór z opisami: `deploy/one/env.example`. Wymagane: `NEXUS_ONE_SYNC_DATABASE_URL`, `NEXUS_DATA_ENCRYPTION_KEYS`
-(`kid:base64`, klucz AES-256), `NEXUS_ISSUER`, `NEXUS_ONE_SYNC_SECRET_FILE` (plik z sekretem min. 32 znaki).
+Pełny wzór z opisami: `deploy/one/env.example`. Wymagane: `DANACO_NEXUS_2_ONE_SYNC_DATABASE_URL`, `DANACO_NEXUS_2_DATA_ENCRYPTION_KEYS`
+(`kid:base64`, klucz AES-256), `DANACO_NEXUS_2_ISSUER`, `DANACO_NEXUS_2_ONE_SYNC_SECRET_FILE` (plik z sekretem min. 32 znaki).
 Opcjonalne: `HOST` (domyślnie `127.0.0.1`), `PORT` (8080), `LOG_LEVEL` (`info`), `DATABASE_POOL_MAX` (20),
-`SYNC_POLL_INTERVAL_SECONDS` (120), `NEXUS_JWKS_URL`, `NEXUS_TOKEN_URL`, `NEXUS_USERINFO_URL`, `NEXUS_REVOKE_URL`,
-`NEXUS_CLIENT_ID` (`nexus-one-desktop`), `NEXUS_ONE_SYNC_MIGRATIONS_DIR` (domyślnie `drizzle/` obok `dist/`).
+`SYNC_POLL_INTERVAL_SECONDS` (120), `DANACO_NEXUS_2_JWKS_URL`, `DANACO_NEXUS_2_TOKEN_URL`, `DANACO_NEXUS_2_USERINFO_URL`, `DANACO_NEXUS_2_REVOKE_URL`,
+`DANACO_NEXUS_2_CLIENT_ID` (`nexus-one-desktop`), `DANACO_NEXUS_2_ONE_SYNC_MIGRATIONS_DIR` (domyślnie `drizzle/` obok `dist/`).
 
 ## Układ katalogu
 
@@ -73,3 +80,7 @@ Opcjonalne: `HOST` (domyślnie `127.0.0.1`), `PORT` (8080), `LOG_LEVEL` (`info`)
 | `src/health/` | sondy zdrowia |
 | `src/common/`, `src/database/` | błędy RFC 9457, szyfrowanie pól, logi, limit zapytań, schemat i migracje bazy |
 | `tests/` | testy z PostgreSQL w kontenerze, w tym test „tylko szyfrogramy w bazie” (zapis niezaszyfrowany przez API kończy się kodem 422) |
+
+<!-- Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved. -->
+<!-- Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl -->
+<!-- Support: support@danaco-group.pl -->

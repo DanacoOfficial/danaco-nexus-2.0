@@ -1,6 +1,13 @@
 # Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
 # Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
 # https://github.com/DanacoOfficial | support@danaco-group.pl
+#
+# Module:           services/ai-video-api/tests/test_video_api_main.py
+# Responsibility:   Implements test_video_api_main.
+# Dependencies:     none
+# Author:           Danaco Official
+# Version:          1.0.0, 2026-12-05
+# License:          see the LICENSE file or https://www.danaco-group.pl
 import pytest
 import uvicorn
 from fastapi import FastAPI
@@ -13,9 +20,13 @@ def test_run_serves_app_on_configured_port(monkeypatch: pytest.MonkeyPatch) -> N
     def fake_serve(app: object, *, host: str, port: int) -> None:
         calls.append((app, host, port))
 
-    monkeypatch.setenv("NEXUS_VIDEO_HTTP_PORT", "9435")
+    monkeypatch.setenv("DANACO_NEXUS_2_VIDEO_HTTP_PORT", "9435")
     monkeypatch.setattr(uvicorn, "run", fake_serve)
     main.run()
     (app, host, port), = calls
     assert isinstance(app, FastAPI)
     assert (host, port) == ("127.0.0.1", 9435)
+
+# Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+# Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+# Support: support@danaco-group.pl

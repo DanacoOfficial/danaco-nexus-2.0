@@ -1,6 +1,13 @@
 # Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
 # Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
 # https://github.com/DanacoOfficial | support@danaco-group.pl
+#
+# Module:           tools/release-pipeline/src/nexus_releases/gate/checks/migrations.py
+# Responsibility:   Implements migrations.
+# Dependencies:     none
+# Author:           Danaco Official
+# Version:          1.0.0, 2026-12-05
+# License:          see the LICENSE file or https://www.danaco-group.pl
 """Kontrola „Migracje wstecznie zgodne”: migracje fazy `expand` są wyłącznie addące (wsteczna zgodność schematu)."""
 
 from __future__ import annotations
@@ -207,3 +214,7 @@ def migrations(context: Context) -> Outcome:
         return Outcome.skipped("brak migracji")
     notes = [note for file in files for note in _file_notes(context, file)]
     return Outcome.from_notes("analiza migracji", notes, "", migrations=len(files))
+
+# Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+# Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+# Support: support@danaco-group.pl

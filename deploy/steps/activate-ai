@@ -18,7 +18,7 @@ verify_release
 echo "activate-ai: etap ${stage}"
 install_python wheels/*.whl
 load_activation_env
-NEXUS_BUILDER_MIGRATIONS_PATH="${NEXUS_BUILDER_MIGRATIONS_PATH:-databases/migrations/ai/builder/versions}" \
+DANACO_NEXUS_2_BUILDER_MIGRATIONS_PATH="${DANACO_NEXUS_2_BUILDER_MIGRATIONS_PATH:-databases/migrations/ai/builder/versions}" \
   .venv/bin/nexus-builder-migrate upgrade
-NEXUS_WORKSPACE_MIGRATIONS_PATH="${NEXUS_WORKSPACE_MIGRATIONS_PATH:-databases/migrations/ai/workspace/versions}" \
+DANACO_NEXUS_2_WORKSPACE_MIGRATIONS_PATH="${DANACO_NEXUS_2_WORKSPACE_MIGRATIONS_PATH:-databases/migrations/ai/workspace/versions}" \
   .venv/bin/nexus-workspace-migrate upgrade

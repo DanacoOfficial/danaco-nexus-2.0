@@ -1,6 +1,13 @@
 /* Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved. */
 /* Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl */
 /* https://github.com/DanacoOfficial | support@danaco-group.pl */
+/* */
+/* Module:           packages/design-styles/src/base.css */
+/* Responsibility:   Configures base.css. */
+/* Dependencies:     none */
+/* Author:           Danaco Official */
+/* Version:          1.0.0, 2026-12-05 */
+/* License:          see the LICENSE file or https://www.danaco-group.pl */
 /* Reguły wspólne komponentów: fokus, wyłączenie, wciśnięcie, cel dotyku, tekst ukryty wzrokowo. */
 .nx-focusable:focus-visible {
   outline: var(--nx-border-width-focus) solid var(--nx-focus-ring);
@@ -63,3 +70,7 @@
 .nx-text-subtle {
   color: var(--nx-subtle);
 }
+
+/* Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved. */
+/* Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl */
+/* Support: support@danaco-group.pl */

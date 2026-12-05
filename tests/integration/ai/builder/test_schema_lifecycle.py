@@ -1,6 +1,13 @@
 # Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
 # Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
 # https://github.com/DanacoOfficial | support@danaco-group.pl
+#
+# Module:           tests/integration/ai/builder/test_schema_lifecycle.py
+# Responsibility:   Implements test_schema_lifecycle.
+# Dependencies:     none
+# Author:           Danaco Official
+# Version:          1.0.0, 2026-12-05
+# License:          see the LICENSE file or https://www.danaco-group.pl
 """Cykl życia schematu builder: upgrade head, downgrade base, role platformy."""
 
 import psycopg
@@ -82,3 +89,7 @@ def test_upgrade_without_platform_role_fails_naming_it(cluster: Cluster) -> None
 def _rename_role(cluster: Cluster, current: str, new: str) -> None:
     with psycopg.connect(cluster.conninfo, autocommit=True) as connection:
         connection.execute(f"ALTER ROLE {current} RENAME TO {new}")
+
+# Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+# Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+# Support: support@danaco-group.pl

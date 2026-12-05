@@ -1,6 +1,13 @@
 # Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
 # Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
 # https://github.com/DanacoOfficial | support@danaco-group.pl
+#
+# Module:           services/platform-server/src/platform_server/database_psql.py
+# Responsibility:   Implements database_psql.
+# Dependencies:     none
+# Author:           Danaco Official
+# Version:          1.0.0, 2026-12-05
+# License:          see the LICENSE file or https://www.danaco-group.pl
 """Wywołania `psql` na klastrze przez gniazdo uniksowe; SQL idzie standardowym wejściem."""
 
 from __future__ import annotations
@@ -12,7 +19,7 @@ from pathlib import Path
 
 from .errors import BladInstalacji
 
-POSTGRESQL_PROGRAMS = Path(os.environ.get("NEXUS_POSTGRESQL_DIR", "postgresql"))
+POSTGRESQL_PROGRAMS = Path(os.environ.get("DANACO_NEXUS_2_POSTGRESQL_DIR", "postgresql"))
 COMMAND_TIMEOUT_S = 120
 
 
@@ -70,3 +77,7 @@ def run_sql(connection: Connection, sql: str, database: str = "postgres") -> lis
     if result.returncode != 0:
         raise PsqlError(f"psql ({database}): {result.stderr.strip()}")
     return [wiersz for wiersz in result.stdout.splitlines() if wiersz]
+
+# Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+# Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+# Support: support@danaco-group.pl

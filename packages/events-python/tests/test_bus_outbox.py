@@ -1,6 +1,13 @@
 # Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
 # Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
 # https://github.com/DanacoOfficial | support@danaco-group.pl
+#
+# Module:           packages/events-python/tests/test_bus_outbox.py
+# Responsibility:   Implements test_bus_outbox.
+# Dependencies:     none
+# Author:           Danaco Official
+# Version:          1.0.0, 2026-12-05
+# License:          see the LICENSE file or https://www.danaco-group.pl
 import bus_fixtures
 import sqlalchemy as sa
 from alembic.operations import Operations
@@ -55,3 +62,7 @@ async def test_migracja_cyklu_zycia_konta_ma_odwrotnosc(postgres_cluster) -> Non
         migrations.downgrade(Operations(MigrationContext.configure(connection)))
     assert "account_lifecycle_runs" not in inspect(engine).get_table_names(schema="app")
     engine.dispose()
+
+# Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+# Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+# Support: support@danaco-group.pl

@@ -1,6 +1,13 @@
 # Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
 # Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
 # https://github.com/DanacoOfficial | support@danaco-group.pl
+#
+# Module:           packages/ai-media-core/src/nexus_media/ffmpeg/graph_audio.py
+# Responsibility:   Implements graph_audio.
+# Dependencies:     none
+# Author:           Danaco Official
+# Version:          1.0.0, 2026-12-05
+# License:          see the LICENSE file or https://www.danaco-group.pl
 """Ścieżki dźwiękowe montażu: `adelay`, wyciszanie podkładu `sidechaincompress` i miks `amix`."""
 
 import math
@@ -112,3 +119,7 @@ def _split_voice(builder: GraphBuilder, voice_bus: str | None, ducked_count: int
     targets = "".join(f"[{name}]" for name in outputs)
     builder.lines.append(f"[{voice_bus}]asplit={len(outputs)}{targets}")
     return outputs
+
+# Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+# Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+# Support: support@danaco-group.pl

@@ -1,6 +1,13 @@
 # Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
 # Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
 # https://github.com/DanacoOfficial | support@danaco-group.pl
+#
+# Module:           packages/events-python/src/nexus_events/health.py
+# Responsibility:   Implements health.
+# Dependencies:     none
+# Author:           Danaco Official
+# Version:          1.0.0, 2026-12-05
+# License:          see the LICENSE file or https://www.danaco-group.pl
 """Wkład szyny do `/health/ready?rodzaj=ciezka`: łączność z Valkey, wiek outboksu, opóźnienie grup."""
 
 import time
@@ -58,3 +65,7 @@ async def check_bus(
     report["group_lag_seconds"] = lags
     report["status"] = max(levels, key=RANK.__getitem__)
     return report
+
+# Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+# Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+# Support: support@danaco-group.pl

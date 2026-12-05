@@ -1,6 +1,13 @@
 # Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
 # Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
 # https://github.com/DanacoOfficial | support@danaco-group.pl
+#
+# Module:           tools/release-pipeline/tests/gate/test_check_scripts.py
+# Responsibility:   Implements test_check_scripts.
+# Dependencies:     none
+# Author:           Danaco Official
+# Version:          1.0.0, 2026-12-05
+# License:          see the LICENSE file or https://www.danaco-group.pl
 """Kontrola „Skrypty powłoki”: shellcheck, także dla skryptów bez rozszerzenia."""
 
 from __future__ import annotations
@@ -41,3 +48,7 @@ def test_files_other_languages_are_skipped(create_repository, run_checks) -> Non
 def test_shebang_env_bash_is_recognized(create_repository, run_checks) -> None:
     repo = create_repository({"narz": "#!/usr/bin/env bash\necho $1\n"})
     assert check_result(run_checks(repo, 14), 14) == "red"
+
+# Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+# Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+# Support: support@danaco-group.pl

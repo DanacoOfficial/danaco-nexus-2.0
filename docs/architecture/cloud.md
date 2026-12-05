@@ -1,6 +1,13 @@
 <!-- Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved. -->
 <!-- Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl -->
 <!-- https://github.com/DanacoOfficial | support@danaco-group.pl -->
+<!-- -->
+<!-- Module:           docs/architecture/cloud.md -->
+<!-- Responsibility:   Documents cloud.md. -->
+<!-- Dependencies:     none -->
+<!-- Author:           Danaco Official -->
+<!-- Version:          1.0.0, 2026-12-05 -->
+<!-- License:          see the LICENSE file or https://www.danaco-group.pl -->
 # Architektura — Nexus Cloud (`cloud`)
 
 > Nexus 2.0 startuje bez migracji danych z Nexusa 1.0 (decyzja właściciela 07.10.2026; `docs/adr/0010-start-without-data-migration.md`): klienci zakładają konta w 2.0 na pustych danych. Opisy trzech okien przełączenia migracji (tożsamość, płatności i profil Home; poczta, kalendarze i MX `nexus.mail.pl`; chmura, AI, strony i witryna), kroków planu migracji, skryptów i tras importu oraz wartości `method=migration` w tym dokumencie są materiałem informacyjnym, nie wchodzą do planu budowy i nie są zależnością żadnego kroku.
@@ -246,7 +253,7 @@ nexus-cloud/
 | zdrowie (rozstrzygnięcie „Kontrola stanu i metryki”) | **`GET /health/live`** (proces żyje, bez zależności) i **`GET /health/ready?rodzaj=lekka|ciezka`** na porcie usługi 9290, Caddy nie wystawia `/health/*` (rozdział „Kontrakt gotowości i kontrole `doctor`” w `docs/architecture/platform.md`, część E), odpowiedź `{skladnik, wersja, kontrole: [{nazwa, ok, ostrzezenie, szczegoly}]}`; kontrole: PostgreSQL `nexus_cloud`, Nextcloud `status.php` → `installed:true, maintenance:false`, JWKS, Valkey szyny, gniazdo `clamd` (`PING`), opóźnienie grup `cloud.events` i `cloud.storage` (> 300 s ostrzeżenie, > 1800 s `ok=false`), wiek `event_outbox` (> 30 min `ok=false`), wpisy w strumieniach martwych (ostrzeżenie); `rodzaj=ciezka` dodatkowo zapis i odczyt pliku próbnego w koncie technicznym przedsionka; `doctor` (krok „doctor/”) i test dymny potoku czytają `ready?rodzaj=lekka` |
 | metryki | `/metrics` na porcie wewnętrznym 9291, nie na porcie API; metryki szyny, `nexus_cloud_usage_reports_total{result}`, `nexus_cloud_scan_total{result}`, `nexus_cloud_quota_apply_seconds` |
 | korelacja | `X-Request-Id` → `request_id` w kopercie zdarzenia, `traceparent` przenoszony |
-| S10–S13 | biblioteka szyny (krok „events-python”); konsument `identity.account.deleted` (grupa `cloud.events`) i konsument `identity.account.export_requested` z `delete_user_data`/`export_user_data` (kroki „Usunięcie”, „Eksport” w `docs/adr/0004-shared-data-and-sync.md`); składowa licznika przez `report_usage` z `nexus-entitlements`, obsługa 429 `limit-planu`; trasa `premium-extension-events` i strażnik wyjścia `NEXUS_PREMIUM_EGRESS_GUARD` (krok „Strażnik wyjścia HTTP (warstwa 5)”) |
+| S10–S13 | biblioteka szyny (krok „events-python”); konsument `identity.account.deleted` (grupa `cloud.events`) i konsument `identity.account.export_requested` z `delete_user_data`/`export_user_data` (kroki „Usunięcie”, „Eksport” w `docs/adr/0004-shared-data-and-sync.md`); składowa licznika przez `report_usage` z `nexus-entitlements`, obsługa 429 `limit-planu`; trasa `premium-extension-events` i strażnik wyjścia `DANACO_NEXUS_2_PREMIUM_EGRESS_GUARD` (krok „Strażnik wyjścia HTTP (warstwa 5)”) |
 | sekrety | `*_FILE` z `$CREDENTIALS_DIRECTORY` (`LoadCredential`, krok „Sekrety”) |
 | S15 OpenAPI | `meta/openapi.json` w artefakcie, klient `@nexus/cloud-api-client` |
 
@@ -600,7 +607,7 @@ Integracja `user_oidc` z Nexus Home; tabela kont w bazie zamiast plików; pomiar
 
 ## 9. Punkty rozszerzeń Premium (załącznik „Punkty rozszerzeń Premium” w `docs/architecture/overview.md`)
 
-Deklaracja: `extensions/premium.json` w korzeniu repozytorium (schemat `nexus-platform/contracts/rozszerzenia/premium-extensions.schema.json`), w artefakcie `meta/premium-extensions.json`. W interfejsie każdy punkt to wyłącznie komponent `ExtensionSlot` z `@nexus/design-shell` (krok „@nexus/design-shell”); aplikacja nie ma własnego komponentu. Uprawnienie sprawdza powłoka na podstawie kontekstu z BFF gospodarza, bez wywołania sieciowego z kodu Cloud. W Free: `hidden` — slot nie tworzy węzła DOM i nie wysyła zdarzeń; `teaser` — zaślepka z `data-testid` = `place.trigger`; pokazanie (raz na sesję i punkt) → `POST /api/cloud/v1/premium-extension-events` `{"extension_id", "kind": "viewed", "surface", "session_id"}`, użycie → `kind: "activated"` i przejście do `{home}/premium?from=<extension_id>`; `nexus-cloud` publikuje `cloud.premium_extension.viewed` / `.activated` (grupa `billing.funnel`). Serwer `nexus-cloud` nigdy nie wywołuje usług Premium; usługa Premium wywołuje API Cloud tokenem z wymiany (RFC 8693, krok „Wymiana tokenu RFC 8693”). Kontrola: `nexus-contract check-extensions` (warstwa 3, krok „nexus-contract check-extensions”), `free-no-ai` (warstwy 1–2), test E2E `premium-free-guard.spec.ts` generowany z deklaracji (warstwa 4, krok „Generator testu E2E warstwy 4”), strażnik wyjścia `NEXUS_PREMIUM_EGRESS_GUARD=fail` (warstwa 5, krok „Strażnik wyjścia HTTP (warstwa 5)”).
+Deklaracja: `extensions/premium.json` w korzeniu repozytorium (schemat `nexus-platform/contracts/rozszerzenia/premium-extensions.schema.json`), w artefakcie `meta/premium-extensions.json`. W interfejsie każdy punkt to wyłącznie komponent `ExtensionSlot` z `@nexus/design-shell` (krok „@nexus/design-shell”); aplikacja nie ma własnego komponentu. Uprawnienie sprawdza powłoka na podstawie kontekstu z BFF gospodarza, bez wywołania sieciowego z kodu Cloud. W Free: `hidden` — slot nie tworzy węzła DOM i nie wysyła zdarzeń; `teaser` — zaślepka z `data-testid` = `place.trigger`; pokazanie (raz na sesję i punkt) → `POST /api/cloud/v1/premium-extension-events` `{"extension_id", "kind": "viewed", "surface", "session_id"}`, użycie → `kind: "activated"` i przejście do `{home}/premium?from=<extension_id>`; `nexus-cloud` publikuje `cloud.premium_extension.viewed` / `.activated` (grupa `billing.funnel`). Serwer `nexus-cloud` nigdy nie wywołuje usług Premium; usługa Premium wywołuje API Cloud tokenem z wymiany (RFC 8693, krok „Wymiana tokenu RFC 8693”). Kontrola: `nexus-contract check-extensions` (warstwa 3, krok „nexus-contract check-extensions”), `free-no-ai` (warstwy 1–2), test E2E `premium-free-guard.spec.ts` generowany z deklaracji (warstwa 4, krok „Generator testu E2E warstwy 4”), strażnik wyjścia `DANACO_NEXUS_2_PREMIUM_EGRESS_GUARD=fail` (warstwa 5, krok „Strażnik wyjścia HTTP (warstwa 5)”).
 
 | `id` | `place` (`view`, `placement`, `anchor`) | `trigger` | `action` | `data` | `user_input` | `required_scopes` | `free_behavior` | `premium_provider` | Uwagi |
 |---|---|---|---|---|---|---|---|---|---|
@@ -815,3 +822,7 @@ Sekcje „Cofnięcie wydania” i „Odtworzenie z kopii” mają treść wspól
 | Rotacja sekretów | sekret webhooków `webhook_listeners`, klucz HMAC `content_url` (podwójny klucz przez 300 s), sekret klienta `nexus-cloud-web` (`user_oidc`), klucz szyfrowania haseł aplikacji usługi (przeszyfrowanie `cloud_accounts`) — `sekrety.py rotuj cloud <nazwa>`; dzisiejszy `chmura-sso-sekret` wygasa z `user_saml` i `forward_auth` w kroku „Przełączenie z Nexus AI i wygaszenia” |
 | Operacje typowe | uzgodnienie konta, licznika i kwoty `POST /api/cloud/v1/internal/users/{sub}/reconcile`; skanowanie zaległe `occ files:scan --all`; tryb serwisowy `occ maintenance:mode --on`; ponowienie zdarzeń `nexus-events requeue --group cloud.<rola>` |
 | Swoiste awarie | użytkownik przekroczył kwotę (nie awaria — artykuł pomocy); rozjazd licznika z kwotą Nextcloud → `reconcile`; skaner niedostępny → zapis 503; EICAR → `cloud.file.quarantined`, wpis `scan_incidents` |
+
+<!-- Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved. -->
+<!-- Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl -->
+<!-- Support: support@danaco-group.pl -->

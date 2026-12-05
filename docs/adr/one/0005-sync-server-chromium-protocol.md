@@ -1,6 +1,13 @@
 <!-- Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved. -->
 <!-- Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl -->
 <!-- https://github.com/DanacoOfficial | support@danaco-group.pl -->
+<!-- -->
+<!-- Module:           docs/adr/one/0005-sync-server-chromium-protocol.md -->
+<!-- Responsibility:   Documents 0005-sync-server-chromium-protocol.md. -->
+<!-- Dependencies:     none -->
+<!-- Author:           Danaco Official -->
+<!-- Version:          1.0.0, 2026-12-05 -->
+<!-- License:          see the LICENSE file or https://www.danaco-group.pl -->
 # ADR-0005: Serwer synchronizacji implementuje protokół Chromium Sync jako moduł `nexus-account`
 
 - Status: przyjęta
@@ -59,3 +66,7 @@ zestawem modułów (`NEXUS_MODULES=sync`).
 | E2E | natywne (`Nigori`, custom passphrase) | do napisania | natywne |
 | Konta i tokeny | wspólne | wspólne | wymaga federacji tokenów |
 | Skalowanie | osobne wdrożenie tym samym obrazem | — | osobne |
+
+<!-- Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved. -->
+<!-- Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl -->
+<!-- Support: support@danaco-group.pl -->

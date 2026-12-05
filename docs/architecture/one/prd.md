@@ -1,6 +1,13 @@
 <!-- Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved. -->
 <!-- Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl -->
 <!-- https://github.com/DanacoOfficial | support@danaco-group.pl -->
+<!-- -->
+<!-- Module:           docs/architecture/one/prd.md -->
+<!-- Responsibility:   Documents prd.md. -->
+<!-- Dependencies:     none -->
+<!-- Author:           Danaco Official -->
+<!-- Version:          1.0.0, 2026-12-05 -->
+<!-- License:          see the LICENSE file or https://www.danaco-group.pl -->
 # Product Requirements Document — Nexus One
 
 Wersja 1.0 · 2026-09-29
@@ -67,3 +74,7 @@ Przeglądarka mobilna, własny sklep rozszerzeń, VPN, portfel kryptowalut, gry.
 
 Aktywni użytkownicy 7-dniowi, odsetek kont z włączoną synchronizacją, odsetek awarii na 1000 godzin użycia,
 mediana czasu startu z telemetrii opt-in.
+
+<!-- Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved. -->
+<!-- Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl -->
+<!-- Support: support@danaco-group.pl -->

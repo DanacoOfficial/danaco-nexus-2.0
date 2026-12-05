@@ -13,7 +13,7 @@ Moduł video, potok wydań `nexus-releases`.
 | Plik/katalog | Rola | Kto tworzy | Trwały |
 |---|---|---|---|
 | `README.md` | opis katalogu | danaco-official | tak |
-| `alembic.ini` | konfiguracja Alembic; środowisko i szablon rewizji w `nexus_video_api.migration_env` (adres bazy ze zmiennej `NEXUS_VIDEO_DATABASE_URL`), rewizje w `versions/` | danaco-official | tak |
+| `alembic.ini` | konfiguracja Alembic; środowisko i szablon rewizji w `nexus_video_api.migration_env` (adres bazy ze zmiennej `DANACO_NEXUS_2_VIDEO_DATABASE_URL`), rewizje w `versions/` | danaco-official | tak |
 | `versions/` | rewizje migracji schematów `media` i `app` | danaco-official | tak |
 
 ## Sprzątanie

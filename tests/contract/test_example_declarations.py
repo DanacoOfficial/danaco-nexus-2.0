@@ -1,6 +1,13 @@
 # Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
 # Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
 # https://github.com/DanacoOfficial | support@danaco-group.pl
+#
+# Module:           tests/contract/test_example_declarations.py
+# Responsibility:   Implements test_example_declarations.
+# Dependencies:     none
+# Author:           Danaco Official
+# Version:          1.0.0, 2026-12-05
+# License:          see the LICENSE file or https://www.danaco-group.pl
 import pytest
 from contracts_helpers import FIXTURY, KONTRAKTY, wczytaj
 from jsonschema import Draft202012Validator
@@ -77,3 +84,7 @@ def test_password_nie_przekazuje_agentowi_tresci_tylko_liczniki_i_identyfikatory
         assert {d["type"] for d in punkt["data"]} <= {"integer", "uuid"}
         assert "nexus.password.read" not in punkt["required_scopes"]
         assert "nexus.password.write" not in punkt["required_scopes"]
+
+# Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+# Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+# Support: support@danaco-group.pl

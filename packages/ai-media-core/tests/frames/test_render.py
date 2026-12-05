@@ -1,6 +1,13 @@
 # Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
 # Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
 # https://github.com/DanacoOfficial | support@danaco-group.pl
+#
+# Module:           packages/ai-media-core/tests/frames/test_render.py
+# Responsibility:   Implements test_render.
+# Dependencies:     none
+# Author:           Danaco Official
+# Version:          1.0.0, 2026-12-05
+# License:          see the LICENSE file or https://www.danaco-group.pl
 import json
 import struct
 from collections.abc import Callable
@@ -114,3 +121,7 @@ def test_page_script_error_fails_render(tmp_path: Path) -> None:
     )
     with pytest.raises(PageProtocolError, match="zepsuta scena"):
         render_frames(request_for(page.as_uri(), tmp_path / "klatki"))
+
+# Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+# Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+# Support: support@danaco-group.pl

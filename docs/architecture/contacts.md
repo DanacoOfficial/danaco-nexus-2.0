@@ -1,6 +1,13 @@
 <!-- Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved. -->
 <!-- Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl -->
 <!-- https://github.com/DanacoOfficial | support@danaco-group.pl -->
+<!-- -->
+<!-- Module:           docs/architecture/contacts.md -->
+<!-- Responsibility:   Documents contacts.md. -->
+<!-- Dependencies:     none -->
+<!-- Author:           Danaco Official -->
+<!-- Version:          1.0.0, 2026-12-05 -->
+<!-- License:          see the LICENSE file or https://www.danaco-group.pl -->
 # Architektura — Nexus Contacts (`contacts`)
 
 > Nexus 2.0 startuje bez migracji danych z Nexusa 1.0 (decyzja właściciela 07.10.2026; `docs/adr/0010-start-without-data-migration.md`): klienci zakładają konta w 2.0 na pustych danych. Opisy trzech okien przełączenia migracji (tożsamość, płatności i profil Home; poczta, kalendarze i MX `nexus.mail.pl`; chmura, AI, strony i witryna), kroków `migracja.NN`, skryptów i tras importu oraz wartości `method=migration` w tym dokumencie są materiałem informacyjnym, nie wchodzą do planu budowy i nie są zależnością żadnego kroku.
@@ -425,3 +432,7 @@ Sekcje „Cofnięcie wydania” i „Odtworzenie z kopii” mają treść wspól
 | Rotacja sekretów | sekret klienta `nexus-contacts-web` (BFF), `nexus-contacts-service`; klucze kont usługowych Stalwarta `svc-contacts-indexer` i `svc-contacts-api` |
 | Odtworzenie | `worker --rebuild` (źródło `contact`); źródło `recent` nieodtwarzalne bez kopii |
 | Swoiste awarie | podpowiedzi wolne (`contacts_suggest_latency_seconds` p95 > 50 ms); PostgreSQL niedostępny → tryb awaryjny `ContactCard/query` (200 kart, `contacts_suggest_fallback_total`), `POST /suggestions/usage` → 503 (wysyłka poczty nie zależy od Contacts) |
+
+<!-- Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved. -->
+<!-- Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl -->
+<!-- Support: support@danaco-group.pl -->

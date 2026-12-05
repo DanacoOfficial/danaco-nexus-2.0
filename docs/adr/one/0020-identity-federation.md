@@ -1,6 +1,13 @@
 <!-- Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved. -->
 <!-- Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl -->
 <!-- https://github.com/DanacoOfficial | support@danaco-group.pl -->
+<!-- -->
+<!-- Module:           docs/adr/one/0020-identity-federation.md -->
+<!-- Responsibility:   Documents 0020-identity-federation.md. -->
+<!-- Dependencies:     none -->
+<!-- Author:           Danaco Official -->
+<!-- Version:          1.0.0, 2026-12-05 -->
+<!-- License:          see the LICENSE file or https://www.danaco-group.pl -->
 # ADR-0020: Federacja tożsamości — OAuth 2.1 / OIDC dostawców publicznych i SSO organizacji
 
 - Status: przyjęta
@@ -46,3 +53,7 @@ Wiązanie kont: (1) zawsze po adresie, (2) nigdy automatycznie, (3) tylko po adr
 - Konto z MFA wymaga drugiego składnika także po logowaniu zewnętrznym (`amr` = `sso` + metoda MFA).
 - Testy integracyjne używają lokalnego IdP OIDC (discovery, JWKS, id_token ES256) i IdP SAML z podpisem xml-crypto;
   zgodność z konkretnymi dostawcami produkcyjnymi weryfikuje się po rejestracji aplikacji (blokada „OAuth / SSO”).
+
+<!-- Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved. -->
+<!-- Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl -->
+<!-- Support: support@danaco-group.pl -->

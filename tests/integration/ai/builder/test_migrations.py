@@ -1,6 +1,13 @@
 # Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
 # Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
 # https://github.com/DanacoOfficial | support@danaco-group.pl
+#
+# Module:           tests/integration/ai/builder/test_migrations.py
+# Responsibility:   Implements test_migrations.
+# Dependencies:     none
+# Author:           Danaco Official
+# Version:          1.0.0, 2026-12-05
+# License:          see the LICENSE file or https://www.danaco-group.pl
 """Uruchamianie migracji modułu na prawdziwym PostgreSQL."""
 
 import os
@@ -46,8 +53,8 @@ def versions(tmp_path: Path) -> Path:
 def migrator(
     monkeypatch: pytest.MonkeyPatch, cluster: Cluster, versions: Path
 ) -> Iterator[Cluster]:
-    monkeypatch.setenv("NEXUS_BUILDER_MIGRATOR_DATABASE_URL", cluster.url)
-    monkeypatch.setenv("NEXUS_BUILDER_MIGRATIONS_PATH", str(versions))
+    monkeypatch.setenv("DANACO_NEXUS_2_BUILDER_MIGRATOR_DATABASE_URL", cluster.url)
+    monkeypatch.setenv("DANACO_NEXUS_2_BUILDER_MIGRATIONS_PATH", str(versions))
     yield cluster
     with psycopg.connect(cluster.conninfo, autocommit=True) as connection:
         connection.execute("DROP SCHEMA IF EXISTS builder CASCADE")
@@ -100,14 +107,18 @@ def test_new_revision_template_carries_phase_header(tmp_path: Path, cluster: Clu
 def test_missing_configuration_returns_configuration_code(
     monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
 ) -> None:
-    monkeypatch.delenv("NEXUS_BUILDER_MIGRATOR_DATABASE_URL", raising=False)
+    monkeypatch.delenv("DANACO_NEXUS_2_BUILDER_MIGRATOR_DATABASE_URL", raising=False)
     monkeypatch.delenv("CREDENTIALS_DIRECTORY", raising=False)
-    monkeypatch.setenv("NEXUS_BUILDER_MIGRATIONS_PATH", "/nie-uzywane")
+    monkeypatch.setenv("DANACO_NEXUS_2_BUILDER_MIGRATIONS_PATH", "/nie-uzywane")
     assert main(["upgrade"]) == 78
     assert "migratora" in capsys.readouterr().err
 
 
 def test_offline_mode_is_refused(migrator: Cluster) -> None:
-    config = build_config(migrator.url, Path(os.environ["NEXUS_BUILDER_MIGRATIONS_PATH"]))
+    config = build_config(migrator.url, Path(os.environ["DANACO_NEXUS_2_BUILDER_MIGRATIONS_PATH"]))
     with pytest.raises(RuntimeError, match="wyłącznie na połączeniu"):
         command.upgrade(config, "head", sql=True)
+
+# Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+# Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+# Support: support@danaco-group.pl

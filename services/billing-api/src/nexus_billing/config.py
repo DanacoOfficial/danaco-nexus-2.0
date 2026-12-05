@@ -1,7 +1,14 @@
 # Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
 # Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
 # https://github.com/DanacoOfficial | support@danaco-group.pl
-"""Ustawienia `NEXUS_BILLING_*` i odczyt sekretów z `$CREDENTIALS_DIRECTORY`."""
+#
+# Module:           services/billing-api/src/nexus_billing/config.py
+# Responsibility:   Implements config.
+# Dependencies:     none
+# Author:           Danaco Official
+# Version:          1.0.0, 2026-12-05
+# License:          see the LICENSE file or https://www.danaco-group.pl
+"""Ustawienia `DANACO_NEXUS_2_BILLING_*` i odczyt sekretów z `$CREDENTIALS_DIRECTORY`."""
 
 from __future__ import annotations
 
@@ -16,7 +23,7 @@ ENVIRONMENTS = ("production", "test", "staging")
 COMPONENT = "billing"
 AUDIENCE = "nexus-billing"
 DEFAULT_SECRETS = ("service-key.pem",)
-PREFIX = "NEXUS_BILLING_"
+PREFIX = "DANACO_NEXUS_2_BILLING_"
 
 
 class ConfigError(ValueError):
@@ -95,3 +102,7 @@ def _names(value: str | None, default: tuple[str, ...]) -> tuple[str, ...]:
     if value is None:
         return default
     return tuple(name for name in value.split(",") if name)
+
+# Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+# Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+# Support: support@danaco-group.pl

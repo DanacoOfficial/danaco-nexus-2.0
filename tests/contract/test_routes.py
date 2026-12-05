@@ -1,6 +1,13 @@
 # Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
 # Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
 # https://github.com/DanacoOfficial | support@danaco-group.pl
+#
+# Module:           tests/contract/test_routes.py
+# Responsibility:   Implements test_routes.
+# Dependencies:     none
+# Author:           Danaco Official
+# Version:          1.0.0, 2026-12-05
+# License:          see the LICENSE file or https://www.danaco-group.pl
 from contracts_helpers import KONTRAKTY, wczytaj
 
 TRASY = wczytaj(KONTRAKTY / "routes.json")
@@ -63,3 +70,7 @@ def test_warstwa_premium_to_dokladnie_dziewiec_skladnikow_od_n_17():
 def test_hosty_to_poddomeny_id_poza_panelem_platformy():
     for s in SKLADNIKI:
         assert s["host"] == (None if s["id"] == "platform" else f"{s['id']}.danaco-nexus.pl")
+
+# Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+# Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+# Support: support@danaco-group.pl

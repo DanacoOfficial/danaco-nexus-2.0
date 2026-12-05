@@ -1,6 +1,13 @@
 <!-- Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved. -->
 <!-- Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl -->
 <!-- https://github.com/DanacoOfficial | support@danaco-group.pl -->
+<!-- -->
+<!-- Module:           docs/adr/one/0034-nexus-new-tab-page.md -->
+<!-- Responsibility:   Documents 0034-nexus-new-tab-page.md. -->
+<!-- Dependencies:     none -->
+<!-- Author:           Danaco Official -->
+<!-- Version:          1.0.0, 2026-12-05 -->
+<!-- License:          see the LICENSE file or https://www.danaco-group.pl -->
 # ADR-0034: Strona nowej karty Nexus
 
 - Status: przyjęta
@@ -28,3 +35,7 @@ poniżej 300 ms. Chromium wybiera stronę nowej karty w `search::NewTabURLDetail
 
 - Rozszerzenia z `chrome_url_overrides.newtab` nadal zastępują stronę, jak w Chromium.
 - Ustawienie „Po otwarciu nowej karty” w ustawieniach Chromium dotyczy stron startowych, nie tej strony.
+
+<!-- Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved. -->
+<!-- Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl -->
+<!-- Support: support@danaco-group.pl -->

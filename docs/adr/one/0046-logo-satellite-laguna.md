@@ -1,6 +1,13 @@
 <!-- Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved. -->
 <!-- Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl -->
 <!-- https://github.com/DanacoOfficial | support@danaco-group.pl -->
+<!-- -->
+<!-- Module:           docs/adr/one/0046-logo-satellite-laguna.md -->
+<!-- Responsibility:   Documents 0046-logo-satellite-laguna.md. -->
+<!-- Dependencies:     none -->
+<!-- Author:           Danaco Official -->
+<!-- Version:          1.0.0, 2026-12-05 -->
+<!-- License:          see the LICENSE file or https://www.danaco-group.pl -->
 # ADR-0046: Znak Nexus One — „satelita” na gradiencie Laguna
 
 - Status: przyjęta
@@ -42,3 +49,7 @@ Dziewięć szkiców „o” na gradientach Laguna i Borealis (wszystkie: kafel n
 - Wszystkie assety marki (favicon, ikony Windows/macOS/Linux, ekrany powitalne, banery, sklepy) wygenerowane
   z nowego znaku; ikony przeglądarki (`nexus-one-browser`, BRANDING) do odświeżenia przy kolejnej budowie.
 - Strona nowej karty i rama okna przechodzą na znak i barwy Laguna w projekcie okna.
+
+<!-- Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved. -->
+<!-- Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl -->
+<!-- Support: support@danaco-group.pl -->

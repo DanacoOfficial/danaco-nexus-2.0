@@ -1,6 +1,13 @@
 # Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
 # Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
 # https://github.com/DanacoOfficial | support@danaco-group.pl
+#
+# Module:           services/ai-workspace-api/src/nexus_workspace_api/migrate.py
+# Responsibility:   Implements migrate.
+# Dependencies:     none
+# Author:           Danaco Official
+# Version:          1.0.0, 2026-12-05
+# License:          see the LICENSE file or https://www.danaco-group.pl
 """Polecenie `nexus-workspace-migrate`: migracje schematu `workspace` (rola migratora)."""
 
 from __future__ import annotations
@@ -16,9 +23,9 @@ from alembic.config import Config
 
 ENV_DIRECTORY = Path(__file__).with_name("migration_env")
 CONFIGURATION_ERROR_EXIT_CODE = 78
-URL_VARIABLE = "NEXUS_WORKSPACE_MIGRATOR_DATABASE_URL"
+URL_VARIABLE = "DANACO_NEXUS_2_WORKSPACE_MIGRATOR_DATABASE_URL"
 URL_CREDENTIAL = "migrator-database-url"
-VERSIONS_VARIABLE = "NEXUS_WORKSPACE_MIGRATIONS_PATH"
+VERSIONS_VARIABLE = "DANACO_NEXUS_2_WORKSPACE_MIGRATIONS_PATH"
 
 
 class ConfigurationError(ValueError):
@@ -92,3 +99,7 @@ def main(argv: Sequence[str] | None = None) -> int:
         case "heads":
             command.heads(config)
     return 0
+
+# Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+# Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+# Support: support@danaco-group.pl

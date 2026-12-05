@@ -1,6 +1,13 @@
 # Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
 # Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
 # https://github.com/DanacoOfficial | support@danaco-group.pl
+#
+# Module:           services/accounts-api/tests/test_skeleton.py
+# Responsibility:   Implements test_skeleton.
+# Dependencies:     none
+# Author:           Danaco Official
+# Version:          1.0.0, 2026-12-05
+# License:          see the LICENSE file or https://www.danaco-group.pl
 """Szkielet HTTP: kontrole stanu bez tokenu, ochrona przed nagłówkami proxy, metryki, błędy."""
 
 import dataclasses
@@ -218,3 +225,7 @@ def test_duration_buckets_cover_ten_seconds(metrics: Metrics) -> None:
     assert dataclasses.is_dataclass(metrics)
     with pytest.raises(dataclasses.FrozenInstanceError):
         metrics.registry = None  # type: ignore[misc,assignment]
+
+# Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+# Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+# Support: support@danaco-group.pl

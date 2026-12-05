@@ -1,6 +1,13 @@
 // Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
 // Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
 // https://github.com/DanacoOfficial | support@danaco-group.pl
+//
+// Module:           packages/events-ts/test/resilience.test.ts
+// Responsibility:   Implements resilience.test.
+// Dependencies:     none
+// Author:           Danaco Official
+// Version:          1.0.0, 2026-12-05
+// License:          see the LICENSE file or https://www.danaco-group.pl
 import { describe, expect } from "vitest";
 import { Consumer, DEFAULT_CONFIG } from "../src/consumer.js";
 import { OutboxRelay } from "../src/relay.js";
@@ -11,7 +18,7 @@ import { FILE_GROUP, fileEvent } from "./support/samples.js";
 const STREAM = "nexus:events:cloud";
 const CLAIM_DEADLINE_MS = 90_000;
 const DRAIN_DEADLINE_MS = 60_000;
-const OUTAGE_MS = Number(process.env["NEXUS_EVENTS_TEST_OUTAGE_SECONDS"] ?? "70") * 1000;
+const OUTAGE_MS = Number(process.env["DANACO_NEXUS_2_EVENTS_TEST_OUTAGE_SECONDS"] ?? "70") * 1000;
 const TOTAL_EVENTS = 10_000;
 const BATCH = 500;
 
@@ -126,3 +133,7 @@ describe.skipIf(!servicesAvailable)("scenariusze awarii", () => {
     },
   );
 });
+
+// Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+// Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+// Support: support@danaco-group.pl

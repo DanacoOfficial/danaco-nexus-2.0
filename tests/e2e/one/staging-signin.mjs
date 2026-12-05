@@ -1,3 +1,14 @@
+// Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+// Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+// https://github.com/DanacoOfficial | support@danaco-group.pl
+//
+// Module:           tests/e2e/one/staging-signin.mjs
+// Responsibility:   Implements staging-signin.
+// Dependencies:     none
+// Author:           Danaco Official
+// Version:          1.0.0, 2026-12-05
+// License:          see the LICENSE file or https://www.danaco-group.pl
+
 // Nexus One — test na żywo logowania przeglądarki kontem Danaco Nexus na środowisku testowym (ADR-0050): OIDC
 // środowiska testowego, serwer Sync Nexus One za Caddy, wylogowanie z unieważnieniem tokenu.
 //
@@ -6,7 +17,7 @@
 // zgodności), a na końcu wylogowuje — kolejne odświeżenie starym tokenem musi zostać odrzucone przez Nexusa.
 //
 // Użycie: node staging-signin.mjs <chrome> <plik kont testowych .env> [wystawca]
-// Plik kont: NEXUS_ONE_TEST_PRO_EMAIL/_PASSWORD i NEXUS_ONE_TEST_BASIC_USER/_PASSWORD (Basic Auth środowiska testowego).
+// Plik kont: DANACO_NEXUS_2_ONE_TEST_PRO_EMAIL/_PASSWORD i DANACO_NEXUS_2_ONE_TEST_BASIC_USER/_PASSWORD (Basic Auth środowiska testowego).
 
 import {readFileSync, mkdtempSync, rmSync} from 'node:fs';
 import {tmpdir} from 'node:os';
@@ -15,7 +26,7 @@ import {randomBytes} from 'node:crypto';
 import {chromium} from 'playwright-core';
 import {sleep, waitFor} from './harness.mjs';
 
-const [chromeBinary, accountsFile, issuer = process.env.NEXUS_ONE_STAGING_ISSUER] = process.argv.slice(2);
+const [chromeBinary, accountsFile, issuer = process.env.DANACO_NEXUS_2_ONE_STAGING_ISSUER] = process.argv.slice(2);
 if (!chromeBinary || !accountsFile) {
   console.error('Użycie: node staging-signin.mjs <chrome> <plik kont .env> [wystawca]');
   process.exit(2);
@@ -37,7 +48,7 @@ const launch = () => chromium.launchPersistentContext(join(workDir, 'profil'), {
   headless: true,
   ignoreDefaultArgs: ['--disable-sync', '--disable-background-networking'],
   httpCredentials: {
-    username: env.NEXUS_ONE_TEST_BASIC_USER, password: env.NEXUS_ONE_TEST_BASIC_PASSWORD, origin: issuer,
+    username: env.DANACO_NEXUS_2_ONE_TEST_BASIC_USER, password: env.DANACO_NEXUS_2_ONE_TEST_BASIC_PASSWORD, origin: issuer,
   },
   args: [
     `--nexus-oidc-issuer=${issuer}`, `--google-apis-url=${syncBase}`, `--sync-url=${syncBase}v1/sync`,
@@ -90,8 +101,8 @@ try {
     new Promise((resolve) => login.once('crash', resolve)),
   ]);
   await login.locator('input[type=email], input[name=email], input[autocomplete=username]').first()
-      .fill(env.NEXUS_ONE_TEST_PRO_EMAIL);
-  await login.locator('input[type=password]').first().fill(env.NEXUS_ONE_TEST_PRO_PASSWORD);
+      .fill(env.DANACO_NEXUS_2_ONE_TEST_PRO_EMAIL);
+  await login.locator('input[type=password]').first().fill(env.DANACO_NEXUS_2_ONE_TEST_PRO_PASSWORD);
   login.once('crash', () => console.error('[Nexus] proces karty logowania zakończył się'));
   await login.screenshot({path: join(workDir, 'nexus-formularz.png')});
   await login.locator('input[type=password]').first().press('Enter');
@@ -151,3 +162,7 @@ try {
     rmSync(workDir, {recursive: true, force: true});
   }
 }
+
+// Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+// Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+// Support: support@danaco-group.pl

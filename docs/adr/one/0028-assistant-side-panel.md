@@ -1,6 +1,13 @@
 <!-- Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved. -->
 <!-- Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl -->
 <!-- https://github.com/DanacoOfficial | support@danaco-group.pl -->
+<!-- -->
+<!-- Module:           docs/adr/one/0028-assistant-side-panel.md -->
+<!-- Responsibility:   Documents 0028-assistant-side-panel.md. -->
+<!-- Dependencies:     none -->
+<!-- Author:           Danaco Official -->
+<!-- Version:          1.0.0, 2026-12-05 -->
+<!-- License:          see the LICENSE file or https://www.danaco-group.pl -->
 # ADR-0028: Panel boczny asystenta w Nexus One
 
 - Status: przyjęta
@@ -44,3 +51,7 @@ PRD wymaga panelu bocznego z asystentem (wymagania PRD „Sidebar z modułami”
   a `WebUIContentsWrapperT` sprawdza nazwę asercją podczas kompilacji.
 - Łatki dotykają `side_panel_helper.cc`, `browser_actions.cc`, rejestru konsumentów OAuth i list zasobów. Przy
   aktualizacji Chromium to miejsca do sprawdzenia w pierwszej kolejności.
+
+<!-- Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved. -->
+<!-- Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl -->
+<!-- Support: support@danaco-group.pl -->

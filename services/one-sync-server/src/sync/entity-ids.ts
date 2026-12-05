@@ -1,6 +1,13 @@
 // Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
 // Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
 // https://github.com/DanacoOfficial | support@danaco-group.pl
+//
+// Module:           services/one-sync-server/src/sync/entity-ids.ts
+// Responsibility:   Implements entity-ids.
+// Dependencies:     none
+// Author:           Danaco Official
+// Version:          1.0.0, 2026-12-05
+// License:          see the LICENSE file or https://www.danaco-group.pl
 import { DataTypeId, type SyncEntityMessage } from '../protocol/protocol.js';
 
 const ID_SEPARATOR = '_';
@@ -32,3 +39,7 @@ export function serverIdFor(
   const tag = entity.client_tag_hash;
   return tag === undefined || tag === '' ? undefined : entityId(dataTypeId, tag);
 }
+
+// Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+// Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+// Support: support@danaco-group.pl

@@ -1,6 +1,13 @@
 # Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
 # Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
 # https://github.com/DanacoOfficial | support@danaco-group.pl
+#
+# Module:           services/platform-server/src/platform_server/valkey_users.py
+# Responsibility:   Implements valkey_users.
+# Dependencies:     none
+# Author:           Danaco Official
+# Version:          1.0.0, 2026-12-05
+# License:          see the LICENSE file or https://www.danaco-group.pl
 """Plik `users.acl` instancji Valkey z rejestru składników.
 
 Instancja `produkcja` obsługuje środowisko `produkcja`, instancja `przedsionki` — środowiska
@@ -116,3 +123,7 @@ def wpisy_acl(tekst: str) -> Iterator[tuple[str, list[str]]]:
 
 def skrot_poprawny(regula: str) -> bool:
     return regula.startswith("#") and bool(_HASH.fullmatch(regula[1:]))
+
+# Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+# Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+# Support: support@danaco-group.pl

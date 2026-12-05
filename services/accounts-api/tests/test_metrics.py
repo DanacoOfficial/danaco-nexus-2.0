@@ -1,6 +1,13 @@
 # Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
 # Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
 # https://github.com/DanacoOfficial | support@danaco-group.pl
+#
+# Module:           services/accounts-api/tests/test_metrics.py
+# Responsibility:   Implements test_metrics.
+# Dependencies:     none
+# Author:           Danaco Official
+# Version:          1.0.0, 2026-12-05
+# License:          see the LICENSE file or https://www.danaco-group.pl
 """Metryki procesu: nazwy z prefiksem składnika, etykiety i wartości początkowe."""
 
 from __future__ import annotations
@@ -61,3 +68,7 @@ def test_in_flight_and_dependency_gauges_are_registered() -> None:
         metrics.registry.get_sample_value(f"{PREFIX}_dependency_up", {"dependency": "database"})
         == 1
     )
+
+# Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+# Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+# Support: support@danaco-group.pl

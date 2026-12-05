@@ -1,6 +1,13 @@
 // Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
 // Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
 // https://github.com/DanacoOfficial | support@danaco-group.pl
+//
+// Module:           apps/home-site/src/lib/content.js
+// Responsibility:   Implements content.
+// Dependencies:     none
+// Author:           Danaco Official
+// Version:          1.0.0, 2026-12-05
+// License:          see the LICENSE file or https://www.danaco-group.pl
 // Treści centrum pomocy z eksportu `version: 2` (inputs/content.json): pomoc, wiedza, blog i strony.
 //
 // Plik wskazuje zmienna CONTENT_FILE; domyślnie inputs/content.json w katalogu budowy (apps/home-site) (zapisuje go potok albo
@@ -111,3 +118,7 @@ export function articleCount(count) {
   const form = count === 1 ? "artykuł" : last >= 2 && last <= 4 && (count % 100 < 12 || count % 100 > 14) ? "artykuły" : "artykułów";
   return `${count} ${form}`;
 }
+
+// Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+// Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+// Support: support@danaco-group.pl

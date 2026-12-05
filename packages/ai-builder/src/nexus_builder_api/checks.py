@@ -1,6 +1,13 @@
 # Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
 # Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
 # https://github.com/DanacoOfficial | support@danaco-group.pl
+#
+# Module:           packages/ai-builder/src/nexus_builder_api/checks.py
+# Responsibility:   Implements checks.
+# Dependencies:     none
+# Author:           Danaco Official
+# Version:          1.0.0, 2026-12-05
+# License:          see the LICENSE file or https://www.danaco-group.pl
 """Kontrole zależności procesów: baza, Valkey, JWKS i magazyn blobów."""
 
 from __future__ import annotations
@@ -79,7 +86,11 @@ def register_checks(settings: Settings, health: HealthRegistry) -> None:
     health.register("database", database_check(_need(settings.database_url, "baza danych")))
     health.register("valkey", valkey_check(_need(settings.valkey_url, "Valkey")))
     if settings.role is Role.API:
-        health.register("jwks", jwks_check(_need(settings.jwks_url, "NEXUS_BUILDER_JWKS_URL")))
+        health.register("jwks", jwks_check(_need(settings.jwks_url, "DANACO_NEXUS_2_BUILDER_JWKS_URL")))
         health.register("blob_store", blob_store_writable_check(settings.blob_store_path))
     elif settings.role is Role.HOSTING:
         health.register("blob_store", blob_store_readable_check(settings.blob_store_path))
+
+# Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+# Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+# Support: support@danaco-group.pl

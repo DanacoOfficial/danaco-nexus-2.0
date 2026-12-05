@@ -1,6 +1,13 @@
 // Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
 // Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
 // https://github.com/DanacoOfficial | support@danaco-group.pl
+//
+// Module:           tools/design-codemods/src/cli.ts
+// Responsibility:   Implements cli.
+// Dependencies:     none
+// Author:           Danaco Official
+// Version:          1.0.0, 2026-12-05
+// License:          see the LICENSE file or https://www.danaco-group.pl
 import { CODEMODS } from "./codemods.ts";
 import { transformFiles } from "./files.ts";
 
@@ -34,3 +41,7 @@ export async function run(args: readonly string[]): Promise<number> {
   process.stdout.write(`Razem ${String(total)} zmian w ${String(reports.length)} plikach\n`);
   return 0;
 }
+
+// Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+// Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+// Support: support@danaco-group.pl

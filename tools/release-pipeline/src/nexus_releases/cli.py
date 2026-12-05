@@ -1,6 +1,13 @@
 # Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
 # Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
 # https://github.com/DanacoOfficial | support@danaco-group.pl
+#
+# Module:           tools/release-pipeline/src/nexus_releases/cli.py
+# Responsibility:   Implements cli.
+# Dependencies:     none
+# Author:           Danaco Official
+# Version:          1.0.0, 2026-12-05
+# License:          see the LICENSE file or https://www.danaco-group.pl
 """Polecenie `python -m nexus_releases`: przestawianie kanałów, cofnięcie, lista i sprzątanie."""
 
 from __future__ import annotations
@@ -163,3 +170,7 @@ def main(argv: Sequence[str] | None = None) -> int:
     except ReleaseError as error:
         print(str(error), file=sys.stderr)
         return error.exit_code
+
+# Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+# Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+# Support: support@danaco-group.pl

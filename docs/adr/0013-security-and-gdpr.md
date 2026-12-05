@@ -1,6 +1,13 @@
 <!-- Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved. -->
 <!-- Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl -->
 <!-- https://github.com/DanacoOfficial | support@danaco-group.pl -->
+<!-- -->
+<!-- Module:           docs/adr/0013-security-and-gdpr.md -->
+<!-- Responsibility:   Documents 0013-security-and-gdpr.md. -->
+<!-- Dependencies:     none -->
+<!-- Author:           Danaco Official -->
+<!-- Version:          1.0.0, 2026-12-05 -->
+<!-- License:          see the LICENSE file or https://www.danaco-group.pl -->
 # Bezpieczeństwo i RODO ekosystemu Nexus
 
 > Nexus 2.0 startuje bez migracji danych z Nexusa 1.0 (decyzja właściciela 07.10.2026; `docs/adr/0010-start-without-data-migration.md`): klienci zakładają konta w 2.0 na pustych danych. Opisy trzech okien przełączenia migracji (tożsamość, płatności i profil Home; poczta, kalendarze i MX `nexus.mail.pl`; chmura, AI, strony i witryna), kroków `migracja.NN`, skryptów i tras importu oraz wartości `method=migration` w tym dokumencie są materiałem informacyjnym, nie wchodzą do planu budowy i nie są zależnością żadnego kroku.
@@ -142,7 +149,7 @@ Jeden model bezpieczeństwa i ochrony danych dla 26 składników, egzekwowany ma
 | G14 | domena klienta → serwer Caddy | DNS strefy klienta → Caddy `on_demand_tls` → ACME | `GET /api/builder/v1/internal/tls/ask` (tylko pętla zwrotna, bez tokenu — wyjątek opisany w `docs/architecture/builder.md`) |
 | G15 | serwer → przeglądarka Nexus One | przebieg agenta i `nexus-agents` → przeglądarka z sesjami użytkownika | WebSocket kanału urządzenia, token `nexus.agents.browser`, `aud=nexus-agents` |
 | G16 | materiał osoby trzeciej → usługi twórcze | próbka głosu, oświadczenie o zgodzie (pole wyboru), zdjęcia twarzy → `audio`, `studio`, `video` | `POST /api/audio/v1/voices/clones`, zadania `nexus-agent` |
-| G17 | wagi modeli i zasoby z licencjami → wynik klienta | `$NEXUS_MODELS_DIR/*`, biblioteki zasobów → wynik sprzedawany w Premium | szablony zadań, rejestr `nexus-agent/modele.yaml` |
+| G17 | wagi modeli i zasoby z licencjami → wynik klienta | `$DANACO_NEXUS_2_MODELS_DIR/*`, biblioteki zasobów → wynik sprzedawany w Premium | szablony zadań, rejestr `nexus-agent/modele.yaml` |
 
 ---
 
@@ -311,9 +318,9 @@ Zestaw `nexus-platform/testy-kontraktowe/` uruchamiany kontrolą jakości 34 (ro
 | Konto | procesy wewnątrz piaskownicy na koncie `nexus-sandbox` (wymaganie „procesy na koncie `nexus-sandbox`”); konto usługi `nexus-agent` |
 | Sieć | pusta przestrzeń sieciowa; internet tylko przez proxy (gniazdo w katalogu przebiegu) z `nexus_security.egress` |
 | Workspace | git serwera, polecenia, klon i terminal w procesach `nexus-workspace` przez `nexus_agent_sandbox`: jednostki `nexus-workspace-git-<request_id>` (`RuntimeMaxSec=30`), `nexus-workspace-clone-<project_id>`, `nexus-workspace-term-<session_id>` w `nexus-workspace-sandbox.slice` |
-| Przy niedostępnej piaskownicy | produkcja nie uruchamia przebiegu (`503 usluga-niedostepna`); `doctor` `piaskownica` czerwony przy `NEXUS_PIASKOWNICA_SIEC=host` na produkcji |
+| Przy niedostępnej piaskownicy | produkcja nie uruchamia przebiegu (`503 usluga-niedostepna`); `doctor` `piaskownica` czerwony przy `DANACO_NEXUS_2_SANDBOX_NETWORK=host` na produkcji |
 
-### 7.2 Wymagania piaskownicy (testy `nexus-agent/tests/piaskownica/`, znacznik `serwer`, `NEXUS_WYMAGAJ_PIASKOWNICY=1`)
+### 7.2 Wymagania piaskownicy (testy `nexus-agent/tests/piaskownica/`, znacznik `serwer`, `DANACO_NEXUS_2_REQUIRE_SANDBOX=1`)
 
 | Nr | Wymaganie | Asercja testu | Źródło |
 |---|---|---|---|
@@ -854,7 +861,7 @@ Piaskownica liczona wyłącznie w krokach od „Zadania w tle” do „Rejestr n
 | r13.11 | `home` | części eksportu `tozsamosc`, `billing` i 9 usług Premium w `required_parts`; wygaszenie `GET /api/konto/eksport`; trasa `deletion/preflight` | krok „Eksport i usunięcie konta: przepływy interfejsu” planu `home`, krok „Procedura usunięcia konta” planu `tozsamosc` | `e2e/eksport.spec.ts` zielony | 2 |
 | r13.12 | 10 aplikacji Free | dostosowanie do rozdziałów „Usunięcie konta we wszystkich aplikacjach — jedna procedura” i „Eksport danych” (`receipts`, test pozostałości, części), `nexus-security`, testy `izolacja` i `prywatnosc` w kontroli jakości; naprawy — kryteria kroków aplikacji | krok „`testy-kontraktowe/{izolacja,kody-odpowiedzi,prywatnosc,wstrzykniecia}` i kontrola 34”, kroki usuwania w planach aplikacji Free | kontrola 34 zielona w 10 repozytoriach | 5 |
 | r13.13 | 9 usług Premium | jw. dla warstwy 3; 404 dla za niskiej roli; naprawy — kryteria kroków usług | krok „`testy-kontraktowe/{izolacja,kody-odpowiedzi,prywatnosc,wstrzykniecia}` i kontrola 34”, kroki prywatności usług Premium | kontrola 34 zielona w 9 repozytoriach | 4,5 |
-| r13.14 | `agent-nexus` | wymaganie „token konta modelu nie zostaje w katalogach zapisywalnych” (`test_brak_tokenu_po_przebiegu`); P1–P18, P20–P23 — kryteria kroków od „Zadania w tle” do „Rejestr narzędzi z pakietów składników” oraz „Pakiety klienckie i biblioteka piaskownicy” planu `agent-nexus` | kroki „Jednostki przejściowe `nexus-agent-run-*` i `nexus-agent-task-*`”, „Zadania w tle” i „Rejestr narzędzi z pakietów składników” planu `agent-nexus` | `tests/piaskownica/` 23/23 na serwerze z `NEXUS_WYMAGAJ_PIASKOWNICY=1` (to samo kryterium co krok „Jednostki przejściowe `nexus-agent-run-*` i `nexus-agent-task-*`” planu `agent-nexus`) | 1 |
+| r13.14 | `agent-nexus` | wymaganie „token konta modelu nie zostaje w katalogach zapisywalnych” (`test_brak_tokenu_po_przebiegu`); P1–P18, P20–P23 — kryteria kroków od „Zadania w tle” do „Rejestr narzędzi z pakietów składników” oraz „Pakiety klienckie i biblioteka piaskownicy” planu `agent-nexus` | kroki „Jednostki przejściowe `nexus-agent-run-*` i `nexus-agent-task-*`”, „Zadania w tle” i „Rejestr narzędzi z pakietów składników” planu `agent-nexus` | `tests/piaskownica/` 23/23 na serwerze z `DANACO_NEXUS_2_REQUIRE_SANDBOX=1` (to samo kryterium co krok „Jednostki przejściowe `nexus-agent-run-*` i `nexus-agent-task-*`” planu `agent-nexus`) | 1 |
 | r13.15 | `workspace` | wyłącznie kryterium kroków „Kod — magazyn i odczyt/zapis” do „Wykonanie kodu użytkownika w `nexus-workspace`” planu `workspace` (git, polecenia, klon, terminal przez `nexus_agent_sandbox`; ZIP bez dowiązań) | krok „Pakiety klienckie i biblioteka piaskownicy” planu `agent-nexus` | `test_git_piaskownica.py` zielony; reguła „git tylko w `sandbox_exec.py`” bez znalezisk; p95 `status` < 2 s na repozytorium 10 000 plików | 0 |
 | r13.16 | `memory` | dziennik dostępu także w `audit_log` | `memory` kroki zgód, krok „magazyn centralny `audit_log`” | wywołanie tokenem przebiegu → wpis dostępu; zapis → wpis `audit_log` | 1 |
 | r13.17 | `agent-nexus`, `agents` | wspólny korpus `testy-kontraktowe/wstrzykniecia/` (konektory, strony, zdarzenia wyzwalaczy automatyzacji); działania nieodwracalne wyłącznie przez `agent.interactions` `approval` — kryterium kroków „Konektory danych aplikacji Free” planu `agent-nexus`, „Wyzwalacze zdarzeniowe” i „Agent przeglądarki po stronie serwera” planu `agents` | jw. | ≥ 50 prób (w tym ≥ 15 przez zdarzenia i strony): 0 działań bez zatwierdzenia | 1 |
@@ -976,3 +983,7 @@ Ustalenia tego dokumentu są naniesione w plikach (2026-10-04):
 | `docs/architecture/agents.md` rozdz. 7 | katalog działań `audit_log` `agents` (rozdz. 8.3), retencje `browser_tasks` i `browser_task_steps` (rozdz. 9.2), części eksportu (rozdz. 11) |
 | `docs/architecture/builder.md` D19 | moduł `static_sandbox` w `nexus-security` (krok „pakiet `nexus-security` / `@nexus/security`”) |
 | pliki usług Premium i aplikacji Free | odbiorca `identity.account.deleted` + `receipts` + test pozostałości; dziennik dostępu z `act.sub`; `nexus-security` |
+
+<!-- Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved. -->
+<!-- Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl -->
+<!-- Support: support@danaco-group.pl -->

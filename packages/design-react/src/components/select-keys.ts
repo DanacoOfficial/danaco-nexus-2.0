@@ -1,6 +1,13 @@
 // Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
 // Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
 // https://github.com/DanacoOfficial | support@danaco-group.pl
+//
+// Module:           packages/design-react/src/components/select-keys.ts
+// Responsibility:   Implements select-keys.
+// Dependencies:     none
+// Author:           Danaco Official
+// Version:          1.0.0, 2026-12-05
+// License:          see the LICENSE file or https://www.danaco-group.pl
 import type { KeyboardEvent } from "react";
 import type { SelectOption } from "./select.tsx";
 
@@ -60,3 +67,7 @@ export function handleSelectKey(event: KeyboardEvent, ctx: KeyContext): void {
   if (ctx.open) handleOpenKey(event, ctx, activating);
   else openOnKey(event, ctx, activating);
 }
+
+// Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+// Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+// Support: support@danaco-group.pl

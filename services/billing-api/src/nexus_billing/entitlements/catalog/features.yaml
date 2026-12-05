@@ -1,6 +1,13 @@
 # Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
 # Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
 # https://github.com/DanacoOfficial | support@danaco-group.pl
+#
+# Module:           services/billing-api/src/nexus_billing/entitlements/catalog/features.yaml
+# Responsibility:   Configures features.yaml.
+# Dependencies:     none
+# Author:           Danaco Official
+# Version:          1.0.0, 2026-12-05
+# License:          see the LICENSE file or https://www.danaco-group.pl
 version: 1
 services:
   - {id: home, name: Nexus Home, repository: nexus-home, level: free}
@@ -60,3 +67,7 @@ features:
   - {key: audio.tts_minutes_month, service: audio, kind: quota, unit: minutes_per_month, premium_only: true, description: "Minuty syntezy mowy w miesiącu"}
   - {key: agents.custom, service: agents, kind: quota, unit: agents, premium_only: true, description: "Liczba własnych agentów"}
   - {key: agents.automations, service: agents, kind: quota, unit: automations, premium_only: true, description: "Liczba automatyzacji w tle"}
+
+# Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+# Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+# Support: support@danaco-group.pl

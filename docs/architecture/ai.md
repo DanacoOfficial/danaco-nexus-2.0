@@ -1,6 +1,13 @@
 <!-- Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved. -->
 <!-- Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl -->
 <!-- https://github.com/DanacoOfficial | support@danaco-group.pl -->
+<!-- -->
+<!-- Module:           docs/architecture/ai.md -->
+<!-- Responsibility:   Documents ai.md. -->
+<!-- Dependencies:     none -->
+<!-- Author:           Danaco Official -->
+<!-- Version:          1.0.0, 2026-12-05 -->
+<!-- License:          see the LICENSE file or https://www.danaco-group.pl -->
 # Architektura — Nexus AI (`ai`)
 
 > Nexus 2.0 startuje bez migracji danych z Nexusa 1.0 (decyzja właściciela 07.10.2026; `docs/adr/0010-start-without-data-migration.md`): klienci zakładają konta w 2.0 na pustych danych. Opisy trzech okien przełączenia migracji (tożsamość, płatności i profil Home; poczta, kalendarze i MX `nexus.mail.pl`; chmura, AI, strony i witryna), kroków `migracja.NN`, skryptów i tras importu oraz wartości `method=migration` w tym dokumencie są materiałem informacyjnym, nie wchodzą do planu budowy i nie są zależnością żadnego kroku.
@@ -777,3 +784,6 @@ Wymagania z opracowania „Obserwowalność ekosystemu Nexus” (`docs/adr/0012-
 | D-r09-9 | Powłoki w osobnych repozytoriach `nexus-mobile` i `nexus-desktop` (właściciel: składnik `home`), most `@nexus/native` w `nexus-home/packages/native-bridge`, rozszerzenie w `nexus-ai/clients/extension`; potoki repozytoriów klientów wydają artefakt źródłowy z `native-manifest.json`, a binaria sklepowe powstają w etapie „klienci natywne” budowy głównej i przechodzą przedsionek ekosystemu → produkcja publiczna bez ponownej budowy | zasada zlecenia „każdy element to osobne repozytorium”; różne łańcuchy narzędzi i sekrety; binaria muszą zawierać powłokę web z budowy głównej; wariant repozytoriów jest decyzją właściciela (`docs/architecture/overview.md`, rozdział „Sprawy do decyzji właściciela”, sprawa „Repozytoria klientów natywnych”), od niej zależy miejsce wykonawcy `pc_*` (rozdział „Repozytoria klientów a zasada „każdy element to osobne repozytorium””) | tak |
 | D-r09-10 | Sekrety podpisu sklepów dostępne wyłącznie budowie głównej; przedsionki repozytoriów klientów podpisują kluczem testowym | jedno miejsce przechowywania i użycia kluczy wydania; mniejsza powierzchnia wycieku | tak |
 
+<!-- Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved. -->
+<!-- Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl -->
+<!-- Support: support@danaco-group.pl -->

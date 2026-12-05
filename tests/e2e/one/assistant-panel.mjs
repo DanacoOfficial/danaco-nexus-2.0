@@ -1,3 +1,14 @@
+// Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+// Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+// https://github.com/DanacoOfficial | support@danaco-group.pl
+//
+// Module:           tests/e2e/one/assistant-panel.mjs
+// Responsibility:   Implements assistant-panel.
+// Dependencies:     none
+// Author:           Danaco Official
+// Version:          1.0.0, 2026-12-05
+// License:          see the LICENSE file or https://www.danaco-group.pl
+
 // Nexus One — test panelu asystenta: zalogowany profil otwiera chrome://nexus-assistant.top-chrome, wysyła
 // wiadomość i otrzymuje odpowiedź strumieniową z usługi nexus-copilot (dostawca w formacie OpenAI na serwerze
 // testowym). Sprawdza cały łańcuch: token konta z zakresem `assistant`, API asystenta, SSE i Mojo (ADR-0028).
@@ -49,7 +60,7 @@ await new Harness('assistant').run(async (harness) => {
       ACCOUNT_JWKS_URL: `${accountUrl}/.well-known/jwks.json`,
       ACCOUNT_INTERNAL_URL: accountUrl,
       PUBLIC_URL: 'http://127.0.0.1/assistant',
-      NEXUS_DATA_ENCRYPTION_KEYS: `e2e:${randomBytes(32).toString('base64')}`,
+      DANACO_NEXUS_2_DATA_ENCRYPTION_KEYS: `e2e:${randomBytes(32).toString('base64')}`,
       OPENAI_API_KEY: 'sk-e2e',
       OPENAI_BASE_URL: provider.url,
       ASSISTANT_DEFAULT_MODEL: 'openai:test-model',
@@ -83,3 +94,7 @@ await new Harness('assistant').run(async (harness) => {
     provider.server.close();
   }
 });
+
+// Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+// Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+// Support: support@danaco-group.pl

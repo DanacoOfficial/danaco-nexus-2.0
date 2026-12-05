@@ -1,6 +1,13 @@
 <!-- Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved. -->
 <!-- Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl -->
 <!-- https://github.com/DanacoOfficial | support@danaco-group.pl -->
+<!-- -->
+<!-- Module:           docs/adr/one/0002-browser-ui-views-webui.md -->
+<!-- Responsibility:   Documents 0002-browser-ui-views-webui.md. -->
+<!-- Dependencies:     none -->
+<!-- Author:           Danaco Official -->
+<!-- Version:          1.0.0, 2026-12-05 -->
+<!-- License:          see the LICENSE file or https://www.danaco-group.pl -->
 # ADR-0002: Interfejs przeglądarki — rama w Views (C++), strony wewnętrzne w WebUI (TypeScript + Lit + Mojo)
 
 - Status: przyjęta
@@ -56,3 +63,7 @@ Wariant „Views dla ramy i WebUI dla stron”.
 | Zgodność z `build_webui` i GRIT | pełna | częściowa | wymaga własnego bundlera |
 | Nowe zależności | brak | brak | React w drzewie Chromium (licencje, rozmiar, CSP) |
 | Dostępność systemowa ramy | natywna | przez drzewo AX renderera | natywna |
+
+<!-- Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved. -->
+<!-- Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl -->
+<!-- Support: support@danaco-group.pl -->

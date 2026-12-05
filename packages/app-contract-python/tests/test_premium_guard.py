@@ -1,6 +1,13 @@
 # Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
 # Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
 # https://github.com/DanacoOfficial | support@danaco-group.pl
+#
+# Module:           packages/app-contract-python/tests/test_premium_guard.py
+# Responsibility:   Implements test_premium_guard.
+# Dependencies:     none
+# Author:           Danaco Official
+# Version:          1.0.0, 2026-12-05
+# License:          see the LICENSE file or https://www.danaco-group.pl
 import json
 import logging
 
@@ -53,7 +60,7 @@ def restore_httpx():
 
 
 def test_fail_raises_and_counts_for_sync_route():
-    guard = activate_egress_guard(TARGETS_FILE, {"NEXUS_PREMIUM_EGRESS_GUARD": "fail"})
+    guard = activate_egress_guard(TARGETS_FILE, {"DANACO_NEXUS_2_PREMIUM_EGRESS_GUARD": "fail"})
     client = TestClient(reference_app())
     with pytest.raises(PremiumEgressViolation, match="agent"):
         client.post("/api/ref/v1/summarize")
@@ -62,7 +69,7 @@ def test_fail_raises_and_counts_for_sync_route():
 
 
 def test_fail_raises_and_counts_for_async_route():
-    guard = activate_egress_guard(TARGETS_FILE, {"NEXUS_PREMIUM_EGRESS_GUARD": "fail"})
+    guard = activate_egress_guard(TARGETS_FILE, {"DANACO_NEXUS_2_PREMIUM_EGRESS_GUARD": "fail"})
     client = TestClient(reference_app())
     with pytest.raises(PremiumEgressViolation):
         client.post("/api/ref/v1/summarize-async")
@@ -70,7 +77,7 @@ def test_fail_raises_and_counts_for_async_route():
 
 
 def test_warn_logs_counts_and_lets_request_through(caplog):
-    guard = activate_egress_guard(TARGETS_FILE, {"NEXUS_PREMIUM_EGRESS_GUARD": "warn"})
+    guard = activate_egress_guard(TARGETS_FILE, {"DANACO_NEXUS_2_PREMIUM_EGRESS_GUARD": "warn"})
     client = TestClient(reference_app())
     with caplog.at_level(logging.WARNING, logger="nexus_app_contract.premium"):
         response = client.post("/api/ref/v1/summarize")
@@ -80,18 +87,18 @@ def test_warn_logs_counts_and_lets_request_through(caplog):
 
 
 def test_own_requests_are_not_counted():
-    guard = activate_egress_guard(TARGETS_FILE, {"NEXUS_PREMIUM_EGRESS_GUARD": "fail"})
+    guard = activate_egress_guard(TARGETS_FILE, {"DANACO_NEXUS_2_PREMIUM_EGRESS_GUARD": "fail"})
     assert TestClient(reference_app()).get("/api/ref/v1/own").status_code == 200
     assert guard.violations() == 0
 
 
 def test_off_does_not_install_guard():
-    assert activate_egress_guard(TARGETS_FILE, {"NEXUS_PREMIUM_EGRESS_GUARD": "off"}) is None
+    assert activate_egress_guard(TARGETS_FILE, {"DANACO_NEXUS_2_PREMIUM_EGRESS_GUARD": "off"}) is None
     assert TestClient(reference_app()).post("/api/ref/v1/summarize").status_code == 200
 
 
 def test_query_string_is_kept_out_of_log(caplog):
-    activate_egress_guard(TARGETS_FILE, {"NEXUS_PREMIUM_EGRESS_GUARD": "warn"})
+    activate_egress_guard(TARGETS_FILE, {"DANACO_NEXUS_2_PREMIUM_EGRESS_GUARD": "warn"})
     with (
         caplog.at_level(logging.WARNING, logger="nexus_app_contract.premium"),
         httpx.Client(transport=httpx.MockTransport(respond)) as client,
@@ -101,7 +108,7 @@ def test_query_string_is_kept_out_of_log(caplog):
 
 
 def test_metrics_text_lists_counter_per_target():
-    guard = activate_egress_guard(TARGETS_FILE, {"NEXUS_PREMIUM_EGRESS_GUARD": "warn"})
+    guard = activate_egress_guard(TARGETS_FILE, {"DANACO_NEXUS_2_PREMIUM_EGRESS_GUARD": "warn"})
     with httpx.Client(transport=httpx.MockTransport(respond)) as client:
         client.get(ACTIONS_URL)
         client.get("https://ai.danaco-nexus.pl/api/ai/v1/x")
@@ -112,8 +119,8 @@ def test_metrics_text_lists_counter_per_target():
 
 
 def test_reinstall_does_not_stack_guards():
-    first = activate_egress_guard(TARGETS_FILE, {"NEXUS_PREMIUM_EGRESS_GUARD": "warn"})
-    second = activate_egress_guard(TARGETS_FILE, {"NEXUS_PREMIUM_EGRESS_GUARD": "warn"})
+    first = activate_egress_guard(TARGETS_FILE, {"DANACO_NEXUS_2_PREMIUM_EGRESS_GUARD": "warn"})
+    second = activate_egress_guard(TARGETS_FILE, {"DANACO_NEXUS_2_PREMIUM_EGRESS_GUARD": "warn"})
     with httpx.Client(transport=httpx.MockTransport(respond)) as client:
         client.get(ACTIONS_URL)
     assert (first.violations(), second.violations()) == (0, 1)
@@ -121,11 +128,15 @@ def test_reinstall_does_not_stack_guards():
 
 def test_missing_targets_file_fails_fast(tmp_path):
     with pytest.raises(FileNotFoundError):
-        activate_egress_guard(tmp_path / "brak.json", {"NEXUS_PREMIUM_EGRESS_GUARD": "fail"})
+        activate_egress_guard(tmp_path / "brak.json", {"DANACO_NEXUS_2_PREMIUM_EGRESS_GUARD": "fail"})
 
 
 def test_invalid_targets_file_fails_fast(tmp_path):
     path = tmp_path / "cele.json"
     path.write_text(json.dumps({"schema_version": 1}), encoding="utf-8")
     with pytest.raises(ValueError, match="niezgodny ze schematem"):
-        activate_egress_guard(path, {"NEXUS_PREMIUM_EGRESS_GUARD": "fail"})
+        activate_egress_guard(path, {"DANACO_NEXUS_2_PREMIUM_EGRESS_GUARD": "fail"})
+
+# Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+# Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+# Support: support@danaco-group.pl

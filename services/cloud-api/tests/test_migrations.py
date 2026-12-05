@@ -1,6 +1,13 @@
 # Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
 # Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
 # https://github.com/DanacoOfficial | support@danaco-group.pl
+#
+# Module:           services/cloud-api/tests/test_migrations.py
+# Responsibility:   Implements test_migrations.
+# Dependencies:     none
+# Author:           Danaco Official
+# Version:          1.0.0, 2026-12-05
+# License:          see the LICENSE file or https://www.danaco-group.pl
 import subprocess
 import sys
 
@@ -72,3 +79,7 @@ def test_migration_is_repeatable_and_reversible(
     assert columns(postgres_cluster, database_name, "event_outbox") == {}
     migrate(postgres_cluster, database_name)
     assert columns(postgres_cluster, database_name, "event_outbox") == OUTBOX_COLUMNS
+
+# Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+# Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+# Support: support@danaco-group.pl

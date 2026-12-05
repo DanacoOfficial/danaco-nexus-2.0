@@ -1,6 +1,13 @@
 <!-- Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved. -->
 <!-- Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl -->
 <!-- https://github.com/DanacoOfficial | support@danaco-group.pl -->
+<!-- -->
+<!-- Module:           docs/architecture/design.md -->
+<!-- Responsibility:   Documents design.md. -->
+<!-- Dependencies:     none -->
+<!-- Author:           Danaco Official -->
+<!-- Version:          1.0.0, 2026-12-05 -->
+<!-- License:          see the LICENSE file or https://www.danaco-group.pl -->
 # Architektura — system projektowy i powłoka (`design`, repozytorium `nexus-design`)
 
 > Nexus 2.0 startuje bez migracji danych z Nexusa 1.0 (decyzja właściciela 07.10.2026; `docs/adr/0010-start-without-data-migration.md`): klienci zakładają konta w 2.0 na pustych danych. Opisy trzech okien przełączenia migracji (tożsamość, płatności i profil Home; poczta, kalendarze i MX `nexus.mail.pl`; chmura, AI, strony i witryna), kroków `migracja.NN`, skryptów i tras importu oraz wartości `method=migration` w tym dokumencie są materiałem informacyjnym, nie wchodzą do planu budowy i nie są zależnością żadnego kroku.
@@ -741,3 +748,7 @@ Narzędzia: `@axe-core/playwright` (już w `apps/gallery/tests/visual.spec.ts` N
 | `docs/architecture/overview.md` (kontrakty wspólne) | lista pakietów `@nexus/design-*` (załącznik „Rejestr pakietów”), zbiór `placement` z `dashboard_card` (załącznik „Punkty rozszerzeń Premium”), schemat `ShellContext` z regułą `plan=premium ⇒ active=true` (krok „Schemat rejestru aplikacji”) | rozstrzygnięcie „Poddomeny czy ścieżki dla aplikacji” (adresy); pliki `urls.<etap>.json` (załącznik „Rejestr aplikacji”) |
 | aplikacje Free, rozstrzygnięcia „Wyszukiwanie przekrojowe (Nexus Search)” i „Powiadomienia w ekosystemie Nexus” | `@nexus/design-shell`, `ExtensionSlot` (trzy tryby), komponenty, znaki, gradienty rodzin barw, kryteria WCAG dla kontroli jakości, kontrakt tras `shell/context`, `shell/preferences`, `shell/suggest`, `auth/logout` do wystawienia w BFF każdej aplikacji (`docs/adr/0008-design-system-and-navigation.md`, rozdział „Trasy BFF wymagane w każdej aplikacji z interfejsem”) | `unread_count` i adres centrum powiadomień (rozstrzygnięcie „Powiadomienia w ekosystemie Nexus”, przez Nexus Home); podpowiedzi wyszukiwania `GET /api/search/v1/internal/accounts/{sub}/suggest` (rozstrzygnięcie „Wyszukiwanie przekrojowe (Nexus Search)”); listy tras do `pa11y-ci` w manifestach; kroki „Migracja Nexus Mail” i „Migracja Nexus One” w repozytoriach `nexus-mail` i `nexus-one` |
 | usługi Premium, rozstrzygnięcie „Aplikacje mobilne i desktop: jeden stos klientów ekosystemu Nexus” | element `shell.bar.agent`, `ExtensionSlot`, `ExtensionResultPanel`, znaki usług Premium, efekt `glow-premium`, kontrakt `ShellContext` dla BFF usług Premium | działania w `extensions.json` usług; CORS z `Access-Control-Allow-Credentials` dla pochodzeń aplikacji z punktami; pakiet `@nexus/agent-embed` ładowany po `nexus-agent-open`; decyzja rozstrzygnięcia „Aplikacje mobilne i desktop: jeden stos klientów ekosystemu Nexus” o formacie natywnym i `amoled`; przejęcie `AgentStatus`, `BeforeAfterCompare` |
+
+<!-- Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved. -->
+<!-- Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl -->
+<!-- Support: support@danaco-group.pl -->

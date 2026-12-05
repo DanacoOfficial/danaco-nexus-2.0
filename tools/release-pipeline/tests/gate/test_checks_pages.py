@@ -1,6 +1,13 @@
 # Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
 # Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
 # https://github.com/DanacoOfficial | support@danaco-group.pl
+#
+# Module:           tools/release-pipeline/tests/gate/test_checks_pages.py
+# Responsibility:   Implements test_checks_pages.
+# Dependencies:     none
+# Author:           Danaco Official
+# Version:          1.0.0, 2026-12-05
+# License:          see the LICENSE file or https://www.danaco-group.pl
 """Kontrole „Dostępność”, „Lighthouse” i „Język tekstów publicznych”: dostępność, Lighthouse i język na stronach z serwera podglądu."""
 
 from __future__ import annotations
@@ -159,7 +166,7 @@ def languagetool(monkeypatch: pytest.MonkeyPatch):
     server = HTTPServer(("127.0.0.1", 0), _LanguageServiceHandler)
     thread = threading.Thread(target=server.serve_forever, daemon=True)
     thread.start()
-    monkeypatch.setenv("NEXUS_RELEASES_LANGUAGETOOL_URL", f"http://127.0.0.1:{server.server_port}")
+    monkeypatch.setenv("DANACO_NEXUS_2_RELEASES_LANGUAGETOOL_URL", f"http://127.0.0.1:{server.server_port}")
     yield _LanguageServiceHandler
     server.shutdown()
     server.server_close()
@@ -194,7 +201,7 @@ def test_language_errors_are_warning_in_pr_and_error_on_push(
 def test_language_service_unavailable(
     create_repository, run_checks, monkeypatch, event, expected
 ) -> None:
-    monkeypatch.setenv("NEXUS_RELEASES_LANGUAGETOOL_URL", f"http://127.0.0.1:{free_port()}")
+    monkeypatch.setenv("DANACO_NEXUS_2_RELEASES_LANGUAGETOOL_URL", f"http://127.0.0.1:{free_port()}")
     files, extra = serve_pages({"index.html": VALID_PAGE}, ["/index.html"])
     report = run_checks(create_repository(files, ["web"], extra), 23, event=event)
     assert check_result(report, 23) == expected
@@ -209,8 +216,12 @@ def test_language_without_variable_uses_default_service(
     create_repository, run_checks, monkeypatch
 ) -> None:
     default = f"http://127.0.0.1:{free_port()}"
-    monkeypatch.delenv("NEXUS_RELEASES_LANGUAGETOOL_URL", raising=False)
+    monkeypatch.delenv("DANACO_NEXUS_2_RELEASES_LANGUAGETOOL_URL", raising=False)
     monkeypatch.setattr(language_check, "SERVICE_URL", default)
     files, extra = serve_pages({"index.html": VALID_PAGE}, ["/index.html"])
     report = run_checks(create_repository(files, ["web"], extra), 23, event="pr")
     assert f"usługa {default} niedostępna" in check_notes(report, 23)
+
+# Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+# Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+# Support: support@danaco-group.pl

@@ -1,6 +1,13 @@
 # Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
 # Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
 # https://github.com/DanacoOfficial | support@danaco-group.pl
+#
+# Module:           services/platform-server/src/platform_server/database_sql.py
+# Responsibility:   Implements database_sql.
+# Dependencies:     none
+# Author:           Danaco Official
+# Version:          1.0.0, 2026-12-05
+# License:          see the LICENSE file or https://www.danaco-group.pl
 """Zakładanie baz i ról składnika w klastrze: bez superużytkownika, idempotentnie.
 
 Rola aplikacji ma tylko DML w schemacie `app`; rola migracji jest właścicielem bazy i schematu `app`
@@ -93,3 +100,7 @@ def create_component_database(connection: Connection, database: ComponentDatabas
     _database_privileges(connection, database.database, roles)
     if database.migrator_role:
         _app_schema(connection, database, database.migrator_role)
+
+# Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+# Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+# Support: support@danaco-group.pl

@@ -1,6 +1,13 @@
 # Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
 # Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
 # https://github.com/DanacoOfficial | support@danaco-group.pl
+#
+# Module:           packages/ai-builder/src/nexus_builder_api/metrics_middleware.py
+# Responsibility:   Implements metrics_middleware.
+# Dependencies:     none
+# Author:           Danaco Official
+# Version:          1.0.0, 2026-12-05
+# License:          see the LICENSE file or https://www.danaco-group.pl
 """Pomiar żądań HTTP: liczba, czas i żądania w toku; etykieta trasy to wzorzec, nie adres."""
 
 from __future__ import annotations
@@ -39,3 +46,7 @@ def metrics_middleware(
             metrics.duration.labels(request.method, route).observe(time.perf_counter() - started)
 
     return measure
+
+# Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+# Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+# Support: support@danaco-group.pl

@@ -1,6 +1,13 @@
 <!-- Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved. -->
 <!-- Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl -->
 <!-- https://github.com/DanacoOfficial | support@danaco-group.pl -->
+<!-- -->
+<!-- Module:           apps/home-site/README.md -->
+<!-- Responsibility:   Documents README.md. -->
+<!-- Dependencies:     none -->
+<!-- Author:           Danaco Official -->
+<!-- Version:          1.0.0, 2026-12-05 -->
+<!-- License:          see the LICENSE file or https://www.danaco-group.pl -->
 # home-site
 
 ## Cel
@@ -26,7 +33,11 @@ pnpm --dir apps/home-site run check:content    # kontrole treści (schemat, reje
 ## Zmienne środowiska
 | Zmienna | Znaczenie |
 |---|---|
-| `NEXUS_WEBSITE_INPUTS` | katalog plików wejściowych budowy (domyślnie `inputs/`) |
-| `NEXUS_COOKIE_SECURE` | ustawienie atrybutu `Secure` ciasteczek |
+| `DANACO_NEXUS_2_WEBSITE_INPUTS` | katalog plików wejściowych budowy (domyślnie `inputs/`) |
+| `DANACO_NEXUS_2_COOKIE_SECURE` | ustawienie atrybutu `Secure` ciasteczek |
 | `HOME_LOGIN_PATH` | ścieżka ekranu logowania |
-| `NEXUS_MEDIA_DIR` | katalog mediów witryny poza repozytorium |
+| `DANACO_NEXUS_2_MEDIA_DIR` | katalog mediów witryny poza repozytorium |
+
+<!-- Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved. -->
+<!-- Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl -->
+<!-- Support: support@danaco-group.pl -->

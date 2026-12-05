@@ -1,6 +1,13 @@
 // Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
 // Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
 // https://github.com/DanacoOfficial | support@danaco-group.pl
+//
+// Module:           packages/design-lit/src/elements/text-variants.ts
+// Responsibility:   Implements text-variants.
+// Dependencies:     none
+// Author:           Danaco Official
+// Version:          1.0.0, 2026-12-05
+// License:          see the LICENSE file or https://www.danaco-group.pl
 import { html, type TemplateResult } from "lit";
 import { defineElement } from "../base/nx-element.ts";
 import { NxTextField, type InputAttributes } from "./text-field.ts";
@@ -85,3 +92,7 @@ export class NxOneTimeCodeField extends NxTextField {
 
 defineElement("nx-password-field", NxPasswordField);
 defineElement("nx-one-time-code-field", NxOneTimeCodeField);
+
+// Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+// Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+// Support: support@danaco-group.pl

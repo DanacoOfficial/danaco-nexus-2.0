@@ -1,6 +1,13 @@
 # Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
 # Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
 # https://github.com/DanacoOfficial | support@danaco-group.pl
+#
+# Module:           tools/release-pipeline/src/nexus_releases/gate/engine.py
+# Responsibility:   Implements engine.
+# Dependencies:     none
+# Author:           Danaco Official
+# Version:          1.0.0, 2026-12-05
+# License:          see the LICENSE file or https://www.danaco-group.pl
 """Silnik kontroli jakości: dobór kontroli do profili, uruchomienie, raport, sprzątanie."""
 
 from __future__ import annotations
@@ -138,3 +145,7 @@ def summary(report: Report) -> str:
         lines.extend(f"     - {note}" for note in entry.notes[:20])
     lines.append("Kontrola jakości: " + ("zielona" if report.green else "CZERWONA"))
     return "\n".join(lines)
+
+# Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+# Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+# Support: support@danaco-group.pl

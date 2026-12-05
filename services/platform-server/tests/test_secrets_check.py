@@ -1,6 +1,13 @@
 # Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
 # Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
 # https://github.com/DanacoOfficial | support@danaco-group.pl
+#
+# Module:           services/platform-server/tests/test_secrets_check.py
+# Responsibility:   Implements test_secrets_check.
+# Dependencies:     none
+# Author:           Danaco Official
+# Version:          1.0.0, 2026-12-05
+# License:          see the LICENSE file or https://www.danaco-group.pl
 """Kontrola `sekrety`: czerwona przed naprawą na atrapie katalogów, zielona po zapisie."""
 
 from __future__ import annotations
@@ -123,7 +130,7 @@ def test_wartosc_sekretu_w_env_jest_bledem_bez_cytowania_wartosci(korzen: Path) 
     konfiguracja.mkdir()
     (konfiguracja / "produkcja.env").write_text(
         "STRIPE_SECRET_KEY=sk_live_abcdef\nSTRIPE_SECRET_KEY_FILE=stripe-secret-key\n"
-        "NEXUS_PORT=9230\nPUSTY_TOKEN=\nSIGNING_KEY_ID=abc\n# TOKEN=x\n",
+        "DANACO_NEXUS_2_PORT=9230\nPUSTY_TOKEN=\nSIGNING_KEY_ID=abc\n# TOKEN=x\n",
         encoding="utf-8",
     )
     bledy = list(sekrety_w_env(konfiguracja))
@@ -153,3 +160,7 @@ def test_polecenie_sprawdz_zwraca_1_przy_bledzie(
     wyjscie = capsys.readouterr().out.splitlines()
     assert wyjscie[0].startswith("BŁĄD produkcja/billing")
     assert wyjscie[-1] == "NIEZGODNE"
+
+# Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+# Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+# Support: support@danaco-group.pl

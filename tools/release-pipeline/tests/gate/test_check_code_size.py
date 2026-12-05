@@ -1,6 +1,13 @@
 # Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
 # Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
 # https://github.com/DanacoOfficial | support@danaco-group.pl
+#
+# Module:           tools/release-pipeline/tests/gate/test_check_code_size.py
+# Responsibility:   Implements test_check_code_size.
+# Dependencies:     none
+# Author:           Danaco Official
+# Version:          1.0.0, 2026-12-05
+# License:          see the LICENSE file or https://www.danaco-group.pl
 """Kontrola „Układ i rozmiar kodu”: układ i rozmiar kodu, rozmiar PR, granice warstw."""
 
 from __future__ import annotations
@@ -93,3 +100,7 @@ def test_pull_request_measures_only_its_files(create_repository, run_checks, mon
     report = run_checks(repo, 32, event="pr")
     assert check_result(report, 32) == "green", check_notes(report, 32)
     assert check_result(run_checks(repo, 32, event="push"), 32) == "red"
+
+# Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+# Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+# Support: support@danaco-group.pl

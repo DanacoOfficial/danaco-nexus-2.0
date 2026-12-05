@@ -1,6 +1,13 @@
 # Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
 # Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
 # https://github.com/DanacoOfficial | support@danaco-group.pl
+#
+# Module:           services/cloud-api/tests/test_readiness.py
+# Responsibility:   Implements test_readiness.
+# Dependencies:     none
+# Author:           Danaco Official
+# Version:          1.0.0, 2026-12-05
+# License:          see the LICENSE file or https://www.danaco-group.pl
 import tempfile
 import time
 from collections.abc import Iterator
@@ -142,7 +149,7 @@ def test_ready_is_503_after_postgres_stops_and_recovers_after_start(
     url_file = tmp_path / "dedicated-url"
     url_file.write_text(dedicated_cluster.url(database), encoding="utf-8")
     runtime = Runtime.open(
-        Settings.from_environment({**environment, "NEXUS_CLOUD_DATABASE_URL_FILE": str(url_file)})
+        Settings.from_environment({**environment, "DANACO_NEXUS_2_CLOUD_DATABASE_URL_FILE": str(url_file)})
     )
     with TestClient(create_api_app(runtime), raise_server_exceptions=False) as client:
         assert client.get(READY).status_code == 200
@@ -201,3 +208,7 @@ def test_heavy_kind_without_probe_account_is_not_ready(
         response = client.get(READY, params={"kind": "heavy"})
     assert response.status_code == 503
     assert check_map(response.json())["storage_probe"]["details"] == "not_configured"
+
+# Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+# Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+# Support: support@danaco-group.pl

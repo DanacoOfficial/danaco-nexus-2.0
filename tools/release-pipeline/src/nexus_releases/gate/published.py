@@ -1,6 +1,13 @@
 # Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
 # Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
 # https://github.com/DanacoOfficial | support@danaco-group.pl
+#
+# Module:           tools/release-pipeline/src/nexus_releases/gate/published.py
+# Responsibility:   Implements published.
+# Dependencies:     none
+# Author:           Danaco Official
+# Version:          1.0.0, 2026-12-05
+# License:          see the LICENSE file or https://www.danaco-group.pl
 """Wykaz pakietów wydanych `registries/published.jsonl` (platform.md, rozdział „Pakiety npm i Python (rodzaj artefaktu `package`)”)."""
 
 from __future__ import annotations
@@ -61,3 +68,7 @@ def premium_layer_names(published: dict[Key, PublishedRow]) -> dict[str, set[str
         if row.layer == "premium":
             result[row.ecosystem].add(key(row.ecosystem, row.name, "")[1])
     return result
+
+# Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+# Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+# Support: support@danaco-group.pl

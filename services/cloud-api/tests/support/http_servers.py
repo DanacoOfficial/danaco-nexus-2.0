@@ -1,6 +1,13 @@
 # Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
 # Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
 # https://github.com/DanacoOfficial | support@danaco-group.pl
+#
+# Module:           services/cloud-api/tests/support/http_servers.py
+# Responsibility:   Implements http_servers.
+# Dependencies:     none
+# Author:           Danaco Official
+# Version:          1.0.0, 2026-12-05
+# License:          see the LICENSE file or https://www.danaco-group.pl
 """Lokalne serwery HTTP dla testów: wystawca tokenów (JWKS) i Nextcloud (`status.php`, WebDAV)."""
 
 import base64
@@ -96,3 +103,7 @@ class FakeNextcloud:
             return (200, {}, self.files[name]) if name in self.files else (404, {}, b"")
         self.files.pop(name, None)
         return 204, {}, b""
+
+# Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+# Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+# Support: support@danaco-group.pl

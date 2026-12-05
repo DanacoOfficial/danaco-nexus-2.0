@@ -1,6 +1,13 @@
 # Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
 # Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
 # https://github.com/DanacoOfficial | support@danaco-group.pl
+#
+# Module:           services/billing-api/src/nexus_billing/stripe/signature.py
+# Responsibility:   Implements signature.
+# Dependencies:     none
+# Author:           Danaco Official
+# Version:          1.0.0, 2026-12-05
+# License:          see the LICENSE file or https://www.danaco-group.pl
 """Weryfikacja podpisu webhooka Stripe (nagłówek `Stripe-Signature`).
 
 Podpis to `HMAC-SHA256` z sekretu `whsec_…` nad zapisem `<znacznik czasu>.<surowa treść>`.
@@ -88,3 +95,7 @@ def sign_payload(payload: bytes, secret: str, timestamp: int | None = None) -> s
     """Buduje nagłówek `Stripe-Signature` do testów i prób lokalnych."""
     moment = int(time.time()) if timestamp is None else timestamp
     return f"t={moment},v1={_digest(secret, str(moment), payload)}"
+
+# Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+# Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+# Support: support@danaco-group.pl

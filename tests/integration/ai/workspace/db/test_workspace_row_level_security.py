@@ -1,6 +1,13 @@
 # Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
 # Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
 # https://github.com/DanacoOfficial | support@danaco-group.pl
+#
+# Module:           tests/integration/ai/workspace/db/test_workspace_row_level_security.py
+# Responsibility:   Implements test_workspace_row_level_security.
+# Dependencies:     none
+# Author:           Danaco Official
+# Version:          1.0.0, 2026-12-05
+# License:          see the LICENSE file or https://www.danaco-group.pl
 """Izolacja wierszy: rola aplikacji widzi i zmienia tylko przestrzenie, których jest członkiem."""
 
 from collections.abc import Iterator
@@ -294,3 +301,7 @@ def test_expired_or_revoked_invitation_is_not_claimable(data: Cluster) -> None:
         assert not connection.execute(
             "SELECT * FROM workspace.preview_invitation(%s, %s)", (token_hash, "dorota@example.pl")
         ).fetchall()
+
+# Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+# Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+# Support: support@danaco-group.pl

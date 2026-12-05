@@ -1,6 +1,13 @@
 # Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
 # Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
 # https://github.com/DanacoOfficial | support@danaco-group.pl
+#
+# Module:           tests/integration/accounts/test_checks_and_migrations.py
+# Responsibility:   Implements test_checks_and_migrations.
+# Dependencies:     none
+# Author:           Danaco Official
+# Version:          1.0.0, 2026-12-05
+# License:          see the LICENSE file or https://www.danaco-group.pl
 """Kontrole zależności i migracje na prawdziwym PostgreSQL i Valkey."""
 
 from collections.abc import Iterator
@@ -28,8 +35,8 @@ async def passes(check: Check) -> bool:
 
 @pytest.fixture
 def migrator(monkeypatch: pytest.MonkeyPatch, cluster: Cluster) -> Iterator[Cluster]:
-    monkeypatch.setenv("NEXUS_IDENTITY_MIGRATOR_DATABASE_URL", cluster.url)
-    monkeypatch.setenv("NEXUS_IDENTITY_MIGRATIONS_PATH", str(VERSIONS))
+    monkeypatch.setenv("DANACO_NEXUS_2_IDENTITY_MIGRATOR_DATABASE_URL", cluster.url)
+    monkeypatch.setenv("DANACO_NEXUS_2_IDENTITY_MIGRATIONS_PATH", str(VERSIONS))
     yield cluster
     with psycopg.connect(cluster.conninfo, autocommit=True) as connection:
         connection.execute("DROP SCHEMA IF EXISTS identity CASCADE")
@@ -95,7 +102,7 @@ def test_current_and_heads_report_revision(
 def test_missing_migrations_directory_is_configuration_error(
     monkeypatch: pytest.MonkeyPatch, tmp_path: Path, capsys: pytest.CaptureFixture[str]
 ) -> None:
-    monkeypatch.setenv("NEXUS_IDENTITY_MIGRATIONS_PATH", str(tmp_path / "missing"))
+    monkeypatch.setenv("DANACO_NEXUS_2_IDENTITY_MIGRATIONS_PATH", str(tmp_path / "missing"))
     assert main(["upgrade"]) == 78
     assert "Katalog migracji" in capsys.readouterr().err
 
@@ -103,7 +110,7 @@ def test_missing_migrations_directory_is_configuration_error(
 def test_default_migrations_directory_is_relative_to_working_directory(
     monkeypatch: pytest.MonkeyPatch, migrator: Cluster
 ) -> None:
-    monkeypatch.delenv("NEXUS_IDENTITY_MIGRATIONS_PATH")
+    monkeypatch.delenv("DANACO_NEXUS_2_IDENTITY_MIGRATIONS_PATH")
     monkeypatch.chdir(REPOSITORY)
     assert main(["upgrade"]) == 0
 
@@ -136,3 +143,7 @@ def test_config_sets_alembic_options(tmp_path: Path) -> None:
 def test_command_is_required() -> None:
     with pytest.raises(SystemExit):
         main([])
+
+# Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+# Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+# Support: support@danaco-group.pl

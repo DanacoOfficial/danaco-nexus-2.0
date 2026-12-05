@@ -1,6 +1,13 @@
 // Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
 // Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
 // https://github.com/DanacoOfficial | support@danaco-group.pl
+//
+// Module:           packages/design-lit/src/elements/button.ts
+// Responsibility:   Implements button.
+// Dependencies:     none
+// Author:           Danaco Official
+// Version:          1.0.0, 2026-12-05
+// License:          see the LICENSE file or https://www.danaco-group.pl
 import { html, nothing, type TemplateResult } from "lit";
 import { ariaKeyshortcuts, type Shortcut } from "@nexus/design-styles";
 import { defineElement, NxElement } from "../base/nx-element.ts";
@@ -198,3 +205,7 @@ export class NxIconButton extends NxButtonBase {
 
 defineElement("nx-button", NxButton);
 defineElement("nx-icon-button", NxIconButton);
+
+// Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+// Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+// Support: support@danaco-group.pl

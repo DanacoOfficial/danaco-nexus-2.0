@@ -1,6 +1,13 @@
 <!-- Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved. -->
 <!-- Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl -->
 <!-- https://github.com/DanacoOfficial | support@danaco-group.pl -->
+<!-- -->
+<!-- Module:           docs/architecture/video.md -->
+<!-- Responsibility:   Documents video.md. -->
+<!-- Dependencies:     none -->
+<!-- Author:           Danaco Official -->
+<!-- Version:          1.0.0, 2026-12-05 -->
+<!-- License:          see the LICENSE file or https://www.danaco-group.pl -->
 # Architektura — Nexus Video (`video`)
 
 > Nexus 2.0 startuje bez migracji danych z Nexusa 1.0 (decyzja właściciela 07.10.2026; `docs/adr/0010-start-without-data-migration.md`): klienci zakładają konta w 2.0 na pustych danych. Opisy trzech okien przełączenia migracji (tożsamość, płatności i profil Home; poczta, kalendarze i MX `nexus.mail.pl`; chmura, AI, strony i witryna), kroków `migracja.NN`, skryptów i tras importu oraz wartości `method=migration` w tym dokumencie są materiałem informacyjnym, nie wchodzą do planu budowy i nie są zależnością żadnego kroku.
@@ -124,13 +131,13 @@ Zgodnie z `docs/architecture/overview.md`, rozdział „Warstwy i składniki” 
 | F2 | Oba tryby nie mają własnego API: wysyłają polecenie tekstowe do rozmowy z agentem (`wyslijWNowejRozmowie`, `studioPrompt`, `montazPrompt`). Stan montażu (ujęcia, kadr, przejście, nastrój) żyje tylko w stanie React. | `index.tsx` w. 72–102, `Montaz.tsx` w. 62–86 |
 | F3 | Narzędzia `video_compose`, `audio_compose` i `media_process` zostały usunięte z rejestru 28.09.2026 (decyzja „agent bez gotowców”), a `backend/nexus/tools/montaz.py` nie istnieje. Polecenia Studia nadal je wymieniają; `transcribe_audio` jest w `UKRYTE_PRZED_AGENTEM`, a `studioPrompt` każe agentowi go użyć. | `CHANGELOG.md` w. 160–175, `tools/__init__.py` w. 25–43, `logic.ts` w. 105–133 |
 | F4 | Semantyka dawnego `video_compose` jest opisana w dokumentacji: `zoompan` (ruch kamery), `tpad`+`trim` (klip krótszy od ujęcia), nakładka napisu z Pillow, `xfade` (26 wbudowanych + własne z `przejscia/xfade-danaco`), lektor Piper wstawiany `adelay`, podkład zapętlony `-stream_loop`, ściszany pod lektorem do 35%. | `docs/moduly/tworczy.md`, `CHANGELOG.md` w. 644–666 |
-| F5 | Rozmowa głosowa: `VoiceEngine` trzyma w pamięci procesu API faster-whisper (`$NEXUS_MODELS_DIR/whisper-large-v3-turbo`, int8, CPU) i głosy Piper (`$NEXUS_MODELS_DIR/piper`: gosia, mc_speech, darkman); opcjonalnie Google Cloud TTS/STT, gdy jest klucz. Trasy `/api/voice/config`, `/api/voice/transcribe` (do 25 MB), `/api/voice/speak` (do 1200 znaków). | `voice.py`, `api/voice.py`, `voice_google.py` |
-| F6 | Transkrypcja plików: `transcribe_audio` uruchamia `transkrypcja_proces.py` w osobnym interpreterze (`whisper_python`, model `$NEXUS_MODELS_DIR/mowa`), limit 4 h, wynik JSON `{language, language_probability, duration, segments[]}`, postęp na stderr (`POSTEP <s> <s>`), pliki TXT/SRT/VTT. Test po polsku: `test_transcribes_polish_speech` (espeak-ng → „faktur”, „płatności”, język `pl`). | `speech.py`, `transkrypcja_proces.py`, `tests/test_speech.py` |
+| F5 | Rozmowa głosowa: `VoiceEngine` trzyma w pamięci procesu API faster-whisper (`$DANACO_NEXUS_2_MODELS_DIR/whisper-large-v3-turbo`, int8, CPU) i głosy Piper (`$DANACO_NEXUS_2_MODELS_DIR/piper`: gosia, mc_speech, darkman); opcjonalnie Google Cloud TTS/STT, gdy jest klucz. Trasy `/api/voice/config`, `/api/voice/transcribe` (do 25 MB), `/api/voice/speak` (do 1200 znaków). | `voice.py`, `api/voice.py`, `voice_google.py` |
+| F6 | Transkrypcja plików: `transcribe_audio` uruchamia `transkrypcja_proces.py` w osobnym interpreterze (`whisper_python`, model `$DANACO_NEXUS_2_MODELS_DIR/mowa`), limit 4 h, wynik JSON `{language, language_probability, duration, segments[]}`, postęp na stderr (`POSTEP <s> <s>`), pliki TXT/SRT/VTT. Test po polsku: `test_transcribes_polish_speech` (espeak-ng → „faktur”, „płatności”, język `pl`). | `speech.py`, `transkrypcja_proces.py`, `tests/test_speech.py` |
 | F7 | Kampania (`marka/promocja/kampania`) to render deterministyczny: strona `kampania.html` z protokołem `window.__gotowe`, `window.__seek(ms)`, `window.__plan`, `window.__scena.czas`; klatki PNG z Chrome przez Playwright w N wątkach; podkład syntezowany `dzwiek.py` z planu; `loudnorm` dwuprzebiegowy do −16 LUFS / −1,5 dBTP; napisy PL/EN SRT/VTT z planu; okładka = klatka renderu. | `kampania/README.md` rozdz. 7, 8, 11; `zrodla/zbuduj.sh`, `nagraj.mjs`, `dzwiek.py` |
 | F8 | Rozjazd w kampanii: README i gotowe pliki mają 60 kl./s, H.264 CRF 16, AAC 256 kb/s; obecny `zbuduj.sh` koduje `-r 30`, CRF 23, AAC 128 kb/s. Katalog `wideo/` ma 26 materiałów (README opisuje 20; dodatkowe: `czas`, `praca`, `wszystko`). | `README.md` rozdz. 2, `zbuduj.sh` w. 57–62, `ls wideo` |
 | F9 | `marka/promocja/` jest poza gitem (`.gitignore` w. 88: `/marka/*`); kampania (181 MB) i `film/zrodla` (8,6 MB) istnieją tylko w drzewie roboczym serwera, bez kopii. | `.gitignore` w. 80–88, `du` |
 | F10 | `run_program`: limit czasu 10–3600 s (domyślnie 600), wyniki do 1,5 GB i 40 plików, programy ciężkie (`whisperx`, `acestep-`, `demucs`, środowiska `lektor-`, `wideo`, `pycaps`…) przez kolejkę „jeden ciężki model naraz”, wyniki programów generatywnych oznaczane znacznikiem pochodzenia IPTC (AI Act art. 50 ust. 2). | `tools/programy.py` w. 70–155, 662, 1090–1115 |
-| F11 | Biblioteka mediów serwera: `$NEXUS_MEDIA_DIR` (`manifest.json`, `muzyka/` 142 nagrania (56 MP3, 86 OGG) w dwóch pakietach: `incompetech-kevin-macleod` — CC BY 4.0 z plikiem `ATRYBUCJA.md`, `kenney-music-jingles` — CC0, `przejscia/xfade-danaco`, `gl-transitions`). Ścieżka `media-zasoby/…` w `Montaz.tsx` i `CHANGELOG.md` jest nieaktualna. | `biblioteki_serwera.py` w. 138–144, `ls` |
+| F11 | Biblioteka mediów serwera: `$DANACO_NEXUS_2_MEDIA_DIR` (`manifest.json`, `muzyka/` 142 nagrania (56 MP3, 86 OGG) w dwóch pakietach: `incompetech-kevin-macleod` — CC BY 4.0 z plikiem `ATRYBUCJA.md`, `kenney-music-jingles` — CC0, `przejscia/xfade-danaco`, `gl-transitions`). Ścieżka `media-zasoby/…` w `Montaz.tsx` i `CHANGELOG.md` jest nieaktualna. | `biblioteki_serwera.py` w. 138–144, `ls` |
 | F12 | Preferencja głosu użytkownika `glos` jest synchronizowana z serwerem (nie tylko `localStorage`). | `frontend/src/preferencje.ts` w. 3–27 |
 | F13 | Schemat bazy Nexus AI powstaje przez `create_all` i dopisywanie kolumn `ALTER TABLE` (bez narzędzia migracji). | `backend/nexus/db.py` w. 43, 305–311 |
 
@@ -384,7 +391,7 @@ SLO: API poza renderem — 99,5% żądań w miesiącu bez 5xx, p95 < 300 ms; ren
 |---|---|
 | Dostęp | wyłącznie Premium; zakres `nexus.video`; odczyt Cloud tylko z `nexus.cloud.read` w tokenie użytkownika (bez konta technicznego z dostępem do wszystkich plików) |
 | Izolacja | każdy odczyt filtrowany `user_id`/`org_id`; cudzy projekt, klip, render → 404 |
-| Wejścia | tylko pliki z Cloud użytkownika i biblioteki `$NEXUS_MEDIA_DIR`; ścieżki biblioteki walidowane względem `manifest.json` (bez `..`); tekst napisów przez `textfile=` (bez wstrzyknięć do grafu filtrów) |
+| Wejścia | tylko pliki z Cloud użytkownika i biblioteki `$DANACO_NEXUS_2_MEDIA_DIR`; ścieżki biblioteki walidowane względem `manifest.json` (bez `..`); tekst napisów przez `textfile=` (bez wstrzyknięć do grafu filtrów) |
 | Wykonanie | tylko zadania `nexus-agent` w bwrap (`kind=program`); sieć w piaskownicy wyłączona: wpisy `video` w `agent.service_program_allowlist` mają `network=none` (`docs/architecture/agent-nexus.md`, rozdział „`agent.service_program_allowlist`”) — render nie potrzebuje sieci; wyjątek `remotion` (pobiera Chrome Headless Shell) — dlatego wyłączony (decyzja „`remotion` poza usługą do decyzji właściciela”) |
 | Operacje nieodwracalne do `audit_log` | tabela `media.audit_log` (model `docs/adr/0013-security-and-gdpr.md`, rozdział „Model wpisu (jeden DDL w 25 repozytoriach, migracja wzorcowa w `nexus-security`)”, `component='video'`, zapis w tej samej transakcji co działanie, `nexus_security.audit`); akcje: `project.deleted` (katalog `docs/adr/0013-security-and-gdpr.md`, rozdział „Katalog działań rejestrowanych (minimum)”, wiersz `studio`, `video`, `ai`), `render.deleted` (katalog `docs/adr/0013-security-and-gdpr.md`, rozdział „Katalog działań rejestrowanych (minimum)”); `asset.deleted_permanently` nie występuje, bo `video` nie usuwa plików Cloud |
 | Trasy wewnętrzne | `/api/video/v1/internal/...` tylko w sieci wewnętrznej; `…/resources/…/access` — token usługi z zakresem `nexus.video.internal`, token użytkownika → 401, token usługi bez właściwego zakresu → 403 |
@@ -540,3 +547,6 @@ Wymagania z opracowania „Obserwowalność ekosystemu Nexus” (`docs/adr/0012-
 | Obserwacja | Ścieżka | Właściciel |
 |---|---|---|
 
+<!-- Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved. -->
+<!-- Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl -->
+<!-- Support: support@danaco-group.pl -->

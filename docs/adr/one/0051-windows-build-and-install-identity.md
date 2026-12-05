@@ -1,6 +1,13 @@
 <!-- Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved. -->
 <!-- Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl -->
 <!-- https://github.com/DanacoOfficial | support@danaco-group.pl -->
+<!-- -->
+<!-- Module:           docs/adr/one/0051-windows-build-and-install-identity.md -->
+<!-- Responsibility:   Documents 0051-windows-build-and-install-identity.md. -->
+<!-- Dependencies:     none -->
+<!-- Author:           Danaco Official -->
+<!-- Version:          1.0.0, 2026-12-05 -->
+<!-- License:          see the LICENSE file or https://www.danaco-group.pl -->
 # ADR-0051: Budowa Windows z Linuksa i tożsamość instalacji Nexus One
 
 - Status: przyjęta
@@ -16,7 +23,7 @@ kompilacja Nexus One (linia 2, repozytorium Nexus One) z tożsamością „Danac
 
 ## Decyzja
 
-- Budowa krzyżowa na Linuksie: `.gclient` z `target_os = ["linux", "win"]` (`NEXUS_TARGET_OS="linux win"
+- Budowa krzyżowa na Linuksie: `.gclient` z `target_os = ["linux", "win"]` (`DANACO_NEXUS_2_TARGET_OS="linux win"
   scripts/sync.sh` po wczytaniu `pakiet-chromium/chromium.env`), wariant `win_x64_dev` (bez `dcheck_always_on`)
   do testów i `win_x64_official` do wydań; cele `chrome` i `mini_installer`.
 - Tożsamość instalacji (łatka 0018): katalogi i rejestr „Danaco Group\Nexus One”, `base_app_id`
@@ -31,3 +38,7 @@ kompilacja Nexus One (linia 2, repozytorium Nexus One) z tożsamością „Danac
 - Podpis Authenticode instalatora wymaga certyfikatu (blokada „Podpis Authenticode”); bez niego SmartScreen ostrzega przy instalacji.
 - `chrome/test/mini_installer/variable_expander.py` zawiera stare CLSID Chromium — testy `mini_installer`
   Chromium nie są uruchamiane w kontrolach jakości Nexus One.
+
+<!-- Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved. -->
+<!-- Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl -->
+<!-- Support: support@danaco-group.pl -->

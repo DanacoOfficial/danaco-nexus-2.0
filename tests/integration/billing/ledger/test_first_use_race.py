@@ -1,6 +1,13 @@
 # Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
 # Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
 # https://github.com/DanacoOfficial | support@danaco-group.pl
+#
+# Module:           tests/integration/billing/ledger/test_first_use_race.py
+# Responsibility:   Implements test_first_use_race.
+# Dependencies:     none
+# Author:           Danaco Official
+# Version:          1.0.0, 2026-12-05
+# License:          see the LICENSE file or https://www.danaco-group.pl
 """K6: równoległe pierwsze operacje świeżego konta nie kończą się błędem ani drugim wierszem salda."""
 
 import asyncio
@@ -68,3 +75,7 @@ async def test_fifty_parallel_plan_grants_of_fresh_premium_account_book_once(
             {"a": account},
         )
         assert [row[0] for row in reasons] == ["plan"]
+
+# Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+# Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+# Support: support@danaco-group.pl

@@ -1,6 +1,13 @@
 # Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
 # Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
 # https://github.com/DanacoOfficial | support@danaco-group.pl
+#
+# Module:           tools/release-pipeline/tests/release/test_application.py
+# Responsibility:   Implements test_application.
+# Dependencies:     none
+# Author:           Danaco Official
+# Version:          1.0.0, 2026-12-05
+# License:          see the LICENSE file or https://www.danaco-group.pl
 """Aplikacja jako jednostka wydania: deklaracja z częściami i raport kontroli jakości aplikacji."""
 
 from __future__ import annotations
@@ -87,3 +94,7 @@ def test_parts_from_different_commits_have_no_common_commit() -> None:
 def test_check_skipped_in_one_part_stays_green() -> None:
     combined = combine_reports([_report("green", k7="green"), _report("green", k7="skipped")])
     assert combined["checks"][0]["result"] == "green"
+
+# Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+# Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+# Support: support@danaco-group.pl
