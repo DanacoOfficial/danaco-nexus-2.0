@@ -11,6 +11,11 @@ set -u
 KORZEN="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 cd "$KORZEN" || exit 2
 
+# Wywołany z haka git (pre-push) skrypt dziedziczy GIT_DIR i pokrewne zmienne; testy tworzą własne repozytoria
+# i bez ich usunięcia zapisywałyby commity i ustawienia w repozytorium wywołującego.
+# shellcheck disable=SC2046
+unset $(git rev-parse --local-env-vars)
+
 TRYB=all
 ARGUMENTY=("$@")
 if [ "${1:-}" = fast ]; then
