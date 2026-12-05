@@ -1,0 +1,16 @@
+{
+  "extends": "../../tools/design-config/tsconfig.base.json",
+  "compilerOptions": {
+    "noEmit": true,
+    "lib": ["ES2023", "DOM", "DOM.Iterable"],
+    "types": ["node"],
+    "paths": {
+      "@nexus/design-icons/lit": ["../design-icons/src/lit/index.ts"],
+      "@nexus/design-styles": ["../design-styles/src/index.ts"],
+      "@nexus/design-react": ["../design-react/src/index.ts"],
+      "@nexus/design-react/*": ["../design-react/src/*"]
+    },
+    "jsx": "react-jsx"
+  },
+  "include": ["src", "scripts", "tests"]
+}

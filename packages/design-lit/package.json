@@ -1,0 +1,39 @@
+{
+  "name": "@nexus/design-lit",
+  "version": "0.1.0",
+  "description": "Elementy nx-* (Lit 3) Nexusa: te same komponenty, nazwy i stany co @nexus/design-react; wariant webui dla Chromium",
+  "license": "UNLICENSED",
+  "type": "module",
+  "engines": {
+    "node": ">=26 <27"
+  },
+  "sideEffects": true,
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    },
+    "./webui/nexus-lit.webui.js": "./dist/webui/nexus-lit.webui.js",
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "dist"
+  ],
+  "scripts": {
+    "build": "tsc -p tsconfig.build.json && node scripts/build-webui.ts",
+    "typecheck": "tsc -p tsconfig.json --noEmit"
+  },
+  "dependencies": {
+    "@nexus/design-icons": "workspace:*",
+    "@nexus/design-styles": "workspace:*",
+    "lit": "^3.3.0"
+  },
+  "devDependencies": {
+    "@nexus/design-react": "workspace:*",
+    "@nexus/design-tokens": "workspace:*",
+    "@types/node": "26.6.4",
+    "happy-dom": "20.14.5",
+    "react": "19.3.0",
+    "rolldown": "1.2.12"
+  }
+}

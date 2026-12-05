@@ -1,0 +1,9 @@
+{
+  "extends": "../../tools/design-config/tsconfig.base.json",
+  "compilerOptions": {
+    "rootDir": ".",
+    "noEmit": true,
+    "types": ["node"]
+  },
+  "include": ["src", "tests", "scripts"]
+}

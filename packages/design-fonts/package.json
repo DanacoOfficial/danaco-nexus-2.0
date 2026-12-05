@@ -1,0 +1,27 @@
+{
+  "name": "@nexus/design-fonts",
+  "version": "0.1.0",
+  "description": "Kroje interfejsu Nexusa: Inter Variable, Figtree i Cascadia Code (podzbiory z polskimi znakami)",
+  "license": "OFL-1.1",
+  "type": "module",
+  "engines": {
+    "node": ">=26 <27"
+  },
+  "sideEffects": [
+    "*.css"
+  ],
+  "exports": {
+    "./fonts.css": "./fonts.css",
+    "./woff2/*": "./woff2/*",
+    "./OFL.txt": "./OFL.txt",
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "woff2",
+    "fonts.css",
+    "OFL.txt"
+  ],
+  "scripts": {
+    "typecheck": "tsc -p tsconfig.json --noEmit"
+  }
+}
