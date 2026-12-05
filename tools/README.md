@@ -1,21 +1,32 @@
 <!-- Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved. -->
 <!-- Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl -->
 <!-- https://github.com/DanacoOfficial | support@danaco-group.pl -->
-# repositories/danaco-nexus-2.0/tools — narzędzia pracy z repozytorium
+# tools
 
 ## Cel
-Narzędzia obsługi repozytorium Nexusa 2.0, które nie są częścią żadnego elementu ani wydania: hooki gita
-uruchamiane przy pracy z klonem (`core.hooksPath = tools/git-hooks`).
 
-## Kto korzysta
-Git w klonie `/danaco-nexus/danaco-projects/danaco-nexus-2.0/repositories/danaco-nexus-2.0` (hook `pre-push` przy
-każdym push, także przez `sudo danaco-git-push`), sesje Danaco Agent prowadzące rozwój.
+Narzędzia deweloperskie i generatory repozytorium, które nie należą do żadnej aplikacji, usługi ani pakietu i nie trafiają do wydania. Każde narzędzie leży we własnym podkatalogu `tools/<nazwa>/` z plikiem `README.md` opisującym cel, wymagania, uruchomienie i zmienne środowiska.
+
+## Wymagania
+
+Wymagania zależą od narzędzia i są opisane w jego `README.md`. Skrypty powłoki wymagają bash w wersji 4 lub nowszej, skrypty Pythona wymagają Pythona 3.12 lub nowszego, skrypty Node.js wymagają Node.js 22 lub nowszego.
+
+## Szybki start
+
+Z korzenia repozytorium uruchamia się narzędzie ścieżką względną, na przykład `tools/<nazwa>/<skrypt>`. Narzędzia nie czytają niczego spoza repozytorium poza zmiennymi środowiska wymienionymi w ich opisach.
 
 ## Wykaz
-| Plik/katalog | Rola | Kto tworzy | Trwały |
-|---|---|---|---|
-| `README.md` | ten opis | danaco-official | tak |
-| `git-hooks/` | hooki gita repozytorium (`core.hooksPath`); `pre-push` według wzorca `/danaco-nexus/danaco-config/danaco-server-config/projects/template-monorepo/repository/pre-push`: push do `main` tylko z sesji odblokowanej, bez nadpisywania historii, gitleaks = 0 | danaco-official | tak |
 
-## Sprzątanie
-Nic nie przyrasta; zmiany przez commit w repozytorium.
+| Katalog | Rola |
+|---|---|
+| `tools/<nazwa>/` | narzędzie lub generator z własnym `README.md`; wykaz podkatalogów uzupełnia się razem z dodaniem narzędzia |
+
+Hooki gita repozytorium leżą w katalogu `.githooks/` w korzeniu, a nie w tym katalogu.
+
+## Polecenia budowy i testów
+
+Narzędzia mają testy w `tools/<nazwa>/tests/`; polecenie testów podaje `README.md` narzędzia.
+
+## Zmienne środowiska
+
+Zmienne środowiska narzędzia, ich wartości domyślne i znaczenie opisuje `README.md` narzędzia; wzór wartości leży w pliku `.env.example` w korzeniu repozytorium.

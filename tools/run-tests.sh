@@ -1,0 +1,70 @@
+#!/usr/bin/env bash
+# Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+# Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+# https://github.com/DanacoOfficial | support@danaco-group.pl
+# Testy składników repozytorium; każdy składnik jest testowany niezależnie od pozostałych.
+#   tools/run-tests.sh                      wszystkie składniki i testy przekrojowe
+#   tools/run-tests.sh services/chat-api    wskazane składniki (katalogi względem korzenia)
+#   tools/run-tests.sh fast                 składniki Pythona bez testów oznaczonych `slow`
+# Wymaga wcześniej: `pnpm install` i `uv sync --all-packages`. Kod wyjścia: 0, gdy wszystkie składniki przeszły.
+set -u
+KORZEN="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+cd "$KORZEN" || exit 2
+
+TRYB=all
+ARGUMENTY=("$@")
+if [ "${1:-}" = fast ]; then
+  TRYB=fast
+  ARGUMENTY=()
+fi
+MARKER=()
+[ "${TRYB}" = fast ] && MARKER=(-m "not slow")
+
+if [ "${#ARGUMENTY[@]}" -gt 0 ]; then
+  SKLADNIKI=("${ARGUMENTY[@]%/}")
+else
+  mapfile -t SKLADNIKI < <(find apps services packages tools -mindepth 1 -maxdepth 1 -type d | sort)
+  SKLADNIKI+=(tests/contract)
+  mapfile -t PRZEKROJOWE < <(find tests/integration tests/e2e -mindepth 1 -maxdepth 1 -type d 2> /dev/null | sort)
+  SKLADNIKI+=("${PRZEKROJOWE[@]}")
+fi
+
+BLEDY=()
+URUCHOMIONE=0
+
+uruchom() {
+  local nazwa="$1"
+  shift
+  echo "=== ${nazwa}: $*"
+  URUCHOMIONE=$((URUCHOMIONE + 1))
+  "$@" || BLEDY+=("${nazwa}")
+}
+
+for dir in "${SKLADNIKI[@]}"; do
+  [ -d "${dir}" ] || { echo "brak składnika: ${dir}" >&2; BLEDY+=("${dir}"); continue; }
+  if [ -f "${dir}/go.mod" ]; then
+    uruchom "${dir}" bash -c "cd '${dir}' && go test ./..."
+  elif [ -f "${dir}/pyproject.toml" ]; then
+    uruchom "${dir}" bash -c "cd '${dir}' && uv run --all-packages --frozen pytest ${MARKER[*]:-}"
+  elif [ -f "${dir}/package.json" ] && grep -q '"test"' "${dir}/package.json"; then
+    uruchom "${dir}" pnpm --dir "${dir}" run test
+  elif find "${dir}" -name 'test_*.py' -not -path '*/node_modules/*' | grep -q .; then
+    uruchom "${dir}" uv run --all-packages --frozen pytest "${MARKER[@]}" "${dir}"
+  elif find "${dir}" -name '*.test.mjs' -not -path '*/node_modules/*' | grep -q .; then
+    uruchom "${dir}" bash -c "cd '${dir}' && node --test tests/"
+  else
+    echo "--- ${dir}: brak testów, pominięto"
+  fi
+done
+
+# Testy systemu wyglądu: wspólna konfiguracja vitest obejmuje wszystkie pakiety design-*.
+if [ "${#ARGUMENTY[@]}" -eq 0 ] && [ -f tools/design-config/vitest.config.ts ]; then
+  uruchom design pnpm exec vitest run --config tools/design-config/vitest.config.ts
+fi
+
+echo
+echo "Uruchomiono składników: ${URUCHOMIONE}; niezdane: ${#BLEDY[@]}"
+if [ "${#BLEDY[@]}" -gt 0 ]; then
+  printf ' - %s\n' "${BLEDY[@]}"
+  exit 1
+fi

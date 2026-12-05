@@ -23,23 +23,18 @@ test-results/
 # Katalogi o nazwach ogólnych zakotwiczone w korzeniu; kontrola: `git ls-files -ci --exclude-standard` bez trafień.
 .pnpm-store/
 .venv-*/
-.danaco-venv/
 *.pyc
 .next/
 /build/
 /out/
 /data/
 /logs/
-/releases/
-/environments/
 /target/
 /vendor/
-_backups_env_*
 *.p12
 *.pfx
 id_ed25519*
 id_rsa*
-.claude/worktrees/
 .idea/
 .vscode/
 *.swp
@@ -47,4 +42,3 @@ id_rsa*
 
 # Pliki dzienników
 *.log
-!.env.przyklad

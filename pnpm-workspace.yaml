@@ -2,7 +2,11 @@
 # Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
 # https://github.com/DanacoOfficial | support@danaco-group.pl
 packages:
-  - apps/sync-server
+  - apps/*
+  - packages/*
+  - services/*
+  - tools/*
+  - tests/e2e/*
 # pnpm 12 blokuje skrypty instalacyjne domyślnie. Zezwolenia tylko dla pakietów pobierających binaria natywne;
 # @scarf/scarf (telemetria), cpu-features i ssh2 (opcjonalny transport SSH Dockera) — bez uruchamiania skryptów.
 allowBuilds:
@@ -17,4 +21,3 @@ allowBuilds:
 # esbuild < 0.25 (GHSA-67mh-4wv8-2f99) trafia przez @esbuild-kit/core-utils (drizzle-kit, tylko narzędzia deweloperskie).
 overrides:
   '@esbuild-kit/core-utils>esbuild': ^0.25.0
-  source-map-js: ^1.2.2
