@@ -10,7 +10,7 @@
 ## Kontekst
 
 Nexus One powstał z własnymi usługami konta (`nexus-account`), chmury (`nexus-cloud`) i proxy modeli
-(`nexus-copilot`) pod osobną domeną. Właściciel wdraża już na danaco-nexus usługę **Danaco Nexus**: konta
+(`nexus-copilot`) pod osobną domeną. Właściciel wdraża już na Nexus 1.0 usługę **Danaco Nexus**: konta
 klientów z portalu, plany i płatności Stripe, chmurę osobistą Nextcloud (`cloud.danaco-nexus.pl`) i agenta AI.
 Klienci Nexusa mają dostawać także przeglądarkę, więc dwa systemy kont oznaczałyby dwa loginy, dwie płatności
 i dwie chmury dla tej samej osoby.
@@ -28,7 +28,7 @@ i dwie chmury dla tej samej osoby.
 - **Konto bez usługi Nexus**: asystent i chmura pozostają widoczne; każda próba użycia pokazuje baner o braku
   aktywnej usługi Nexus z propozycją zakupu (odpowiedź 402 z `zakup_url`).
 - **Zostaje w Nexus One**: serwer Chromium Sync (ufa tokenom Nexusa przez JWKS) i serwer aktualizacji.
-- **Wdrożenie**: konwencja Nexusa na danaco-nexus — jednostki systemd, Caddy hosta, przedsionek przed produkcją;
+- **Wdrożenie**: konwencja Nexusa na Nexus 1.0 — jednostki systemd, Caddy hosta, przedsionek przed produkcją;
   adresy pod `api.danaco-nexus.pl/nexus-one/…`. Compose, Helm, Terraform i nginx z `nexus-infra` schodzą
   do roli referencyjnej.
 

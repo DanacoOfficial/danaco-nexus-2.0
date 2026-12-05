@@ -35,7 +35,7 @@
     "dist"
   ],
   "scripts": {
-    "build": "tsc -p tsconfig.build.json && node scripts/copy-theme-boot.ts",
+    "build": "tsc -p tsconfig.build.json && node scripts/sync-theme-boot.ts",
     "typecheck": "tsc -p tsconfig.json --noEmit",
     "size": "size-limit && node scripts/check-css-size.ts"
   },

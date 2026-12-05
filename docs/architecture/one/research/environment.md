@@ -3,7 +3,7 @@
 <!-- https://github.com/DanacoOfficial | support@danaco-group.pl -->
 # Środowisko wykonawcze (rozpoznanie wstępne przed pracą)
 
-Data pomiaru: 29.09.2026. Host: `danaco-nexus`.
+Data pomiaru: 29.09.2026. Host: Nexus 1.0.
 
 | Parametr | Wartość | Wymaganie budowy Chromium | Ocena |
 |---|---|---|---|

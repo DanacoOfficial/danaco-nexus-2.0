@@ -29,7 +29,7 @@ function loadFont(file: string) {
   return opentype.parse(bytes.buffer.slice(bytes.byteOffset, bytes.byteOffset + bytes.byteLength));
 }
 
-const FONTS = { brand: loadFont("Figtree-Bold.ttf"), product: loadFont("Figtree-Medium.ttf") };
+const FONTS = { brand: loadFont("figtree-bold.ttf"), product: loadFont("figtree-medium.ttf") };
 
 /** Logo poziome: sygnet i napis zamieniony na kontury (bez zależności od kroju w przeglądarce). */
 export function lockupSvg(mark: Mark, theme: Theme): string {

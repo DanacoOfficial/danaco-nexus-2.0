@@ -15,7 +15,7 @@ Backendy aplikacji Nexus 2.0 w Node; potok wydań `nexus-releases` (kontrole jak
 | `package.json`, `tsconfig.json`, `tsconfig.build.json` | opis pakietu i kompilacji | danaco-official | tak |
 | `src/` | kod biblioteki; `auth.ts`, `native-token-suite.ts` i `client/` (klient, transport przeglądarkowy, parser SSE) od kroku pakietów kontraktowych klientów natywnych | danaco-official | tak |
 | `test/` | testy jednostkowe biblioteki | danaco-official | tak |
-| `scripts/copy-contracts.mjs` | dołączenie plików z `contracts/` do pakietu przy budowie | danaco-official | tak |
+| `scripts/sync-contracts.mjs` | dołączenie plików z `contracts/` do pakietu przy budowie | danaco-official | tak |
 | `dist/`, `data/` | wynik budowy; poza gitem | `pnpm build` | nie |
 
 ## Sprzątanie

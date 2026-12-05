@@ -102,7 +102,7 @@ def test_konwencja_nazwy_kont_uid_baz_i_rol(rejestr):
     for skladnik in rejestr:
         kod, n = skladnik["id_kodu"], skladnik["n"]
         for srodowisko, dane in skladnik["srodowiska"].items():
-            przedrostek = "danaco-nexus" if (kod, srodowisko) == ("platform", "test") else "nexus"
+            przedrostek = "Nexus 1.0" if (kod, srodowisko) == ("platform", "test") else "nexus"
             assert dane["konto"] == f"{przedrostek}-{kod}{PRZYROSTEK_KONTA[srodowisko]}"
             assert dane["uid"] == PODSTAWA_UID[srodowisko] + n
             if "baza" not in dane:

@@ -25,7 +25,7 @@ def ruff(context: Context) -> Outcome:
 
 
 def _mypy_threshold(context: Context) -> int | None:
-    """Zapadka repozytoriów wydzielonych z `danaco-nexus`; nowe repozytoria jej nie mają."""
+    """Zapadka repozytoriów wydzielonych z Nexus 1.0; nowe repozytoria jej nie mają."""
     file = context.directory / MYPY_THRESHOLD
     return int(file.read_text(encoding="utf-8").strip()) if file.is_file() else None
 

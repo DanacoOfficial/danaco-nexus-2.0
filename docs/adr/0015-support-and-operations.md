@@ -266,7 +266,7 @@ Format `stan.json`:
 
 ## 7. Panel operatora — moduły wsparcia i eksploatacji
 
-Panel buduje `platforma` (kroki „Panel operatora — API” i „Panel operatora — interfejs” planu `platforma`): proces `danaco-nexus-platform` na 127.0.0.1:<port>, logowanie przez `nexus-identity` klientem `nexus-platform-operator` (zakres `nexus.platform`, `aud` = `nexus-platform`, `amr` ∈ {`mfa`, `hwk`}), rola z `operator_roles` przy każdym żądaniu, wpis `operator_audit` i pole `powod` przy każdej zmianie, dostęp tunelem SSH (`ssh -L 9220:127.0.0.1:<port> danaco-nexus`). RBAC przeniesiony z `nexus-mail-admin` (`owner`, `admin`, `helpdesk`, `auditor`). To rozwiązanie nie powiela tego projektu, dokłada operacje i widoki.
+Panel buduje `platforma` (kroki „Panel operatora — API” i „Panel operatora — interfejs” planu `platforma`): proces `danaco-nexus-platform` na 127.0.0.1:<port>, logowanie przez `nexus-identity` klientem `nexus-platform-operator` (zakres `nexus.platform`, `aud` = `nexus-platform`, `amr` ∈ {`mfa`, `hwk`}), rola z `operator_roles` przy każdym żądaniu, wpis `operator_audit` i pole `powod` przy każdej zmianie, dostęp tunelem SSH (`ssh -L 9220:127.0.0.1:<port> Nexus 1.0). RBAC przeniesiony z `nexus-mail-admin` (`owner`, `admin`, `helpdesk`, `auditor`). To rozwiązanie nie powiela tego projektu, dokłada operacje i widoki.
 
 ### 7.1 Nowe operacje RBAC
 
@@ -402,7 +402,7 @@ Mechanizm: `danaco-nexus-produkcja.target` w `multi-user.target`, `danaco-nexus-
 | 8 | fala 3: Search (API → indeksator) | `ready` 200 na 9360; `nexus_search_indexer_lag_seconds` maleje |
 | 9 | warstwa 3: `nexus-agent`, `nexus-memory`, usługi Premium | `ready` 200 na 9370…9450 |
 | 10 | serwer Caddy `danaco-caddy` | 2xx przez serwer Caddy dla każdego hosta z rejestru; `doctor` `certyfikaty serwera Caddy` → OK |
-| 11 | całość | `nexus-doctor --srodowisko produkcja; echo $?` → `0` w ≤ 10 min; `systemctl --failed --no-legend \| grep -c danaco-nexus` → `0`; `stan.json` → `overall = "działa"` |
+| 11 | całość | `nexus-doctor --srodowisko produkcja; echo $?` → `0` w ≤ 10 min; `systemctl --failed --no-legend \| grep -c Nexus 1.0 → `0`; `stan.json` → `overall = "działa"` |
 
 ### 10.4 Runbooki wspólne (`nexus-platform/docs/runbooki/`)
 
@@ -597,7 +597,7 @@ Kolejność i równoległość: kroki od „Wzór runbooka `docs/runbook.szablon
 | Nr | Ryzyko | Skutek | Ograniczenie |
 |---|---|---|---|
 | R1 | Brak kopii zapasowych (decyzja właściciela) | awaria dysku = trwała utrata poczty, plików, sejfów haseł, rozmów, kont i zgłoszeń | wyłącznie decyzja właściciela o automatyzacji (sprawa „Kopie zapasowe”); runbooki opisują odbudowę bez kopii; magazyny pochodne odtwarzalne |
-| R2 | Strona stanu na tym samym serwerze co usługi | przy awarii całego `danaco-nexus` strona jest niedostępna | ostatni plik podaje Caddy przy padniętych usługach; drugi punkt — sprawa „Drugi punkt strony stanu” |
+| R2 | Strona stanu na tym samym serwerze co usługi | przy awarii całego Nexus 1.0 strona jest niedostępna | ostatni plik podaje Caddy przy padniętych usługach; drugi punkt — sprawa „Drugi punkt strony stanu” |
 | R3 | Jeden dyżurny (właściciel) | terminy odpowiedzi niewykonalne poza godzinami | publikacja terminów po 30 dniach pomiaru; sprawa „Terminy odpowiedzi i dyżur” |
 | R4 | Spam na formularzu i `support@` | zapchana kolejka | limity, pole-pułapka, status `odrzucone`, filtr spamu Stalwarta przed importem |
 | R5 | Import JMAP zależy od Stalwarta | zgłoszenia e-mail opóźnione przy awarii poczty | stan `support_mailbox_state` — import nadrabia od zapamiętanego stanu; formularze działają niezależnie |
@@ -614,7 +614,7 @@ Kolejność i równoległość: kroki od „Wzór runbooka `docs/runbook.szablon
 |---|---|---|---|
 | 1 | Kopie zapasowe (O-12, D30) | brak (stan dziś) / automatyzacja zatwierdzona przez właściciela (wzorzec `nexus-mail-infra/backup`: RPO 1 h, RTO 30 min; zakres: RocksDB Stalwarta, pliki Nextcloud, bazy z magazynami prawdy) | decyzja wyłącznie właściciela; to rozwiązanie nie tworzy kopii; ryzyko „Brak kopii zapasowych (decyzja właściciela)” odnotowane |
 | 2 | Terminy odpowiedzi i dyżur (O-18, D39) | wartości z rozdziału „Terminy odpowiedzi” / łagodniejsze dla Free / bez terminów dla Free; dyżur: sam właściciel / operator `helpdesk` w godzinach roboczych i właściciel dla `krytyczny` | wartości z rozdziału „Terminy odpowiedzi”, publikacja po 30 dniach pomiaru; operator `helpdesk` w godzinach roboczych, właściciel dla `krytyczny` |
-| 3 | Drugi punkt strony stanu | tylko `danaco-nexus` / kopia plików na `danaco-kvm-gra2` (rola serwera — sprawa „Rola `danaco-kvm-gra2`” planu głównego) / usługa zewnętrzna | etap 1 na `danaco-nexus`; po decyzjach „Rola `danaco-kvm-gra2`” i „Sieć prywatna vRack i WireGuard” planu głównego kopia plików strony stanu na `danaco-kvm-gra2` przez `rsync` po SSH co minutę z DNS przełączanym ręcznie; `danaco-web` odpada (do likwidacji) |
+| 3 | Drugi punkt strony stanu | tylko Nexus 1.0 / kopia plików na serwer pomocniczy (rola serwera — sprawa „Rola serwer pomocniczy” planu głównego) / usługa zewnętrzna | etap 1 na Nexus 1.0; po decyzjach „Rola serwer pomocniczy” i „Sieć prywatna vRack i WireGuard” planu głównego kopia plików strony stanu na serwer pomocniczy przez `rsync` po SSH co minutę z DNS przełączanym ręcznie; `danaco-web` odpada (do likwidacji) |
 | 4 | Adresy aplikacji (rozstrzygnięcie wiążące „Poddomeny czy ścieżki dla aplikacji”) | poddomeny / ścieżki | nie wpływa na to rozwiązanie: formularz na hoście wystawcy `danaco-nexus.pl`, strona stanu na `status.danaco-nexus.pl` w obu wariantach |
 
 ---

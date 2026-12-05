@@ -58,7 +58,7 @@ Co platforma przejmuje z `nexus-ai/deploy` (wydania, Caddy, jednostki, diagnosty
 
 Zasada przewodnia: **jeden rejestr składników** (`nexus-platform/uslugi/skladniki.json`) jest jedynym źródłem nazw jednostek, kont, portów, baz, użytkowników Valkey, tokenów Qdranta, hostów i tras Caddy oraz limitów. Renderer jednostek, renderer konfiguracji usług, renderer plików tras Caddy (jedyne źródło konfiguracji serwera Caddy — rozdział „Caddy: jedno źródło konfiguracji”), `doctor`, panel operatora i polecenia wołane przez potok (część „Potok repozytoriów i wydań, budowa główna”) czytają ten sam rejestr; testy pilnują, że rejestr ma 26 wpisów i że nic na serwerze nie działa poza nim (naprawa klasy błędu „diagnostyka pod portem Sync”).
 
-## 3. Inwentarz stanu obecnego (serwer danaco-nexus, ns341156)
+## 3. Inwentarz stanu obecnego (serwer Nexus 1.0, ns341156)
 
 Serwer: 32 rdzenie, 125 GiB RAM (`/proc/meminfo` 131 492 028 kB), `/` 30 GB (51%), `/danaco` 1,7 TB (82% zajęte, 294 GB wolne).
 
@@ -66,18 +66,18 @@ Serwer: 32 rdzenie, 125 GiB RAM (`/proc/meminfo` 131 492 028 kB), `/` 30 GB (51%
 
 | Jednostka | Konto | Nasłuch | Kod / plik konfiguracji | `MemoryMax` / `TasksMax` (odczyt 03.10) | Stan z audytu 06 |
 |---|---|---|---|---|---|
-| `danaco-nexus-api` | `danaco-nexus` (999) | `127.0.0.1:<port>` | `produkcja/biezaca` → `wersje/20261003-113837-1166b63a`, uvicorn `nexus.api.app` | 8 GiB / 142937 | brak `TasksMax` (NISKI „limity usług”) |
-| `danaco-nexus-worker` | `danaco-nexus` | — | `python -m nexus.worker` | infinity / 142937 | jednostka z 28.09 zamiast szablonu Z51, brak `After=valkey` (WYSOKI) |
-| `danaco-nexus-przedsionek` | `danaco-nexus` | `127.0.0.1:<port>` | `przedsionek/wersja` | 4 GiB / 142937 | to samo konto co produkcja (WYSOKI „przedsionek bez izolacji”) |
-| `danaco-nexus-worker-przedsionek` | `danaco-nexus` | — | jw. | infinity / 142937 | jw. + WYSOKI „workery bez limitów” |
-| `danaco-nexus-postgres` | `danaco-nexus` | gniazdo `produkcja/dane<gniazdo lokalne>` (`listen_addresses=` puste) | `<katalog PostgreSQL>/…/18/bin/postgres` | infinity / 142937 | rola `danaco-nexus` z `rolsuper=t` dla produkcji i przedsionka, brak `pg_ident.conf` (WYSOKI) |
-| `danaco-nexus-valkey` | `danaco-nexus` | gniazdo `produkcja/dane<gniazdo lokalne>` 770, `port 0`, `databases 4` | `konfiguracja/valkey/valkey.conf` | infinity / 142937 | brak hasła i ACL; przedsionek używa `db=2` (WYSOKI) |
-| `danaco-nexus-qdrant` | `danaco-nexus` | `127.0.0.1:<port>` (HTTP), `6336` (gRPC) | `konfiguracja/qdrant/config.yaml` | infinity / 142937 | bez klucza API, wspólny z przedsionkiem (WYSOKI) |
-| `danaco-nexus-languagetool` | `danaco-nexus` | `127.0.0.1:<port>` (Java `-Xmx1536m`) | `<katalog usług>/languagetool` | infinity / 142937 | brak `SuccessExitStatus=143` → fałszywe `failed` (NISKI) |
-| `danaco-nexus-chmura` | `danaco-nexus` | `127.0.0.1:<port>` | FrankenPHP `<katalog usług>/frankenphp`, `konfiguracja/chmura/Caddyfile` | infinity / 142937 | binarium bez potwierdzonej sumy wydawcy (NISKI „sumy w instalacja.sh”) |
-| `danaco-nexus-chmura-cron` (+ `.timer`) | `danaco-nexus` | — | Nextcloud `cron.php` | infinity / 142937 | limity (NISKI) |
-| `danaco-nexus-chmura-test` | `danaco-nexus` | `127.0.0.1:<port>` | `przedsionek/konfiguracja/chmura/Caddyfile` | 2 GiB / 142937 | konto produkcji |
-| `danaco-nexus-chmura-cron-test` (+ `.timer`) | `danaco-nexus` | — | jw. | — | jw. |
+| `danaco-nexus-api` | Nexus 1.0 (999) | `127.0.0.1:<port>` | `produkcja/biezaca` → `wersje/20261003-113837-1166b63a`, uvicorn `nexus.api.app` | 8 GiB / 142937 | brak `TasksMax` (NISKI „limity usług”) |
+| `danaco-nexus-worker` | Nexus 1.0 | — | `python -m nexus.worker` | infinity / 142937 | jednostka z 28.09 zamiast szablonu Z51, brak `After=valkey` (WYSOKI) |
+| `danaco-nexus-przedsionek` | Nexus 1.0 | `127.0.0.1:<port>` | `przedsionek/wersja` | 4 GiB / 142937 | to samo konto co produkcja (WYSOKI „przedsionek bez izolacji”) |
+| `danaco-nexus-worker-przedsionek` | Nexus 1.0 | — | jw. | infinity / 142937 | jw. + WYSOKI „workery bez limitów” |
+| `danaco-nexus-postgres` | Nexus 1.0 | gniazdo `produkcja/dane<gniazdo lokalne>` (`listen_addresses=` puste) | `<katalog PostgreSQL>/…/18/bin/postgres` | infinity / 142937 | rola Nexus 1.0 z `rolsuper=t` dla produkcji i przedsionka, brak `pg_ident.conf` (WYSOKI) |
+| `danaco-nexus-valkey` | Nexus 1.0 | gniazdo `produkcja/dane<gniazdo lokalne>` 770, `port 0`, `databases 4` | `konfiguracja/valkey/valkey.conf` | infinity / 142937 | brak hasła i ACL; przedsionek używa `db=2` (WYSOKI) |
+| `danaco-nexus-qdrant` | Nexus 1.0 | `127.0.0.1:<port>` (HTTP), `6336` (gRPC) | `konfiguracja/qdrant/config.yaml` | infinity / 142937 | bez klucza API, wspólny z przedsionkiem (WYSOKI) |
+| `danaco-nexus-languagetool` | Nexus 1.0 | `127.0.0.1:<port>` (Java `-Xmx1536m`) | `<katalog usług>/languagetool` | infinity / 142937 | brak `SuccessExitStatus=143` → fałszywe `failed` (NISKI) |
+| `danaco-nexus-chmura` | Nexus 1.0 | `127.0.0.1:<port>` | FrankenPHP `<katalog usług>/frankenphp`, `konfiguracja/chmura/Caddyfile` | infinity / 142937 | binarium bez potwierdzonej sumy wydawcy (NISKI „sumy w instalacja.sh”) |
+| `danaco-nexus-chmura-cron` (+ `.timer`) | Nexus 1.0 | — | Nextcloud `cron.php` | infinity / 142937 | limity (NISKI) |
+| `danaco-nexus-chmura-test` | Nexus 1.0 | `127.0.0.1:<port>` | `przedsionek/konfiguracja/chmura/Caddyfile` | 2 GiB / 142937 | konto produkcji |
+| `danaco-nexus-chmura-cron-test` (+ `.timer`) | Nexus 1.0 | — | jw. | — | jw. |
 | `danaco-nexus.target` | — | — | `Wants=` wszystkich powyższych | — | `inactive dead` (usługi startowane wprost) |
 | `kontrola/.timer`, `raport-marzy/.timer`, `danaco-nexus-valkey-test` | — | — | szablony istnieją | **brak na serwerze** (`list-timers` bez nich) | WYSOKI „kontrola cykliczna niezainstalowana” |
 | `danaco-nexus-seo-agregaty` (+ `.timer`) | `caddy` | — | `danaco-nexus-seo/agregaty_dziennika.py` | — | kod poza dozwolonymi miejscami, jednostka w repozytorium wskazuje drzewo robocze (NISKI) |
@@ -89,10 +89,10 @@ Serwer: 32 rdzenie, 125 GiB RAM (`/proc/meminfo` 131 492 028 kB), `/` 30 GB (51%
 |---|---|---|---|---|
 | `danaco-poczta` (Stalwart 0.16.24) | `danaco-poczta` (997) | `*:25, 465, 587, 993`, `127.0.0.1:<port>` (HTTP/JMAP/zarządzanie) | `<katalog serwera poczty>/server/app/0.16.24`, `<katalog serwera poczty>/server/{konfiguracja,dane,logi}` 0700 | brak `poczta-cert`, `danaco-poczta-logi.*`, puste `OnFailure` (ŚREDNI „jednostki poczty”) |
 | `danaco-poczta-cert.path` / `.service` | root | — | `danaco-poczta-cert` | zainstalowana wersja bez `--kontrola` |
-| `nexus-one-sync-przedsionek` (Sync pierwszego toru) | `nexus-one-sync` (992), **w grupie `danaco-nexus` (986)** | `127.0.0.1:<port>` | `/danaco/uslugi/nexus-one/sync/przedsionek`, `<katalog konfiguracji serwera>/nexus-one/sync-*.env`; baza `nexus_one_sync_test` w klastrze 5433 | WYSOKI „konto obcej usługi w grupie `danaco-nexus`” — potwierdzone odczytem `id nexus-one-sync` 03.10 |
+| `nexus-one-sync-przedsionek` (Sync pierwszego toru) | `nexus-one-sync` (992), **w grupie Nexus 1.0 (986)** | `127.0.0.1:<port>` | `/danaco/uslugi/nexus-one/sync/przedsionek`, `<katalog konfiguracji serwera>/nexus-one/sync-*.env`; baza `nexus_one_sync_test` w klastrze 5433 | WYSOKI „konto obcej usługi w grupie Nexus 1.0” — potwierdzone odczytem `id nexus-one-sync` 03.10 |
 | `nexus-one2@produkcja` / `@przedsionek` (Docker Compose, `oneshot`) | root (docker) | produkcja `127.0.0.1:<port>` konto/Gaia, `8991` Sync, `8992` aktualizacje; przedsionek `8980/8981/8982` | katalog wdrożenia `infrastruktura/deploy/stos` w kodzie Nexus One linii 2, `<katalog konfiguracji serwera>/nexus-one2/<etap>.env`; własne kontenery `postgres` i `valkey` na etap | poza `systemd`-owymi limitami; brak trasy usuwania danych konta (plan naprawy, „Wykonane”) |
 | `nexus-one2-zagrozenia@<etap>.timer` | root | — | jw. | aktywne |
-| `danaco-caddy` (Caddy 2.11.4) | `caddy` (994) | `*:80, *:443`, `127.0.0.1:<port>` (zdrowie), API administracyjne `unix/<gniazdo lokalne>` | `<katalog konfiguracji Caddy>/Caddyfile`, `<katalog konfiguracji Caddy>/witryny/{00-domyslna,danaco-nexus,danaco-nexus.rozdzial-app,poczta}.caddy` | `danaco-nexus.caddy:267` nadal `import danaco-nexus-one 127.0.0.1:<port> 127.0.0.1:<port>` (dziś nikt nie słucha na 8960); `poczta.caddy:28,42` nazwy bez DNS; brak CSP na `nexus.mail.pl`, 401 przedsionka bez HSTS |
+| `danaco-caddy` (Caddy 2.11.4) | `caddy` (994) | `*:80, *:443`, `127.0.0.1:<port>` (zdrowie), API administracyjne `unix/<gniazdo lokalne>` | `<katalog konfiguracji Caddy>/Caddyfile`, `<katalog konfiguracji Caddy>/witryny/{00-domyslna,Nexus 1.0,danaco-nexus.rozdzial-app,poczta}.caddy` | `danaco-nexus.caddy:267` nadal `import danaco-nexus-one 127.0.0.1:<port> 127.0.0.1:<port>` (dziś nikt nie słucha na 8960); `poczta.caddy:28,42` nazwy bez DNS; brak CSP na `nexus.mail.pl`, 401 przedsionka bez HSTS |
 | `danaco-diagnostyka` | root | `127.0.0.1:<port>`, `10.77.0.2:9180` | `danaco-diagnostyka`, kod w `<katalog chmury>/admin/diagnostyka` (katalog czyszczony po 7 dniach) | KRYTYCZNY z audytu częściowo wykonany 03.10 23:03 (port 8960 → 9180); otwarte: import Caddy, rotacja sekretu Sync, miejsce kodu |
 | `danaco-diagnostyka-proba`, `danaco-diagnostyka-proba-akcji` | root | `127.0.0.1:<port>` | — | usługi próbne diagnostyki; NIEZNANE — do decyzji właściciela, czy mają zostać |
 | Kontenery deweloperskie | root (docker) | Nexus One linia 1 (`nexus-*`): `47300–47304`, `8443` portal, `8025` mailpit; Nexus Mail: `15432` PostgreSQL, `16379` Valkey, `11434` i `47434` Ollama | `nexus-one-1`, `nexus-mail-infra/compose` | stosy deweloperskie, nie produkcja; nie wchodzą do platformy |
@@ -101,7 +101,7 @@ Serwer: 32 rdzenie, 125 GiB RAM (`/proc/meminfo` 131 492 028 kB), `/` 30 GB (51%
 
 | Baza | Właściciel | Rola | `rolsuper` |
 |---|---|---|---|
-| `nexus`, `nexus_przedsionek`, `nexus_test`, `nexus_audyt`, `postgres` | `danaco-nexus` | `danaco-nexus` | **t** |
+| `nexus`, `nexus_przedsionek`, `nexus_test`, `nexus_audyt`, `postgres` | Nexus 1.0 | Nexus 1.0 | **t** |
 | `nextcloud` / `nextcloud_test` | `nextcloud` / `nextcloud_test` | hasło | f |
 | `nexus_one_sync` / `nexus_one_sync_test` | `nexus_one_sync` / `nexus_one_sync_test` | hasło | f |
 
@@ -111,9 +111,9 @@ Ról `nexus_app` (Z29) i `nexus_test_app` (Z30) nie ma.
 
 | Konto | UID | Grupy | Uwagi |
 |---|---|---|---|
-| `danaco-nexus` | 999 | `danaco-nexus`(986), `ekran`, `srodowiska-klienci` | wszystkie usługi Nexusa produkcji i przedsionka |
+| Nexus 1.0 | 999 | Nexus 1.0(986), `ekran`, `srodowiska-klienci` | wszystkie usługi Nexusa produkcji i przedsionka |
 | `danaco-poczta` | 997 | `danaco-poczta` | Stalwart |
-| `nexus-one-sync` | 992 | `nexus-one-sync`, **`danaco-nexus`** | do usunięcia z grupy (audyt) |
+| `nexus-one-sync` | 992 | `nexus-one-sync`, **Nexus 1.0** | do usunięcia z grupy (audyt) |
 | `caddy` | 994 | `caddy` | serwer Caddy, agregaty SEO |
 | `danaco-nexus-test` | — | — | **nie istnieje** (łatka audytu o oddzieleniu przedsionka od produkcji niewykonana) |
 
@@ -132,8 +132,8 @@ Ról `nexus_app` (Z29) i `nexus_test_app` (Z30) nie ma.
 
 | Element | Stan |
 |---|---|
-| vRack OVH `10.10.0.0/24` (danaco-nexus `10.10.0.2`, danaco-kvm-gra2 `10.10.0.1`) | wg wiedzy właściciela: docelowa sieć prywatna; na danaco-kvm-gra2 interfejs wyłączony po restarcie 03.10 — **NIEZNANE, do potwierdzenia** |
-| WireGuard dla komputera właściciela | wg pamięci właściciela: brak `wg-danaco` i `/etc/wireguard` na danaco-nexus; jednocześnie `ss` 03.10 ok. 23:15 pokazuje nasłuch `10.77.0.2:9180` (`danaco-diagnostyka`) — **NIEZNANE, sprzeczność do wyjaśnienia** |
+| vRack OVH `10.10.0.0/24` (Nexus 1.0 `10.10.0.2`, serwer pomocniczy `10.10.0.1`) | wg wiedzy właściciela: docelowa sieć prywatna; na serwer pomocniczy interfejs wyłączony po restarcie 03.10 — **NIEZNANE, do potwierdzenia** |
+| WireGuard dla komputera właściciela | wg pamięci właściciela: brak `wg-danaco` i `/etc/wireguard` na Nexus 1.0; jednocześnie `ss` 03.10 ok. 23:15 pokazuje nasłuch `10.77.0.2:9180` (`danaco-diagnostyka`) — **NIEZNANE, sprzeczność do wyjaśnienia** |
 | WireGuard `10.66.0.0/24` VPS | do likwidacji z VPS; platforma się do niego nie wpina |
 
 ---
@@ -202,7 +202,7 @@ Dzisiejsze nazwy monolitu Nexus AI zostają do jego wygaszenia (poza planem 2.0)
 |---|---|---|
 | Jednostka | jak 5.1.1; `PartOf=danaco-nexus-<id>[-test|-przedsionek].target` w każdej jednostce składnika | `docs/architecture/overview.md`, załącznik „Konwencja środowisk”; `target` pozwala restartować składnik jednym poleceniem |
 | Konto systemowe | jak 5.1.1; `--system`, powłoka `/usr/sbin/nologin`, stały UID z rejestru; konta potoku, runnerów i rejestru pakietów `1400–1409` (rozdziały „Usługi wspólne (w posiadaniu `platforma`)” i „Potok i runnery: konta, jednostki, rejestr, klaster testowy”) | stałe UID — `ReadWritePaths` i `chown` odtwarzalne; przed założeniem kontrola `getent passwd <uid>` → brak |
-| Grupa | własna grupa konta; **żadne obce konto nie jest członkiem grupy składnika** (kontrola `grupa usług bez innych kont`) | audyt: `nexus-one-sync` w `danaco-nexus` |
+| Grupa | własna grupa konta; **żadne obce konto nie jest członkiem grupy składnika** (kontrola `grupa usług bez innych kont`) | audyt: `nexus-one-sync` w Nexus 1.0 |
 | Grupy dostępu wspólnego | `danaco-nexus-gniazda-produkcja`, `danaco-nexus-gniazda-przedsionki` (przedsionek ekosystemu i przedsionek repozytorium dzielą klaster i instancję Valkey; rozdział robią role, `pg_hba` i ACL) oraz `danaco-nexus-gniazda-ci` (rozdział „Potok i runnery: konta, jednostki, rejestr, klaster testowy”); członkami są wyłącznie konta z bazą lub użytkownikiem Valkey | zamiast członkostwa w grupie usług (naprawa audytu) |
 | Katalog gniazd wspólnych | `<gniazdo lokalne>/{produkcja,przedsionki,ci}/` (0750, `root:danaco-nexus-gniazda-<…>`, `tmpfiles.d`): `.s.PGSQL.<port>`, `valkey.sock` (0770) | następca `<gniazdo lokalne>` z łatki audytu o oddzieleniu przedsionka od produkcji |
 | Baza i rola PostgreSQL | jak 5.1.1; rola aplikacji `NOSUPERUSER NOCREATEDB NOCREATEROLE`; logowanie `peer` przez mapę `pg_ident` (konto → rola), `pg_hba` dopuszcza tylko parę baza–rola składnika i środowiska | `docs/architecture/overview.md`, załącznik „Konwencja środowisk”; audyt: superużytkownik |
@@ -394,14 +394,14 @@ Zasady: wartości nigdy na ekranie i w dziennikach; kontrola `sekrety` sprawdza 
 
 ### 5.6 Sieć prywatna i dostępność panelu operatora
 
-Platforma nie wymaga sieci prywatnej do działania ekosystemu (wszystko na danaco-nexus, porty pętli zwrotnej). Sieć prywatna jest potrzebna do: docelowego dostępu właściciela i operatorów do panelu operatora i Grafany bez publikacji, wymiany diagnostyki z danaco-kvm-gra2. Stan vRack i WireGuard: **NIEZNANE — do potwierdzenia przez właściciela** (rozdział „Sieć prywatna”; `docs/architecture/overview.md`, rozdział „Serwery”: na danaco-nexus brak `wg-danaco` i `/etc/wireguard`).
+Platforma nie wymaga sieci prywatnej do działania ekosystemu (wszystko na Nexus 1.0, porty pętli zwrotnej). Sieć prywatna jest potrzebna do: docelowego dostępu właściciela i operatorów do panelu operatora i Grafany bez publikacji, wymiany diagnostyki z danaco-kvm-gra2. Stan vRack i WireGuard: **NIEZNANE — do potwierdzenia przez właściciela** (rozdział „Sieć prywatna”; `docs/architecture/overview.md`, rozdział „Serwery”: na Nexus 1.0 brak `wg-danaco` i `/etc/wireguard`).
 
 **Panel nie jest wystawiany publicznie** (`docs/architecture/overview.md`, rozdział „Serwery”). Do potwierdzenia sieci prywatnej operator dochodzi do panelu wyłącznie tunelem SSH do `127.0.0.1:<port>`; po potwierdzeniu vRack/WireGuard — przez blok `operator.danaco-nexus.internal` z `bind` na adresie prywatnym.
 
 | Etap | Jak operator dochodzi do panelu | Adres powrotu klienta OIDC `nexus-platform-operator` (`docs/architecture/identity.md`, rozdział „Rejestr klientów OIDC (25 repozytoriów)”) | Kontrola `doctor` |
 |---|---|---|---|
-| 1. Do potwierdzenia sieci prywatnej (sprawa 5) | tunel SSH `ssh -L 9220:127.0.0.1:<port> danaco-nexus` i przeglądarka na `http://127.0.0.1:<port>/`; Caddy nie ma bloku panelu; ograniczenie 60 żądań/min w procesie panelu (Valkey `nexus_platform`, klucz `platform:limit:<sub>`) → 429 `zbyt-wiele-zadan`; Grafana tunelem `ssh -L 13006:127.0.0.1:<port> danaco-nexus` | `http://127.0.0.1:<port>/api/platform/v1/operator/auth/callback` (adres pętli zwrotnej dopuszczony w rejestrze klientów `nexus-identity` dla klienta `nexus-platform-operator`) | `panel tylko lokalnie`: proces panelu słucha wyłącznie na `127.0.0.1`, render Caddy nie zawiera hosta panelu |
-| 2. Po potwierdzeniu vRack/WireGuard | ten sam blok renderowany z `bind <adres sieci prywatnej danaco-nexus>`, `tls internal` (urząd certyfikacji Caddy, certyfikat główny instalowany na komputerze właściciela — certyfikat publiczny wymaga dostępu ACME z internetu), `@obcy not remote_ip <podsieć prywatna>` → `abort`; nazwa `operator.danaco-nexus.internal` (domena `.internal` zarezerwowana do użytku prywatnego) rozwiązywana wpisem w `hosts` komputera właściciela; Grafana przez panel (`/operator/grafana/*`, `auth.proxy` z nagłówkiem nadawanym przez panel) | `https://operator.danaco-nexus.internal/api/platform/v1/operator/auth/callback` (stary adres usunięty z rejestru klientów w tym samym kroku) | `panel tylko w sieci prywatnej`: blok `operator.danaco-nexus.internal` ma `bind` na adresie prywatnym, a żądanie z adresu publicznego nie dochodzi do panelu |
+| 1. Do potwierdzenia sieci prywatnej (sprawa 5) | tunel SSH `ssh -L 9220:127.0.0.1:<port> Nexus 1.0 i przeglądarka na `http://127.0.0.1:<port>/`; Caddy nie ma bloku panelu; ograniczenie 60 żądań/min w procesie panelu (Valkey `nexus_platform`, klucz `platform:limit:<sub>`) → 429 `zbyt-wiele-zadan`; Grafana tunelem `ssh -L 13006:127.0.0.1:<port> Nexus 1.0 | `http://127.0.0.1:<port>/api/platform/v1/operator/auth/callback` (adres pętli zwrotnej dopuszczony w rejestrze klientów `nexus-identity` dla klienta `nexus-platform-operator`) | `panel tylko lokalnie`: proces panelu słucha wyłącznie na `127.0.0.1`, render Caddy nie zawiera hosta panelu |
+| 2. Po potwierdzeniu vRack/WireGuard | ten sam blok renderowany z `bind <adres sieci prywatnej Nexus 1.0>`, `tls internal` (urząd certyfikacji Caddy, certyfikat główny instalowany na komputerze właściciela — certyfikat publiczny wymaga dostępu ACME z internetu), `@obcy not remote_ip <podsieć prywatna>` → `abort`; nazwa `operator.danaco-nexus.internal` (domena `.internal` zarezerwowana do użytku prywatnego) rozwiązywana wpisem w `hosts` komputera właściciela; Grafana przez panel (`/operator/grafana/*`, `auth.proxy` z nagłówkiem nadawanym przez panel) | `https://operator.danaco-nexus.internal/api/platform/v1/operator/auth/callback` (stary adres usunięty z rejestru klientów w tym samym kroku) | `panel tylko w sieci prywatnej`: blok `operator.danaco-nexus.internal` ma `bind` na adresie prywatnym, a żądanie z adresu publicznego nie dochodzi do panelu |
 
 W obu etapach logowanie jest przez `nexus-identity` z MFA (rozdział „Panel operatora: model RBAC”), a proces `danaco-nexus-platform` słucha wyłącznie na `127.0.0.1:<port>` (HTTP) i `9221` (wewnętrzny z `/metrics`). API wewnętrzne składników i metryki (`+1`) nigdy nie są wystawiane ani publicznie, ani w sieci prywatnej.
 
@@ -540,7 +540,7 @@ Kontrole platformy (`nexus_platform.doctor.kontrole`, rodzaj `lekka`, tryb cykli
 | `budżet pamięci` | suma `MemoryMax` produkcji + `MemoryMax` plastra runnerów > 70% RAM | nowa |
 | `timery obowiązkowe` | nieaktywny którykolwiek: `platform-doctor@produkcja`, `platform-doctor-ostrzezenia`, `billing-raport-marzy`, `mail-stalwart-cert`, `mail-stalwart-logi`, `rejestr-przyjecie`, `2-postgres-ci-sprzatanie` | audyt WYSOKI „kontrola cykliczna”, ŚREDNI „poczta” |
 | `konto usługi` | jednostka składnika działa na koncie innym niż w rejestrze (np. przedsionek na koncie produkcji) | audyt WYSOKI „przedsionek” |
-| `grupa usług bez innych kont` | grupa `nexus-<id>*`, `danaco-nexus` albo `danaco-nexus-gniazda-*` ma członka spoza rejestru | audyt WYSOKI `nexus-one-sync` (moduł `oddzielenie_etapow.py` z łatki) |
+| `grupa usług bez innych kont` | grupa `nexus-<id>*`, Nexus 1.0 albo `danaco-nexus-gniazda-*` ma członka spoza rejestru | audyt WYSOKI `nexus-one-sync` (moduł `oddzielenie_etapow.py` z łatki) |
 | `środowisko bez dostępu do produkcji` | proces konta `-test`/`-przedsionek` albo runnera otwiera ścieżkę `aplikacja/produkcja/` (próba `open` jako to konto przez `systemd-run --uid`) | audyt WYSOKI „przedsionek” (kontrola z łatki) |
 | `rola bazy` | rola logowania składnika z `rolsuper`, `rolcreaterole` albo `rolcreatedb` (wyjątek: `nexus_ci` w klastrze 5435 z `rolcreatedb`); `pg_hba` dopuszcza parę spoza rejestru | `kontrole/rola_bazy.py` + audyt |
 | `valkey acl` | `default` włączony; użytkownik bez ograniczenia kluczy; gniazdo z prawami szerszymi niż 0770 | audyt WYSOKI |
@@ -626,10 +626,10 @@ Nazwy według konwencji środowisk (`docs/architecture/overview.md`, załącznik
 | Środowisko | Gdzie | Konta | PostgreSQL | Valkey | Qdrant | Adres | Dane |
 |---|---|---|---|---|---|---|---|
 | `dev` | komputer programisty albo worktree na serwerze (wzorzec skilla `verify`: SQLite, port 18931); stos zależności `nexus-platform/dev/compose.yaml` (PostgreSQL, Valkey, Qdrant, Stalwart, wzorzec `nexus-mail-infra/compose/compose.dev.yaml`); pakiety `@nexus/*` i `nexus-*` przez tunel SSH do 4873/4874 (`docs/architecture/overview.md`, załącznik „Rejestr pakietów”) | konto programisty | kontener, port losowy | kontener | kontener | `localhost` | wyłącznie syntetyczne (`dane-testowe/`) |
-| CI (nie jest środowiskiem uruchomienia składnika, wymienione dla izolacji) | danaco-nexus, runnery jednorazowe (5.8) | `nexus-ci`, `nexus-wydania`, `nexus-build` | klaster 5435, bazy tworzone przez testy rolą `nexus_ci` (`CREATEDB`) | — (testy używają kontenera albo atrapy) | — | — | wyłącznie syntetyczne; usuwane po 6 h |
-| przedsionek repozytorium (`przedsionek`) | danaco-nexus, `nexus-<id>/przedsionek`; uruchamiany na żądanie przez potok (`nexus-platform uslugi przelacz <id> --srodowisko przedsionek --wersja <w>` startuje `danaco-nexus-<id>-przedsionek.target`), zatrzymywany `platform-przedsionek-sprzatanie` po 24 h bez przestawienia | `nexus-<id>-przedsionek` | klaster przedsionków 5434, `nexus_<id>_przedsionek` | instancja przedsionków, `nexus_<id>_przedsionek`, prefiks `przedsionek:<id>:` | instancja przedsionków, kolekcje `repo_<id>_*` | `<id>.przedsionek.danaco-nexus.pl` (hasło przedsionka) | syntetyczne, ładowane przez `dane-testowe` i `[fixtures]` składnika przy każdym przestawieniu (idempotentnie); konta testowe `dym-<id>@przedsionek.danaco-nexus.pl` (część „Potok repozytoriów i wydań, budowa główna”, rozdział „Przedsionek repozytorium”) |
-| przedsionek ekosystemu (`test`) | danaco-nexus, `nexus-<id>/test`, wersja ekosystemu w `rejestr/ekosystem/kanaly/test` | `nexus-<id>-test` | klaster przedsionków 5434, `nexus_<id>_test` | instancja przedsionków, `nexus_<id>_test`, prefiks `test:<id>:` | instancja przedsionków, kolekcje `test_<id>_*` | `test.danaco-nexus.pl` (witryna, wystawca przedsionka, `/zaloguj*`), `home.test.danaco-nexus.pl`, `<id>.test.danaco-nexus.pl`, `operator.test.danaco-nexus.pl` | syntetyczne + konta dymne i E2E potoku (część „Potok repozytoriów i wydań, budowa główna”, rozdział „Przedsionek ekosystemu i E2E przekrojowe”); **zakaz kopiowania danych produkcji** |
-| produkcja końcowa publiczna (`produkcja`) | danaco-nexus, `nexus-<id>/produkcja`, wersja ekosystemu w `rejestr/ekosystem/kanaly/produkcja` | `nexus-<id>` | klaster 5436, `nexus_<id>` | instancja produkcji, `nexus_<id>` | instancja produkcji | `danaco-nexus.pl`, `home.danaco-nexus.pl`, `<id>.danaco-nexus.pl` (+ hosty z rozdziału „Tabela docelowa: 26 składników”) | dane klientów; konto testowe dymu produkcji (część „Potok repozytoriów i wydań, budowa główna”, rozdział „Promocja do produkcji publicznej”) |
+| CI (nie jest środowiskiem uruchomienia składnika, wymienione dla izolacji) | Nexus 1.0, runnery jednorazowe (5.8) | `nexus-ci`, `nexus-wydania`, `nexus-build` | klaster 5435, bazy tworzone przez testy rolą `nexus_ci` (`CREATEDB`) | — (testy używają kontenera albo atrapy) | — | — | wyłącznie syntetyczne; usuwane po 6 h |
+| przedsionek repozytorium (`przedsionek`) | Nexus 1.0, `nexus-<id>/przedsionek`; uruchamiany na żądanie przez potok (`nexus-platform uslugi przelacz <id> --srodowisko przedsionek --wersja <w>` startuje `danaco-nexus-<id>-przedsionek.target`), zatrzymywany `platform-przedsionek-sprzatanie` po 24 h bez przestawienia | `nexus-<id>-przedsionek` | klaster przedsionków 5434, `nexus_<id>_przedsionek` | instancja przedsionków, `nexus_<id>_przedsionek`, prefiks `przedsionek:<id>:` | instancja przedsionków, kolekcje `repo_<id>_*` | `<id>.przedsionek.danaco-nexus.pl` (hasło przedsionka) | syntetyczne, ładowane przez `dane-testowe` i `[fixtures]` składnika przy każdym przestawieniu (idempotentnie); konta testowe `dym-<id>@przedsionek.danaco-nexus.pl` (część „Potok repozytoriów i wydań, budowa główna”, rozdział „Przedsionek repozytorium”) |
+| przedsionek ekosystemu (`test`) | Nexus 1.0, `nexus-<id>/test`, wersja ekosystemu w `rejestr/ekosystem/kanaly/test` | `nexus-<id>-test` | klaster przedsionków 5434, `nexus_<id>_test` | instancja przedsionków, `nexus_<id>_test`, prefiks `test:<id>:` | instancja przedsionków, kolekcje `test_<id>_*` | `test.danaco-nexus.pl` (witryna, wystawca przedsionka, `/zaloguj*`), `home.test.danaco-nexus.pl`, `<id>.test.danaco-nexus.pl`, `operator.test.danaco-nexus.pl` | syntetyczne + konta dymne i E2E potoku (część „Potok repozytoriów i wydań, budowa główna”, rozdział „Przedsionek ekosystemu i E2E przekrojowe”); **zakaz kopiowania danych produkcji** |
+| produkcja końcowa publiczna (`produkcja`) | Nexus 1.0, `nexus-<id>/produkcja`, wersja ekosystemu w `rejestr/ekosystem/kanaly/produkcja` | `nexus-<id>` | klaster 5436, `nexus_<id>` | instancja produkcji, `nexus_<id>` | instancja produkcji | `danaco-nexus.pl`, `home.danaco-nexus.pl`, `<id>.danaco-nexus.pl` (+ hosty z rozdziału „Tabela docelowa: 26 składników”) | dane klientów; konto testowe dymu produkcji (część „Potok repozytoriów i wydań, budowa główna”, rozdział „Promocja do produkcji publicznej”) |
 
 Przedsionek repozytorium składnika łączy się z zależnościami przedsionka ekosystemu (np. `nexus-identity` środowiska `test` jako wystawca OIDC — wzorzec `nexus-one-sync-przedsionek`: `NEXUS_ISSUER=https://test.danaco-nexus.pl`) przez ich porty `9207+10·n`; nie ma własnych kopii pozostałych 25 składników. Wyjątek (część „Potok repozytoriów i wydań, budowa główna”, rozdział „Przedsionek repozytorium”): przedsionek repozytorium `identity` ma własnego wystawcę `https://identity.przedsionek.danaco-nexus.pl` i własne konto testowe. Dostęp konta `nexus-<id>-przedsionek` do portów wewnętrznych środowiska `test` wynika z pętli zwrotnej; trasy wewnętrzne tych składników wymagają tokenu `client_credentials` wydanego przez `nexus-identity` środowiska `test` dla klienta przedsionka repozytorium (rejestr klientów przedsionka zawiera klientów `nexus-<id>-service` obu przedsionków). Produkcja wewnętrzna (kanał `wewnetrzna` rejestru) nie jest miejscem uruchomienia — należy do potoku (część „Potok repozytoriów i wydań, budowa główna”).
 
@@ -694,7 +694,7 @@ Izolacja między środowiskami — kryteria (kontrole `doctor`): konto `-test`/`
 | `danaco-nexus-api` (monolit, port 8930) | rozpad na jednostki składników (tabela 5.3) | wygasić po wydzieleniu ostatniego składnika |
 | `danaco-nexus.target` | `danaco-nexus-<id>[-test|-przedsionek].target` na składnik + `danaco-nexus-produkcja.target`, `danaco-nexus-test.target` | zastąpić |
 | wersje i `produkcja/poprzednie/1…5` monolitu Nexusa 1.0 | — | poza planem 2.0: Nexus 1.0 działa dalej bez zmian (decyzja właściciela 07.10.2026) |
-| konto `danaco-nexus` | konta `nexus-<id>` | wygasić po migracji danych (migracja z Nexusa 1.0 — poza planem 2.0) |
+| konto Nexus 1.0 | konta `nexus-<id>` | wygasić po migracji danych (migracja z Nexusa 1.0 — poza planem 2.0) |
 
 Zbudować od nowa: rejestr składników, kontrole platformy z rozdziału „Kontrakt gotowości i kontrole `doctor`”, kontrakt `/health/*` i `/api/<id>/v1/internal/queues*`, panel operatora (`operator/web`), klaster i instancje przedsionków (PostgreSQL 5434, Valkey, Qdrant 6345), ACL Valkey, środowisko `przedsionek`, `LoadCredential` i `sekrety.py`, renderer Caddy, polecenie `uslugi przelacz`, konta i jednostki potoku i runnerów, katalog rejestru z jednostką ścieżki, klaster PostgreSQL testowy CI 5435, reguły `nftables` runnerów, rejestr pakietów (Verdaccio i indeks PEP 503), pulpity na składnik (treść — `docs/adr/0012-observability.md`).
 
@@ -856,7 +856,7 @@ flowchart LR
 #### 2.2.2 Ocena
 
 - Wzorzec jest dojrzały i sprawdzony na produkcji: niezmienne wersje, `rename(2)`, manifest SHA-256, utwardzenie root, pięć poprzednich, cofnięcie w sekundach. Przenosi się w całości, zmienia się tylko jednostka: zamiast jednej aplikacji — **składnik** w rejestrze i **ekosystem** jako zestaw wersji składników.
-- Słabości wynikają z tego, że kontrola jakości biegnie na drzewie wspólnym serwera, a CI na runnerach GitHub bez narzędzi serwera: dwie różne kontrole jakości (różny Python, inny zakres shellcheck, osv tylko w jednej), testmon skracający wydanie do 2 testów, brak powiązania promocji z PR i CI. Nowy potok ma **jedną** kontrolę jakości uruchamianą na serwerze danaco-nexus (te same programy co produkcja), a przejście na produkcję zależy od sprawdzenia pochodzenia z `main` i kontroli jakości po stronie serwera.
+- Słabości wynikają z tego, że kontrola jakości biegnie na drzewie wspólnym serwera, a CI na runnerach GitHub bez narzędzi serwera: dwie różne kontrole jakości (różny Python, inny zakres shellcheck, osv tylko w jednej), testmon skracający wydanie do 2 testów, brak powiązania promocji z PR i CI. Nowy potok ma **jedną** kontrolę jakości uruchamianą na serwerze Nexus 1.0 (te same programy co produkcja), a przejście na produkcję zależy od sprawdzenia pochodzenia z `main` i kontroli jakości po stronie serwera.
 - Logika jest dziś w Bashu (3454 wiersze skryptów). W `repozytorium/wydania` część wspólna powstaje jako pakiet Pythona 3.12 `nexus_wydania` z testami pytest (logika dowiązań, list poprzednich, blokad, manifestów, rejestru), a Bash zostaje tylko w cienkich nakładkach poleceń. Uzasadnienie: 16 aplikacji korzysta z tej samej logiki, a jej błędy (np. blokada) wymagają testów jednostkowych, które w Bashu były atrapami.
 
 ### 2.3 Repozytoria (`docs/architecture/overview.md` rozstrzygnięcia 28 i 29)
@@ -868,24 +868,24 @@ Ekosystem ma 26 **składników** (`docs/architecture/overview.md`, rozdział „
 | Nr | Składnik (id) | Miejsce kodu | Grupa | Rodzaj artefaktu | Profil kontroli jakości | Źródło |
 |---|---|---|---|---|---|---|
 | 1 | `home` | `nexus-home/kod/panel-konta` | fundament | `ecosystem` + `service` + `web` + `package` (`@nexus/preferences-client`) | python, node, e2e, free | nowe |
-| 2 | `tozsamosc` | `nexus-home/kod/konta` | fundament | `service` + `package` (`nexus-identity-client`, `@nexus/identity-client`) | python, node, free | wydzielenie z `danaco-nexus` |
-| 3 | `platforma` | `repozytorium/platforma` (potok i szablon: `repozytorium/wydania`; kontrakty: `repozytorium/umowy`) | fundament | `tool` (potok, migracje, szablony usług) + `service` (operator, `doctor`) + `package` (`nexus-api-contracts`, `@nexus/api-contracts` — krok „Kontrakty wspólne w nexus-platform/contracts”) | python, node, shell, free | wydzielenie `deploy/` z `danaco-nexus` |
-| 4 | `platnosci` | `nexus-home/kod/plany-i-platnosci` | fundament | `service` + `web` + `package` (`nexus-entitlements`, `@nexus/entitlements`, `nexus-billing-client`, `@nexus/billing-client`) | python, node, free | wydzielenie z `danaco-nexus` |
+| 2 | `tozsamosc` | `nexus-home/kod/konta` | fundament | `service` + `package` (`nexus-identity-client`, `@nexus/identity-client`) | python, node, free | wydzielenie z Nexus 1.0 |
+| 3 | `platforma` | `repozytorium/platforma` (potok i szablon: `repozytorium/wydania`; kontrakty: `repozytorium/umowy`) | fundament | `tool` (potok, migracje, szablony usług) + `service` (operator, `doctor`) + `package` (`nexus-api-contracts`, `@nexus/api-contracts` — krok „Kontrakty wspólne w nexus-platform/contracts”) | python, node, shell, free | wydzielenie `deploy/` z Nexus 1.0 |
+| 4 | `platnosci` | `nexus-home/kod/plany-i-platnosci` | fundament | `service` + `web` + `package` (`nexus-entitlements`, `@nexus/entitlements`, `nexus-billing-client`, `@nexus/billing-client`) | python, node, free | wydzielenie z Nexus 1.0 |
 | 5 | `design` | `nexus-design/kod` | fundament | `package` (npm `@nexus/design-*`) + `web` (zasoby statyczne `/zasoby/design/<wersja>/`, dokumentacja) | node, web, free | scalenie trzech systemów |
 | 6 | `witryna` | `nexus-home/kod/strona` | fundament | `web` (statyczny) | node, static | `danaco-nexus-pl` |
 | 7 | `migracja` | — (migracje w `repozytorium/platforma`) | fundament | część artefaktu `nexus-platform` | python | — |
 | 8 | `mail` | `nexus-mail/kod` | Free | `service` + `web` + `client` | node, rust | 6 repozytoriów `nexus-mail-*` |
 | 9 | `one` | `nexus-one/kod` | Free | `client` + `service` (Sync, serwer aktualizacji) | go, node, chromium | `nexus-one-1` |
-| 10 | `cloud` | `nexus-cloud/kod` | Free | `service` + `web` | python, php | wydzielenie z `danaco-nexus` |
+| 10 | `cloud` | `nexus-cloud/kod` | Free | `service` + `web` | python, php | wydzielenie z Nexus 1.0 |
 | 11 | `photos` | `nexus-photos/kod` | Free | `service` + `web` | wg architektury aplikacji | nowe |
-| 12 | `calendar` | `nexus-calendar/kod` | Free | `service` + `web` | wg architektury aplikacji | Nexus Mail F8 + `danaco-nexus` |
+| 12 | `calendar` | `nexus-calendar/kod` | Free | `service` + `web` | wg architektury aplikacji | Nexus Mail F8 + Nexus 1.0 |
 | 13 | `contacts` | `nexus-contacts/kod` | Free | `service` + `web` | wg architektury aplikacji | Nexus Mail F8 |
 | 14 | `password` | `nexus-password/kod` | Free | `service` + `web` | wg architektury aplikacji | nowe |
 | 15 | `wallet` | `nexus-wallet/kod` | Free | `web` | wg architektury aplikacji | nowe |
 | 16 | `chat` | `nexus-chat/kod` | Free | `service` + `web` | wg architektury aplikacji | nowe |
 | 17 | `search` | `nexus-search/kod` | Free | `service` + `web` | wg architektury aplikacji | nowe |
-| 18 | `agent-nexus` | `nexus-ai/kod/packages/agent` | Premium | `service` | python | wydzielenie z `danaco-nexus` |
-| 19 | `ai` | `nexus-ai/kod` | Premium | `service` + `web` + `client` | python, node | wydzielenie z `danaco-nexus` |
+| 18 | `agent-nexus` | `nexus-ai/kod/packages/agent` | Premium | `service` | python | wydzielenie z Nexus 1.0 |
+| 19 | `ai` | `nexus-ai/kod` | Premium | `service` + `web` + `client` | python, node | wydzielenie z Nexus 1.0 |
 | 20 | `memory` | `nexus-ai/kod/packages/memory` | Premium | `service` | python | wydzielenie + nowe |
 | 21 | `workspace` | `nexus-ai/kod/packages/workspace` | Premium | `service` + `web` | python, node | wydzielenie |
 | 22 | `builder` | `nexus-ai/kod/packages/builder` | Premium | `service` + `web` | python, node | wydzielenie |
@@ -896,7 +896,7 @@ Ekosystem ma 26 **składników** (`docs/architecture/overview.md`, rozdział „
 
 Profil `free` (kontrola „Zależności Free bez AI”, rozdział „Lista „Free bez AI” — jeden plik”) dostają automatycznie wszystkie wpisy z polem `layer` ≠ `premium` w `repozytorium/wydania/config/repositories.toml` — 16 składników fundamentu i aplikacji Free (wiersze 1–6 i 8–17); 9 składników usług Premium (wiersze 18–26) ma `layer = "premium"`. Rodzaj `package` mają dziś składniki 1–5 oraz pakiety Premium (`@nexus/agent-embed`, `@nexus/agent-conversation`, `@nexus/sse-client` z modułu `agent` — `docs/architecture/agent-nexus.md`, rozdział „Pakiety klienckie `clients/js`”). Profil `free` obejmuje także `repozytorium/platforma`.
 
-Repozytoria wygaszane (archiwizacja na GitHubie po przeniesieniu ostatniego składnika; kroki w planach składników i migracja z Nexusa 1.0 – poza planem 2.0): `danaco-nexus` (po rozpadzie), `nexus-mail-accounts`, `nexus-mail-copilot` (lokalne, bez zdalnego). Repozytorium przejściowe w `components.lock.json`: `danaco-nexus` jako składnik `danaco-nexus` z flagą `transitional: true`, dopóki usługi nie są wydzielone (rozdział „`components.lock.json`”).
+Repozytoria wygaszane (archiwizacja na GitHubie po przeniesieniu ostatniego składnika; kroki w planach składników i migracja z Nexusa 1.0 – poza planem 2.0): Nexus 1.0 (po rozpadzie), `nexus-mail-accounts`, `nexus-mail-copilot` (lokalne, bez zdalnego). Repozytorium przejściowe w `components.lock.json`: Nexus 1.0 jako składnik Nexus 1.0 z flagą `transitional: true`, dopóki usługi nie są wydzielone (rozdział „`components.lock.json`”).
 
 Witryna: kod przenosi się do `nexus-home/kod/strona` (krok „Porządek repozytorium” planu plan wykonawczy `website` (poza repozytorium)); repozytorium `danaco-nexus-witryna` i kod witryny 1.0 zostają tylko do odczytu, bez zmiany nazwy.
 
@@ -980,7 +980,7 @@ full_run_paths = ["migrations/", "uv.lock", "pyproject.toml"]
 
 #### 2.4.2 Uruchamianie kontroli jakości
 
-Kontrola jakości biegnie na serwerze danaco-nexus, na tych samych programach co produkcja (`<katalog programów>`):
+Kontrola jakości biegnie na serwerze Nexus 1.0, na tych samych programach co produkcja (`<katalog programów>`):
 
 | Kiedy | Polecenie | Wynik |
 |---|---|---|
@@ -1029,7 +1029,7 @@ Reguły pracy:
 | 6 | Zależności Free bez AI | `nexus-wydania kontrola free-bez-ai` — **jedna lista**: `nexus-platform/contracts/free-bez-ai.json` (rozdział „Lista „Free bez AI” — jeden plik”; ta sama, którą wskazują `docs/architecture/overview.md`, rozdział „Reguła „Free bez AI””, i `docs/architecture/billing.md`, część „Model uprawnień Free/Premium”, rozdział „Punkty rozszerzeń Premium w aplikacjach Free”; plik `forbidden-free-deps.txt` z `docs/architecture/agent-nexus.md`, rozdział „Pakiety klienckie `clients/js`”, nie powstaje — jego wpisy są w tej liście); sprawdzane wszystkie pakiety (także przechodnie) ze wszystkich blokad repozytorium, adresy i porty usług warstwy 3 w plikach konfiguracji i `*.env.example`; wersja listy przypięta w raporcie kontroli jakości | ≥ 1 trafienie pakietu, wzorca nazwy, hosta albo portu z listy | free (wszystkie repozytoria z `layer` ≠ `premium`) | tak | tak |
 | 7 | Analiza statyczna bezpieczeństwa | `semgrep scan --config p/ci --config p/owasp-top-ten` + język, `--severity ERROR --metrics off --error` (wzorzec: przepływ `security.yml` z `nexus-one-1`) | ≥ 1 wynik ERROR | wszystkie | tak | tak |
 | 8 | Lint Pythona | `ruff check .` | ≥ 1 zgłoszenie | python | tak | tak |
-| 9 | Typy Pythona | `mypy --strict` w nowych repozytoriach; w repozytoriach wydzielonych z `danaco-nexus` zapadka: liczba błędów `mypy` ≤ zapisanej w `kontrola/mypy.prog` | błąd (nowe) / wzrost liczby (wydzielone) | python | tak | tak |
+| 9 | Typy Pythona | `mypy --strict` w nowych repozytoriach; w repozytoriach wydzielonych z Nexus 1.0 zapadka: liczba błędów `mypy` ≤ zapisanej w `kontrola/mypy.prog` | błąd (nowe) / wzrost liczby (wydzielone) | python | tak | tak |
 | 10 | Martwy kod Pythona | `vulture <pakiet> vulture_wyjatki.py --min-confidence 80` | ≥ 1 zgłoszenie | python | tak | tak |
 | 11 | Lint i typy TS | `eslint .` (0 błędów), `tsc --noEmit` | ≥ 1 błąd | node | tak | tak |
 | 12 | Go | `gofmt -l .` puste, `go vet ./...` | wyjście niepuste / kod ≠ 0 | go | tak | tak |
@@ -1268,7 +1268,7 @@ Przykład pól `web`, `inputs`, `content_only` dla witryny (`docs/architecture/w
 | `smoke.ready` | ścieżka gotowości na porcie HTTP usługi `+0` (`/health/ready`, tylko `127.0.0.1`, **bez tokenu**); potok woła ją bezpośrednio na porcie HTTP podanym przez `nexus-platform uslugi port <id> --srodowisko <s>` (część „Usługi serwera, środowiska, izolacja, panel operatora”, rozdział „Styk z potokiem (część „Potok repozytoriów i wydań, budowa główna”)”), bez nagłówków proxy | dla rodzaju `service` napis zaczyna się od `/health/ready` |
 | `smoke.login` | logowanie kontem testowym środowiska | `true` dla składników z interfejsem logowania |
 | `smoke.public_probes` | ścieżki publiczne sprawdzane przez Caddy (oczekiwane 200) | ścieżki względne, bez hosta |
-| `smoke.legacy_health` | tylko składnik przejściowy `danaco-nexus`: `/api/health` (dzisiejszy `dym.sh`) | `null` dla nowych składników |
+| `smoke.legacy_health` | tylko składnik przejściowy Nexus 1.0: `/api/health` (dzisiejszy `dym.sh`) | `null` dla nowych składników |
 | `web.accessibility_paths` | ścieżki skanów dostępności i Lighthouse (kontrole 21–22) | tylko rodzaj `web` |
 | `inputs` | wersje i sumy danych wejściowych budowy (witryna: `cennik` z artefaktu `billing`, `rejestr-aplikacji`) | podstawa warunku `website-cennik-zgodny` w budowie głównej (2.7.3 krok 1) |
 | `content_only` | wersja różni się od wersji `website` w kanale `ekosystem/kanaly/produkcja` wyłącznie plikami stron z eksportu treści (`docs/architecture/website.md`, rozdział „Kontrakt artefaktu”) | wartość informacyjna; promocja publiczna liczy ją ponownie z `MANIFEST.sha256` wobec wersji w kanale `produkcja` w chwili promocji (2.7.6) |
@@ -1434,7 +1434,7 @@ nexus-entitlements = { index = "nexus" }
 nexus-billing-client = { index = "nexus" }
 ```
 
-Kontrola jakości instaluje bez poświadczeń (rejestry na pętli zwrotnej, kontrola jakości na danaco-nexus); deweloper — przez `ssh -L 4873:<adres rejestru npm> -L 4874:<adres prywatnego indeksu pakietów> nexus`. Zapis do rejestru ma wyłącznie konto `nexus-potok`.
+Kontrola jakości instaluje bez poświadczeń (rejestry na pętli zwrotnej, kontrola jakości na Nexus 1.0); deweloper — przez `ssh -L 4873:<adres rejestru npm> -L 4874:<adres prywatnego indeksu pakietów> nexus`. Zapis do rejestru ma wyłącznie konto `nexus-potok`.
 
 Przebieg pakietu w potoku:
 
@@ -1541,7 +1541,7 @@ Zamek ekosystemu leży w `materialy/potok/wydania/ecosystem/` (poza gitem; `docs
       "rollback_floor": "20261020-120000-0a1b2c3d",
       "start_order": 20
     },
-    "danaco-nexus": {
+    "Nexus 1.0": {
       "repository": "<repozytorium>",
       "transitional": true,
       "version": "20261003-113837-1166b63a",
@@ -1580,8 +1580,8 @@ Zamek ekosystemu leży w `materialy/potok/wydania/ecosystem/` (poza gitem; `docs
 | `migrations_required` | migracje, które muszą być wykonane na bazach przed przełączeniem kodu tej wersji (kopiowane z manifestu) |
 | `contracts.provides` / `requires` | kopia z manifestu; podstawa sprawdzenia zgodności |
 | `rollback_floor` | z manifestu; ogranicza cofnięcie pojedynczego składnika |
-| `start_order` | kolejność przełączania (najpierw usługi, od których zależą inne: `platform` 5 (operator, `doctor`, render Caddy), `identity` 10, `billing` 20, `design` 30 (zasoby statyczne), aplikacje 50, `home` 80, `website` 85, przejściowy `danaco-nexus` 90); cofnięcie w odwrotnej kolejności |
-| `transitional` | składnik przejściowy (monolit `danaco-nexus` do czasu rozpadu) |
+| `start_order` | kolejność przełączania (najpierw usługi, od których zależą inne: `platform` 5 (operator, `doctor`, render Caddy), `identity` 10, `billing` 20, `design` 30 (zasoby statyczne), aplikacje 50, `home` 80, `website` 85, przejściowy Nexus 1.0 90); cofnięcie w odwrotnej kolejności |
+| `transitional` | składnik przejściowy (monolit Nexus 1.0 do czasu rozpadu) |
 | `components.platform` | wersja `nexus-platform` przypięta w ekosystemie — z niej pochodzi rejestr składników `platforma` (`uslugi/skladniki.json`), więc **trasy Caddy całego ekosystemu** i schematy z `contracts/` (w tym `free-bez-ai.json`, schematy rejestru aplikacji i rozszerzeń) |
 | `components.<id>.packages` | pakiety opublikowane przez wersję składnika (kopia z manifestu: nazwa, wersja, suma) — przypięcie pakietów w ekosystemie |
 | `components.<id>.consumes` | pakiety wewnętrzne, z którymi zbudowano wersję składnika (z jego blokad) |
@@ -1867,7 +1867,7 @@ Retencja (model Vercel, `docs/architecture/overview.md` rozdz. 15.6): zostaje ka
 
 | Źródło | Docelowo | Działanie |
 |---|---|---|
-| `danaco-nexus/deploy/wydania/uklad.sh` (`przestaw`, `poprzednie`, `zapisz_poprzednie`, `bez_powtorzen`) | `nexus-platform/potok/nexus_wydania/dowiazania.py` | przechodzi (przepisanie na Pythona z testami) |
+| Nexus 1.0/deploy/wydania/uklad.sh` (`przestaw`, `poprzednie`, `zapisz_poprzednie`, `bez_powtorzen`) | `nexus-platform/potok/nexus_wydania/dowiazania.py` | przechodzi (przepisanie na Pythona z testami) |
 | `deploy/wydania/cofnij.sh` | `nexus_wydania/kanaly.py` (`cofnij`) | przechodzi |
 | `deploy/wydania/wypchnij.sh` (warunki promocji, test dymny, cofnięcie automatyczne, tag, powiadomienie) | `nexus_wydania/promocja.py` | przechodzi z poprawkami audytu |
 | `deploy/wydania/zbuduj.sh` (kroki kontroli jakości, manifest, utwardzenie, `.venv` z blokady) | `nexus_wydania/kontrola/`, `nexus_wydania/artefakt.py`, `nexus_wydania/rejestr.py` | wydzielić: część wspólna do `nexus-platform`, część specyficzna Nexus AI (programy narzędzi, prerender, katalog narzędzi) zostaje w repozytoriach składników jako kontrole własne w `nexus-release.toml` |
@@ -1913,7 +1913,7 @@ Dziś istnieją trzy niezależne sposoby wydawania: Nexus AI (`deploy/wydania`, 
 ### 5.2 Rozwiązanie w skrócie
 
 1. **Jedno narzędzie**: `nexus-wydania` (`repozytorium/wydania`) — wzorzec `deploy/wydania` przeniesiony na Pythona z testami, z poprawkami audytu 06.
-2. **Jedna kontrola jakości** na serwerze danaco-nexus (te same programy i ten sam Python 3.12.14 co produkcja, `requires-python = "==3.12.*"`, Node 26.8.2 — `wersje-narzedzi.toml` = `docs/architecture/overview.md`, załącznik „Wersje narzędzi”), uruchamiana dla każdej gałęzi kroku przez `repozytorium/wydania/budowa/kontrola-kroku.sh`; 32 kontrole z progami, w tym „Free bez AI” z jedną listą `free-bez-ai.json`; na `main` zawsze pełne testy z kontrolą liczby.
+2. **Jedna kontrola jakości** na serwerze Nexus 1.0 (te same programy i ten sam Python 3.12.14 co produkcja, `requires-python = "==3.12.*"`, Node 26.8.2 — `wersje-narzedzi.toml` = `docs/architecture/overview.md`, załącznik „Wersje narzędzi”), uruchamiana dla każdej gałęzi kroku przez `repozytorium/wydania/budowa/kontrola-kroku.sh`; 32 kontrole z progami, w tym „Free bez AI” z jedną listą `free-bez-ai.json`; na `main` zawsze pełne testy z kontrolą liczby.
 3. **Produkcja wewnętrzna na serwerze**: niezmienne, podpisane wersje składników w jedynym miejscu artefaktów `<katalog wydań>/apps/<id>/versions/<wersja>/files/` (`docs/architecture/overview.md`, załącznik „Konwencja środowisk”, rozdz. 5.2), kanały `kanaly/przedsionek` i `kanaly/wewnetrzna` z listami poprzednich; środowiska mają tylko dowiązanie `biezaca`, które przestawia `nexus-platform uslugi przelacz` (`platforma`) na polecenie potoku; przyjęcie sprawdza pochodzenie z `main`, kontrolę jakości i sumy.
 4. **Rejestr pakietów** `docs/architecture/overview.md`, załącznik „Rejestr pakietów”: Verdaccio `danaco-nexus-npm` (`<adres rejestru npm>`, zakres `@nexus`, bez łącza do npmjs.org) i indeks PEP 503 (`<adres prywatnego indeksu pakietów>`); publikacja tylko w przyjęciu, wydanie pakietu (`latest`, `wydane.jsonl`) tylko w promocji; pakiety przypięte w zamku ekosystemu.
 5. **Dwa poziomy przedsionka**: przedsionek repozytorium (`<id>.przedsionek.danaco-nexus.pl`, środowisko `przedsionek`, kandydat na tle ekosystemu) i przedsionek ekosystemu (`test.danaco-nexus.pl`, środowisko `test`, cały zamek); oba z gotowością `smoke.ready` (`/health/ready` bez tokenu), testem dymnym z logowaniem i 30 min obserwacji.
@@ -2001,7 +2001,7 @@ Dziś istnieją trzy niezależne sposoby wydawania: Nexus AI (`deploy/wydania`, 
 | —  | Instalacja Verdaccio jako usługi `danaco-nexus-npm` (nowy program, straż pakietów) | zgoda / brak zgody (pakiety `@nexus/*` tylko na gałęziach próbnych z `file:`) | zgoda — warunek kroku „Pakiety npm i Python (rodzaj package) w rejestrze pakietów” i pierwszych wydań repozytoriów z frontem |
 | D26 (otwarta, `README.md` w. 481–485) | Tryb pilny `--pilne` | (a) brak trybu pilnego; (b) tylko właściciel, omija wyłącznie obserwację, nigdy dymu, E2E i kontroli pochodzenia i kontroli jakości | (b) |
 | — | Podpisane commity na `main` | wymagane / niewymagane | niewymagane do czasu kluczy właściciela |
-| — | Miejsce kontroli jakości i budowy przy przeciążeniu danaco-nexus | danaco-nexus / danaco-kvm-gra2 | danaco-nexus (programy serwera tylko tam — zasady serwera) |
+| — | Miejsce kontroli jakości i budowy przy przeciążeniu Nexus 1.0 | Nexus 1.0 / serwer pomocniczy | Nexus 1.0 (programy serwera tylko tam — zasady serwera) |
 
 ---
 

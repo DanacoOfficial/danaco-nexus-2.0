@@ -18,7 +18,7 @@ Pakiety `@nexus/design-*`, interfejsy Nexusa, witryna, przeglądarka Nexus One (
 | `tokens/` | źródła tokenów DTCG: `base/`, `brand/`, `themes/` |
 | `src/` | `index.ts` (motywy), `contrast.ts`, `contrast-pairs.ts`, `generator/` (Style Dictionary, formaty wyjść i warstwy zgodności `compat.ts`) |
 | `scripts/build.ts` | uruchomienie generatora (`pnpm --filter @nexus/design-tokens build`) |
-| `tests/` | testy: kontrast WCAG, równość ról w motywach, zgodność z Nexus AI, formaty wyjść; `fixtures/` zawiera kopię `nexus-ai/design-tokens/dist/tokens.css` z Nexusa 1.0 (repozytorium `danaco-nexus`) i skróconą kopię `nexus-mail/packages/design-system/dist/css/tokens.css` (motyw jasny w całości, pozostałe motywy tylko role) |
+| `tests/` | testy: kontrast WCAG, równość ról w motywach, zgodność z Nexus AI, formaty wyjść; `fixtures/` zawiera kopię `nexus-ai/design-tokens/dist/tokens.css` z Nexusa 1.0 (repozytorium Nexus 1.0) i skróconą kopię `nexus-mail/packages/design-system/dist/css/tokens.css` (motyw jasny w całości, pozostałe motywy tylko role) |
 | `dist/` | wynik budowy: `css/` (w tym `css/compat/`), `js/`, `json/`, `chromium/` oraz skompilowany `index` |
 
 ## Sprzątanie

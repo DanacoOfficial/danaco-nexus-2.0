@@ -173,7 +173,7 @@ nexus-billing/
 │   ├── credits/ledger.py            księga i saldo
 │   ├── credits/pricing.py           cennik modeli Anthropic, marża z konfiguracji, koszt z pól usage, kontrola i rozliczenie wywołań API (rozdz. 4.7)
 │   ├── credits/rates.py             KOSZT_NARZEDZI (programy serwera) i jednostki mediów (sprawa „Ceny pozycji niebędących kosztem Anthropic”)
-│   ├── credits/reservations.py      rezerwacje kredytów, limity w toku (wiersz limit_reservations przez entitlements/reservations.py w tej samej transakcji), obciążenia, zwolnienia, wygaszanie
+│   ├── credits/reservations.py      rezerwacje kredytów, limity w trakcie (wiersz limit_reservations przez entitlements/reservations.py w tej samej transakcji), obciążenia, zwolnienia, wygaszanie
 │   ├── credits/run_caps.py          pułapy jednego zadania (z pulapy.py)
 │   ├── credits/top_ups.py           doładowania kwotami z cennik.json
 │   ├── organizations/               projekcja org_roles z identity.organization.membership_changed (organizacje Business, bez miejsc)
@@ -279,7 +279,7 @@ Trasy uprawnień dla konta na tym samym porcie — `GET /api/billing/v1/entitlem
 
 | Metoda | Trasa | Zakres usługi | Kto woła | Działanie |
 |---|---|---|---|---|
-| POST | `/api/billing/v1/internal/credit-reservations` | `nexus.billing.internal` | `nexus-agent`, `nexus-ai`, `nexus-agents`, `nexus-studio`, `nexus-video`, `nexus-audio`, `nexus-builder` (warstwa 3) | rezerwacja kredytów i miejsca w limicie zadań w toku przed pracą (rozdz. 4) |
+| POST | `/api/billing/v1/internal/credit-reservations` | `nexus.billing.internal` | `nexus-agent`, `nexus-ai`, `nexus-agents`, `nexus-studio`, `nexus-video`, `nexus-audio`, `nexus-builder` (warstwa 3) | rezerwacja kredytów i miejsca w limicie zadań w trakcie przed pracą (rozdz. 4) |
 | GET | `/api/billing/v1/internal/credit-reservations/{reservation_id}` | j.w. | j.w. | stan rezerwacji |
 | POST | `/api/billing/v1/internal/credit-reservations/{reservation_id}/heartbeat` | j.w. | strażnik przebiegu | przedłużenie ważności + decyzja `continue`/`stop` |
 | POST | `/api/billing/v1/internal/credit-reservations/{reservation_id}/capture` | j.w. | j.w. | obciążenie za segment/narzędzie (wielokrotne, idempotentne); `final: true` zamyka rezerwację |
@@ -291,7 +291,7 @@ Trasy uprawnień dla konta na tym samym porcie — `GET /api/billing/v1/entitlem
 | GET | `/api/billing/v1/entitlements/{sub}` | `nexus.billing.internal` | `nexus-identity` (oświadczenia), wszystkie składniki z backendem | migawka uprawnień: `plan`, `active`, `tier`, `org_id`, `state`, `services`, `limits`, `version` (semantyka: część „Model uprawnień Free/Premium” rozdz. 2.6; pola wymagane przez `docs/architecture/identity.md`, rozdział „Skąd identity bierze plan i preferencje oraz jak je odświeża”) |
 | POST | `/api/billing/v1/internal/entitlements/lookups` | j.w. | `nexus-identity`, `nexus-platform/migracje` | migawki do 500 kont w jednym żądaniu `{subs: [sub]}` → `{items: [migawka], not_found: [sub]}` |
 | PUT, DELETE | `/api/billing/v1/internal/entitlements/{sub}/overrides/{feature}` | `nexus.billing.internal` | panel operatora (`nexus-platform-service`), polecenie `nexus-billing-cli` (`nexus-billing-service`) | nadpisania (część „Model uprawnień Free/Premium” rozdz. 2.6.2) |
-| POST | `/api/billing/v1/internal/entitlements/{sub}/reservations`; POST `…/{sub}/reservations/{id}/commit`; DELETE `…/{sub}/reservations/{id}` | `nexus.billing.internal` | aplikacje z limitami ilościowymi (Cloud, Mail, Photos, Chat, Search, Builder, Agents) i `nexus-identity` (`home.devices`) | rezerwacje limitów w `limit_reservations` (część „Model uprawnień Free/Premium” rozdz. 2.6.2); **nie** dla zadań w toku warstwy 3 — te bierze rezerwacja kredytów (rozdz. 4.5 reguła 2) |
+| POST | `/api/billing/v1/internal/entitlements/{sub}/reservations`; POST `…/{sub}/reservations/{id}/commit`; DELETE `…/{sub}/reservations/{id}` | `nexus.billing.internal` | aplikacje z limitami ilościowymi (Cloud, Mail, Photos, Chat, Search, Builder, Agents) i `nexus-identity` (`home.devices`) | rezerwacje limitów w `limit_reservations` (część „Model uprawnień Free/Premium” rozdz. 2.6.2); **nie** dla zadań w trakcie warstwy 3 — te bierze rezerwacja kredytów (rozdz. 4.5 reguła 2) |
 | PUT | `/api/billing/v1/internal/entitlements/{sub}/usage/{metric}` | `nexus.billing.internal` | `nexus-cloud` i `nexus-mail` (składowe `storage.bytes`; pliki wynikowe usług Premium leżą w Cloud — audyt nr 58), `nexus-mail` (`mail.mailboxes`), `nexus-identity` (`home.devices`) | pomiar zajętości (stan bezwzględny) `{component, value, measured_at}` do `usage_counters` (część „Model uprawnień Free/Premium” rozdz. 2.10); 409 `konflikt` dla pomiaru starszego niż zapisany |
 | POST | `/api/billing/v1/internal/entitlements/{sub}/usage/{metric}/increments` | `nexus.billing.internal` | `nexus-mail` (`mail.send_per_day`), `nexus-search` (`search.web_per_day`), `nexus-builder` i usługi Premium z zużyciem mierzonym | przyrost `{component, delta, measured_at}` (dla zużycia mierzonego także `period_start`, `period_end`) z `Idempotency-Key`; licznik okresowy zerowany wg okresu cechy z katalogu (część „Model uprawnień Free/Premium” rozdz. 2.3) |
 | POST | `/api/billing/v1/internal/credit-grants` | `nexus.billing.internal` | panel operatora (`nexus-platform-service`), `nexus-billing-cli` (`nexus-billing-service`) | przydział ręczny (`test_account`, `correction`) z `Idempotency-Key` |
@@ -493,11 +493,11 @@ Do zbudowania od nowa: rezerwacje kredytów, noty korygujące (`credit_notes`), 
 
 **Pozostałe zasady:** webhook bez sesji i ciasteczek, podpis przed parsowaniem, okno 300 s; cena wyłącznie po stronie serwera (klient podaje kod planu i okres); adresy powrotu ustalane po stronie serwera (2.4.5); trasy usług i operacyjne tylko na porcie wewnętrznym `127.0.0.1` i z tokenem usługi; cudze konto → 404; dane karty nigdy w bazie (marka i 4 cyfry tylko z API Stripe, bez zapisu); usunięcie konta: dane osobowe w `stripe_customers` anonimizowane, faktury i księga przechowywane przez okres wymagany przepisami (długość — NIEZNANE, do decyzji właściciela/r13), klient Stripe usuwany po zakończeniu subskrypcji.
 
-**Limity:** plan nie ogranicza liczby przebiegów, zadań ani narzędzi w toku — pracę ogranicza zakres kredytów okresu (`docs/architecture/overview.md`, załącznik „Oferta, ceny i limity planów (decyzja właściciela 04.10.2026)”); nadmiar przebiegów czeka w kolejce `nexus-agent`; ważność rezerwacji 15 min od ostatniego sygnału; webhook 1 MB treści; `Idempotency-Key` przechowywany 24 h; trasy klienta 60 żądań/min na konto (Checkout i Portal 10/min), 429 `zbyt-wiele-zadan` z `limit_scope=account`.
+**Limity:** plan nie ogranicza liczby przebiegów, zadań ani narzędzi w trakcie — pracę ogranicza zakres kredytów okresu (`docs/architecture/overview.md`, załącznik „Oferta, ceny i limity planów (decyzja właściciela 04.10.2026)”); nadmiar przebiegów czeka w kolejce `nexus-agent`; ważność rezerwacji 15 min od ostatniego sygnału; webhook 1 MB treści; `Idempotency-Key` przechowywany 24 h; trasy klienta 60 żądań/min na konto (Checkout i Portal 10/min), 429 `zbyt-wiele-zadan` z `limit_scope=account`.
 
 ---
 
-## 4. Kontrakt kredytów dla usług Premium (rezerwacja, obciążenie, idempotencja, limity w toku)
+## 4. Kontrakt kredytów dla usług Premium (rezerwacja, obciążenie, idempotencja, limity w trakcie)
 
 ### 4.1 Pojęcia
 
@@ -600,9 +600,9 @@ Błędy (typy z katalogu `docs/architecture/overview.md`, załącznik „Katalog
 |---|---|---|---|
 | 402 | `wymagany-premium` | `service`, `upgrade_url` | konto rozliczeniowe bez Premium (Free bez AI) |
 | 402 | `brak-kredytow` | `required`, `balance`, `reserved`, `top_up_url` (`<NEXUS_BILLING_HOME_URL>/billing?action=top_up`) | dostępne saldo < `hold` |
-| 429 | `zbyt-wiele-zadan` | `retry_after_seconds`, `limit_scope`=`jobs`, rozszerzenia `kind`, `limit`, `in_progress` (`docs/architecture/overview.md`, załącznik „Katalog typów błędów (RFC 9457)”) | limit zadań w toku |
+| 429 | `zbyt-wiele-zadan` | `retry_after_seconds`, `limit_scope`=`jobs`, rozszerzenia `kind`, `limit`, `in_progress` (`docs/architecture/overview.md`, załącznik „Katalog typów błędów (RFC 9457)”) | limit zadań w trakcie |
 | 404 | `nie-znaleziono` | — | nieznana rezerwacja albo rezerwacja innej usługi |
-| 409 | `konflikt` | `retry_after_seconds` | pierwsze żądanie z tym kluczem jeszcze w toku |
+| 409 | `konflikt` | `retry_after_seconds` | pierwsze żądanie z tym kluczem jeszcze w trakcie |
 | 409 | `konflikt` | `conflict` | `capture` po `release` bez `final` (rezerwacja `released`) |
 | 422 | `klucz-idempotencji-uzyty` | — | ten sam klucz z inną treścią |
 | 503 | `usluga-niedostepna` | `retry_after_seconds`, `dependency`=`billing` | baza niedostępna |
@@ -622,7 +622,7 @@ Błędy (typy z katalogu `docs/architecture/overview.md`, załącznik „Katalog
 ### 4.5 Reguły
 
 1. Rezerwacja, sygnał, obciążenie i zwolnienie wykonują się w jednej transakcji z `SELECT … FOR UPDATE` na `credit_balances` konta rozliczeniowego (wiersz założony wcześniej `INSERT … ON CONFLICT DO NOTHING`).
-2. Plan nie ogranicza liczby rezerwacji w toku (załącznik „Oferta, ceny i limity planów (decyzja właściciela 04.10.2026)”); jedynym ograniczeniem jest saldo kredytów okresu. Wywołujący nie zakłada osobnej rezerwacji limitu dla przebiegów.
+2. Plan nie ogranicza liczby rezerwacji w trakcie (załącznik „Oferta, ceny i limity planów (decyzja właściciela 04.10.2026)”); jedynym ograniczeniem jest saldo kredytów okresu. Wywołujący nie zakłada osobnej rezerwacji limitu dla przebiegów.
 3. Brak kredytów → `402 brak-kredytow` z `upgrade_url` (propozycja wyższego planu) i `top_up_url`; plan bez AI → `402 wymagany-premium` (`reason=plan_without_ai`). Odpowiada to rozróżnieniu `credits_exhausted` / `premium_required` z `docs/architecture/agent-nexus.md`, decyzja „Brak kredytów → `402 brak-kredytow` obok `402 wymagany-premium`”.
 4. Saldo nigdy nie schodzi poniżej zera, a stanu „nieopłacone” nie ma: kolumny `unpaid` i zapisu o nadwyżce nie ma w modelu. Nadwyżce zapobiega kontrola przed wywołaniem z blokadą kosztu maksymalnego (rozdz. 4.7), nie przycinanie po fakcie. Gdyby mimo to koszt z `usage` przekroczył blokadę (błąd szacowania), księga księguje tyle, ile zostało na koncie, a zdarzenie jest błędem krytycznym: metryka `nexus_billing_charge_capped_total` (licznik zdarzeń, bez kwot na koncie użytkownika) i alert operatora; Danaco nie dopłaca za użytkownika i nie zapisuje długu.
 5. Rezerwacja bez sygnału i obciążenia przez 15 min → pętla w `danaco-nexus-billing-webhooks` ustawia `expired` i zwalnia `hold` (zabezpieczenie po awarii wywołującego). Przebieg dłuższy wysyła sygnał co 60 s.
@@ -807,7 +807,7 @@ Plan z rozdz. 3 (plan wykonawczy `billing` (poza repozytorium), część „Pła
 |---|---|---|
 | D1 | Trasy klienta pod `/api/billing/v1/…` (port HTTP); kontrakty usług pod `/api/billing/v1/internal/…` na porcie wewnętrznym: kredyty `credit-reservations` (`capture`, `release`, `heartbeat`), uprawnienia w jednej przestrzeni `/api/billing/v1/internal/entitlements/*` (`/{sub}`, `POST /lookups`, `POST /{sub}/reservations`, `PUT /{sub}/usage/{metric}`, `POST /{sub}/usage/{metric}/increments`, `/{sub}/overrides/{feature}`) i `GET /api/billing/v1/entitlements/{sub}`; trasy operacyjne `/health/*` (port HTTP) i `/api/billing/v1/internal/queues*` | tak |
 | D2 | `cennik.json` przenosi się do `nexus-billing/config/catalog/`; witryna pobiera plik z artefaktu przypiętego w `components.lock.json`; treść ustala temat „Cennik i lejek”; liczby limitów tylko w `tiers.yaml` (część „Model uprawnień Free/Premium”) | tak |
-| D3 | Rezerwacja przed każdą pracą płatną (`run`, `task`, `tool`, `quick_action`); plan nie ogranicza liczby prac w toku (załącznik „Oferta, ceny i limity planów (decyzja właściciela 04.10.2026)”); koszt liczy billing | tak |
+| D3 | Rezerwacja przed każdą pracą płatną (`run`, `task`, `tool`, `quick_action`); plan nie ogranicza liczby prac w trakcie (załącznik „Oferta, ceny i limity planów (decyzja właściciela 04.10.2026)”); koszt liczy billing | tak |
 | D4 | Saldo nigdy poniżej zera, bez stanu „nieopłacone” i bez zapisu nadwyżki; zapobiega temu kontrola przed wywołaniem (rozdz. 4.7), a nieprzewidziane przekroczenie to błąd krytyczny z alertem (decyzja właściciela 06.10.2026, zastępuje wcześniejszy zapis `unpaid`) | tak |
 | D5 | Wiadomości o płatnościach wysyła notifier tematu „Powiadomienia w ekosystemie Nexus” na podstawie `billing.*`; billing nie wysyła poczty | tak |
 | D6 | Jeden katalog zdarzeń `billing.*` (rozdz. 2.4.4, 12 typów, w tym `billing.credits.exhausted`, `billing.credits.topped_up`, `billing.invoice.paid`, `billing.credit_note.issued`, `billing.renewal.upcoming`, `billing.usage.changed`) w katalogu `docs/architecture/overview.md`, załącznik „Katalog zdarzeń fundamentu”; usługi Premium nie definiują własnych zdarzeń płatności | tak |
@@ -876,7 +876,7 @@ Plan z rozdz. 3 (plan wykonawczy `billing` (poza repozytorium), część „Pła
 | temat „Wspólne dane i synchronizacja” (`docs/adr/0004-shared-data-and-sync.md`) | zdarzenia w `event_outbox` | transport szyny, definicja licznika `storage.bytes` |
 | temat „Powiadomienia w ekosystemie Nexus” (`docs/adr/0007-notifications.md`) | zdarzenia `billing.*` z danymi do wiadomości (szablony z `powiadomienia.py`: `okres-probny-konczy-sie`, `platnosc-wymaga-potwierdzenia`, `odnowienie-wkrotce`, `dostep-konczy-sie`, `dostep-wyczerpany` i inne) | wysyłka wiadomości |
 | aplikacje Free `cloud`, `mail`, `photos`, `chat`, `search`, `one` | `billing.entitlements.changed`, limity (`storage.bytes`, `mail.mailboxes`, `mail.send_per_day`, `search.web_per_day`), `PUT …/usage/{metric}`, `POST …/increments`, `POST …/reservations` | egzekwowanie limitów po swojej stronie, pomiary zajętości (`cloud`, `mail`) |
-| usługi Premium `agent-nexus`, `agents`, `ai`, `studio`, `video`, `audio` | kontrakt rozdz. 4, atrapa `nexus-billing-contract`, klient `nexus-billing-client`, stawki `units` | rezerwacje przed pracą, obciążenia z kluczem idempotencji, zadania modułów jako `kind=tool`, szybka akcja jako `kind=quick_action`; bez limitu liczby prac w toku |
+| usługi Premium `agent-nexus`, `agents`, `ai`, `studio`, `video`, `audio` | kontrakt rozdz. 4, atrapa `nexus-billing-contract`, klient `nexus-billing-client`, stawki `units` | rezerwacje przed pracą, obciążenia z kluczem idempotencji, zadania modułów jako `kind=tool`, szybka akcja jako `kind=quick_action`; bez limitu liczby prac w trakcie |
 | `workspace` (`docs/architecture/workspace.md`) | `billing.entitlements.changed` (`tier=business` warunkiem przestrzeni `team`) | zarządzanie członkami i zaproszeniami organizacji Business |
 | `builder` (`docs/architecture/builder.md`) | limit `builder.published_sites`, `POST …/reservations`, `POST …/usage/{metric}/increments`, rezerwacje kredytów | raporty zużycia; przeniesienie `publikacja.py` |
 
@@ -1006,8 +1006,8 @@ Klucz cechy: `<id aplikacji>.<cecha>`; dla limitów ilościowych klucz cechy jes
 
 | Usługa | Repozytorium | Zakres OIDC | Free | Premium | Limity Premium | Uzasadnienie / status wartości |
 |---|---|---|---|---|---|---|
-| Agent Nexus | `nexus-agent` | `nexus.agent` (alias `nexus.assistant` przez min. 180 dni) | — | tak | kredyty wg `nexus_tier` (księga i rezerwacje kredytów — rozdz. 4); liczba przebiegów w toku bez limitu planu (`docs/architecture/overview.md`, załącznik „Oferta, ceny i limity planów (decyzja właściciela 04.10.2026)”) | warstwa Premium nad wszystkimi aplikacjami (`docs/architecture/product-vision.md` w. 16); egzekwowanie dziś w `api/conversations.py` w. 560–585 i `wymagaj_uslugi` |
-| Nexus AI | `nexus-ai` | `nexus.ai` | — | tak | kredyty wspólne z Agentem Nexus; szybkie akcje bez limitu planu w toku — szybkie akcje (rozszerzenie przeglądarki, działania z punktów rozszerzeń; `kind=quick_action`, rozdz. 4.5 p. 2); `ai.voice` = tak; `ai.ocr` = tak; plik do analizy wg `cloud.file_max_bytes` | czat, głos, OCR, analiza plików (`docs/architecture/product-vision.md` w. 32); jedna jednostka pracy — kredyt (część „Płatności, kredyty i rozliczenia”); szybka akcja rozszerzenia dziś bez rezerwacji (`api/modules/rozszerzenie.py` w. 97–101; audyt 06) — limit naraz i rezerwacja kredytów zamykają tę lukę; wartość 2 do przeglądu w temacie „Cennik i lejek” |
+| Agent Nexus | `nexus-agent` | `nexus.agent` (alias `nexus.assistant` przez min. 180 dni) | — | tak | kredyty wg `nexus_tier` (księga i rezerwacje kredytów — rozdz. 4); liczba przebiegów w trakcie bez limitu planu (`docs/architecture/overview.md`, załącznik „Oferta, ceny i limity planów (decyzja właściciela 04.10.2026)”) | warstwa Premium nad wszystkimi aplikacjami (`docs/architecture/product-vision.md` w. 16); egzekwowanie dziś w `api/conversations.py` w. 560–585 i `wymagaj_uslugi` |
+| Nexus AI | `nexus-ai` | `nexus.ai` | — | tak | kredyty wspólne z Agentem Nexus; szybkie akcje bez limitu planu w trakcie — szybkie akcje (rozszerzenie przeglądarki, działania z punktów rozszerzeń; `kind=quick_action`, rozdz. 4.5 p. 2); `ai.voice` = tak; `ai.ocr` = tak; plik do analizy wg `cloud.file_max_bytes` | czat, głos, OCR, analiza plików (`docs/architecture/product-vision.md` w. 32); jedna jednostka pracy — kredyt (część „Płatności, kredyty i rozliczenia”); szybka akcja rozszerzenia dziś bez rezerwacji (`api/modules/rozszerzenie.py` w. 97–101; audyt 06) — limit naraz i rezerwacja kredytów zamykają tę lukę; wartość 2 do przeglądu w temacie „Cennik i lejek” |
 | Nexus Memory | `nexus-memory` | `nexus.memory` | — | tak | `memory.items` — **do decyzji właściciela („Limity Memory, Workspace, Studio, Video, Audio”)**; `memory.app_access` = zgody per aplikacja (temat „Pamięć agenta między aplikacjami (Nexus Memory)”) | brak pamięci w Free (`docs/adr/0005-agent-memory-across-apps.md`) |
 | Nexus Workspace | `nexus-workspace` | `nexus.workspace` | — | tak | `workspace.spaces` wg `nexus_tier` — do decyzji („Limity Memory, Workspace, Studio, Video, Audio”) | przestrzenie projektowe; dziś `api/modules/kod.py` bez limitu |
 | Nexus Builder | `nexus-builder` | `nexus.builder` | — | tak | `builder.published_sites` wg `NEXUS_STRONY_LIMITY` (dziś kontrola planu, `uprawnienia.py` w. 145–156); zużycie mierzone `builder.storage_gb_hours` (bez limitu, do wyceny w temacie „Cennik i lejek”) | wartości ustala właściciel (decyzja D13 w kodzie) |
@@ -1113,7 +1113,7 @@ tiers:
     limits: {}                            # bez limitów (konto właściciela)
 ```
 
-Plan nie ogranicza liczby przebiegów Agenta, zadań ani narzędzi w toku (załącznik „Oferta, ceny i limity planów (decyzja właściciela 04.10.2026)”) — w katalogu nie ma cech `agent.concurrent_runs`, `agent.concurrent_tools`, `ai.concurrent_quick_actions`. Wartości `mail.send_per_day`, `home.devices`, `search.web_per_day` i `agents.automations` w planach płatnych są propozycją technyczną spoza oferty (nie komunikowane klientowi).
+Plan nie ogranicza liczby przebiegów Agenta, zadań ani narzędzi w trakcie (załącznik „Oferta, ceny i limity planów (decyzja właściciela 04.10.2026)”) — w katalogu nie ma cech `agent.concurrent_runs`, `agent.concurrent_tools`, `ai.concurrent_quick_actions`. Wartości `mail.send_per_day`, `home.devices`, `search.web_per_day` i `agents.automations` w planach płatnych są propozycją technyczną spoza oferty (nie komunikowane klientowi).
 
 ### 2.4 Oświadczenia w tokenie
 
@@ -1252,7 +1252,7 @@ Jeden zakres wewnętrzny `nexus.billing.internal` (rozstrzygnięcie wiążące 9
 
 Stan organizacji Business (członkowie, role, domena) czyta się z `nexus-identity`; `nexus-billing` nie prowadzi subskrypcji organizacji ani miejsc (`docs/architecture/overview.md`, załącznik „Oferta, ceny i limity planów (decyzja właściciela 04.10.2026)”).
 
-Metryki rezerwowane: `storage.bytes`, `mail.bytes`, `wallet.files_bytes`, `mail.mailboxes`, `home.devices`, `builder.published_sites`, `agents.automations`, `search.web_per_day`, `mail.send_per_day`. Liczba przebiegów i zadań Agenta w toku nie jest limitem planu (załącznik „Oferta, ceny i limity planów (decyzja właściciela 04.10.2026)”).
+Metryki rezerwowane: `storage.bytes`, `mail.bytes`, `wallet.files_bytes`, `mail.mailboxes`, `home.devices`, `builder.published_sites`, `agents.automations`, `search.web_per_day`, `mail.send_per_day`. Liczba przebiegów i zadań Agenta w trakcie nie jest limitem planu (załącznik „Oferta, ceny i limity planów (decyzja właściciela 04.10.2026)”).
 
 #### 2.6.3 Kody odpowiedzi tras uprawnień
 
@@ -1582,7 +1582,7 @@ Produkcja nie ma płacących klientów (0 subskrypcji Stripe), więc plany nie s
 7. **Free bez AI z konstrukcji:** brak zakresów Premium w tokenie Free, wymiana tokenu odrzucana dla Free, usługi Premium i rezerwacja kredytów odrzucają 402 `wymagany-premium`, powłoka nie pobiera kodu Premium (punkty w `extensions/premium.json` + działania `extensions.json`, warunek `plan=premium ∧ active ∧ service ∈ services`), backend Free nie wywołuje modeli, kontrola jakości z jedną listą `free-bez-ai.json` i scenariusz E2E. Konto próbne (`kind=trial`) traci AI.
 8. **Nexus One w Free:** dostęp przy `nexus_active=true`; asystent warunkowany `nexus_plan=premium`; nowe znaczenie oświadczeń dopiero po wydaniu Nexus One z tym warunkiem.
 9. **Organizacje Business:** jedna organizacja na zweryfikowaną domenę, wyłącznie konta z własnym planem Business, role `owner`/`admin`/`member` (projekcja `org_roles`), wspólne usługi (dysk, czat, przestrzeń `team`, agenci), SSO z `docs/architecture/identity.md`; bez miejsc i dziedziczenia planu.
-10. **Liczniki:** jeden licznik miejsca `storage.bytes` ze składowymi (cloud, mail w planach płatnych, pliki agenta, bilety); w Free osobne liczniki `mail.bytes` i `wallet.files_bytes`; urządzenia w `nexus-identity`, skrzynki w `nexus-mail`; jedna tabela `usage_counters`, twarde limity przez `limit_reservations`; liczba prac Agenta w toku nie jest limitem planu.
+10. **Liczniki:** jeden licznik miejsca `storage.bytes` ze składowymi (cloud, mail w planach płatnych, pliki agenta, bilety); w Free osobne liczniki `mail.bytes` i `wallet.files_bytes`; urządzenia w `nexus-identity`, skrzynki w `nexus-mail`; jedna tabela `usage_counters`, twarde limity przez `limit_reservations`; liczba prac Agenta w trakcie nie jest limitem planu.
 11. **Wdrożenie:** 35,5 osobodnia (kroki od „Katalog cech” do „Wydanie”, krok 3 jako „Silnik migawki dla stanów konta i subskrypcji” i „Silnik migawki dla organizacji Business”) bez pracy liczonej w planach `tozsamosc`, części „Płatności, kredyty i rozliczenia” i `platforma` części „Potok repozytoriów i wydań, budowa główna”, migracja oświadczeń dwuetapowa bez zrywania Nexus One, testy kontraktowe uprawnień w każdym z 25 repozytoriów.
 
 ---
@@ -1609,7 +1609,7 @@ Produkcja nie ma płacących klientów (0 subskrypcji Stripe), więc plany nie s
 | D14 | Punkty rozszerzeń: plik `extensions/premium.json` w aplikacji Free (rozstrzygnięcie wiążące 16) i `extensions.json` w usłudze Premium (`docs/architecture/overview.md`, załącznik „Punkty rozszerzeń Premium”) | jeden kontrakt dla aplikacji, powłoki i budowy głównej | tak |
 | D15 | Jeden zakres wewnętrzny `nexus.billing.internal` z listą klientów na grupę tras zamiast osobnych zakresów | rozstrzygnięcie wiążące 9; zachowany rozdział odczyt / rezerwacje / pomiary / operator (2.6.4) | tak |
 | D16 | Liczby limitów wyłącznie w `entitlements/catalog/tiers.yaml`; `catalog/cennik.json` bez limitów | `docs/architecture/overview.md`; jedno miejsce zapisu każdej liczby | tak |
-| D17 | Plan nie limituje liczby prac Agenta w toku (decyzja właściciela 04.10.2026); jedynym ograniczeniem pracy jest zakres kredytów okresu | prostsza oferta; przebiegi i zadania startują od razu, bez kolejki — pojemność serwera według `docs/architecture/agent-nexus.md` rozdz. 8.3 | tak |
+| D17 | Plan nie limituje liczby prac Agenta w trakcie (decyzja właściciela 04.10.2026); jedynym ograniczeniem pracy jest zakres kredytów okresu | prostsza oferta; przebiegi i zadania startują od razu, bez kolejki — pojemność serwera według `docs/architecture/agent-nexus.md` rozdz. 8.3 | tak |
 | D18 | Kody planów i wartości `tiers.yaml` według `docs/architecture/overview.md`, załącznika „Oferta, ceny i limity planów (decyzja właściciela 04.10.2026)” (`free`, `standard`, `premium`, `professional`, `business`, `ultra`, `internal_unlimited`) | decyzja właściciela 04.10.2026 | tak |
 
 ### 5.2 Sprawy do decyzji właściciela

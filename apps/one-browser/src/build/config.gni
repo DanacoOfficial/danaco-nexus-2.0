@@ -11,7 +11,7 @@ declare_args() {
   # tokenów Chromium z OIDC Nexusa w serwerze Sync Nexus One (ADR-0050). Ukośnik na końcu jest wymagany.
   nexus_account_url = "https://api.danaco-nexus.pl/nexus-one/sync/"
 
-  # Serwer protokołu Chromium Sync Nexus One (serwer Sync na danaco-nexus); Chromium dopisuje `/command/`.
+  # Serwer protokołu Chromium Sync Nexus One (serwer Sync na Nexus 1.0); Chromium dopisuje `/command/`.
   nexus_sync_url = "https://api.danaco-nexus.pl/nexus-one/sync/v1/sync"
 
   # Usługa asystenta AI (nexus-copilot, identyfikator techniczny `assistant`, ADR-0009).
@@ -24,7 +24,7 @@ declare_args() {
   nexus_update_url = "https://api.danaco-nexus.pl/nexus-one/update/service/update2/json"
 
   # Klucz publiczny CUP-ECDSA serwera aktualizacji (SubjectPublicKeyInfo DER w base64) i jego wersja.
-  # Klucz prywatny (wersja 1) leży wyłącznie w sekretach konta wdrożenia na danaco-nexus (ADR-0045).
+  # Klucz prywatny (wersja 1) leży wyłącznie w sekretach konta wdrożenia na Nexus 1.0 (ADR-0045).
   nexus_cup_public_key = "MFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAEOhui1sywf0Bb4i6/FVXrRBxxkI+HJLd8IvTdNrMonmwl8H/WLHwGLfLSmnlAwCJPVNEdUV6eEY22X/btlWpCEA=="
   nexus_cup_key_version = 1
 }

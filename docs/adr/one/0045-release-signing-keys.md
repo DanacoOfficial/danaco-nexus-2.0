@@ -1,7 +1,7 @@
 <!-- Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved. -->
 <!-- Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl -->
 <!-- https://github.com/DanacoOfficial | support@danaco-group.pl -->
-# ADR-0045: Klucze CUP i podpisu repozytoriów pakietów generowane na danaco-nexus
+# ADR-0045: Klucze CUP i podpisu repozytoriów pakietów generowane na Nexus 1.0
 
 - Status: przyjęta
 - Data: 2026-09-30
@@ -13,7 +13,7 @@ właściciela, z zaleceniem HSM/KMS.
 
 ## Decyzja (właściciel, 2026-09-30)
 
-Klucze generuje wykonawca na danaco-nexus:
+Klucze generuje wykonawca na Nexus 1.0:
 
 - CUP: ECDSA P-256, wersja 1, PKCS#8 w `~/.sekrety/nexus-one/cup-v1.pem` (0600); klucz publiczny (SPKI DER
   base64) w `nexus_cup_public_key` w `nexus-one-browser/nexus/build/config.gni`.
@@ -25,6 +25,6 @@ Klucze generuje wykonawca na danaco-nexus:
 ## Konsekwencje
 
 - Budowy oficjalne przechodzą `gn gen` z kluczem CUP; wymaganie PRD „Automatyczne aktualizacje” (kanały Stable/Beta/Dev z rollbackiem) można walidować end-to-end.
-- Klucze bez sprzętowej ochrony: bezpieczeństwo zależy od konta admin na danaco-nexus i kopii zapasowej
+- Klucze bez sprzętowej ochrony: bezpieczeństwo zależy od konta admin na Nexus 1.0 i kopii zapasowej
   `~/.sekrety`. Zmiana klucza CUP wymaga nowej wersji (`nexus_cup_key_version`) i wydania przeglądarki.
 - Przedłużenie klucza OpenPGP przed 2029-09-29.

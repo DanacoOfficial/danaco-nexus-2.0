@@ -723,7 +723,7 @@ Narzędzia: `@axe-core/playwright` (już w `apps/gallery/tests/visual.spec.ts` N
 | 4 | Wycofanie motywu `midnight` (istnieje w Nexus One i Nexus Mail) | zachować albo wycofać | wycofać |
 | 5 | Rekordy DNS: `<id>.danaco-nexus.pl` i `<id>.test.danaco-nexus.pl` (jeśli C) oraz `*.przedsionek.danaco-nexus.pl` (każdy wariant) | — | do założenia przez właściciela przed dniem 60 harmonogramu (plan wykonawczy `overview` (poza repozytorium), rozdział „Ścieżka krytyczna”) |
 | 6 | Wartość produkcyjna wystawcy OIDC | NIEZNANE — konfiguracja produkcji | potwierdzenie przez `docs/architecture/identity.md` (sprawa „Docelowy wystawca (np. `https://konto.danaco-nexus.pl`)”) |
-| 9 | Instalacja usługi Verdaccio (`danaco-nexus-npm`) na danaco-nexus | zgoda albo inny rejestr npm | zgoda; krok „Rejestr pakietów (docs/architecture/overview.md, załącznik „Rejestr pakietów”)” |
+| 9 | Instalacja usługi Verdaccio (`danaco-nexus-npm`) na Nexus 1.0 | zgoda albo inny rejestr npm | zgoda; krok „Rejestr pakietów (docs/architecture/overview.md, załącznik „Rejestr pakietów”)” |
 | 10 | Wariant `amoled` w Nexus One i klientach natywnych jako ustawienie urządzenia | ustawienie urządzenia albo czwarta wartość preferencji konta | ustawienie urządzenia (bez zmiany schematu `shared_preferences`) |
 
 ---

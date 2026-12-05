@@ -47,6 +47,10 @@ done
 
 [ "$BLEDY" -eq 0 ] || exit 1
 [ "$WYPYCHA_KOD" -eq 1 ] || exit 0
+python3 -I tools/standard/check-project-standard.py --full || {
+  echo "pre-push: odmowa — kontrola standardu projektu zgłasza naruszenia (tools/standard/README.md)." >&2
+  exit 1
+}
 bash tools/run-tests.sh fast || {
   echo "pre-push: odmowa — tools/run-tests.sh fast zakończyło się błędem." >&2
   exit 1

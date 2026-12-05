@@ -9,7 +9,7 @@
 
 ## Kontekst
 
-Właściciel wymaga wersji Windows. Na danaco-nexus są MSVC 14.51 i Windows SDK 10.0.28000.2270 spakowane
+Właściciel wymaga wersji Windows. Na Nexus 1.0 są MSVC 14.51 i Windows SDK 10.0.28000.2270 spakowane
 w układzie `depot_tools` (katalog wskazany zmienną `NEXUS_MSVC_ROOT`) oraz maszyna testowa Windows 11
 (`<ścieżka środowiska>`). Na tym samym serwerze i tej samej maszynie testowej pracuje druga
 kompilacja Nexus One (linia 2, repozytorium Nexus One) z tożsamością „Danaco\Nexus One”.

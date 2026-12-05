@@ -8,7 +8,7 @@
 
 ## Kontekst i problem
 
-Host deweloperski (`danaco-nexus`) nie ma środowiska kontenerów, a jest serwerem produkcyjnym (poczta,
+Host deweloperski (Nexus 1.0) nie ma środowiska kontenerów, a jest serwerem produkcyjnym (poczta,
 serwer Caddy, API). Testcontainers i `docker compose` wymagają API Dockera.
 
 ## Porównanie wariantów

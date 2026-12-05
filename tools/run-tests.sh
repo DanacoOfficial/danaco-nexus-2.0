@@ -38,7 +38,7 @@ if [ "${#ARGUMENTY[@]}" -gt 0 ]; then
   SKLADNIKI=("${ARGUMENTY[@]%/}")
 else
   mapfile -t SKLADNIKI < <(find apps services packages tools deploy -mindepth 1 -maxdepth 1 -type d | sort)
-  SKLADNIKI+=(tests/contract)
+  SKLADNIKI+=(tests/contract tests/standard)
   mapfile -t PRZEKROJOWE < <(find tests/integration tests/e2e -mindepth 1 -maxdepth 1 -type d 2> /dev/null | sort)
   SKLADNIKI+=("${PRZEKROJOWE[@]}")
   if [ "${TRYB}" = fast ]; then

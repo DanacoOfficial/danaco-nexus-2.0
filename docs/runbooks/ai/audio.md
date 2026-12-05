@@ -18,7 +18,7 @@ Dostawca Google przekazuje głos poza serwer, dlatego włącza go wyłącznie w�
 ## Kontrola
 Polecenie `audio-doctor` wczytuje modele i wypisuje raport JSON: `status`, `models` (wczytane modele), `failures` i `resident_memory_bytes`. Kod wyjścia 0 oznacza, że wszystkie modele są wczytane. Opcja `--no-warm-up` raportuje stan bez wczytywania.
 
-## Pomiar pamięci (2026-10-06, serwer danaco-nexus)
+## Pomiar pamięci (2026-10-06, serwer Nexus 1.0)
 | Chwila | `process_resident_memory_bytes` |
 |---|---|
 | po rozgrzaniu (trzy głosy Piper i Whisper), dwa pomiary | 1 296 244 736 i 1 304 334 336 B (około 1,3 GB) |

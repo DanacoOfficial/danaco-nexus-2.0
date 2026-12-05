@@ -19,7 +19,7 @@ o Androida.
   osobny ekran. Funkcje typowo desktopowe (panel boczny, Workspaces w wersji WebUI) nie są przenoszone 1:1.
 - Dystrybucja Androida: Google Play oraz podpisany APK do pobrania ze strony Nexus z własnym kanałem aktualizacji.
 - Android to nowa faza (faza Androida) po domknięciu desktopu: `target_os = ["android"]` w `.gclient`, osobne argumenty
-  `android_arm64_*.gn`, łatki w wariantach Androida, testy na emulatorze (na danaco-nexus działają `adb`
+  `android_arm64_*.gn`, łatki w wariantach Androida, testy na emulatorze (na Nexus 1.0 działają `adb`
   i emulator).
 
 ## Konsekwencje

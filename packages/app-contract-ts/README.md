@@ -18,7 +18,7 @@ Serwery aplikacji Free i `nexus-home` (wywołanie `activateEgressGuard` przy sta
 | `src/premium/` | tryb, dopasowanie celów, strażnik i licznik, wpięcie w `undici` i `fetch`, aktywacja | danaco-official | tak |
 | `src/contracts-data.ts` | odczyt schematów z `contracts/` albo z `data/` zbudowanego pakietu | danaco-official | tak |
 | `src/testing/` | specyfikacja wykonywalna (`slot-spec.ts`), adapter `SlotHarness`, rejestrator sieci, scenariusze z plików wzorcowych, sprawdzenia trybów hidden, teaser i aktywnego, powiązanie z vitest | danaco-official | tak |
-| `scripts/copy-contracts.mjs` | kopiuje schemat listy celów do `data/` przy budowie | danaco-official | tak |
+| `scripts/sync-contracts.mjs` | kopiuje schemat listy celów do `data/` przy budowie | danaco-official | tak |
 | `test/` | testy jednostkowe, testy na lokalnym serwerze odbiorczym, implementacja odniesienia slotu w jsdom (`reference-slot.ts`) z naruszeniami i testy zestawu kontraktowego slotu | danaco-official | tak |
 | `dist/`, `data/`, `node_modules/` | Zawartość zarządzana przez budowę i pnpm. | pnpm, `pnpm build` | nie |
 

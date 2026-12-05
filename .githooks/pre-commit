@@ -20,6 +20,9 @@ odmowa() {
 # Format: białe znaki w zindeksowanych zmianach (zgodnie z .editorconfig).
 git diff --cached --check || odmowa "błędy białych znaków w zindeksowanych zmianach (git diff --cached --check)."
 
+# Standard projektu, warstwa 1 (nazwy, układ, dokumenty fazowe, skrypty jednorazowe, ścieżki hosta): podzbiór dla indeksu.
+python3 -I tools/standard/check-project-standard.py --staged || odmowa "kontrola standardu projektu zgłasza naruszenia (tools/standard/README.md)."
+
 PLIKI_PYTHON=()
 PLIKI_POWLOKI=()
 while IFS= read -r -d '' plik; do

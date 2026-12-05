@@ -40,7 +40,7 @@ import { NexusShell } from "@nexus/design-shell/react";
 Node.js 26 (`>=26 <27`), pnpm 12, zależności zainstalowane w korzeniu repozytorium (`pnpm install`).
 
 ## Polecenia
-- `pnpm --filter @nexus/design-shell run build` — `tsc -p tsconfig.build.json && node scripts/copy-theme-boot.ts`
+- `pnpm --filter @nexus/design-shell run build` — `tsc -p tsconfig.build.json && node scripts/sync-theme-boot.ts`
 - `pnpm --filter @nexus/design-shell run typecheck` — `tsc -p tsconfig.json --noEmit`
 - `pnpm --filter @nexus/design-shell run size` — `size-limit && node scripts/check-css-size.ts`
 

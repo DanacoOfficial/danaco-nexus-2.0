@@ -68,7 +68,7 @@ Czat **nie zawiera AI**: żadnych podpowiedzi odpowiedzi, streszczeń, tłumacze
 
 ## 2. Decyzja: własna usługa czy gotowy serwer czatu
 
-**Kryteria** (waga w nawiasie, w kolejności kolumn tabeli): jedna tożsamość OIDC Nexus Home bez drugiej bazy kont (5); załączniki bez zajmowania miejsca w chmurze (decyzja właściciela 04.10.2026) (4); zdarzenia na szynę `docs/adr/0004-shared-data-and-sync.md` i indeks Nexus Search `docs/architecture/search.md` (4); punkty rozszerzeń Premium po stronie serwera (3); koszt utrzymania na jednym serwerze danaco-nexus, zgodność ze stosem zespołu (Python, FastAPI, PostgreSQL, Valkey) i ze strażą pakietów (4); dojrzałość protokołu i gotowe klienty (2); licencja (2); federacja z innymi serwerami (0 — poza zakresem Free: rozmowy między kontami Nexus; bez własnej kolumny).
+**Kryteria** (waga w nawiasie, w kolejności kolumn tabeli): jedna tożsamość OIDC Nexus Home bez drugiej bazy kont (5); załączniki bez zajmowania miejsca w chmurze (decyzja właściciela 04.10.2026) (4); zdarzenia na szynę `docs/adr/0004-shared-data-and-sync.md` i indeks Nexus Search `docs/architecture/search.md` (4); punkty rozszerzeń Premium po stronie serwera (3); koszt utrzymania na jednym serwerze Nexus 1.0, zgodność ze stosem zespołu (Python, FastAPI, PostgreSQL, Valkey) i ze strażą pakietów (4); dojrzałość protokołu i gotowe klienty (2); licencja (2); federacja z innymi serwerami (0 — poza zakresem Free: rozmowy między kontami Nexus; bez własnej kolumny).
 
 | Wariant | Opis | Tożsamość OIDC | Załączniki bez miejsca w chmurze | Zdarzenia i indeks Search | Punkty Premium | Koszt utrzymania i stos | Dojrzałość protokołu i klienty | Licencja | Ocena |
 |---|---|---|---|---|---|---|---|---|---|

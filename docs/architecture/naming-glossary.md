@@ -363,7 +363,7 @@ Tabela jest posortowana według rodzaju, potem alfabetycznie według polskiej na
 | `Naglowek.test.tsx` | `Header.test.tsx` | plik | `ustawienia/__tests__/Naglowek.test.tsx` — `docs/architecture/home.md` |
 | `nagraj.mjs` | `record.mjs` | plik | `nagraj.mjs` — `docs/architecture/video.md` |
 | `narzedzia-agenta.json` | `agent-tools.json` | plik | `narzedzia-agenta.json` — `docs/architecture/website.md` |
-| `Nawigacja.astro` | `Navigation.astro` | plik | `src/components/Nawigacja.astro` — `docs/architecture/website.md` |
+| `Nawigacja.astro` | `navigation.astro` | plik | `src/components/Nawigacja.astro` — `docs/architecture/website.md` |
 | `nexus-migracja.caddy` | `nexus-migration.caddy` | plik | `nexus-migracja.caddy` — `docs/architecture/platform.md` |
 | `NN-adres.md` | `NN-<slug>.md` | plik | `docs/pomoc/NN-adres.md` — `docs/adr/0015-support-and-operations.md` |
 | `obrazy.py` | `images.py` | plik | `tools/obrazy.py` — `docs/architecture/studio.md` |
@@ -455,7 +455,7 @@ Tabela jest posortowana według rodzaju, potem alfabetycznie według polskiej na
 | `stan.json` | `status.json` | plik | `stan.json` — `docs/adr/0015-support-and-operations.md` |
 | `stany.py` | `states.py` | plik | `stany.py` — `docs/architecture/billing.md` |
 | `sterowanie-przegladarka.md` | `browser-control.md` | plik | `nexus-home/docs/zgodnosc/dpia/{agent-i-pamiec,klony-glosu,sterowanie-przegladarka}.md` — `docs/adr/0013-security-and-gdpr.md` |
-| `Stopka.astro` | `Footer.astro` | plik | `src/components/Stopka.astro` — `docs/architecture/website.md` |
+| `Stopka.astro` | `footer.astro` | plik | `src/components/Stopka.astro` — `docs/architecture/website.md` |
 | `stopka.mjs` | `footer.mjs` | plik | `narzedzia/kontrola/stopka.mjs` — `docs/architecture/website.md` |
 | `stripe-klucz` | `stripe-key` | plik | `stripe-klucz` — `docs/architecture/platform.md` |
 | `strony.py` | `sites.py` | plik | `tools/strony.py` — `docs/architecture/builder.md` |
@@ -477,7 +477,7 @@ Tabela jest posortowana według rodzaju, potem alfabetycznie według polskiej na
 | `tresci.js` | `content.js` | plik | `tresci.js` — `docs/architecture/website.md` |
 | `tresci.json` | `content.json` | plik | `tresci.json` — `docs/adr/0015-support-and-operations.md` |
 | `uczestnicy.yaml` | `participants.yaml` | plik | `uczestnicy.yaml` — `docs/architecture/builder.md` |
-| `Uklad.astro` | `Layout.astro` | plik | `Uklad.astro` — plan wykonawczy `website` (poza repozytorium) |
+| `Uklad.astro` | `layout.astro` | plik | `Uklad.astro` — plan wykonawczy `website` (poza repozytorium) |
 | `uprawnienia.py` | `entitlements.py` | plik | `platnosci/uprawnienia.py` — `docs/architecture/billing.md` |
 | `usuniecie-konta.spec.ts` | `account-deletion.spec.ts` | plik | `repozytorium/testy-e2e/usuniecie-konta.spec.ts` — `docs/architecture/agents.md` |
 | `usuwanie_konta.py` | `account_deletion.py` | plik | `usuwanie_konta.py` — `docs/architecture/billing.md` |

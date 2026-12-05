@@ -100,7 +100,7 @@ Wniosek wiążący dla planu: **treścią wyjściową do porównania 1:1 jest st
 | Produkty | `src/dane/produkty.json` — `nexus` (dostępny) i dwa miejsca `kolejny-1`, `kolejny-2` bez nazw |
 | Adresy | `src/dane/witryna.json` — `adres` `danaco-nexus.pl`, `aplikacja.adres` + ścieżki `/wyprobuj`, `/zaloguj`, `/m/platnosci`, `/portal/konto` |
 | Przekierowania | `src/dane/przekierowania.json` → `#PRZEKIEROWANIA#` w `wydania/caddy/witryna.szablon.caddy` (10 wpisów 301) |
-| Eksport treści | `narzedzia/eksport-tresci.sh` → `deploy/nexus-cli.sh eksport-tresci-portalu` na koncie `danaco-nexus` (odczyt bazy produkcji), format `wersja: 1`, cztery rodzaje; Markdown przez `marked` + `sanitize-html` |
+| Eksport treści | `narzedzia/eksport-tresci.sh` → `deploy/nexus-cli.sh eksport-tresci-portalu` na koncie Nexus 1.0 (odczyt bazy produkcji), format `wersja: 1`, cztery rodzaje; Markdown przez `marked` + `sanitize-html` |
 | Budowa | `wydania/zbuduj.sh` (eksport → `pnpm install --offline` → `astro build` → kontrola jakości `narzedzia/kontrola/odnosniki.mjs` → `wersje/<RRRRMMDD-GGMMSS-commit7>`, plik `caddy/witryna.caddy`, `WYDANIE-*`); blokada `flock` |
 | Promocja | `wydania/wypchnij.sh przedsionek|produkcja`, `cofnij.sh [N]`, `wersje.sh`, `sprzataj.sh`; dowiązania przestawiane `mv -T` (`uklad.sh: przestaw`) |
 | Kontrola | `wydania/kontrola.sh` — vnu, podglądy 1440/390, axe, kontrast na pikselach, przewijanie w poziomie (320/360/390), pa11y, Lighthouse 13.4.1; **raportuje, nie blokuje** (np. `vnu … || true`); jedyną kontrolą jakości blokującą w `zbuduj.sh` są odnośniki |

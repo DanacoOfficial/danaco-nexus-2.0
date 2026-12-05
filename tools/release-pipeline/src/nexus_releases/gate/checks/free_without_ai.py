@@ -119,7 +119,7 @@ def _url_patterns(context: Context) -> tuple[re.Pattern[str], re.Pattern[str], r
     paths = "|".join(re.escape(prefix) for prefix in layer3["path_prefixes"])
     ports = "|".join(str(port) for port in sorted(layer3_ports()))
     return (
-        re.compile(rf"(?<![\w.-])(?:{hosts})\.(?:[a-z0-9-]+\.)*danaco-nexus\.pl", re.IGNORECASE),
+        re.compile(rf"(?<![\w.-])(?:{hosts})\.(?:[a-z0-9-]+\.)*Nexus 1.0\.pl", re.IGNORECASE),
         re.compile(rf"(?:{paths})"),
         re.compile(rf"(?<![\d.])(?:127\.0\.0\.1|localhost|0\.0\.0\.0)?:(?:{ports})(?!\d)"),
     )
