@@ -255,7 +255,7 @@ Kolejność zdarzeń: zmiana stanu tylko, gdy `event.created` ≥ `subscriptions
 | `consent_collection.terms_of_service` | `required`; `custom_text.terms_of_service_acceptance` z treścią regulaminu |
 | `tax_id_collection.enabled`, `billing_address_collection` | `true`, `required` |
 | `automatic_tax.enabled`, `line_items[].tax_rates` | według trybu VAT (rozdział „Faktury, zwroty i VAT”; decyzja właściciela 04.10.2026: `exclusive_fixed` — stawka 23 % doliczana do ceny netto, kwota z VAT widoczna w Checkout przed zapłatą) |
-| `success_url`, `cancel_url` | `<NEXUS_BILLING_HOME_URL>/billing?checkout=success&session_id={CHECKOUT_SESSION_ID}`, `…/billing?checkout=cancel` |
+| `success_url`, `cancel_url` | `<DANACO_NEXUS_2_BILLING_HOME_URL>/billing?checkout=success&session_id={CHECKOUT_SESSION_ID}`, `…/billing?checkout=cancel` |
 | `allow_promotion_codes` | `false`; kupon wyłącznie przez `discounts` po `POST /api/billing/v1/coupons/validate` |
 | `locale` | `pl` |
 
@@ -365,7 +365,7 @@ Zwrot pieniędzy robi operator w panelu Stripe (nota korygująca z `refund_amoun
 
 ### 9.2 VAT — cztery tryby jednym przełącznikiem
 
-`NEXUS_BILLING_TAX_MODE` (zmiana w tym rozwiązaniu; wartość wynika z decyzji w sprawie „Status VAT spółki”):
+`DANACO_NEXUS_2_BILLING_TAX_MODE` (zmiana w tym rozwiązaniu; wartość wynika z decyzji w sprawie „Status VAT spółki”):
 
 | Tryb | Kiedy | Checkout i faktura | Ceny w `cennik.json` |
 |---|---|---|---|
@@ -446,7 +446,7 @@ Działania zapisu prowadzą na ekran Nexus Home z parametrem `action` (zmiana w 
 | „Przedłuż dostęp” | `<adres Home>/billing?action=top_up&return=/wallet/activity` | `POST /api/billing/v1/top-ups` |
 | „Zapłać fakturę” | `hosted_url` faktury (strona Stripe) | — |
 
-`return` przyjmuje wyłącznie ścieżki względne z listy dozwolonej w Nexus Home (`/wallet/*`, `/billing`); `top_up_url` w odpowiedzi `402 brak-kredytow` = `<NEXUS_BILLING_HOME_URL>/billing?action=top_up`. Odświeżenie widoku Wallet po zdarzeniach `billing.invoice.issued`, `billing.invoice.paid`, `billing.payment.failed`, `billing.credits.low`, `billing.subscription.changed`, `billing.credit_note.issued`.
+`return` przyjmuje wyłącznie ścieżki względne z listy dozwolonej w Nexus Home (`/wallet/*`, `/billing`); `top_up_url` w odpowiedzi `402 brak-kredytow` = `<DANACO_NEXUS_2_BILLING_HOME_URL>/billing?action=top_up`. Odświeżenie widoku Wallet po zdarzeniach `billing.invoice.issued`, `billing.invoice.paid`, `billing.payment.failed`, `billing.credits.low`, `billing.subscription.changed`, `billing.credit_note.issued`.
 
 ## 13. Interfejsy i model danych (wersja wiążąca)
 
@@ -641,7 +641,7 @@ Sprawy z `docs/architecture/billing.md`, rozdziału „Rejestr decyzji i sprawy 
 | Nr | Sprawa | Warianty | Rekomendacja |
 |---|---|---|---|
 | S1 | Konto Stripe | (a) osobne dla Nexusa; (b) wspólne z danaco-lex.pl i e-kancelaria.app | (a) — dziś 0 klientów Stripe Nexusa, przeniesienie nic nie kosztuje |
-| S2 | Status VAT spółki → `NEXUS_BILLING_TAX_MODE` | `exempt` / `inclusive_fixed` / `stripe_tax` | decyzja z księgowością przed krokiem 12; kod obsługuje wszystkie trzy |
+| S2 | Status VAT spółki → `DANACO_NEXUS_2_BILLING_TAX_MODE` | `exempt` / `inclusive_fixed` / `stripe_tax` | decyzja z księgowością przed krokiem 12; kod obsługuje wszystkie trzy |
 | S3 | KSeF | (a) moduł `invoices/ksef.py`; (b) brak przy `exempt` | wynika ze sprawy „Status VAT spółki” |
 | S4 | Tryb live przed oknem przełączenia tożsamości, płatności i profilu Home | (a) tylko test do kroku 18; (b) wcześniej | (a) |
 | S7 | Anulowanie przy usunięciu konta i przechowywanie faktur/księgi | natychmiast bez zwrotu / na koniec okresu; okres przechowywania wg przepisów rachunkowych | natychmiast bez zwrotu za bieżący okres (konto i tak przestaje istnieć); okres — do potwierdzenia z księgowością |
@@ -662,7 +662,7 @@ Jedna wersja każdej nazwy i trasy (polecenie właściciela 2026-10-04). Ustalen
 | brak kredytów | `402 brak-kredytow` (problem+json) | usługi Premium |
 | zużycie mediów | stawki `units.audio_s`, `units.chars`, `units.machine_s` w `credit-rates` (rozdział „Kredyty, rezerwacje i doładowania”); `nexus-audio` tworzy rezerwację `kind=tool` na żądanie | `docs/architecture/audio.md`, `docs/architecture/video.md`, `docs/architecture/ai.md`, `docs/architecture/billing.md` |
 | Nexus Wallet | przepływ Portalu `subscription_cancel`; adresy `<adres Home>/billing?action=…`; transakcje z `GET /api/billing/v1/transactions` (rozdział „Nexus Wallet jako widok klienta”); świeże logowanie po stronie `nexus-billing`: `401 wymagane-logowanie` z `reason=reauthentication` i `max_age=600` (`docs/architecture/overview.md`, załącznik „Katalog typów błędów (RFC 9457)”) | `docs/architecture/wallet.md` |
-| doładowanie | `<NEXUS_BILLING_HOME_URL>/billing?action=top_up`; powrót `…/billing?checkout=success&action=top_up&session_id=…` | `docs/architecture/billing.md`, część „Płatności, kredyty i rozliczenia”, rozdziały „Kontrakt kredytów dla usług Premium (rezerwacja, obciążenie, idempotencja, limity w trakcie)” i „Architektura” |
+| doładowanie | `<DANACO_NEXUS_2_BILLING_HOME_URL>/billing?action=top_up`; powrót `…/billing?checkout=success&action=top_up&session_id=…` | `docs/architecture/billing.md`, część „Płatności, kredyty i rozliczenia”, rozdziały „Kontrakt kredytów dla usług Premium (rezerwacja, obciążenie, idempotencja, limity w trakcie)” i „Architektura” |
 | przydział startowy przy pierwszej rezerwacji | brak (rozdział „Subskrypcje i okresy rozliczenia”); zachowanie dzisiejszego kodu opisuje wyłącznie stan wyjściowy | `docs/architecture/billing.md`, rozdział „Kontrakt kredytów dla usług Premium (rezerwacja, obciążenie, idempotencja, limity w trakcie)” |
 | model danych i webhooki | `credit_notes`, `subscriptions.consents`, `stripe_events.source`, `invoices.ksef_*`, `billing.credit_note.issued`, 12 typów webhooków (rozdziały „Faktury, zwroty i VAT”, „Webhooki, ponawianie i uzgadnianie ze Stripe”, „Interfejsy i model danych (wersja wiążąca)”) | `docs/architecture/billing.md`, plan wykonawczy `billing` (poza repozytorium) |
 | procesy `nexus-billing` | `api` i `webhooks` (pętla wygaszania rezerwacji w `danaco-nexus-billing-webhooks`); `source` zdarzeń = `nexus-billing/webhooks` albo `nexus-billing/api` | plan wykonawczy `billing` (poza repozytorium), `docs/architecture/overview.md`, załącznik „Koperta zdarzeń i publikacja” |
@@ -740,7 +740,7 @@ Kroki od „Szkielet `nexus-billing`” do „Most przejściowy monolitu Nexus A
 | 9 | `platnosci.P08` | paczka kontraktowa dla usług Premium | test kontraktowy `nexus-agent` przeciw atrapie zielony; **zmiana w tym rozwiązaniu:** scenariusze `units` w `contracts/credits/` | 2 | — |
 | 10 | `platnosci.P10` | zdarzenia, `entitlements`, usuwanie konta | K12; restart między zapisem a publikacją nie gubi zdarzenia; pełna migawka w `billing.entitlements.changed` | 4 | — |
 | 11 | `platnosci.P11` | organizacje Business (projekcja `org_roles`) | `membership_changed` → `org_roles` i migawka z `org_id`; konto innego planu → 402 `plan_not_business`; 0 zdarzeń `billing.seat.*` i `billing.group.*` | 1 | — |
-| 12 | `platnosci.P12` | faktury, VAT (konfiguracja Stripe dla Checkout i zmiany planu), lejek, raport marży | `test_lejek.py` zielony; timer `enabled` na `test` i produkcji | 3 | +2: **zmiana w tym rozwiązaniu** `credit_note.created` → wiersz `credit_notes` i `billing.credit_note.issued`; `charge.refunded` → `GET /transactions` z `kind=refund`; trzy tryby `NEXUS_BILLING_TAX_MODE` — test parametrów Checkout dla każdego; +1 (04.10.2026): VAT 23 % `exclusive` — Checkout i podgląd zmiany planu z kwotą z VAT |
+| 12 | `platnosci.P12` | faktury, VAT (konfiguracja Stripe dla Checkout i zmiany planu), lejek, raport marży | `test_lejek.py` zielony; timer `enabled` na `test` i produkcji | 3 | +2: **zmiana w tym rozwiązaniu** `credit_note.created` → wiersz `credit_notes` i `billing.credit_note.issued`; `charge.refunded` → `GET /transactions` z `kind=refund`; trzy tryby `DANACO_NEXUS_2_BILLING_TAX_MODE` — test parametrów Checkout dla każdego; +1 (04.10.2026): VAT 23 % `exclusive` — Checkout i podgląd zmiany planu z kwotą z VAT |
 | 13 | `platnosci.P13` | `@nexus/billing-client`, przekazanie komponentów do Home | typy bez błędów; vitest każdej trasy; test kontraktowy BFF Home | 2 | — |
 | 14 | `platnosci.P14` | sekrety, manifest, runbook | 10 przypadków `sekrety.py`; `nexus-doctor --kontrola sekrety --skladnik billing` → `OK` | 2 | — |
 | 15 | `platnosci.P16` | obserwowalność, kontrole, widok konta operatora | `abandoned` → `ready` 503; metryki pod 9231; test kontraktowy panelu | 3 | — |
@@ -760,7 +760,7 @@ Wpływ na harmonogram: przyrosty są w planie składnika i w harmonogramie planu
 | Ryzyko | Skutek | Postępowanie |
 |---|---|---|
 | Wspólne konto Stripe z danaco-lex.pl i e-kancelaria.app (sprawa „Konto Stripe”) | klucz ograniczony widzi cudze obiekty; obce zdarzenia; wspólny limit zapytań | decyzja w sprawie „Konto Stripe” przed krokiem „Wydanie”; do tego czasu filtr `skipped` (`reason=foreign`) i test na nagranym obcym zdarzeniu |
-| Nieustalony status VAT i KSeF (sprawy „Status VAT spółki” i „KSeF”) | sprzedaż B2B bez KSeF przy czynnym VAT — naruszenie obowiązku fakturowania | tryb `NEXUS_BILLING_TAX_MODE` wybierany przed krokiem „Faktury, VAT (konfiguracja Stripe dla Checkout i zmiany planu), lejek, raport marży”; sprzedaż live dopiero po decyzji (sprawa „Tryb live przed oknem przełączenia tożsamości, płatności i profilu Home”) |
+| Nieustalony status VAT i KSeF (sprawy „Status VAT spółki” i „KSeF”) | sprzedaż B2B bez KSeF przy czynnym VAT — naruszenie obowiązku fakturowania | tryb `DANACO_NEXUS_2_BILLING_TAX_MODE` wybierany przed krokiem „Faktury, VAT (konfiguracja Stripe dla Checkout i zmiany planu), lejek, raport marży”; sprzedaż live dopiero po decyzji (sprawa „Tryb live przed oknem przełączenia tożsamości, płatności i profilu Home”) |
 | Zerowy zapas łańcucha `nexus-billing` → uprawnienia (kroki od „Silnik migawki dla stanów konta i subskrypcji” do „Reguła zakresów i przypadki oświadczeń dla `nexus-identity`”) → Nexus Home do okna przełączenia tożsamości, płatności i profilu Home | każde opóźnienie przesuwa to okno | codzienny raport kroków łańcucha; drugi wykonawca części „Płatności, kredyty i rozliczenia” (plan wykonawczy `overview` (poza repozytorium), rozdział „Ścieżka krytyczna”) |
 | Rozjazd ksiąg monolitu i `nexus-billing` po oknie przełączenia | podwójne albo brakujące obciążenia | krok „Most przejściowy monolitu Nexus AI” jako warunek okna; kontrola `ksiega` i `shadow-compare` |
 | Utracone webhooki (konfiguracja punktu, awaria Caddy, okno przełączenia tożsamości, płatności i profilu Home) | brak przydziału po płatności, zły stan planu | uzupełnianie luk co 15 min, uzgadnianie dobowe, alarm „płatność bez przydziału” > 60 min |
@@ -769,7 +769,7 @@ Wpływ na harmonogram: przyrosty są w planie składnika i w harmonogramie planu
 | Ceny netto na witrynie a prawo konsumenckie | reklamacje klientów indywidualnych | kwota z VAT na ekranie zakupu i w Checkout przed zapłatą (decyzja właściciela 04.10.2026) |
 | Termin usług Premium (kroki „Rozliczenie” planu `agent-nexus` i „Kredyty i limity” planu `audio`) przed krokiem „Paczka kontraktowa dla usług Premium” | testy kontraktowe bez atrapy | atrapa `nexus-billing-contract` z tego kroku odrzuca trasy spoza kontraktu (404) |
 | Sprzedaż w sklepach (sprawa „Sprzedaż w sklepach” z `docs/architecture/billing.md`) | prowizja sklepu 15–30%, osobne rozliczenia | rozstrzygnięte 04.10.2026: Google Play Billing (krok „Sprzedaż w Google Play”) i App Store (krok „Sprzedaż w App Store”); jedna aktywna subskrypcja na konto niezależnie od kanału |
-| Kumulacja kredytów bez granicy (sprawa „Kumulacja kredytów z planu”) | rosnące zobowiązanie wobec klientów nieaktywnych | decyzja przed krokiem „Księga kredytów”; granica konfigurowalna (`NEXUS_BILLING_PLAN_CREDIT_CAP_PERIODS`) |
+| Kumulacja kredytów bez granicy (sprawa „Kumulacja kredytów z planu”) | rosnące zobowiązanie wobec klientów nieaktywnych | decyzja przed krokiem „Księga kredytów”; granica konfigurowalna (`DANACO_NEXUS_2_BILLING_PLAN_CREDIT_CAP_PERIODS`) |
 
 <!-- Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved. -->
 <!-- Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl -->

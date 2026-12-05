@@ -14,54 +14,102 @@
 from __future__ import annotations
 
 import os
+import shutil
+import stat
 import tempfile
 from pathlib import Path
+from typing import TYPE_CHECKING
 
 import pytest
 
-from support.harness import ToolHarness
+if TYPE_CHECKING:
+    from support.harness import ToolHarness
+
 
 
 @pytest.fixture
 def harness(tmp_path: Path) -> ToolHarness:
     """Środowisko wykonywania narzędzi."""
+    from support.harness import ToolHarness
+
     return ToolHarness(tmp_path)
 
 
+TEST_TMP_VARIABLE = "DANACO_NEXUS_2_TEST_TMP"
+_OWNED_TMP: list[str] = []
+
+
+def _force_remove(function, path, _info) -> None:
+    """Usuwa także katalogi z odebranymi prawami zapisu (utwardzone wersje wydań w testach)."""
+    parent = os.path.dirname(path)
+    os.chmod(parent, os.stat(parent).st_mode | stat.S_IWUSR | stat.S_IXUSR)
+    if os.path.isdir(path) and not os.path.islink(path):
+        os.chmod(path, os.stat(path).st_mode | stat.S_IRWXU)
+    function(path)
+
+
+def _private_tmp() -> None:
+    """Cały przebieg pracuje w jednym katalogu tymczasowym, usuwanym na końcu (TMPDIR po przebiegu bez zmian)."""
+    base = os.environ.get(TEST_TMP_VARIABLE)
+    if not base:
+        base = tempfile.mkdtemp(prefix="a.")
+        os.environ[TEST_TMP_VARIABLE] = base
+        _OWNED_TMP.append(base)
+    os.environ["TMPDIR"] = base
+    tempfile.tempdir = base
+
+
+def pytest_unconfigure(config: pytest.Config) -> None:
+    for base in _OWNED_TMP:
+        for current, directories, _files in os.walk(base):
+            for directory in directories:
+                full = os.path.join(current, directory)
+                if not os.path.islink(full):
+                    os.chmod(full, os.stat(full).st_mode | stat.S_IRWXU)
+        shutil.rmtree(base, onerror=_force_remove)
+    _OWNED_TMP.clear()
+    os.environ.pop(TEST_TMP_VARIABLE, None)
+
+
+_private_tmp()
+
+
 def pytest_configure(config: pytest.Config) -> None:
-    os.environ.setdefault("NEXUS_DATABASE_URL", "sqlite+aiosqlite:///:memory:")
+    if config.option.basetemp is None and not hasattr(config, "workerinput"):
+        config.option.basetemp = Path(os.environ[TEST_TMP_VARIABLE]) / "t"
+    os.environ.setdefault("DANACO_NEXUS_2_DATABASE_URL", "sqlite+aiosqlite:///:memory:")
     # Testy, które nie podają katalogu danych, nie zapisują nic w drzewie repozytorium.
     os.environ.setdefault(
-        "NEXUS_DATA_DIR", str(Path(tempfile.gettempdir()) / f"nexus-agent-test-{os.getpid()}")
+        "DANACO_NEXUS_2_DATA_DIR", str(Path(tempfile.gettempdir()) / f"nexus-agent-test-{os.getpid()}")
     )
     # Blokada ciężkich modeli stoi domyślnie w /dev/shm, wspólna z procesami roboczymi
     # serwera — test nie może czekać w kolejce za prawdziwym zleceniem produkcji.
     os.environ.setdefault(
-        "NEXUS_MODEL_LOCK",
+        "DANACO_NEXUS_2_MODEL_LOCK",
         str(Path(tempfile.gettempdir()) / f"nexus-test-model-{os.getpid()}.lock"),
     )
     # Domyślny occ to prawdziwy skrypt Nextcloud serwera — test nie może zakładać ani
     # usuwać kont w produkcyjnej chmurze. Testy podają własną atrapę occ wprost.
-    os.environ["NEXUS_CLOUD_OCC"] = "/does-not-exist/occ.sh"
+    os.environ["DANACO_NEXUS_2_CLOUD_OCC"] = "/does-not-exist/occ.sh"
 
 
 # Ustawienia produkcyjne (np. z .env serwera), które zmieniają zachowanie aplikacji
 # w testach: domena ciasteczka, adresy publiczne, klucze usług zewnętrznych, katalog
 # dzienników (bez niego dzienniki idą za `data_dir` testu, czyli do katalogu tymczasowego).
 PRODUCTION_ONLY_SETTINGS = (
-    "NEXUS_COOKIE_DOMAIN",
-    "NEXUS_PUBLIC_URL",
-    "NEXUS_CLOUD_PUBLIC_URL",
-    "NEXUS_COOKIE_SECURE",
-    "NEXUS_VOICE_GOOGLE_KEY_FILE",
-    "NEXUS_LOGS_DIR",
+    "DANACO_NEXUS_2_COOKIE_DOMAIN",
+    "DANACO_NEXUS_2_PUBLIC_URL",
+    "DANACO_NEXUS_2_CLOUD_PUBLIC_URL",
+    "DANACO_NEXUS_2_COOKIE_SECURE",
+    "DANACO_NEXUS_2_VOICE_GOOGLE_KEY_FILE",
+    "DANACO_NEXUS_2_LOGS_DIR",
     # Katalogi danych z .env serwera skierowałyby pliki testów do danych kont klientów.
-    "NEXUS_USERS_DIR",
-    "NEXUS_WORK_ROOT",
-    "NEXUS_CACHE_DIR",
-    "NEXUS_DOWNLOADS_DIR",
+    "DANACO_NEXUS_2_USERS_DIR",
+    "DANACO_NEXUS_2_WORK_ROOT",
+    "DANACO_NEXUS_2_CACHE_DIR",
+    "DANACO_NEXUS_2_DOWNLOADS_DIR",
     # /pobierz z klientów wersji (Z53) — test przełącznika włącza go sam.
-    "NEXUS_DOWNLOADS_FROM_RELEASE",
+    "DANACO_NEXUS_2_DOWNLOADS_FROM_RELEASE",
 )
 
 

@@ -17,7 +17,7 @@ cudzy projekt na serwerze. Te testy sprawdzają, że ograniczenie robi teraz ją
 montowań procesu CLI tamtych katalogów po prostu nie ma.
 
 Bez działającego ``bwrap`` testy są pomijane — poza serwerem to normalne. Na serwerze
-koordynator ustawia ``NEXUS_REQUIRE_SANDBOX=1``: wtedy brak piaskownicy jest błędem
+koordynator ustawia ``DANACO_NEXUS_2_REQUIRE_SANDBOX=1``: wtedy brak piaskownicy jest błędem
 każdego testu, bo pominięcie przeszłoby po cichu tam, gdzie agent kont klientów odmawia pracy.
 """
 
@@ -47,7 +47,7 @@ from support.sandbox import in_sandbox, required_sandbox, sandbox_mark  # noqa: 
 pytestmark = sandbox_mark
 
 
-NEXUS_CODE = Path(runner.__file__).resolve()
+DANACO_NEXUS_2_CODE = Path(runner.__file__).resolve()
 
 
 def test_user_project_is_visible(tmp_path: Path) -> None:
@@ -56,8 +56,8 @@ def test_user_project_is_visible(tmp_path: Path) -> None:
 
 
 def test_nexus_code_is_invisible(tmp_path: Path) -> None:
-    assert NEXUS_CODE.is_file(), "test nie ma sensu bez pliku odniesienia"
-    output = in_sandbox(f"cat {NEXUS_CODE} 2>&1", tmp_path)
+    assert DANACO_NEXUS_2_CODE.is_file(), "test nie ma sensu bez pliku odniesienia"
+    output = in_sandbox(f"cat {DANACO_NEXUS_2_CODE} 2>&1", tmp_path)
     assert "No such file" in output or "Nie ma" in output
     assert "Przebieg agenta" not in output
 
@@ -176,22 +176,22 @@ def test_server_environment_does_not_enter_sandbox(tmp_path: Path, monkeypatch) 
     poleceniem. Sekretów i tak nie widać — ale adresy, ścieżki i nazwy usług wewnętrznych
     to wyciek, którego nie musi być.
     """
-    monkeypatch.setenv("NEXUS_SECRETS", "sekret-do-wykrycia")
-    monkeypatch.setenv("NEXUS_DATABASE_URL", "postgresql://ktos:haslo@host/baza")
+    monkeypatch.setenv("DANACO_NEXUS_2_SECRETS", "sekret-do-wykrycia")
+    monkeypatch.setenv("DANACO_NEXUS_2_DATABASE_URL", "postgresql://ktos:haslo@host/baza")
     output = in_sandbox("env", tmp_path)
     assert "sekret-do-wykrycia" not in output
     assert "postgresql://" not in output
     visible = {row.split("=", 1)[0] for row in output.splitlines() if "=" in row}
-    assert not {name for name in visible if name.startswith("NEXUS_")}
+    assert not {name for name in visible if name.startswith("DANACO_NEXUS_2_")}
     # To, bez czego programy nie ruszą, zostaje.
     assert {"PATH", "HOME"} <= visible
 
 
 def test_variables_list_builds_environment_from_scratch(monkeypatch) -> None:
     """Wykaz jest dodający, nie odejmujący — nowa zmienna nie przecieka sama z siebie."""
-    monkeypatch.setenv("NEXUS_NEW_VARIABLE", "cokolwiek")
+    monkeypatch.setenv("DANACO_NEXUS_2_NEW_VARIABLE", "cokolwiek")
     clean = sandbox_environment.base_environment(home="/tmp/dom")
-    assert "NEXUS_NEW_VARIABLE" not in clean
+    assert "DANACO_NEXUS_2_NEW_VARIABLE" not in clean
     assert clean["HOME"] == "/tmp/dom" and clean["TMPDIR"] == "/tmp/dom"
     assert clean["PATH"]
 
@@ -205,8 +205,8 @@ def test_cli_environment_passes_only_cli_settings() -> None:
             "CLAUDE_CONFIG_DIR": "/profil",
             "CLAUDE_CODE_OAUTH_TOKEN": "token",
             "MCP_TIMEOUT": "1000",
-            "NEXUS_DATABASE_URL": "postgresql://ktos:haslo@host/baza",
-            "NEXUS_PAYMENTS_STRIPE_KEY_FILE": "/dane/stripe",
+            "DANACO_NEXUS_2_DATABASE_URL": "postgresql://ktos:haslo@host/baza",
+            "DANACO_NEXUS_2_PAYMENTS_STRIPE_KEY_FILE": "/dane/stripe",
             "HOME": "/dom",
         }
     )
@@ -214,7 +214,7 @@ def test_cli_environment_passes_only_cli_settings() -> None:
     assert clean["CLAUDE_CODE_OAUTH_TOKEN"] == "token"
     assert clean["MCP_TIMEOUT"] == "1000"
     assert clean["HOME"] == "/dom"
-    assert not [name for name in clean if name.startswith("NEXUS_")]
+    assert not [name for name in clean if name.startswith("DANACO_NEXUS_2_")]
 
 
 # --- wgląd w system i konfigurację serwera (W2-16) -----------------------------------------
@@ -249,7 +249,7 @@ API_KEYS = Path("/etc/danaco/klucze")
 
 
 #: Znacznik zmiennej procesu roboczego — nie może się pojawić nigdzie w piaskownicy.
-SERVER_VARIABLE = ("NEXUS_SERVER_PROBE_VARIABLE", "wartosc-serwera-w216")
+SERVER_VARIABLE = ("DANACO_NEXUS_2_SERVER_PROBE_VARIABLE", "wartosc-serwera-w216")
 
 
 VIEW_SCRIPT = (

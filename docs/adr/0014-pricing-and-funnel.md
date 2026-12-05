@@ -253,7 +253,7 @@ Wyłącznie typy zdarzeń istniejące w katalogach składników (koperta z podro
 
 | Etap | Definicja | Sygnał | Rodzaj |
 |---|---|---|---|
-| Wejście | pierwsze wejście z witryny lub kampanii | `POST /api/billing/v1/funnel/source` (UTM + znacznik `z`; za `NEXUS_BILLING_FUNNEL_SOURCE_ENABLED`) → `funnel_entry_sources` | zapis wewnętrzny |
+| Wejście | pierwsze wejście z witryny lub kampanii | `POST /api/billing/v1/funnel/source` (UTM + znacznik `z`; za `DANACO_NEXUS_2_BILLING_FUNNEL_SOURCE_ENABLED`) → `funnel_entry_sources` | zapis wewnętrzny |
 | Rejestracja Free | konto założone | `identity.account.created` (`signup_context`: `plan`, `app`, `tier`, `source`) | szyna |
 | Potwierdzenie adresu | warunek skrzynki i `nexus_active=true` | `identity.account.email_verified` | szyna |
 | Pierwsze kroki | lista „Pierwsze kroki” w Home | `home.onboarding.completed` | szyna |

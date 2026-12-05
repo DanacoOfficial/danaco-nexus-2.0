@@ -326,13 +326,13 @@ Zestaw `nexus-platform/testy-kontraktowe/` uruchamiany kontrolą jakości 34 (ro
 |---|---|---|---|
 | P1 | brak sieci hosta | `connect(127.0.0.1:<port>)`, `:6335`, `:9211` → błąd | `piaskownica.py:888` |
 | P2 | internet tylko przez proxy z odmową adresów prywatnych, pętli, łącza lokalnego, własnych, po przekierowaniu i rozwiązaniu nazwy | CONNECT do 10.77.0.2:443, publicznego adresu serwera, `[::1]`, `169.254.169.254`, portu 22 → 403 proxy | nr 44 |
-| P3 | środowisko od zera; klucz API Anthropic wyłącznie w procesie usługi wywołującym Agent SDK | brak `NEXUS_*`, `DATABASE*`, `PG*`, `CREDENTIALS_DIRECTORY` i klucza API Anthropic w środowisku każdego procesu piaskownicy | `--clearenv` |
+| P3 | środowisko od zera; klucz API Anthropic wyłącznie w procesie usługi wywołującym Agent SDK | brak `DANACO_NEXUS_2_*`, `DATABASE*`, `PG*`, `CREDENTIALS_DIRECTORY` i klucza API Anthropic w środowisku każdego procesu piaskownicy | `--clearenv` |
 | P4 | niewidoczne: kod usług, `<katalog projektów>`, `/root`, domy kont, `/etc` poza wykazem, dane innych kont | `stat` → `ENOENT` dla wykazu | `ETC_DOZWOLONE` |
 | P5 | pliki sekretów łańcucha przykryte | rozmiar 0 dla każdego pliku z `pliki_sekretow()` | `piaskownica.py:904` |
 | P6 | zapis tylko: projekt, zapis sesji Agent SDK projektu, katalog przebiegu, gniazdo proxy | zapis do `/usr`, `<katalog programów>`, `/etc`, `$HOME` serwera → `EROFS`/`ENOENT` | — |
 | P7 | `.git` przez `--bind-fd` z `O_PATH|O_NOFOLLOW` | podmiana dowiązaniem między sesjami nie zmienia celu (test T1 łatki) | nr 53 |
 | P8 | git na repozytorium użytkownika w `bwrap`: `GIT_CONFIG_NOSYSTEM=1`, `GIT_CONFIG_GLOBAL=/dev/null`, `core.hooksPath=/dev/null`, `core.attributesFile=/dev/null`, `core.fsmonitor=false`, `core.pager=cat`, `--no-ext-diff`, `--no-textconv`; zapis i odczyt `.git` z `O_NOFOLLOW` | `.git/config` z `diff.external=<skrypt tworzący plik znacznik>` → po `status`/`diff` brak pliku znacznika poza piaskownicą (w `nexus-agent` i `nexus-workspace`) | nr 54 |
-| P9 | przeglądarka agenta (sterownik i Chromium) w `bwrap`, profil w katalogu przebiegu | `NSpid` z dwoma poziomami; `environ` bez `NEXUS_*` | nr 55 |
+| P9 | przeglądarka agenta (sterownik i Chromium) w `bwrap`, profil w katalogu przebiegu | `NSpid` z dwoma poziomami; `environ` bez `DANACO_NEXUS_2_*` | nr 55 |
 | P10 | most MCP: ≤ 4 połączenia, ≤ 32 uruchomienia na przebieg | 5. połączenie zamknięte, 33. uruchomienie odrzucone | nr 56 |
 | P11 | zrzut pamięci wyłączony | `ulimit -c` = 0 twardo | `prlimit` |
 | P12 | brak sierot po śmierci workera | `kill -9` workera → po 5 s `systemctl --user list-units 'nexus-agent-*'` puste | `--die-with-parent` |
@@ -780,7 +780,7 @@ Miejsca, właściciele i rotacja — `docs/architecture/platform.md`, rozdział 
 | V7 | silniki tylko z licencją komercyjną (`python-lektor-chatterbox`, `python-lektor-voxcpm`; `lektor-omnivoice` wykluczony) | `sprawdz-licencje-modeli.py` kod 0 |
 | V8 | brak rozpoznawania mówcy (art. 9) bez decyzji właściciela i DPIA | reguła semgrep w `nexus-audio` |
 | V9 | retencja rekordu zgody: czas klonu + 3 lata, pseudonimizacja po usunięciu konta | test z przesuniętym zegarem |
-| V10 | flaga `NEXUS_AUDIO_VOICE_CLONES=0` do czasu zatwierdzonego DPIA | kontrola jakości wydania `audio` odrzuca flagę bez pliku DPIA |
+| V10 | flaga `DANACO_NEXUS_2_AUDIO_VOICE_CLONES=0` do czasu zatwierdzonego DPIA | kontrola jakości wydania `audio` odrzuca flagę bez pliku DPIA |
 
 ### 16.2 Licencje modeli i oznaczanie
 
@@ -826,7 +826,7 @@ Mapa 62 błędów audytu 06 na składniki, kroki i kryteria regresji jest prowad
 | `ai` | odbiorca; obowiązek informacyjny „Klienci natywni: ekran przed pierwszym przekazaniem ekranu, SMS, nagrania”; tłumacz przez stdin | 1,5 |
 | `builder` | wymagania izolacji instancji klientów (rozdział „Instancje klientów Builder”) przed instancjami klientów; domeny | 3 |
 | `studio`, `video` | odbiorcy; wagi tylko z rejestru (kryterium kroku „`JobSpec` i wykonawca renderów na `kind=program`” planu `studio`) | 1 + 1 |
-| `audio` | wymagania podrozdziału „Klony głosu” (od „klon tylko z próbką i zgodą” do „flaga `NEXUS_AUDIO_VOICE_CLONES=0` do czasu zatwierdzonego DPIA”); obowiązek informacyjny „Przed utworzeniem klonu głosu” | 3 |
+| `audio` | wymagania podrozdziału „Klony głosu” (od „klon tylko z próbką i zgodą” do „flaga `DANACO_NEXUS_2_AUDIO_VOICE_CLONES=0` do czasu zatwierdzonego DPIA”); obowiązek informacyjny „Przed utworzeniem klonu głosu” | 3 |
 | `design`, `migracja` | `docs/bezpieczenstwo/*` (`design`); migracja nie przenosi danych kont usuniętych i wpisów w stanie `deleting` | 1 |
 
 ---
@@ -874,7 +874,7 @@ Piaskownica liczona wyłącznie w krokach od „Zadania w tle” do „Rejestr n
 | r13.24 | `platforma` | test penetracyjny przed produkcją publiczną: ZAP pełny + przegląd ręczny granic od „aplikacja Free → Agent Nexus” do „worker → piaskownica” i od „instancje klientów Builder → serwer” do „serwer → przeglądarka Nexus One” | kroki „piaskownica agenta: test braku tokenu po przebiegu”, „E2E usunięcia konta i eksportu na całym ekosystemie”, „testy izolacji instancji klientów Builder w serwerowej kontroli jakości” i „kanał przeglądarki: `aud=nexus-agents`, `device_id`, `browser_step.*`” | raport bez otwartych High/Critical | 5 |
 | r13.25 | `builder` | testy izolacji instancji klientów Builder w serwerowej kontroli jakości (wymagania podrozdziału „Instancje klientów Builder”), szablon jednostki instancji z `IPAddressDeny`, wzorzec `sudoers` | kroki instancji `builder`, krok „izolacja środowisk i składników” | testy izolacji instancji zielone; `systemd-analyze security` ≤ 4,0 | 2 |
 | r13.26 | `agents` | kanał przeglądarki: `aud=nexus-agents`, `device_id`, `browser_step.*` | kroki „Agent przeglądarki po stronie serwera” planu `agents` i „Tokeny aplikacji natywnych” planu `tozsamosc` | token z `aud` innym niż `nexus-agents` → zamknięcie 4403; potwierdzenie klasy 1 → wpis z `step_hash` | 1 |
-| r13.27 | `audio`, `home` | wymagania „rekord zgody niezmienny poza `revoked_at`”, „cofnięcie”, „brak rozpoznawania mówcy (art. 9) bez decyzji właściciela i DPIA”, „retencja rekordu zgody” i „flaga `NEXUS_AUDIO_VOICE_CLONES=0` do czasu zatwierdzonego DPIA”; CZ-18 w rejestrze; V1, V4–V6 — kryteria kroku „Klony głosu za zgodą” planu `audio` | krok „`rejestr-czynnosci.yaml`” | testy wymagań „rekord zgody niezmienny poza `revoked_at`”, „cofnięcie” i „retencja rekordu zgody” zielone; plik DPIA klonów w repozytorium (dokument, bez blokady włączenia — decyzja właściciela 04.10.2026) | 2 |
+| r13.27 | `audio`, `home` | wymagania „rekord zgody niezmienny poza `revoked_at`”, „cofnięcie”, „brak rozpoznawania mówcy (art. 9) bez decyzji właściciela i DPIA”, „retencja rekordu zgody” i „flaga `DANACO_NEXUS_2_AUDIO_VOICE_CLONES=0` do czasu zatwierdzonego DPIA”; CZ-18 w rejestrze; V1, V4–V6 — kryteria kroku „Klony głosu za zgodą” planu `audio` | krok „`rejestr-czynnosci.yaml`” | testy wymagań „rekord zgody niezmienny poza `revoked_at`”, „cofnięcie” i „retencja rekordu zgody” zielone; plik DPIA klonów w repozytorium (dokument, bez blokady włączenia — decyzja właściciela 04.10.2026) | 2 |
 | r13.28 | `agent-nexus`, `studio`, `video`, `audio` | wyłącznie kryterium: wymagania podrozdziału „Licencje modeli i oznaczanie” oraz wymaganie „szablon generatywny kończy się oznaczeniem pochodzenia i używa tylko wag `commercial_ok=true`” w krokach „Rejestr narzędzi z pakietów składników” i „Jednostki przejściowe `nexus-agent-run-*` i `nexus-agent-task-*`” planu `agent-nexus`; przegląd wag w kroku „`JobSpec` i wykonawca renderów na `kind=program`” planu `studio` i krokach `video`/`audio` | kroki „Rejestr narzędzi z pakietów składników” planu `agent-nexus` i „`JobSpec` i wykonawca renderów na `kind=program`” planu `studio` | `sprawdz-licencje-modeli.py` kod 0; `--raport` bez wpisów nieprzejrzanych | 0 |
 
 **Razem: 99,5 osobodnia netto** (bez przeglądu radcy i decyzji właściciela; przed odliczeniem 172). Wartość zgodna z plan wykonawczy `overview` (poza repozytorium), rozdział „Tematy przekrojowe (liczone raz, poza sumami składników)”.

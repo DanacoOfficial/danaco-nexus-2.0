@@ -346,7 +346,7 @@ CHROME_VARIABLES = ("PUPPETEER_EXECUTABLE_PATH", "CHROME_PATH", "CHROME_EXECUTAB
 #: Lista sekretów łańcucha przekazana przez workera serwerowi MCP (nowy proces na każde połączenie
 #: CLI) — bez niej pierwsze ``run_program`` każdej sesji przeszukiwałoby łańcuch od nowa. Zmienna,
 #: a nie plik: katalogi zadania są w piaskownicy CLI do zapisu.
-SECRET_VARIABLE = "NEXUS_TOOLCHAIN_SECRETS"
+SECRET_VARIABLE = "DANACO_NEXUS_2_TOOLCHAIN_SECRETS"
 
 # Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
 # Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl

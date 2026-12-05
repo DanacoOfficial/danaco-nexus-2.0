@@ -38,7 +38,7 @@ ACTIVE_STATUSES = ("queued", "running")
 SITE_CONTEXT_CHARS = 60_000
 
 
-NEXUS_ONE_SOURCE = "nexus-one"
+DANACO_NEXUS_2_ONE_SOURCE = "nexus-one"
 
 
 def task_count(count: int) -> str:

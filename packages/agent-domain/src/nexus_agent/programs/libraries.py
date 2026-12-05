@@ -28,7 +28,7 @@ from typing import Any
 
 from nexus_agent.programs.paths import program_directory
 
-PROGRAMS = Path(os.environ.get("NEXUS_SERVER_PROGRAMS", "/danaco-nexus/danaco-programs"))
+PROGRAMS = Path(os.environ.get("DANACO_NEXUS_2_SERVER_PROGRAMS", "/danaco-nexus/danaco-programs"))
 
 
 def _json(path: Path) -> dict[str, Any]:

@@ -28,11 +28,11 @@ from nexus_agent.programs.catalog import _ENGINE, SKILL_NAME, areas_for_instruct
 #: usługi stref, ``WZORZEC-NARZEDZIA.md`` i frontmattera skilli maszyn — jedno źródło prawdy dla
 #: sesji
 #: kont serwera (serwer MCP ``danaco-programy``) i dla Nexusa.
-MACHINE = Path(os.environ.get("NEXUS_MACHINES", "/danaco-nexus/danaco-programs/katalog/maszyny.json"))
+MACHINE = Path(os.environ.get("DANACO_NEXUS_2_MACHINES", "/danaco-nexus/danaco-programs/katalog/maszyny.json"))
 
 #: Role usługi stref, w których pracuje Nexus (produkcja i przedsionek) — tylko ich limity widzi
 #: agent.
-NEXUS_ROLE = {"nexus": "produkcja", "przedsionek": "przedsionek"}
+DANACO_NEXUS_2_ROLE = {"nexus": "produkcja", "przedsionek": "przedsionek"}
 
 
 MACHINE_INTRO = """Maszyny (narzędzie srodowisko): prawdziwe systemy do budowy i testów aplikacji. \
@@ -121,7 +121,7 @@ def machine_list(zone: str, file: Path | None = None) -> dict[str, Any] | None:
                 f"sesja_{name}": (
                     f"{_time(r.get('sesja_maks_s'))}, bezczynność {_time(r.get('bezczynnosc_s'))}"
                 )
-                for role_name, name in NEXUS_ROLE.items()
+                for role_name, name in DANACO_NEXUS_2_ROLE.items()
                 if isinstance(r := role.get(role_name), dict)
             },
         },

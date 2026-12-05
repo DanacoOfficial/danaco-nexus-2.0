@@ -53,8 +53,8 @@ async def prepare(
     (profile / "oauth-token").write_text("token-testowy\n", encoding="utf-8")
     log = tmp_path / "claude-calls.jsonl"
     # Serwer MCP (proces potomny atrapy CLI) czyta konfigurację ze środowiska.
-    monkeypatch.setenv("NEXUS_DATABASE_URL", url)
-    monkeypatch.setenv("NEXUS_DATA_DIR", str(data_dir))
+    monkeypatch.setenv("DANACO_NEXUS_2_DATABASE_URL", url)
+    monkeypatch.setenv("DANACO_NEXUS_2_DATA_DIR", str(data_dir))
     monkeypatch.setenv("FAKE_CLAUDE_SCENARIO", scenario)
     monkeypatch.setenv("FAKE_CLAUDE_LOG", str(log))
     monkeypatch.setenv("ANTHROPIC_API_KEY", "nie-powinien-trafic-do-cli")

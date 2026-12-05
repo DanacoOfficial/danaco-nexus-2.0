@@ -240,7 +240,7 @@ def test_model_lock_permissions_0644(tmp_path: Path, monkeypatch: pytest.MonkeyP
     from nexus_agent.tools.common import heavy_model
 
     file = tmp_path / "modele.lock"
-    monkeypatch.setenv("NEXUS_MODEL_LOCK", str(file))
+    monkeypatch.setenv("DANACO_NEXUS_2_MODEL_LOCK", str(file))
     ctx = SimpleNamespace(check_cancelled=lambda: None, progress=lambda _text: None)
     for umask in (0o000, 0o077):
         file.unlink(missing_ok=True)
@@ -346,7 +346,7 @@ def test_sandbox_sees_neither_code_secrets_nor_network(harness: ToolHarness) -> 
         f"test -e {REPO}/.env && echo WIDZE-ENV; "
         f"test -e {REPO}/deploy/wydania/zbuduj.sh && echo WIDZE-WDROZENIE; "
         "(exec 3<>/dev/tcp/1.1.1.1/443) 2>/dev/null && echo MAM-SIEC; "
-        "env | grep -q '^NEXUS_' && echo WIDZE-KONFIGURACJE; "
+        "env | grep -q '^DANACO_NEXUS_2_' && echo WIDZE-KONFIGURACJE; "
         "echo koniec"
     )
     result = call(harness, "run_program", command="bash", arguments=["-c", script])

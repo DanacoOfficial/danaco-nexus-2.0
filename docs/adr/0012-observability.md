@@ -121,7 +121,7 @@ Format: jeden obiekt JSON w wierszu (JSON Lines), UTF-8, na standardowe wyjście
 | `level` | `debug`/`info`/`warning`/`error`/`critical` | zawsze | biblioteka | `debug` wyłączony na produkcji |
 | `service` | tekst | zawsze | konfiguracja | nazwa repozytorium, np. `nexus-agent`; równa `service.name` w OpenTelemetry |
 | `process` | `api`/`worker`/`events`/`scheduler`/`hosting`/`cli`/`mcp`/`build` | zawsze | konfiguracja | rodzaj procesu w repozytorium (rozdział „Rejestr składników, procesów, typów i portów metryk”) |
-| `srodowisko` | `produkcja`/`test`/`przedsionek` | zawsze | zmienna `NEXUS_ENV` | `docs/architecture/overview.md`, podrozdział „Konwencja środowisk” |
+| `srodowisko` | `produkcja`/`test`/`przedsionek` | zawsze | zmienna `DANACO_NEXUS_2_ENV` | `docs/architecture/overview.md`, podrozdział „Konwencja środowisk” |
 | `version` | tekst | zawsze | artefakt wydania | `<data>-<godzina>-<commit>` jak katalogi `aplikacja/wersje` |
 | `logger` | tekst | zawsze | biblioteka | nazwa modułu |
 | `msg` | tekst | zawsze | kod | po polsku, bez danych osobowych |

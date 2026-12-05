@@ -81,7 +81,7 @@ nexus-search/
 ├── apps/api/
 │   ├── nexus_search/
 │   │   ├── app.py                    # FastAPI 9360 (API, BFF, /health/*) i aplikacja wewnętrzna 9361; request_id, problem+json
-│   │   ├── config.py                 # NEXUS_SEARCH_* (pydantic-settings), bez wartości limitów w kodzie
+│   │   ├── config.py                 # DANACO_NEXUS_2_SEARCH_* (pydantic-settings), bez wartości limitów w kodzie
 │   │   ├── bff/                      # logowanie nexus-search-web, sesja w Valkey, ciasteczko __Host-nexus_search_session, shell/*
 │   │   ├── auth/
 │   │   │   ├── tokens.py             # weryfikacja ES256 przez JWKS nexus-identity, zakresy, nexus_plan, nexus_org, act
@@ -186,7 +186,7 @@ Kontrola stanu na porcie 9360 (i 9362 dla indeksatora): `GET /health/live`, `GET
 | Metoda | Trasa | Klient (`x-nexus-clients`) | Opis |
 |---|---|---|---|
 | GET | `/api/search/v1/internal/accounts/{sub}/suggest?q=&app=` | `nexus-<id>-service` każdej aplikacji z powłoką, `nexus-home-service` (pomocnik `shell_suggest` z `nexus-api-contracts`) | podpowiedzi dla pola powłoki w innych aplikacjach (`docs/adr/0008-design-system-and-navigation.md`, rozstrzygnięcie „Podpowiedzi wyszukiwania przez BFF gospodarza”); ten sam wynik co `/suggest`; limit 10/s na `sub` |
-| POST | `/api/search/v1/internal/extract` | `nexus-memory-service` (decyzja „jedna ekstrakcja tekstu w ekosystemie — nexus-search”) | ekstrakcja tekstu pliku (PDF, DOCX, ODT, XLSX, HTML, tekst), ≤ 10 MB (`NEXUS_SEARCH_EXTRACT_MAX_MB`) i 200 000 znaków; zwraca `text`, `truncated` |
+| POST | `/api/search/v1/internal/extract` | `nexus-memory-service` (decyzja „jedna ekstrakcja tekstu w ekosystemie — nexus-search”) | ekstrakcja tekstu pliku (PDF, DOCX, ODT, XLSX, HTML, tekst), ≤ 10 MB (`DANACO_NEXUS_2_SEARCH_EXTRACT_MAX_MB`) i 200 000 znaków; zwraca `text`, `truncated` |
 | GET | `/metrics` | Prometheus | metryki `nexus_search_*` (`docs/adr/0006-cross-app-search.md`, rozdział „Metryki (/metrics, prefiks nexus_search_)”) i metryki szyny `nexus_events_*` |
 
 Zakres na wszystkich trasach: `nexus.search.internal`.
@@ -392,7 +392,7 @@ Nie zapisuje się: tekstu zapytań w bazie i dziennikach (metryki liczą tylko c
 | `nexus-ai/backend/nexus/research/web.py:505–597` (`_DuckDuckGoParser`, `_unwrap_ddg`, `web_search`) | `nexus_search/web/providers/searxng.py` (gałąź SearXNG, deduplikacja, limity 300/1000/500 znaków) | przenieść gałąź SearXNG; parser DuckDuckGo HTML **wygasić** (nieoficjalne pobieranie strony wyników, okresowe blokady — `docs/moduly/research.md:98`) |
 | `nexus-ai/backend/nexus/research/web.py:1–502` (`fetch_page`, `check_url`, ochrona SSRF) | rdzeń `nexus-agent` (decyzja „pobieranie stron w rdzeniu nexus-agent”, `docs/architecture/agent-nexus.md`, decyzja „Przypisania sporne”) | Search nie pobiera stron |
 | `nexus-ai/backend/nexus/tools/research.py:106–124` (`WebSearchInput`, `web_search_tool`) | `nexus-agent`: konektor `web_search` wołający `GET /api/search/v1/web` | przenosi `agent-nexus`; Search dostarcza API |
-| `nexus-ai/backend/nexus/config.py:219` `research_searxng_url` | `NEXUS_SEARCH_WEB_SEARXNG_URL` | przenieść |
+| `nexus-ai/backend/nexus/config.py:219` `research_searxng_url` | `DANACO_NEXUS_2_SEARCH_WEB_SEARXNG_URL` | przenieść |
 | `nexus-ai/backend/nexus/research/store.py:316–346` `extract_file_text` | `nexus_search/extract/text.py` | przenieść (PDF, HTML, tekst) |
 | `nexus-ai/backend/nexus/tools/files.py:217–232` `_tika_text` | `nexus_search/extract/tika.py` | przenieść; własny proces z `-Xmx` i limitem czasu |
 | `nexus-ai/backend/nexus/cloud_service.py:304–323` (WebDAV `SEARCH`) i `api/modules/cloud.py:237` `/szukaj` | zostaje w `nexus-cloud` jako wyszukiwanie po nazwie wewnątrz aplikacji (`GET /api/cloud/v1/search`) | bez przeniesienia |
@@ -469,8 +469,8 @@ Każde wywołanie z tokenem z wymiany (`/search`, `/web`, `/queries/{id}`, `/doc
 | Udostępnienia | widoczność przez `acl_users`, `acl_orgs`, `acl_groups` dostarczane przez źródło; odebranie dostępu = zdarzenie aplikacji → natychmiastowe usunięcie członkostwa albo ponowne pobranie dokumentu; nadanie dostępu tylko po potwierdzeniu w źródle |
 | Dane szyfrowane E2E | tylko `metadata_only`; treść nigdy nie trafia do indeksu |
 | `deep_link` | wyłącznie ścieżki względne wobec korzenia aplikacji; adres bezwzględny składany z rejestru aplikacji (brak otwartego przekierowania); wyniki z sieci nie są zapisywane |
-| Ekstrakcja tekstu | pliki ≤ 10 MB, tekst ≤ 200 000 znaków (`NEXUS_SEARCH_EXTRACT_MAX_MB`, wartość wspólna z Memory; w Nexus AI `research_page_max_mb = 8`), Tika w osobnym procesie z `MemoryMax` jednostki i limitem czasu 60 s; obrazy, audio i wideo — tylko metadane (OCR i transkrypcja to Premium) |
-| Limity Free | wartości wyłącznie z API uprawnień `nexus-billing`: `search.web_per_day` (`docs/architecture/ecosystem-structure.md`, rozdział „Limity Free”, decyzja O-16); indeks własnych danych bez limitu liczby dokumentów — ochrona techniczna przez `body_text` ≤ 16 000 znaków; limit zapytań API na minutę jako konfiguracja usługi (`NEXUS_SEARCH_RATE_LIMIT_PER_MINUTE`) |
+| Ekstrakcja tekstu | pliki ≤ 10 MB, tekst ≤ 200 000 znaków (`DANACO_NEXUS_2_SEARCH_EXTRACT_MAX_MB`, wartość wspólna z Memory; w Nexus AI `research_page_max_mb = 8`), Tika w osobnym procesie z `MemoryMax` jednostki i limitem czasu 60 s; obrazy, audio i wideo — tylko metadane (OCR i transkrypcja to Premium) |
+| Limity Free | wartości wyłącznie z API uprawnień `nexus-billing`: `search.web_per_day` (`docs/architecture/ecosystem-structure.md`, rozdział „Limity Free”, decyzja O-16); indeks własnych danych bez limitu liczby dokumentów — ochrona techniczna przez `body_text` ≤ 16 000 znaków; limit zapytań API na minutę jako konfiguracja usługi (`DANACO_NEXUS_2_SEARCH_RATE_LIMIT_PER_MINUTE`) |
 | Wyszukiwanie w sieci | zapytanie do dostawcy wysyłane przez serwer bez identyfikatora użytkownika, adresu IP klienta i ciasteczek; adresy wyników bezpośrednie |
 | Dzienniki | bez tekstu zapytań i treści dokumentów; `request_id`, czas, liczba wyników, źródła |
 | Sesja i tokeny | BFF z ciasteczkiem `__Host-`; tokeny tylko po stronie serwera; podpowiedzi z innych aplikacji przez ich BFF (bez CORS) |

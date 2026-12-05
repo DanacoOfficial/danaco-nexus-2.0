@@ -49,7 +49,7 @@ def test_repository_clone_in_sandbox(tmp_path: Path, monkeypatch: pytest.MonkeyP
     fake.chmod(0o755)
     monkeypatch.setattr(bwrap_runtime, "find_bwrap", lambda: str(fake))
     # Zmienne procesu API, których klon nie może zobaczyć: adres bazy i ścieżki sekretów.
-    monkeypatch.setenv("NEXUS_DATABASE_URL", "postgresql://tajny")
+    monkeypatch.setenv("DANACO_NEXUS_2_DATABASE_URL", "postgresql://tajny")
     monkeypatch.setenv("STRIPE_SECRET_KEY", "sk_test_tajny")
     settings = Settings(data_dir=tmp_path / "data")
     project = tmp_path / "biblioteka"
@@ -74,7 +74,7 @@ def test_repository_clone_in_sandbox(tmp_path: Path, monkeypatch: pytest.MonkeyP
     git = arguments[arguments.index("git") :]
     assert "clone" in git and git[-2:] == ["https://example.com/zespol/biblioteka.git", "."]
     assert Path(call["cwd"]).name == "biblioteka"
-    assert not [name for name in call["env"] if name.startswith("NEXUS_")]
+    assert not [name for name in call["env"] if name.startswith("DANACO_NEXUS_2_")]
     assert "sk_test_tajny" not in json.dumps(call) and "postgresql://tajny" not in json.dumps(call)
     assert call["env"]["GIT_TERMINAL_PROMPT"] == "0"
     assert "HTTPS_PROXY" in arguments and "http://127.0.0.1:3128" in arguments

@@ -53,7 +53,7 @@ Polecenie niczego nie zapisuje, kończy się kodem 1 przy rozbieżności i wypis
 - przypięta w `components.lock.json` wersji ekosystemu wskazanej kanałami `test` i `production` albo ich poprzednimi 1-5,
 - jedna z `N` najnowszych (domyślnie 20).
 
-Brak `components.lock.json` w wersji ekosystemu wskazanej kanałem przerywa sprzątanie błędem integralności. Plan i usuwanie biegną pod blokadami kanałów, więc promocja nie przestawi kanału w trakcie. Usuwanie idzie przez kosz serwera (`NEXUS_TRASH_RM`), utwardzone wersje przez `sudo -n`.
+Brak `components.lock.json` w wersji ekosystemu wskazanej kanałem przerywa sprzątanie błędem integralności. Plan i usuwanie biegną pod blokadami kanałów, więc promocja nie przestawi kanału w trakcie. Usuwanie idzie przez kosz serwera (`DANACO_NEXUS_2_TRASH_RM`), utwardzone wersje przez `sudo -n`.
 
 ## Sprzątanie
 Wersje usuwa wyłącznie `prune`; blokady kanałów zostają w `environments/pipeline/locks`. Plik zmienia się razem z układem rejestru w kodzie.

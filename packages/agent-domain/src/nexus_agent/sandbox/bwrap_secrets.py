@@ -189,7 +189,7 @@ def forget_secrets() -> None:
 
 
 def enabled_masking() -> bool:
-    """Przełącznik ``NEXUS_SANDBOX_MASK_SECRETS`` (domyślnie włączony; D10)."""
+    """Przełącznik ``DANACO_NEXUS_2_SANDBOX_MASK_SECRETS`` (domyślnie włączony; D10)."""
     from nexus_agent.config import get_settings
 
     return get_settings().sandbox_mask_secrets

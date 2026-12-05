@@ -9,7 +9,7 @@
 # Version:          1.0.0, 2026-12-05
 # License:          see the LICENSE file or https://www.danaco-group.pl
 
-"""Konfiguracja modułu agent odczytywana ze zmiennych środowiskowych ``NEXUS_*``."""
+"""Konfiguracja modułu agent odczytywana ze zmiennych środowiskowych ``DANACO_NEXUS_2_*``."""
 
 from __future__ import annotations
 
@@ -30,7 +30,7 @@ _EMPTY_IS_NONE_FIELDS = ("users_dir", "work_root", "cache_root", "qdrant_api_key
 class Settings(BaseSettings):
     """Ustawienia wspólne dla API, procesu roboczego i serwera narzędzi."""
 
-    model_config = SettingsConfigDict(env_prefix="NEXUS_", extra="ignore")
+    model_config = SettingsConfigDict(env_prefix="DANACO_NEXUS_2_", extra="ignore")
 
     database_url: str = "postgresql+asyncpg://nexus@127.0.0.1:5433/nexus"
     data_dir: Path = Path("data/agent")

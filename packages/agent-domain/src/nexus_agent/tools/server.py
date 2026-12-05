@@ -12,7 +12,7 @@
 """Serwer MCP (stdio) udostępniający narzędzia Nexusa sesji Claude Code CLI.
 
 Proces uruchamia CLI na czas jednego zadania (``--mcp-config``). Zadanie
-i rozmowę wskazują zmienne ``NEXUS_RUN_ID`` i ``NEXUS_CONVERSATION_ID``.
+i rozmowę wskazują zmienne ``DANACO_NEXUS_2_RUN_ID`` i ``DANACO_NEXUS_2_CONVERSATION_ID``.
 Narzędzia działają w puli wątków; pliki wynikowe trafiają do magazynu,
 a postęp – do zdarzeń zadania odczytywanych przez interfejs.
 """
@@ -52,7 +52,7 @@ logger = logging.getLogger("nexus.mcp")
 SERVER_NAME = "nexus"
 PROGRESS_MIN_INTERVAL = 0.7
 #: Zmienna środowiska serwera MCP: „1” = konto próbne (gość). Ustawia ją runner.
-TRIAL_ACCOUNT_VARIABLE = "NEXUS_TRIAL_ACCOUNT"
+TRIAL_ACCOUNT_VARIABLE = "DANACO_NEXUS_2_TRIAL_ACCOUNT"
 # Claude Code przekazuje identyfikator wywołania narzędzia w ``_meta`` żądania MCP – dzięki
 # niemu postęp równoległych wywołań (np. kilku podagentów) trafia do właściwego elementu.
 TOOL_USE_ID_META = "claudecode/toolUseId"
@@ -84,10 +84,10 @@ class ToolServer:
         self._services = services or default_account_services(self._settings)
         self._database = Database(self._settings.database_url)
         self._executor = ThreadPoolExecutor(max_workers=max(2, self._settings.tool_threads))
-        self._run_id = uuid.UUID(os.environ["NEXUS_RUN_ID"])
-        conversation = os.environ.get("NEXUS_CONVERSATION_ID", "")
+        self._run_id = uuid.UUID(os.environ["DANACO_NEXUS_2_RUN_ID"])
+        conversation = os.environ.get("DANACO_NEXUS_2_CONVERSATION_ID", "")
         self._conversation_id = uuid.UUID(conversation) if conversation else None
-        owner = os.environ.get("NEXUS_OWNER_ID", "")
+        owner = os.environ.get("DANACO_NEXUS_2_OWNER_ID", "")
         self._owner_id = uuid.UUID(owner) if owner else ADMIN_OWNER
         # Runner ustalił raz na przebieg, czy to konto próbne (``CreditAccounting.is_guest``).
         self._guest = os.environ.get(TRIAL_ACCOUNT_VARIABLE, "") == "1"
@@ -241,7 +241,7 @@ def main() -> None:
     """Punkt wejścia serwera MCP."""
     settings = get_settings()
     # Jeden proces na zadanie agenta: plik dobowy zamiast rotacji, starsze pliki znikają po
-    # NEXUS_MCP_LOG_DAYS dniach (retencja dzienników — decyzja D18).
+    # DANACO_NEXUS_2_MCP_LOG_DAYS dniach (retencja dzienników — decyzja D18).
     configure_logging(
         settings.logs_dir,
         "mcp",

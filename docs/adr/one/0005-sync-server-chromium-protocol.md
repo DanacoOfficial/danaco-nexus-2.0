@@ -38,7 +38,7 @@ rozszerzenia i profile. Chromium zawiera kompletny silnik synchronizacji po stro
 
 Wariant „Serwer protokołu Chromium Sync”, jako moduł `SyncModule` w `nexus-account` (osobny kontroler `/sync/command/`,
 osobne tabele, osobny limit zapytań), wydzielalny do osobnego wdrożenia tym samym obrazem z innym
-zestawem modułów (`NEXUS_MODULES=sync`).
+zestawem modułów (`DANACO_NEXUS_2_MODULES=sync`).
 
 - Uwierzytelnianie: nagłówek `Authorization: Bearer <access token Nexus>` — przeglądarka dostaje token z logowania
   kontem Nexus (łatka `IdentityManager` → dostawca kont Nexus zamiast Gaia).

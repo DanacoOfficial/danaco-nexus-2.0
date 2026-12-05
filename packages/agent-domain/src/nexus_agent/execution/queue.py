@@ -12,7 +12,7 @@
 """Kolejka zadań agenta widziana od strony klienta: pozycja zadania i czas oczekiwania na start.
 
 Plany obiecują 4–8 zadań naraz na konto, a proces roboczy ma wspólną liczbę miejsc dla
-wszystkich (``NEXUS_WORKER_CONCURRENCY``). Gdy miejsca są zajęte, zadanie czeka w stanie
+wszystkich (``DANACO_NEXUS_2_WORKER_CONCURRENCY``). Gdy miejsca są zajęte, zadanie czeka w stanie
 ``queued`` — dotąd bez żadnej informacji, ile przed nim jest i jak długo zwykle się czeka.
 
 Czas oczekiwania to różnica ``started_at - created_at`` przebiegu: ``started_at`` ustawia

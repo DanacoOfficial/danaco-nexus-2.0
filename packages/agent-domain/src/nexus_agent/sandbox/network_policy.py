@@ -94,7 +94,7 @@ def interface_addresses(
 def own_addresses() -> tuple[ipaddress.IPv4Network | ipaddress.IPv6Network, ...]:
     """Adresy samego serwera, do których pośrednik nie łączy — odczytane raz, przy starcie.
 
-    Ustawienie ``NEXUS_PROXY_OWN_ADDRESSES`` podaje to, czego interfejsy nie pokazują
+    Ustawienie ``DANACO_NEXUS_2_PROXY_OWN_ADDRESSES`` podaje to, czego interfejsy nie pokazują
     w całości (np. całą pulę IPv6 serwera), a adresy interfejsów działają bez wpisywania
     adresu do konfiguracji — także po przeprowadzce na inny serwer.
     """
@@ -111,7 +111,7 @@ def own_addresses() -> tuple[ipaddress.IPv4Network | ipaddress.IPv6Network, ...]
 
 @functools.cache
 def allowed_ports() -> frozenset[int]:
-    """Porty z ustawienia ``NEXUS_PROXY_PORTS`` — odczytane raz, przy starcie."""
+    """Porty z ustawienia ``DANACO_NEXUS_2_PROXY_PORTS`` — odczytane raz, przy starcie."""
     return ports(get_settings().proxy_ports)
 
 

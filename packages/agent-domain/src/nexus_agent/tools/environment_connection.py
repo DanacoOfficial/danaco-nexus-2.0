@@ -170,7 +170,7 @@ class _Connection:
 
 
 def _task(ctx: ToolContext) -> str:
-    conversation = os.environ.get("NEXUS_CONVERSATION_ID", "") or str(ctx.run_id)
+    conversation = os.environ.get("DANACO_NEXUS_2_CONVERSATION_ID", "") or str(ctx.run_id)
     return f"nexus:{ctx.owner_id}:{conversation}"
 
 

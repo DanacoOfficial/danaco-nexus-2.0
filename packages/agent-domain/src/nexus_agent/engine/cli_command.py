@@ -119,7 +119,7 @@ def cli_in_sandbox(
 
 
 def cli_path(settings: Settings) -> Path:
-    """Binarka Claude Code CLI po rozwiązaniu dowiązań (``NEXUS_CLAUDE_BIN`` bywa dowiązaniem)."""
+    """Binarka Claude Code CLI po rozwiązaniu dowiązań (``DANACO_NEXUS_2_CLAUDE_BIN`` bywa dowiązaniem)."""
     return Path(shutil.which(settings.claude_bin) or settings.claude_bin).resolve()
 
 

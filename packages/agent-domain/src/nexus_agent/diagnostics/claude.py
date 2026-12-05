@@ -70,7 +70,7 @@ async def _list_mcp_tools() -> list[str]:
     parameters = StdioServerParameters(
         command=sys.executable,
         args=["-m", "nexus_agent.tools.server"],
-        env={**os.environ, "NEXUS_RUN_ID": str(uuid.uuid4()), "NEXUS_CONVERSATION_ID": ""},
+        env={**os.environ, "DANACO_NEXUS_2_RUN_ID": str(uuid.uuid4()), "DANACO_NEXUS_2_CONVERSATION_ID": ""},
     )
     async with stdio_client(parameters) as (read_stream, write_stream):
         async with ClientSession(read_stream, write_stream) as session:

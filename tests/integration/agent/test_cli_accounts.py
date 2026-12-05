@@ -270,10 +270,10 @@ def test_save_token_to_account(tmp_path: Path, account: str) -> None:
     profile = tmp_path / "profil"
     env = {
         **os.environ,
-        "NEXUS_SERVICE_USER": subprocess.run(
+        "DANACO_NEXUS_2_SERVICE_USER": subprocess.run(
             ["id", "-un"], capture_output=True, text=True
         ).stdout.strip(),
-        "NEXUS_CLAUDE_PROFILE_DIR": str(profile),
+        "DANACO_NEXUS_2_CLAUDE_PROFILE_DIR": str(profile),
     }
     result = subprocess.run(
         ["bash", str(SAVE_TOKEN), *(["--account", account] if account else [])],
@@ -293,10 +293,10 @@ def test_save_token_to_account(tmp_path: Path, account: str) -> None:
 def test_save_token_rejects_bad_account_name(tmp_path: Path) -> None:
     env = {
         **os.environ,
-        "NEXUS_SERVICE_USER": subprocess.run(
+        "DANACO_NEXUS_2_SERVICE_USER": subprocess.run(
             ["id", "-un"], capture_output=True, text=True
         ).stdout.strip(),
-        "NEXUS_CLAUDE_PROFILE_DIR": str(tmp_path),
+        "DANACO_NEXUS_2_CLAUDE_PROFILE_DIR": str(tmp_path),
     }
     result = subprocess.run(
         ["bash", str(SAVE_TOKEN), "--account", "../zle"],

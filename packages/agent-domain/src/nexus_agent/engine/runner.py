@@ -93,7 +93,7 @@ class AgentRunner(RunConclusion):
         state.voice = bool(messages and (messages[0].meta or {}).get("voice"))
         meta = (conversation.meta if conversation else None) or {}
         mode = conversation_mode(meta)
-        # Konto próbne może mieć krótszy limit czasu zadania (NEXUS_GUEST_RUN_TIMEOUT_*).
+        # Konto próbne może mieć krótszy limit czasu zadania (DANACO_NEXUS_2_GUEST_RUN_TIMEOUT_*).
         # Wynik „gość” liczy się raz na przebieg: limit czasu, podpowiedź systemowa i serwer MCP.
         guest = await self._services.credits.is_guest(state.owner_id)
         timeout = run_timeout_minutes(self._settings, mode, guest)

@@ -21,7 +21,7 @@ from pathlib import Path
 import pytest
 from nexus_agent.sandbox import bwrap, bwrap_runtime
 
-REQUIRED = os.environ.get("NEXUS_REQUIRE_SANDBOX", "") == "1"
+REQUIRED = os.environ.get("DANACO_NEXUS_2_REQUIRE_SANDBOX", "") == "1"
 
 sandbox_mark = pytest.mark.skipif(
     not REQUIRED and not bwrap_runtime.available(), reason="bwrap niedostępny"
@@ -30,14 +30,14 @@ sandbox_mark = pytest.mark.skipif(
 
 @pytest.fixture(autouse=True)
 def required_sandbox() -> None:
-    """Z ``NEXUS_REQUIRE_SANDBOX=1`` niedziałający ``bwrap`` to błąd, nie pominięcie.
+    """Z ``DANACO_NEXUS_2_REQUIRE_SANDBOX=1`` niedziałający ``bwrap`` to błąd, nie pominięcie.
 
     Błąd w przygotowaniu testu, a nie przy imporcie modułu: błąd zbierania testów przerwałby
     cały przebieg pytest i ukrył wyniki pozostałych plików.
     """
     if REQUIRED and not bwrap_runtime.available():
         pytest.fail(
-            "NEXUS_REQUIRE_SANDBOX=1, a bwrap nie działa na tym serwerze — agent kont klientów "
+            "DANACO_NEXUS_2_REQUIRE_SANDBOX=1, a bwrap nie działa na tym serwerze — agent kont klientów "
             "odmawia pracy. Sprawdź pakiet bubblewrap i sysctl "
             "kernel.apparmor_restrict_unprivileged_userns (ma być 0).",
             pytrace=False,

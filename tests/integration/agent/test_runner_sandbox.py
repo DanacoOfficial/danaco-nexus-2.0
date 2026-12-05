@@ -114,7 +114,7 @@ def test_link_gives_process_proxy_instead_of_host_network(tmp_path: Path) -> Non
 
 
 def test_host_network_only_on_explicit_request() -> None:
-    """``NEXUS_SANDBOX_NETWORK=host`` to wyjście awaryjne; literówka nie otwiera pętli zwrotnej."""
+    """``DANACO_NEXUS_2_SANDBOX_NETWORK=host`` to wyjście awaryjne; literówka nie otwiera pętli zwrotnej."""
     from nexus_agent.sandbox.policy import host_network_enabled
 
     assert host_network_enabled(Settings()) is False

@@ -57,7 +57,7 @@ przeglądarki. Szczegóły decyzji są w ADR, a polecenia deweloperskie w `CLAUD
 ## 4. Wydania przeglądarki
 
 1. CI buduje warianty `*_official` (ThinLTO, PGO), podpisuje pakiety (Authenticode — blokada „Podpis Authenticode”, notaryzacja — blokada „Podpis i notaryzacja macOS”) i liczy
-   SHA-256. Linux x64: kolejno `apps/one-browser/scripts/{sync,apply-patches,build,verify-linux-package}.sh` na hoście budowy (zmienne `NEXUS_CHROMIUM_ROOT`, `DANACO_NEXUS_2_CUP_KEY_VERSION` i sekret `DANACO_NEXUS_2_CUP_PUBLIC_KEY`)
+   SHA-256. Linux x64: kolejno `apps/one-browser/scripts/{sync,apply-patches,build,verify-linux-package}.sh` na hoście budowy (zmienne `DANACO_NEXUS_2_CHROMIUM_ROOT`, `DANACO_NEXUS_2_CUP_KEY_VERSION` i sekret `DANACO_NEXUS_2_CUP_PUBLIC_KEY`)
    budują pakiety deb i rpm `nexus-one`; deb jest przed publikacją instalowany w czystym kontenerze Debiana.
 2. Katalog wydań (`catalog.json`, format w `update-server/internal/catalog`) otrzymuje wydanie w kanale
    `dev` → `beta` → `stable` z `rollout` 1–100. Zmianę wykonuje polecenie serwera aktualizacji, które waliduje

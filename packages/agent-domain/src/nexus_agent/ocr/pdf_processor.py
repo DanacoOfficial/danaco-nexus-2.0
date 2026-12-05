@@ -221,10 +221,10 @@ def build_image_container(image_path: Path, target: Path, default_dpi: int) -> l
 def find_text_layer_font(preferred: str = "") -> Path:
     """Wyszukuje czcionkę TrueType z polskimi znakami dla warstwy tekstowej.
 
-    Kolejność: wskazany plik, zmienna ``NEXUS_TEXT_LAYER_FONT``, znane ścieżki,
+    Kolejność: wskazany plik, zmienna ``DANACO_NEXUS_2_TEXT_LAYER_FONT``, znane ścieżki,
     a następnie przeszukanie katalogów czcionek pod kątem znanych nazw plików.
     """
-    for configured in (preferred, os.environ.get("NEXUS_TEXT_LAYER_FONT", "")):
+    for configured in (preferred, os.environ.get("DANACO_NEXUS_2_TEXT_LAYER_FONT", "")):
         if configured and Path(configured).is_file():
             return Path(configured)
     for candidate in FONT_CANDIDATES:

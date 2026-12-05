@@ -26,10 +26,10 @@ import readline from "node:readline";
 import { pathToFileURL } from "node:url";
 
 // Playwright stoi we wspólnych modułach serwera, a nie obok tego pliku — ESM nie czyta
-// NODE_PATH, więc ścieżkę podaje serwer (NEXUS_PLAYWRIGHT) i importujemy ją wprost. Bez niej:
+// NODE_PATH, więc ścieżkę podaje serwer (DANACO_NEXUS_2_PLAYWRIGHT) i importujemy ją wprost. Bez niej:
 // moduły globalne tego Node'a (<node>/lib/node_modules), w każdym układzie /danaco-nexus/danaco-programs.
 const PLAYWRIGHT =
-  process.env.NEXUS_PLAYWRIGHT ||
+  process.env.DANACO_NEXUS_2_PLAYWRIGHT ||
   path.join(path.dirname(process.execPath), "..", "lib", "node_modules", "playwright");
 const { chromium } = await import(pathToFileURL(path.join(PLAYWRIGHT, "index.mjs")).href);
 
@@ -37,18 +37,18 @@ const DEVICE_SIZES = { phone: [390, 844], tablet: [820, 1180], desktop: [1440, 9
 const TEXT_LIMIT = 12000;
 const ELEMENT_LIMIT = 60;
 // Pod obciążeniem (testy równoległe, zajęty host) start Chromium i ładowanie strony trwają dłużej:
-// limit można podnieść zmienną NEXUS_CZAS_AKCJI_MS; domyślnie 20 s.
-const ACTION_TIMEOUT_MS = Number(process.env.NEXUS_ACTION_TIMEOUT_MS) > 0 ? Number(process.env.NEXUS_ACTION_TIMEOUT_MS) : 20000;
+// limit można podnieść zmienną DANACO_NEXUS_2_CZAS_AKCJI_MS; domyślnie 20 s.
+const ACTION_TIMEOUT_MS = Number(process.env.DANACO_NEXUS_2_ACTION_TIMEOUT_MS) > 0 ? Number(process.env.DANACO_NEXUS_2_ACTION_TIMEOUT_MS) : 20000;
 
 // Podgląd na żywo: ta sama karta, którą steruje agent, jest widoczna dla użytkownika przez sesję
 // CDP (Playwright newCDPSession — rura, bez otwartego portu debugowania). Gniazdo uniksowe
-// konta (NEXUS_GNIAZDO_NA_ZYWO) jest jednocześnie rejestrem sesji: zajęte = na koncie działa już
-// przeglądarka. Ruch przeglądarki idzie przez pośrednika sieci (NEXUS_PROXY_URL).
-const LIVE_SOCKET = process.env.NEXUS_LIVE_SOCKET || "";
-const PROXY = process.env.NEXUS_PROXY_URL || "";
-const IDLE_MS = Number(process.env.NEXUS_IDLE_MS) || 10 * 60 * 1000;
-const IDLE_CHECK_STEP_MS = Number(process.env.NEXUS_IDLE_STEP_MS) || 15000;
-const HANDBACK_WAIT_MS = Number(process.env.NEXUS_HANDBACK_WAIT_MS) || 30000;
+// konta (DANACO_NEXUS_2_GNIAZDO_NA_ZYWO) jest jednocześnie rejestrem sesji: zajęte = na koncie działa już
+// przeglądarka. Ruch przeglądarki idzie przez pośrednika sieci (DANACO_NEXUS_2_PROXY_URL).
+const LIVE_SOCKET = process.env.DANACO_NEXUS_2_LIVE_SOCKET || "";
+const PROXY = process.env.DANACO_NEXUS_2_PROXY_URL || "";
+const IDLE_MS = Number(process.env.DANACO_NEXUS_2_IDLE_MS) || 10 * 60 * 1000;
+const IDLE_CHECK_STEP_MS = Number(process.env.DANACO_NEXUS_2_IDLE_STEP_MS) || 15000;
+const HANDBACK_WAIT_MS = Number(process.env.DANACO_NEXUS_2_HANDBACK_WAIT_MS) || 30000;
 
 /** Metody CDP dostępne dla klienta podglądu; reszta jest odrzucana. */
 const CDP_METHODS = new Set([

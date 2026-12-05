@@ -164,7 +164,7 @@ nexus-memory/
 ├── migrations/                       # migracje schematu memory
 ├── apps/api/src/nexus_memory/
 │   ├── app.py                     # FastAPI, montaż /api/memory/v1, /api/memory/v1/internal, /health/live, /health/ready, /metrics (port wewnętrzny)
-│   ├── config.py                  # NEXUS_MEMORY_*: PG, Qdrant, Valkey, model osadzeń, okresy przechowania
+│   ├── config.py                  # DANACO_NEXUS_2_MEMORY_*: PG, Qdrant, Valkey, model osadzeń, okresy przechowania
 │   ├── bff/                       # logowanie nexus-memory-web, sesja w Valkey, ciasteczko __Host-nexus_memory_session, shell/*
 │   ├── auth.py                    # weryfikacja tokenu ES256 przez JWKS nexus-identity, zakresy, plan, act, run_id
 │   ├── tenancy.py                 # najemca (user/space) wyłącznie z tokenu i członkostwa; nexus_security.isolation: SET LOCAL app.sub, app.space_ids
@@ -479,7 +479,7 @@ Działania zapisywane w `audit_log` (katalog `docs/adr/0013-security-and-gdpr.md
 | `usuwanie_konta.py` — usuwanie z bazy wiedzy | konsument `identity.account.deleted` z potwierdzeniem `receipts/memory` (`nexus_memory/events.py`) | wydzielić |
 | `zaznaczenia.py` | `nexus-agent` (prośby do człowieka w przebiegu) i `nexus-studio` (wycinanie); memory nic nie przejmuje | poza memory (rejestr decyzji, decyzja „zaznaczenia.py i dopiski.py nie przechodzą do memory”) |
 | `dopiski.py` | `nexus-agent` (stan przebiegu); treść dopisków trafia do pamięci jako część rozmowy po `agent.run.completed` | poza memory (rejestr decyzji, decyzja „zaznaczenia.py i dopiski.py nie przechodzą do memory”) |
-| `config.py` — `qdrant_url`, `qdrant_collection`, `qdrant_api_key_file`, `embedding_model` | `nexus_memory/config.py` (`NEXUS_MEMORY_QDRANT_URL`, `NEXUS_MEMORY_QDRANT_API_KEY_FILE`, `NEXUS_MEMORY_EMBEDDING_MODEL`) | przenieść |
+| `config.py` — `qdrant_url`, `qdrant_collection`, `qdrant_api_key_file`, `embedding_model` | `nexus_memory/config.py` (`DANACO_NEXUS_2_MEMORY_QDRANT_URL`, `DANACO_NEXUS_2_MEMORY_QDRANT_API_KEY_FILE`, `DANACO_NEXUS_2_MEMORY_EMBEDDING_MODEL`) | przenieść |
 | `deploy/qdrant`, `qdrant.szablon`, `deploy/zapisz-klucz-qdrant.sh`, `zapisz-token-qdrant-przedsionka.sh` | `nexus-platform` | poza memory (usługa wspólna) |
 | `kontrole/kopia.py` — składnik `qdrant.snapshot` | `nexus-platform`; kopie wyłącznie w ramach automatyzacji zatwierdzonej przez właściciela | poza memory |
 | `doctor.py` — kontrole profilu CLI (wiersze 540, 604) | kontrola obecności klucza API (bez wartości), limitów wydatków i katalogu zapisów sesji → `nexus-agent`; kontrola magazynu migawek → `/health/ready` memory (`agent_session_store`) | wydzielić |

@@ -35,8 +35,8 @@ from sqlalchemy import delete, func, select, update
 from nexus_agent_api.access import Principal, current_owner, require_access
 from nexus_agent_api.conversation_support import (
     ACTIVE_STATUSES,
+    DANACO_NEXUS_2_ONE_SOURCE,
     DEFAULT_TITLE,
-    NEXUS_ONE_SOURCE,
     CreateConversation,
     RenameConversation,
     conversation_description,
@@ -98,7 +98,7 @@ async def create_conversation(
     conversation = Conversation(
         owner_id=owner,
         title=(payload.title or DEFAULT_TITLE).strip() or DEFAULT_TITLE,
-        meta={"zrodlo": NEXUS_ONE_SOURCE, "klient": principal.client}
+        meta={"zrodlo": DANACO_NEXUS_2_ONE_SOURCE, "klient": principal.client}
         if principal.delegated
         else {},
         incognito=payload.incognito,

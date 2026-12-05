@@ -13,19 +13,19 @@
 # Zapisuje token OAuth Claude Code CLI w profilu modułu agent.
 #
 # Token tworzy właściciel konta poleceniem:  claude setup-token
-# Następnie:  sudo -u <konto usługi> env NEXUS_CLAUDE_PROFILE_DIR=<profil> deploy/save-token.sh [--account NAZWA]
+# Następnie:  sudo -u <konto usługi> env DANACO_NEXUS_2_CLAUDE_PROFILE_DIR=<profil> deploy/save-token.sh [--account NAZWA]
 # Z --account token trafia do <profil>/oauth-tokens/NAZWA (np. account-1): agent pracuje na kolejnych
 # kontach z tego katalogu i przechodzi na następne po limicie (engine/accounts.py).
 # Bez --account token trafia do <profil>/oauth-token, używanego tylko wtedy, gdy katalogu kont nie ma.
 # Token można wkleić w całości, także zawinięty w kilka linii (tak wyświetla go setup-token);
 # wklejanie kończy pusta linia. Znaki nie są wyświetlane. Zapisywany jest wyłącznie poprawny token
 # (prefiks OAuth Claude Code) z prawami 600.
-# Zmienne: NEXUS_SERVICE_USER — konto usługi (domyślnie nexus-agent), NEXUS_CLAUDE_PROFILE_DIR —
+# Zmienne: DANACO_NEXUS_2_SERVICE_USER — konto usługi (domyślnie nexus-agent), DANACO_NEXUS_2_CLAUDE_PROFILE_DIR —
 # profil CLI czytany przez aplikację (wymagany). sudo czyści środowisko, więc zmienne podaje się przez env.
 set -euo pipefail
 
-SERVICE_USER="${NEXUS_SERVICE_USER:-nexus-agent}"
-PROFILE="${NEXUS_CLAUDE_PROFILE_DIR:-}"
+SERVICE_USER="${DANACO_NEXUS_2_SERVICE_USER:-nexus-agent}"
+PROFILE="${DANACO_NEXUS_2_CLAUDE_PROFILE_DIR:-}"
 PREFIX='sk''-ant-oat01-'
 PATTERN="^${PREFIX}[A-Za-z0-9_-]{60,}$"
 ACCOUNT=""
@@ -37,7 +37,7 @@ while [ $# -gt 0 ]; do
     esac
 done
 if [ -z "$PROFILE" ]; then
-    echo "Ustaw NEXUS_CLAUDE_PROFILE_DIR na profil CLI czytany przez aplikację." >&2
+    echo "Ustaw DANACO_NEXUS_2_CLAUDE_PROFILE_DIR na profil CLI czytany przez aplikację." >&2
     exit 1
 fi
 if [ -n "$ACCOUNT" ] && ! [[ "$ACCOUNT" =~ ^[A-Za-z0-9][A-Za-z0-9_-]{0,63}$ ]]; then

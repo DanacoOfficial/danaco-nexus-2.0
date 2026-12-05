@@ -85,7 +85,7 @@ def _citation_meta(args: KnowledgeSaveInput) -> dict[str, Any]:
         "year": args.year,
         "citation": args.citation,
         "saved_by": "agent",
-        "conversation_id": os.environ.get("NEXUS_CONVERSATION_ID", ""),
+        "conversation_id": os.environ.get("DANACO_NEXUS_2_CONVERSATION_ID", ""),
     }
     return {key: value for key, value in fields.items() if value}
 

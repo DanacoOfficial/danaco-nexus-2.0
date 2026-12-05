@@ -121,10 +121,10 @@ class Browser:
 
     @property
     def owner(self) -> uuid.UUID:
-        """Konto sesji: jawne albo z ``NEXUS_OWNER_ID`` serwera MCP zadania."""
+        """Konto sesji: jawne albo z ``DANACO_NEXUS_2_OWNER_ID`` serwera MCP zadania."""
         if self._owner is not None:
             return self._owner
-        text = os.environ.get("NEXUS_OWNER_ID", "")
+        text = os.environ.get("DANACO_NEXUS_2_OWNER_ID", "")
         try:
             return uuid.UUID(text) if text else ADMIN_OWNER
         except ValueError:
@@ -134,10 +134,10 @@ class Browser:
         return {
             **{name: value for name, value in os.environ.items() if name not in SCREEN_VARIABLES},
             "NODE_PATH": MODULY_NODE,
-            "NEXUS_PLAYWRIGHT": f"{MODULY_NODE}/playwright",
+            "DANACO_NEXUS_2_PLAYWRIGHT": f"{MODULY_NODE}/playwright",
             "PLAYWRIGHT_BROWSERS_PATH": BROWSER,
-            "NEXUS_LIVE_SOCKET": str(account_socket(self.owner)),
-            "NEXUS_PROXY_URL": self._proxy_address,
+            "DANACO_NEXUS_2_LIVE_SOCKET": str(account_socket(self.owner)),
+            "DANACO_NEXUS_2_PROXY_URL": self._proxy_address,
         }
 
     def _start_proxy(self) -> None:

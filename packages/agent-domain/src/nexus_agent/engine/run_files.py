@@ -300,10 +300,10 @@ def mcp_config(
 ) -> dict[str, Any]:
     """Konfiguracja serwera MCP narzędzi dla jednego zadania.
 
-    ``NEXUS_OWNER_ID`` wskazuje konto, w którego przestrzeni pracują narzędzia: skrzynka
-    pocztowa, chmura i baza wiedzy należą do konta, a nie do serwera. ``NEXUS_TRIAL_ACCOUNT=1``
+    ``DANACO_NEXUS_2_OWNER_ID`` wskazuje konto, w którego przestrzeni pracują narzędzia: skrzynka
+    pocztowa, chmura i baza wiedzy należą do konta, a nie do serwera. ``DANACO_NEXUS_2_TRIAL_ACCOUNT=1``
     mówi narzędziom, że konto jest kontem próbnym (gość) — runner ustala to raz na przebieg.
-    ``NEXUS_PROJECT_DIRECTORY`` (sesja modułu Kod) to katalog roboczy sesji — narzędzie
+    ``DANACO_NEXUS_2_PROJECT_DIRECTORY`` (sesja modułu Kod) to katalog roboczy sesji — narzędzie
     ``environment`` przesyła go do maszyny strefy i tam zwraca wyniki.
     """
     root = code_root()
@@ -316,10 +316,10 @@ def mcp_config(
                 "args": ["-m", "nexus_agent.tools.server"],
                 "env": {
                     "PYTHONPATH": f"{root}{os.pathsep}{current_path}".rstrip(os.pathsep),
-                    "NEXUS_RUN_ID": str(run_id),
-                    "NEXUS_CONVERSATION_ID": str(conversation_id),
-                    "NEXUS_OWNER_ID": str(owner_id),
-                    **({"NEXUS_TRIAL_ACCOUNT": "1"} if guest else {}),
+                    "DANACO_NEXUS_2_RUN_ID": str(run_id),
+                    "DANACO_NEXUS_2_CONVERSATION_ID": str(conversation_id),
+                    "DANACO_NEXUS_2_OWNER_ID": str(owner_id),
+                    **({"DANACO_NEXUS_2_TRIAL_ACCOUNT": "1"} if guest else {}),
                     **({PROJECT_DIRECTORY_VARIABLE: str(project)} if project is not None else {}),
                 },
             }
@@ -337,21 +337,21 @@ def mcp_environment(
     """Środowisko serwera MCP uruchamianego przez most (poza piaskownicą).
 
     To środowisko serwera, a nie procesu CLI: narzędzia potrzebują bazy danych i magazynu
-    plików. ``NEXUS_OWNER_ID`` wskazuje konto, w którego przestrzeni pracują;
-    ``NEXUS_TRIAL_ACCOUNT`` ustawione na „1” oznacza konto próbne (gościa). Wartość dziedziczona z
+    plików. ``DANACO_NEXUS_2_OWNER_ID`` wskazuje konto, w którego przestrzeni pracują;
+    ``DANACO_NEXUS_2_TRIAL_ACCOUNT`` ustawione na „1” oznacza konto próbne (gościa). Wartość dziedziczona z
     procesu serwera nie może podnieść uprawnień, więc bez gościa zmienna jest zawsze usuwana.
     """
     environment = {
         **os.environ,
         **bwrap_secrets.secrets_for_mcp_process(),
-        "NEXUS_RUN_ID": str(run_id),
-        "NEXUS_CONVERSATION_ID": str(conversation_id),
-        "NEXUS_OWNER_ID": str(owner_id),
+        "DANACO_NEXUS_2_RUN_ID": str(run_id),
+        "DANACO_NEXUS_2_CONVERSATION_ID": str(conversation_id),
+        "DANACO_NEXUS_2_OWNER_ID": str(owner_id),
     }
     if guest:
-        environment["NEXUS_TRIAL_ACCOUNT"] = "1"
+        environment["DANACO_NEXUS_2_TRIAL_ACCOUNT"] = "1"
     else:
-        environment.pop("NEXUS_TRIAL_ACCOUNT", None)
+        environment.pop("DANACO_NEXUS_2_TRIAL_ACCOUNT", None)
     # Katalog projektu podaje wyłącznie runner (sesja Kod); odziedziczonej wartości nie ma.
     environment.pop(PROJECT_DIRECTORY_VARIABLE, None)
     if project is not None:

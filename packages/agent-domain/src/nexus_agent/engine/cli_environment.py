@@ -106,7 +106,7 @@ CODE_PROFILE = "code"
 
 
 def cli_config_directory(settings: Settings) -> Path:
-    """Katalog profili CLI dostarczany z pakietem (albo ``NEXUS_CLAUDE_CONFIG_DIR``)."""
+    """Katalog profili CLI dostarczany z pakietem (albo ``DANACO_NEXUS_2_CLAUDE_CONFIG_DIR``)."""
     if settings.claude_config_dir is not None:
         return settings.claude_config_dir
     return Path(__file__).resolve().parent / "cli_profiles"
@@ -150,7 +150,7 @@ def cli_variables(settings: Settings, profile: str) -> dict[str, str]:
 
 
 def run_effort(settings: Settings, options: RunOptions) -> str:
-    """Effort jawnie według trybu: głos > ``NEXUS_CLAUDE_EFFORT`` > ``claude_effort_by_mode``."""
+    """Effort jawnie według trybu: głos > ``DANACO_NEXUS_2_CLAUDE_EFFORT`` > ``claude_effort_by_mode``."""
     if options.voice and settings.claude_voice_effort:
         return settings.claude_voice_effort
     if settings.claude_effort:
@@ -166,7 +166,7 @@ def run_effort(settings: Settings, options: RunOptions) -> str:
 #: Zmienne, których proces CLI naprawdę potrzebuje w piaskownicy.
 #:
 #: Wszystko poza tym wykazem zostaje po stronie serwera. Nie ma tu żadnej zmiennej
-#: ``NEXUS_*``: konfiguracja instalacji (adres bazy, ścieżki do plików z kluczem Stripe
+#: ``DANACO_NEXUS_2_*``: konfiguracja instalacji (adres bazy, ścieżki do plików z kluczem Stripe
 #: i hasłem chmury) nie jest agentowi do niczego potrzebna, a wypisuje się jednym
 #: poleceniem. Serwer narzędzi MCP stoi poza piaskownicą i ma swoje własne środowisko.
 #: Zmienne pośrednika sieci (``HTTPS_PROXY``, ``HTTP_PROXY`` i ``NO_PROXY`` na przekaźnik

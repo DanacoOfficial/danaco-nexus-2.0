@@ -38,8 +38,8 @@ from sqlalchemy import func, select, update
 from nexus_agent_api.access import current_owner, require_access
 from nexus_agent_api.conversation_support import (
     ACTIVE_STATUSES,
+    DANACO_NEXUS_2_ONE_SOURCE,
     DEFAULT_TITLE,
-    NEXUS_ONE_SOURCE,
     SITE_CONTEXT_CHARS,
     database_of,
     file_payload,
@@ -133,7 +133,7 @@ def _message_parts(
         site = payload.site_context
         meta["kontekst_strony"] = {"adres": site.address, "tytul": site.title}
     if request.state.principal.delegated:
-        meta["zrodlo"] = NEXUS_ONE_SOURCE
+        meta["zrodlo"] = DANACO_NEXUS_2_ONE_SOURCE
     return [{"type": "text", "text": body}], meta
 
 

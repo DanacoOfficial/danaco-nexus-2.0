@@ -38,7 +38,7 @@ Sieci hosta też nie widać: proces dostaje własną, pustą przestrzeń sieciow
 na pętli zwrotnej serwera — API, Qdrant, chmura, API Caddy — są poza zasięgiem. Internet idzie
 wyłącznie przez pośrednika sieci (``posrednik_sieci.Lacze``), tą samą drogą dla procesu CLI
 agenta, terminala modułu Kod i ``run_program``. Sieć hosta (``--share-net``) zostaje wyjściem
-awaryjnym dla CLI i terminala (``NEXUS_SANDBOX_NETWORK=host``). Polecenia sieciowe w trybie Kod
+awaryjnym dla CLI i terminala (``DANACO_NEXUS_2_SANDBOX_NETWORK=host``). Polecenia sieciowe w trybie Kod
 ograniczają dodatkowo reguły CLI.
 """
 
