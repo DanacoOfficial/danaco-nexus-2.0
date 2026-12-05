@@ -378,3 +378,4 @@ headers.required	packages/design-icons/src/generated/**	plik generowany albo por
 headers.required	packages/design-shell/src/theme-boot.js	plik generowany albo porównywany z wynikiem generatora lub testem treści; nagłówek zmienia wynik testu
 headers.required	**/*.svg	plik generowany albo porównywany z wynikiem generatora lub testem treści; nagłówek zmienia wynik testu
 headers.required	**/*.css	plik generowany albo porównywany z wynikiem generatora lub testem treści; nagłówek zmienia wynik testu
+headers.required	docs/architecture/billing/pricing-facts.md	plik generowany poleceniem catalog_facts; test porównuje go z wynikiem generatora
