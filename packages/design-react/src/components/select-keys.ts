@@ -60,7 +60,7 @@ function handleOpenKey(event: KeyboardEvent, ctx: KeyContext, activating: boolea
   }
 }
 
-/** Obsługa klawiatury listy: strzałki, Enter, Spacja, Esc oraz przejście do pozycji po pierwszej literze. */
+/** Funkcja obsługuje klawiaturę listy: strzałki, Enter, Spację, Esc oraz przejście do pozycji po pierwszej literze. */
 export function handleSelectKey(event: KeyboardEvent, ctx: KeyContext): void {
   if (ctx.disabled) return;
   const activating = event.key === "Enter" || event.key === " ";

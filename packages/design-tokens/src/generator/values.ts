@@ -137,7 +137,7 @@ const SCALAR_CONVERTERS = new Map<string, (value: unknown, context: string) => s
 ]);
 
 /**
- * Zamiana wartości DTCG 2025 (wymiary i czasy jako obiekty `{ value, unit }`) na tekst CSS.
+ * Funkcja zamienia wartości DTCG 2025 (wymiary i czasy jako obiekty `{ value, unit }`) na tekst CSS.
  * Przy `useReferences` token będący czystym odwołaniem staje się `var(--nx-…)`.
  */
 export function toCss(

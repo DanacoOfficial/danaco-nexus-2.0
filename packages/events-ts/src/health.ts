@@ -32,7 +32,7 @@ export function levelFor(seconds: number): Level {
   return seconds > WARNING_SECONDS ? "warning" : "ok";
 }
 
-/** Stan szyny z poziomem `ok`, `warning` albo `error` (progi z `nexus-doctor`: 5 i 30 minut). */
+/** Funkcja zwraca stan szyny z poziomem `ok`, `warning` albo `error` (progi z `nexus-doctor`: 5 i 30 minut). */
 export async function checkBus(
   valkey: Valkey,
   database: SqlExecutor | null,

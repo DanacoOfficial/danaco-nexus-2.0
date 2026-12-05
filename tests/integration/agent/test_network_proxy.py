@@ -27,7 +27,7 @@ from support.harness import ToolHarness
 from support.programs import call, requires_sandbox
 from support.scans import requires_program
 
-# --- sieć przez pośrednika --------------------------------------------------------------------
+# Sekcja obejmuje sieć przez pośrednika.
 
 
 @pytest.mark.parametrize(
@@ -103,7 +103,7 @@ def test_proxy_passes_traffic_to_allowed_addresses(
     )
 
 
-# --- reguły pośrednika: porty z listy i adresy samego serwera (KR-2) --------------------------
+# Sekcja obejmuje reguły pośrednika: porty z listy i adresy samego serwera (KR-2).
 
 
 SERVER_ADDRESSES = "5.39.69.152, 2001:41d0:8:8798::/64"

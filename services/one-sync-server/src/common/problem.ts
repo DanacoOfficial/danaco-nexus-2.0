@@ -19,8 +19,8 @@ import type { FastifyReply, FastifyRequest } from 'fastify';
 import type { Logger } from 'pino';
 
 /**
- * Błąd domenowy z kodem stabilnym dla klientów (pole `code` w Problem Details).
- * Typy błędów: https://nexus-one.danaco.pl/problems/<code>.
+ * Klasa jest błędem domenowym z kodem stabilnym dla klientów (pole `code` w Problem Details).
+ * Typy błędów mają adres https://nexus-one.danaco.pl/problems/<code>.
  */
 export class DomainError extends Error {
   constructor(
@@ -115,7 +115,7 @@ export function toProblem(
   };
 }
 
-/** Każdy błąd HTTP jako `application/problem+json` (RFC 9457). Błędy 5xx są logowane ze stosem, bez szczegółów dla klienta. */
+/** Filtr zwraca każdy błąd HTTP jako `application/problem+json` (RFC 9457). Błędy 5xx są logowane ze stosem, bez szczegółów dla klienta. */
 @Catch()
 export class ProblemDetailsFilter implements ExceptionFilter {
   constructor(private readonly logger: Logger) {}

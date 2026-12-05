@@ -103,7 +103,7 @@ def _points(rows: list[list[float]]) -> Array:
 
 
 def _vertical_tilts(small: Bgr) -> list[Tilt]:
-    """Odcinki Hougha bliskie pionowi: (kąt, położenie poziome 0-1, długość)."""
+    """Funkcja zwraca odcinki Hougha bliskie pionowi: (kąt, położenie poziome 0-1, długość)."""
     gray = cv2.cvtColor(small, cv2.COLOR_BGR2GRAY)
     edges = cv2.Canny(cv2.GaussianBlur(gray, (5, 5), 0), 50, 150)
     segments = cv2.HoughLinesP(
@@ -171,7 +171,7 @@ def straighten_verticals(image: Bgr, keystone: bool = True) -> tuple[Bgr, dict[s
 
 
 def find_document_quad(image: Bgr) -> Array | None:
-    """Czworokąt dokumentu sfotografowanego na tle (lub ``None``)."""
+    """Funkcja zwraca czworokąt dokumentu sfotografowanego na tle (lub ``None``)."""
     small = downscale(image, 1000)
     scale = image.shape[1] / small.shape[1]
     gray = cv2.GaussianBlur(cv2.cvtColor(small, cv2.COLOR_BGR2GRAY), (5, 5), 0)

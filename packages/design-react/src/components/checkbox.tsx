@@ -15,7 +15,7 @@ import { cx, type BaseProps } from "../types.ts";
 export interface CheckboxProps extends BaseProps {
   checked: boolean | "mixed";
   onChange: (checked: boolean) => void;
-  /** Etykieta: tekst albo fragment z odsyłaczem; klikalna i przypięta do pola. */
+  /** Pole zawiera etykietę: tekst albo fragment z odsyłaczem; etykieta jest klikalna i przypięta do pola. */
   label?: ReactNode;
   ariaLabel?: string;
   description?: string;
@@ -23,7 +23,7 @@ export interface CheckboxProps extends BaseProps {
   error?: string | undefined;
   /** Pole niepoprawne bez własnego komunikatu; komunikat stoi obok, wskazany przez `describedBy`. */
   invalid?: boolean;
-  /** Identyfikatory elementów opisujących pole (na przykład wspólny komunikat błędu formularza). */
+  /** Pole zawiera identyfikatory elementów opisujących pole (na przykład wspólny komunikat błędu formularza). */
   describedBy?: string;
 }
 
@@ -57,7 +57,7 @@ function ariaOf({ id, label, ariaLabel, error, invalid }: AriaSource) {
   };
 }
 
-/** Pole wyboru ze stanem mieszanym (WAI-ARIA `role="checkbox"` na przycisku). */
+/** Komponent jest polem wyboru ze stanem mieszanym (WAI-ARIA `role="checkbox"` na przycisku). */
 export const Checkbox = forwardRef<HTMLButtonElement, CheckboxProps>(function Checkbox(
   {
     checked,

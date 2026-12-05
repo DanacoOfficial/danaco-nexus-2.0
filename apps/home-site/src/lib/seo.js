@@ -40,13 +40,13 @@ const webSite = () => ({
   publisher: { "@id": ORGANIZATION_ID },
 });
 
-/** Okruszki: [{ name, path }] od strony głównej. */
+/** Funkcja zwraca okruszki: [{ name, path }] od strony głównej. */
 export const breadcrumbs = (items) => ({
   "@type": "BreadcrumbList",
   itemListElement: items.map((item, index) => ({ "@type": "ListItem", position: index + 1, name: item.name, item: absoluteUrl(item.path) })),
 });
 
-/** FAQPage tylko z pytań widocznych na stronie. */
+/** Funkcja zwraca FAQPage tylko z pytań widocznych na stronie. */
 export const faqPage = (questions) => ({
   "@type": "FAQPage",
   mainEntity: questions.map((q) => ({ "@type": "Question", name: q.question, acceptedAnswer: { "@type": "Answer", text: q.answer } })),
@@ -87,18 +87,18 @@ export const premiumProduct = ({ name, description, path }) => ({
   brand: { "@id": BRAND_ID },
 });
 
-/** Lista elementów: [{ name, path }]. */
+/** Funkcja zwraca listę elementów: [{ name, path }]. */
 export const itemList = (items) => ({
   "@type": "ItemList",
   itemListElement: items.map((item, index) => ({ "@type": "ListItem", position: index + 1, name: item.name, url: absoluteUrl(item.path) })),
 });
 
-/** Graf JSON-LD strony: spółka i serwis zawsze, do tego elementy strony. */
+/** Funkcja zwraca graf JSON-LD strony: spółkę i serwis zawsze, do tego elementy strony. */
 export const graph = (items = []) => ({ "@context": "https://schema.org", "@graph": [organization(), webSite(), ...items] });
 
 const META_DESCRIPTION_MAX = 160;
 
-/** Opis do meta description: najwyżej 160 znaków, cięty na granicy słowa. */
+/** Funkcja zwraca opis do meta description: najwyżej 160 znaków, cięty na granicy słowa. */
 export function metaDescription(text) {
   const clean = text.replace(/\s+/g, " ").trim();
   if (clean.length <= META_DESCRIPTION_MAX) return clean;
@@ -123,7 +123,7 @@ export const contentItem = (entry) => ({
   ...(entry.tags.length ? { keywords: entry.tags.join(", ") } : {}),
 });
 
-/** Strona listy: CollectionPage albo Blog, z odsyłaczami do pozycji. */
+/** Funkcja zwraca stronę listy: CollectionPage albo Blog, z odsyłaczami do pozycji. */
 export const collectionPage = ({ type = "CollectionPage", name, path, items }) => ({
   "@type": type,
   name,

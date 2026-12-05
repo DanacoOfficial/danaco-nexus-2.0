@@ -17,13 +17,13 @@ const SOURCE_PATTERN = /^witryna-[a-z0-9-]{1,72}$/;
 /** Pełny adres strony witryny; ścieżka "/" daje adres główny. */
 export const absoluteUrl = (path) => (path === "/" ? `${SITE_URL}/` : `${SITE_URL}${path}`);
 
-/** Adres źródła rejestracji: "witryna-" i adres strony z myślnikami zamiast ukośników. */
+/** Funkcja zwraca adres źródła rejestracji: "witryna-" i adres strony z myślnikami zamiast ukośników. */
 export function signupSource(path) {
   const slug = path.replace(/^\/+|\/+$/g, "").replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "");
   return slug ? `witryna-${slug}` : "witryna-glowna";
 }
 
-/** Logowanie: trasa BFF Nexus Home bez parametrów. */
+/** Funkcja zwraca adres logowania: trasę BFF Nexus Home bez parametrów. */
 export const loginUrl = () => `${urls.home}${HOME_LOGIN_PATH}`;
 
 /** Rejestracja konta Free: ta sama trasa z parametrami z listy dozwolonej (website.md, rozdział „Logowanie i rejestracja”). */

@@ -15,7 +15,7 @@ export function define(tag: string, constructor: CustomElementConstructor): void
 
 let counter = 0;
 
-/** Kolejny unikalny identyfikator do powiązań ARIA. */
+/** Funkcja zwraca kolejny unikalny identyfikator do powiązań ARIA. */
 export function nextId(prefix: string): string {
   counter += 1;
   return `${prefix}-${String(counter)}`;

@@ -71,7 +71,7 @@ function symbolImage(mark: Mark, size: number, x: number, y: number, outline: bo
   return `${frame}<image x="${n(x)}" y="${n(y)}" width="${n(shown)}" height="${n(shown)}" href="${dataUri(svg)}"/>`;
 }
 
-/** Plansza kierunku: każdy znak w 512 (podgląd 1:4), 64, 32 i 16 px na jednym tle. */
+/** Funkcja zwraca planszę kierunku: każdy znak w 512 (podgląd 1:4), 64, 32 i 16 px na jednym tle. */
 export function directionBoardSvg(
   direction: BoardDirection,
   theme: BoardTheme,

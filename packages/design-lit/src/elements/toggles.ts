@@ -122,7 +122,7 @@ export class NxCheckbox extends NxElement {
   }
 }
 
-/** Przełącznik ustawienia działającego natychmiast; zapis asynchroniczny przez `waitUntil`. */
+/** Element jest przełącznikiem ustawienia działającego natychmiast; zapis jest asynchroniczny przez `waitUntil`. */
 export class NxSwitch extends NxElement {
   static override properties = {
     checked: { type: Boolean, reflect: true },

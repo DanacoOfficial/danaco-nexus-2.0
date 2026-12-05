@@ -30,7 +30,7 @@ const SHELL_CSP = [
   "frame-ancestors 'none'",
 ].join("; ");
 
-/** Ikony aplikacji i skrypt motywu z pakietów, serwowane z pochodzenia strony jak w aplikacji. */
+/** Wtyczka serwuje ikony aplikacji i skrypt motywu z pakietów z pochodzenia strony jak w aplikacji. */
 function shellAssets(): Plugin {
   return {
     name: "shell-assets",

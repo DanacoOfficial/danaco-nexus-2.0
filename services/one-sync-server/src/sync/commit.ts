@@ -60,7 +60,7 @@ async function nigoriPassphraseType(tx: Transaction, userId: string): Promise<nu
   return nigori === undefined ? undefined : specificsInfo(nigori.specifics).passphraseType;
 }
 
-/** Odrzucenia niezależne od stanu encji na serwerze: usunięcie nieznanej encji i dane wrażliwe. */
+/** Funkcja zwraca odrzucenia niezależne od stanu encji na serwerze: usunięcie nieznanej encji i dane wrażliwe. */
 async function earlyRejection(
   ctx: CommitContext,
   entity: SyncEntityMessage,

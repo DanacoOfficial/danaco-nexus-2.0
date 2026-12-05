@@ -34,7 +34,8 @@ from .protocol import FRAME_NAME_DIGITS, READY_MARKER_NAME
 
 
 class FrameRenderRequest(BaseModel):
-    """Zlecenie renderu: adres strony, wymiary, liczba klatek na sekundę i liczba stron."""
+    """Klasa przechowuje zlecenie renderu: adres strony, wymiary, liczbę klatek na sekundę i liczbę
+    stron."""
 
     model_config = ConfigDict(frozen=True)
 
@@ -52,7 +53,8 @@ class FrameRenderRequest(BaseModel):
 
 
 class FrameRenderResult(BaseModel):
-    """Wynik renderu zapisywany także w znaczniku `ready` katalogu klatek."""
+    """Klasa przechowuje wynik renderu, który zapisuje się także w znaczniku `ready` katalogu
+    klatek."""
 
     frames: int
     first_frame: int

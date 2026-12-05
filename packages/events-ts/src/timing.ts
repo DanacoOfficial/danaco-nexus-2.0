@@ -33,7 +33,7 @@ export class Stopper {
   }
 }
 
-/** Budzenie pętli z zapamiętaniem powiadomienia wysłanego przed rozpoczęciem czekania. */
+/** Klasa budzi pętlę i zapamiętuje powiadomienie wysłane przed rozpoczęciem czekania. */
 export class Wake {
   private set = false;
   private resolveWaiting: (() => void) | undefined;

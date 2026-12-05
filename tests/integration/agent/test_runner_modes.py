@@ -46,7 +46,7 @@ def metered(settings: Settings, ledger: InMemoryCreditLedger) -> AccountServices
     return AccountServices(credits=ledger, plans=ConfiguredPlanPolicy(settings))
 
 
-# --- podagenci, tryby rozmów, wiele sesji ----------------------------------------------------
+# Sekcja obejmuje podagenci, tryby rozmów, wiele sesji.
 
 
 def _assert_nested_events(evts: list[Any], results: list[Any]) -> None:

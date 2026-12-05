@@ -48,7 +48,7 @@ describe('serwer Sync na tokenach Nexus Home', () => {
     ]);
     expect(committed.commit?.entryResponse[0]?.response_type).toBe(CommitResponseType.SUCCESS);
 
-    // Drugie urządzenie: token z dwoma odbiorcami (bez `resource`) i tym samym `sub`.
+    // Drugie urządzenie używa tokenu z dwoma odbiorcami (bez `resource`) i tym samym `sub`.
     const deviceB = new SyncTestClient({
       app: testApp.app,
       token: await nexus.token({ sub, audience: ['nexus-api', 'nexus-one-sync'] }),

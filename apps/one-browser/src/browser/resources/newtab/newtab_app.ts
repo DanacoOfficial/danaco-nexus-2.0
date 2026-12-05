@@ -123,7 +123,7 @@ export class NexusNewtabAppElement extends NexusNewtabAppElementBase {
     }
   }
 
-  // Zegar odświeżany na początku każdej minuty, w języku i strefie czasowej systemu.
+  // Metoda odświeża zegar na początku każdej minuty, w języku i strefie czasowej systemu.
   private tick_() {
     const now = new Date();
     this.time_ = now.toLocaleTimeString(undefined, {hour: '2-digit', minute: '2-digit'});
@@ -140,7 +140,8 @@ export class NexusNewtabAppElement extends NexusNewtabAppElementBase {
                               this.i18n('searchDisabled');
   }
 
-  // Skróty: wbudowany Nexus, własne skróty użytkownika, potem najczęściej odwiedzane (bez powtórzeń hostów).
+  // Metoda zwraca skróty: wbudowany Nexus, własne skróty użytkownika, potem najczęściej odwiedzane (bez powtórzeń
+  // hostów).
   protected shortcuts_(): Shortcut[] {
     const list: Shortcut[] = [DANACO_NEXUS_2_SHORTCUT, ...this.customShortcuts_];
     const hosts = new Set(list.map(shortcut => new URL(shortcut.url).host));
@@ -191,7 +192,7 @@ export class NexusNewtabAppElement extends NexusNewtabAppElementBase {
     return weatherKind(this.weather_?.code ?? 0);
   }
 
-  // Widoczność elementu ikony pogody (atrybut SVG `visibility`).
+  // Metoda zwraca widoczność elementu ikony pogody (atrybut SVG `visibility`).
   protected weatherShows_(part: 'sun'|'cloud'|'rain'|'snow'|'storm'): string {
     const kind = this.weatherKind_();
     let shown: boolean;

@@ -31,7 +31,7 @@ MAX_BLUR_RADIUS = 200.0
 
 
 def parse_color(value: str) -> Rgba:
-    """Kolor ``#rgb``, ``#rrggbb`` lub ``#rrggbbaa`` jako RGBA."""
+    """Funkcja zamienia kolor ``#rgb``, ``#rrggbb`` lub ``#rrggbbaa`` na RGBA."""
     match = HEX_COLOR.fullmatch((value or "").strip())
     if not match:
         raise ImageOperationError(f"Nieprawidłowy kolor: {value!r} (oczekiwano np. #ffffff).")
@@ -45,7 +45,8 @@ def parse_color(value: str) -> Rgba:
 
 
 def linear_gradient(size: tuple[int, int], start: Rgba, end: Rgba, angle: float) -> Image.Image:
-    """Gradient liniowy RGBA; kąt w stopniach (0 = z lewej do prawej, 90 = z góry na dół)."""
+    """Funkcja tworzy gradient liniowy RGBA; kąt podaje się w stopniach (0 = z lewej do prawej, 90 =
+    z góry na dół)."""
     width, height = size
     radians = np.deg2rad(angle)
     direction = np.array([np.cos(radians), np.sin(radians)])
@@ -58,7 +59,8 @@ def linear_gradient(size: tuple[int, int], start: Rgba, end: Rgba, angle: float)
 
 
 def _subject_free_background(original: Image.Image, alpha: Array) -> Image.Image:
-    """Tło bez obiektu: obszar obiektu wypełniony inpaintingiem (mniej poświaty po rozmyciu)."""
+    """Funkcja zwraca tło bez obiektu: obszar obiektu wypełnia inpaintingiem (mniej poświaty po
+    rozmyciu)."""
     rgb = np.asarray(original.convert("RGB"))
     height, width = alpha.shape
     scale = min(1.0, INPAINT_WORK_SIDE / max(width, height))

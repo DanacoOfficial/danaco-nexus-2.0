@@ -11,7 +11,7 @@
 import protobuf from 'protobufjs';
 
 /**
- * Podzbiór protokołu Chromium Sync (`components/sync/protocol/*.proto`, Chromium 154) z identycznymi
+ * Stała zawiera podzbiór protokołu Chromium Sync (`components/sync/protocol/*.proto`, Chromium 154) z identycznymi
  * numerami pól. Pola, których serwer nie interpretuje (`specifics`, `unique_position`, metadane
  * współpracy), są zadeklarowane jako `bytes` — format przewodowy wiadomości zagnieżdżonej jest taki sam,
  * więc serwer przechowuje i odsyła je bajt w bajt, także pola nowsze niż przypięta wersja klienta.
@@ -240,12 +240,12 @@ export function decodeResponse(bytes: Uint8Array): ClientToServerResponse {
   }) as ClientToServerResponse;
 }
 
-// ---- Odczyt pól najwyższego poziomu z nieprzezroczystych bajtów (format przewodowy protobuf) ----
+// Poniższe definicje odczytują pola najwyższego poziomu z nieprzezroczystych bajtów (format przewodowy protobuf).
 
 interface WireField {
   readonly number: number;
   readonly wireType: number;
-  /** Wartość varint albo treść pola o długości (wire type 2). */
+  /** Pole zawiera wartość varint albo treść pola o długości (wire type 2). */
   readonly value: bigint | Uint8Array;
 }
 
@@ -265,7 +265,7 @@ function readVarint(bytes: Uint8Array, offset: number): [bigint, number] {
 
 export class ProtocolError extends Error {}
 
-/** Pola najwyższego poziomu wiadomości (bez rozpakowywania zagnieżdżeń). */
+/** Funkcja zwraca pola najwyższego poziomu wiadomości (bez rozpakowywania zagnieżdżeń). */
 export function readFields(bytes: Uint8Array): WireField[] {
   const fields: WireField[] = [];
   let offset = 0;
@@ -318,11 +318,11 @@ export const PassphraseType = {
 } as const;
 
 export interface SpecificsInfo {
-  /** Numer pola typu w EntitySpecifics — identyfikator typu danych w protokole. */
+  /** Pole zawiera numer pola typu w EntitySpecifics — identyfikator typu danych w protokole. */
   readonly dataTypeId: number;
-  /** Treść zaszyfrowana kluczem Nigori (pole `encrypted`). */
+  /** Pole oznacza treść zaszyfrowaną kluczem Nigori (pole `encrypted`). */
   readonly encrypted: boolean;
-  /** Dla NIGORI: `passphrase_type` (domyślnie IMPLICIT). */
+  /** Dla NIGORI pole zawiera `passphrase_type` (domyślnie IMPLICIT). */
   readonly passphraseType: number | undefined;
 }
 
@@ -360,7 +360,8 @@ function varint(value: number): number[] {
   return bytes;
 }
 
-/** EntitySpecifics z pustym polem typu (`AddDefaultFieldValue` w Chromium) — dla encji stałych i nagrobków. */
+/** Funkcja zwraca EntitySpecifics z pustym polem typu (`AddDefaultFieldValue` w Chromium) — dla encji stałych i
+nagrobków. */
 export function defaultSpecifics(dataTypeId: number): Uint8Array {
   return Uint8Array.from([...varint((dataTypeId << 3) | 2), 0]);
 }

@@ -10,7 +10,8 @@
 # License:          see the LICENSE file or https://www.danaco-group.pl
 """Plik `users.acl` instancji szyny zdarzeń Valkey, wyprowadzany z rejestru typów zdarzeń.
 
-Uprawnienia składnika wynikają z rejestru typów zdarzeń `registry.json` (zmienna `DANACO_NEXUS_2_EVENT_REGISTRY_FILE`):
+Uprawnienia składnika wynikają z rejestru typów zdarzeń `registry.json` (zmienna
+`DANACO_NEXUS_2_EVENT_REGISTRY_FILE`):
 publikuje tylko do strumienia `nexus:events:<id>`, czyta strumienie typów, które konsumują jego
 grupy, zapisuje martwe wpisy swoich grup i klucze deduplikacji. Każde uprawnienie to osobny
 selektor ACL, bo klucze zwykłego użytkownika obowiązują dla wszystkich jego poleceń naraz.
@@ -42,7 +43,9 @@ EVENT_REGISTRY_FILE = Path(
         Path(__file__).resolve().parents[4] / "contracts" / "schemas" / "events" / "registry.json",
     )
 )
-# Nazwa instancji szyny — instancja Valkey z kroku „Valkey z ACL na środowisko” (obsługiwane środowiska rejestru).
+# Słownik zawiera nazwę instancji szyny — instancji Valkey z kroku „Valkey z ACL na środowisko”
+# (obsługiwane
+# środowiska rejestru).
 INSTANCES = {"production": "produkcja", "staging": "przedsionki"}
 # Wartości pliku wartości instancji; kontrola na żywo porównuje z nimi `CONFIG GET maxmemory`.
 MAXMEMORY_BYTES = {"production": 1536 * 1024**2, "staging": 384 * 1024**2}
@@ -68,7 +71,7 @@ _HASH = re.compile(r"#[0-9a-f]{64}")
 
 @dataclass(frozen=True)
 class EventBusAccess:
-    """Strumienie i klucze składnika bez prefiksu środowiska."""
+    """Klasa przechowuje strumienie i klucze składnika bez prefiksu środowiska."""
 
     publish: str | None
     read: tuple[str, ...]
@@ -126,7 +129,8 @@ def user_rules(user: UzytkownikValkey, access: EventBusAccess) -> list[str]:
 def expected_entries(
     components: list[dict[str, Any]], event_registry: dict[str, Any], instance: str
 ) -> dict[str, list[str]]:
-    """Oczekiwani użytkownicy instancji (`production` albo `staging`) z regułami."""
+    """Funkcja zwraca oczekiwanych użytkowników instancji (`production` albo `staging`) z
+    regułami."""
     entries = {
         UZYTKOWNIK_ADMINISTRATORA: [
             "on",
@@ -154,7 +158,7 @@ def render_event_bus_acl(
     component_password: Callable[[UzytkownikValkey], str],
     admin_password: str,
 ) -> str:
-    """Treść `users.acl` (tylko wiersze `user`, w wyniku wyłącznie skróty haseł)."""
+    """Funkcja zwraca treść `users.acl` (tylko wiersze `user`, w wyniku wyłącznie skróty haseł)."""
     users = {u.nazwa: u for u in uzytkownicy(components, INSTANCES[instance])}
     lines = ["user default off"]
     for name, rules in expected_entries(components, event_registry, instance).items():

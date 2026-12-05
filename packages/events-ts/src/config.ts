@@ -19,7 +19,7 @@ export const PASSWORD_FILE_VARIABLE = "DANACO_NEXUS_2_EVENTS_VALKEY_PASSWORD_FIL
 
 export class SettingsError extends Error {}
 
-/** Środowisko, gniazdo Valkey i dane konta ACL składnika. */
+/** Interfejs opisuje środowisko, gniazdo Valkey i dane konta ACL składnika. */
 export interface EventBusSettings {
   readonly environment: string;
   readonly valkeySocket: string;
@@ -42,7 +42,7 @@ export function createSettings(input: {
   };
 }
 
-/** Hasło wyłącznie z pliku wskazanego zmienną, nigdy wprost ze zmiennej. */
+/** Funkcja czyta hasło wyłącznie z pliku wskazanego zmienną, nigdy wprost ze zmiennej. */
 export function settingsFromEnvironment(env: NodeJS.ProcessEnv = process.env): EventBusSettings {
   const missing = [ENVIRONMENT_VARIABLE, SOCKET_VARIABLE].filter((name) => !env[name]);
   if (missing.length > 0) throw new SettingsError(`brak zmiennych środowiska: ${missing.join(", ")}`);
@@ -55,7 +55,7 @@ export function settingsFromEnvironment(env: NodeJS.ProcessEnv = process.env): E
   });
 }
 
-/** Nazwa konsumenta w grupie: `<host>-<pid>`. */
+/** Funkcja zwraca nazwę konsumenta w grupie: `<host>-<pid>`. */
 export function consumerName(): string {
   return `${hostname()}-${process.pid}`;
 }

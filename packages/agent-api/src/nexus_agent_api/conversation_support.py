@@ -42,7 +42,7 @@ DANACO_NEXUS_2_ONE_SOURCE = "nexus-one"
 
 
 def task_count(count: int) -> str:
-    """„1 zadanie”, „4 zadania”, „8 zadań” — liczebnik w polskiej odmianie."""
+    """Funkcja zwraca liczebnik w polskiej odmianie: „1 zadanie”, „4 zadania”, „8 zadań”."""
     if count == 1:
         return "1 zadanie"
     if count % 10 in (2, 3, 4) and count % 100 not in (12, 13, 14):
@@ -83,7 +83,7 @@ class RenameConversation(BaseModel):
 
 
 def file_payload(record: StoredFile) -> dict[str, Any]:
-    """Opis pliku dla interfejsu."""
+    """Funkcja zwraca opis pliku dla interfejsu."""
     return {
         "id": str(record.id),
         "name": record.name,
@@ -112,7 +112,7 @@ def incognito_time(request: Request, conversation: Conversation) -> dict[str, in
 
 
 def conversation_description(conversation: Conversation, active: bool) -> dict[str, Any]:
-    """Pozycja rozmowy na liście i w odpowiedzi na jej utworzenie."""
+    """Funkcja zwraca pozycję rozmowy na liście i w odpowiedzi na jej utworzenie."""
     return {
         "id": str(conversation.id),
         "title": conversation.title,
@@ -126,7 +126,7 @@ def conversation_description(conversation: Conversation, active: bool) -> dict[s
 async def owned_conversation(
     database: Database, conversation_id: uuid.UUID, owner: uuid.UUID
 ) -> Conversation:
-    """Rozmowa należąca do ``owner``.
+    """Funkcja zwraca rozmowę należącą do ``owner``.
 
     Cudza rozmowa daje 404, a nie 403: inaczej sam kod odpowiedzi potwierdzałby, że
     rozmowa o takim identyfikatorze istnieje.

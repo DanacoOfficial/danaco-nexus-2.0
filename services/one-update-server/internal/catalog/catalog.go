@@ -28,9 +28,9 @@ type Package struct {
 	URL    string `json:"url"`
 	Size   int64  `json:"size"`
 	SHA256 string `json:"sha256"`
-	// Format łatki różnicowej: "zucc" (zucchini) albo "puff" (puffin); pusty dla pakietu pełnego.
+	// Pole zawiera format łatki różnicowej: "zucc" (zucchini) albo "puff" (puffin); dla pakietu pełnego jest puste.
 	Format string `json:"format,omitempty"`
-	// Wersja źródłowa łatki różnicowej i skrót jej pakietu pełnego (weryfikacja wejścia łatki).
+	// Pole zawiera wersję źródłową łatki różnicowej i skrót jej pakietu pełnego (weryfikacja wejścia łatki).
 	FromVersion  string `json:"fromVersion,omitempty"`
 	FromSHA256   string `json:"fromSha256,omitempty"`
 	ResultSHA256 string `json:"resultSha256,omitempty"`
@@ -44,7 +44,7 @@ type Release struct {
 	Rollout  int       `json:"rollout"`
 	Full     Package   `json:"full"`
 	Diffs    []Package `json:"diffs,omitempty"`
-	// Polecenie instalatora z pakietu CRX3 (operacja "run").
+	// Pole zawiera polecenie instalatora z pakietu CRX3 (operacja "run").
 	RunPath      string `json:"runPath"`
 	RunArguments string `json:"runArguments,omitempty"`
 }

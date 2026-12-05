@@ -13,7 +13,7 @@ import { EmptyState } from "./empty-state.tsx";
 
 export interface ErrorBoundaryProps {
   children: ReactNode;
-  /** Własny widok błędu; domyślnie pusty stan z przyciskiem odświeżenia. */
+  /** Pole zawiera własny widok błędu; domyślnie jest to pusty stan z przyciskiem odświeżenia. */
   fallback?: (error: Error, reset: () => void) => ReactNode;
   /** Zgłoszenie błędu (na przykład do dziennika aplikacji); komponent niczego sam nie wypisuje. */
   onError?: (error: Error, info: ErrorInfo) => void;

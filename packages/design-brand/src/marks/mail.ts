@@ -13,7 +13,7 @@ import { AURORA } from "../gradients.js";
 import { nexusWord } from "./types.js";
 import type { Mark } from "./types.js";
 
-/** Dwa łuki „m” z ADR-0013 Nexus Mail: kontur zatwierdzony, kreska 10 j. (nie 12), bez punktu. */
+/** Znak ma dwa łuki „m” z ADR-0013 Nexus Mail: kontur jest zatwierdzony, kreska ma 10 jednostek (nie 12), bez punktu. */
 const LEGACY_STROKE_WIDTH = 10;
 
 const glyph: Glyph = {

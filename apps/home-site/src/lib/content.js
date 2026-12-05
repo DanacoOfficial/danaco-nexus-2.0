@@ -71,18 +71,18 @@ function loadItems() {
 }
 
 let cache;
-/** Wszystkie pozycje w kolejności eksportu (wczytane raz na budowę). */
+/** Funkcja zwraca wszystkie pozycje w kolejności eksportu (wczytane raz na budowę). */
 export const allItems = () => (cache ??= loadItems());
 export const itemsOfKind = (kind) => allItems().filter((entry) => entry.kind === kind);
 
-/** Najnowsze pozycje rodzaju według daty publikacji. */
+/** Funkcja zwraca najnowsze pozycje rodzaju według daty publikacji. */
 export const newestItems = (kind, count) => [...itemsOfKind(kind)].sort((a, b) => b.publishedAt.localeCompare(a.publishedAt)).slice(0, count);
 
 /** Pozycja nie trafia do mapy witryny, gdy redakcja ustawiła noindex. */
 export const isIndexable = (entry) => !entry.seo.noindex;
 
 /**
- * Kategorie pomocy: aplikacje z rejestru i kategorie dodatkowe (konto, płatności, usługi Premium).
+ * Funkcja zwraca kategorie pomocy: aplikacje z rejestru i kategorie dodatkowe (konto, płatności, usługi Premium).
  * Strona kategorii powstaje tylko dla kategorii, która ma artykuły.
  */
 export function helpCategories() {
@@ -100,7 +100,7 @@ export function helpCategories() {
 const MONTHS = ["stycznia", "lutego", "marca", "kwietnia", "maja", "czerwca", "lipca", "sierpnia", "września", "października", "listopada", "grudnia"];
 const warsawDate = (iso) => new Intl.DateTimeFormat("en-CA", { timeZone: "Europe/Warsaw", year: "numeric", month: "2-digit", day: "2-digit" }).format(new Date(iso));
 
-/** Data po polsku, na przykład 24 września 2026 (strefa Europe/Warsaw). */
+/** Funkcja zwraca datę po polsku, na przykład 24 września 2026 (strefa Europe/Warsaw). */
 export function formatDate(iso) {
   const [year, month, day] = warsawDate(iso).split("-");
   return `${Number(day)} ${MONTHS[Number(month) - 1]} ${year}`;
@@ -109,10 +109,10 @@ export function formatDate(iso) {
 /** Data w formacie atrybutu datetime (RRRR-MM-DD, strefa Europe/Warsaw). */
 export const machineDate = warsawDate;
 
-/** Szacowany czas czytania w minutach (200 słów na minutę, co najmniej 1). */
+/** Funkcja zwraca szacowany czas czytania w minutach (200 słów na minutę, co najmniej 1). */
 export const readingMinutes = (entry) => Math.max(1, Math.round(entry.words / 200));
 
-/** Liczba artykułów z poprawną odmianą: 1 artykuł, 2 artykuły, 5 artykułów. */
+/** Funkcja zwraca liczbę artykułów z poprawną odmianą: 1 artykuł, 2 artykuły, 5 artykułów. */
 export function articleCount(count) {
   const last = count % 10;
   const form = count === 1 ? "artykuł" : last >= 2 && last <= 4 && (count % 100 < 12 || count % 100 > 14) ? "artykuły" : "artykułów";

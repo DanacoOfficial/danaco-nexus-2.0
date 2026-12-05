@@ -26,10 +26,12 @@ const dynamicPages = () => [
   ...problemTypes().map((problem) => ({ path: problem.path, priority: "0.2", changeFrequency: "yearly", previous: [], sitemap: false })),
 ];
 
-/** Strony mapy witryny: strony stałe z sitemap.json, strony aplikacji z products.json i strony treści; bez stron z noindex. */
+/** Funkcja zwraca strony mapy witryny: strony stałe z sitemap.json, strony aplikacji z products.json i strony treści;
+bez stron z noindex. */
 export const sitemapEntries = () => [...sitemap.pages, ...dynamicPages()].filter((page) => page.sitemap !== false);
 
-/** Adresy witryny i ich dawne odpowiedniki (wejście generatora przekierowań 301): także strony poza mapą witryny i kanały. */
+/** Funkcja zwraca adresy witryny i ich dawne odpowiedniki (wejście generatora przekierowań 301): także strony poza
+mapą witryny i kanały. */
 export const addressEntries = () => [
   ...sitemap.pages.map((page) => ({ address: page.path, previous: sitemap.previousPaths[page.path] ?? [] })),
   ...dynamicPages().map((page) => ({ address: page.path, previous: page.previous })),
@@ -43,7 +45,7 @@ export function sitemapXml() {
 }
 
 /**
- * robots.txt: robot z grupą imienną ignoruje grupę "*", więc każda grupa imienna dostaje pełny zestaw Disallow.
+ * Funkcja zwraca robots.txt: robot z grupą imienną ignoruje grupę "*", więc każda grupa imienna dostaje pełny zestaw Disallow.
  * Budowa przedsionka (indexable: false) zamyka całą witrynę.
  */
 export function robotsTxt() {

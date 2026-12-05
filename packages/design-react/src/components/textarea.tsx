@@ -34,7 +34,7 @@ export interface TextareaProps extends BaseProps, NativeTextareaProps {
   minRows?: number;
   maxRows?: number;
   maxLength?: number;
-  /** Wywoływane przez Ctrl+Enter albo ⌘+Enter. */
+  /** Funkcja jest wywoływana przez Ctrl+Enter albo ⌘+Enter. */
   onSubmit?: () => void;
 }
 
@@ -55,7 +55,7 @@ function submitOnCtrlEnter(event: KeyboardEvent, onSubmit: (() => void) | undefi
   if (event.key === "Enter" && (event.ctrlKey || event.metaKey)) onSubmit?.();
 }
 
-/** Poziom ostrzeżenia licznika i komunikat po przekroczeniu limitu. */
+/** Funkcja zwraca poziom ostrzeżenia licznika i komunikat po przekroczeniu limitu. */
 function counterState(length: number, max: number | undefined, error: string | undefined) {
   const overflow = max === undefined ? 0 : Math.max(0, length - max);
   const level: CounterProps["level"] =

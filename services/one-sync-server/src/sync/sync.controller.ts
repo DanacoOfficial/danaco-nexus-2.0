@@ -50,7 +50,7 @@ function decodeBody(request: FastifyRequest): ClientToServerMessage {
 }
 
 /**
- * Protokół Chromium Sync na tokenach Nexus Home: `POST <sync_url>/command/` z treścią `ClientToServerMessage`
+ * Kontroler obsługuje protokół Chromium Sync na tokenach Nexus Home: `POST <sync_url>/command/` z treścią `ClientToServerMessage`
  * (protobuf, opcjonalnie gzip). Caddy zdejmuje prefiks `/nexus-one/sync`, więc przeglądarka ustawia
  * `nexus_sync_url = <api>/nexus-one/sync/v1/sync`.
  */

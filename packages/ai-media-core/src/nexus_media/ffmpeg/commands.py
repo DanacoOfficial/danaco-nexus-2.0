@@ -58,7 +58,8 @@ def encode_command(
     target: LoudnessTarget,
     measurement: LoudnessMeasurement | None,
 ) -> FfmpegCommand:
-    """Drugi przebieg: kodowanie z korektą głośności według pomiaru z pierwszego przebiegu."""
+    """Funkcja buduje drugi przebieg: kodowanie z korektą głośności według pomiaru z pierwszego
+    przebiegu."""
     if (plan.audio_label is None) != (measurement is None):
         raise ValueError("Pomiar głośności jest wymagany tylko wtedy, gdy montaż ma dźwięk.")
     tail = normalize_filter(target, measurement) if measurement else None

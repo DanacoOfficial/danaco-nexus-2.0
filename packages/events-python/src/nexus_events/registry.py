@@ -20,7 +20,7 @@ REGISTRY_FILE = "events/registry.json"
 
 
 class RegistryViolationError(ValueError):
-    """Publikacja albo odczyt sprzeczne z rejestrem typów."""
+    """Błąd oznacza publikację albo odczyt sprzeczne z rejestrem typów."""
 
 
 @dataclass(frozen=True)
@@ -71,7 +71,8 @@ class EventRegistry:
             raise RegistryViolationError(f"grupa spoza rejestru: {group}") from None
 
     def streams_of_group(self, group: str) -> tuple[str, ...]:
-        """Właściciele strumieni, z których grupa czyta typy ze swoją pozycją na liście konsumentów."""
+        """Właściciele strumieni, z których grupa czyta typy ze swoją pozycją na liście
+        konsumentów."""
         self.group_owner(group)
         return tuple(sorted({t.owner for t in self.types.values() if group in t.consumers}))
 

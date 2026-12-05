@@ -15,7 +15,7 @@ import { shortcutLabel, type Shortcut } from "@nexus/design-styles";
 /** Wszystko, co szablon potrafi narysować: tekst, wynik `html`, węzeł albo lista. */
 export type Renderable = unknown;
 
-/** Nazwa ikony z `@nexus/design-icons` albo dowolna treść. */
+/** Wartość jest nazwą ikony z `@nexus/design-icons` albo dowolną treścią. */
 export type IconValue = Renderable;
 
 /** Wartość atrybutu albo jego brak: pusty tekst i `null` usuwają atrybut. */
@@ -23,12 +23,12 @@ export function attr(value: string | number | null | undefined): string | typeof
   return value === undefined || value === null || value === "" ? nothing : String(value);
 }
 
-/** Atrybut znacznikowy (`data-open=""`) obecny tylko przy spełnionym warunku. */
+/** Funkcja zwraca atrybut znacznikowy (`data-open=""`), który występuje tylko przy spełnionym warunku. */
 export function flag(condition: boolean): "" | typeof nothing {
   return condition ? "" : nothing;
 }
 
-/** Atrybut ARIA o wartości `true` obecny tylko przy spełnionym warunku. */
+/** Funkcja zwraca atrybut ARIA o wartości `true`, który występuje tylko przy spełnionym warunku. */
 export function ariaTrue(condition: boolean): "true" | typeof nothing {
   return condition ? "true" : nothing;
 }
@@ -43,7 +43,7 @@ export function renderIcon(icon: IconValue, size = 16): Renderable {
   return icon === undefined || icon === null || icon === "" ? nothing : icon;
 }
 
-/** Atrybut z klawiszami rozdzielonymi przecinkami (`keys="Ctrl,K"`) jako lista. */
+/** Konwerter zamienia atrybut z klawiszami rozdzielonymi przecinkami (`keys="Ctrl,K"`) na listę. */
 export const shortcutConverter = {
   fromAttribute: (value: string | null): Shortcut | undefined =>
     value === null || value === "" ? undefined : value.split(",").map((key) => key.trim()),

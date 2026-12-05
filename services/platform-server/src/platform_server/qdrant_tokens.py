@@ -35,7 +35,7 @@ from .secrets_write import BladSekretu, sprawdz_wartosc, zapisz_sekret
 
 COMPONENT_FILE = "qdrant-token"
 ADMIN_KEY_NAME = "qdrant-api-key"
-# Okres rotacji z zapasem na wymianę tokenu w składniku przed wygaśnięciem starego.
+# Stała określa okres rotacji z zapasem na wymianę tokenu w składniku przed wygaśnięciem starego.
 EXPIRY_MARGIN_DAYS = 14
 COLLECTION_ACCESS = "rw"
 SECONDS_PER_DAY = 86400
@@ -53,7 +53,7 @@ INSTANCES = {
     "production": Instance("production", 6355, ("produkcja",)),
     "staging": Instance("staging", 6345, ("test", "przedsionek")),
 }
-# Człon nazwy kolekcji na środowisko: `<człon>_<id kodu>_…` (platform.md 5.1.1).
+# Słownik mapuje środowisko na człon nazwy kolekcji: `<człon>_<id kodu>_…` (platform.md 5.1.1).
 COLLECTION_PREFIX = {"produkcja": "nexus", "test": "test", "przedsionek": "staging"}
 
 
@@ -69,12 +69,14 @@ def collection_prefix(environment: str, component: str) -> str:
 
 
 def components_with_qdrant(registry: Iterable[dict[str, Any]]) -> list[str]:
-    """Identyfikatory składników z tokenem Qdranta w rejestrze (dziś wyłącznie `memory`)."""
+    """Funkcja zwraca identyfikatory składników z tokenem Qdranta w rejestrze (dziś wyłącznie
+    `memory`)."""
     return [s["id_kodu"] for s in registry if "qdrant" in s and COMPONENT_FILE in s["sekrety"]]
 
 
 def admin_key_path(root: Path, instance: str) -> Path:
-    """Klucz administratora w katalogu sekretów instancji wspólnej (jak `valkey-admin`)."""
+    """Funkcja zwraca ścieżkę klucza administratora w katalogu sekretów instancji wspólnej (jak
+    `valkey-admin`)."""
     return katalog_wspolny(root, instance) / ADMIN_KEY_NAME
 
 
@@ -89,7 +91,8 @@ def read_admin_key(path: Path) -> str:
 
 
 def create_admin_key(path: Path) -> None:
-    """Zakłada klucz administratora instancji; istniejącego nie zastępuje (zmiana unieważnia tokeny)."""
+    """Zakłada klucz administratora instancji; istniejącego nie zastępuje (zmiana unieważnia
+    tokeny)."""
     if path.exists():
         raise BladSekretu(f"{path} już istnieje")
     zapisz_sekret(path, sprawdz_wartosc(path.name, secrets.token_urlsafe(48)), "root")
@@ -104,7 +107,8 @@ def _json(content: dict[str, Any]) -> bytes:
 
 
 def build_jwt(admin_key: str, collections: Iterable[str], expires: int) -> str:
-    """JWT HS256 z dostępem `rw` do wymienionych kolekcji i terminem ważności (sekundy Uniksa)."""
+    """Funkcja tworzy JWT HS256 z dostępem `rw` do wymienionych kolekcji i terminem ważności
+    (sekundy Uniksa)."""
     claims = {
         "access": [{"collection": name, "access": COLLECTION_ACCESS} for name in collections],
         "exp": expires,
@@ -116,7 +120,7 @@ def build_jwt(admin_key: str, collections: Iterable[str], expires: int) -> str:
 
 
 def jwt_claims(token: str) -> dict[str, Any]:
-    """Treść tokenu bez sprawdzania podpisu (do kontroli zakresu i terminu)."""
+    """Funkcja zwraca treść tokenu bez sprawdzania podpisu (do kontroli zakresu i terminu)."""
     parts = token.strip().split(".")
     if len(parts) != 3:
         raise BladSekretu("token nie ma trzech części JWT")

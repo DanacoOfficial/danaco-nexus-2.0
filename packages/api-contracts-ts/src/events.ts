@@ -26,7 +26,7 @@ export class EnvelopeError extends Error {
 
 export type Envelope = Record<string, unknown> & { type: string; data_version: number; data: unknown };
 
-/** UUIDv7 (RFC 9562): 48 bitów czasu w ms, wersja 7, wariant 10, reszta losowa. */
+/** Funkcja zwraca UUIDv7 (RFC 9562): 48 bitów czasu w ms, wersja 7, wariant 10, reszta losowa. */
 export function uuid7(unixMs: number = Date.now(), random: Uint8Array = randomBytes(10)): string {
   const bytes = Buffer.alloc(16);
   bytes.writeUIntBE(unixMs, 0, 6);
@@ -58,7 +58,7 @@ function* walkKeys(node: unknown, prefix = ""): Generator<[string, string]> {
   }
 }
 
-/** Ścieżki pól `data` o nazwach z `forbidden-fields.json` (z wyjątkami per typ). */
+/** Funkcja zwraca ścieżki pól `data` o nazwach z `forbidden-fields.json` (z wyjątkami per typ). */
 export function findForbiddenFields(eventType: string, data: unknown): string[] {
   const rules = loadJson<ForbiddenRules>(FORBIDDEN_FIELDS_FILE);
   const allowed = new Set(rules.exceptions.filter((e) => exceptionApplies(e.types, eventType)).map((e) => e.field));

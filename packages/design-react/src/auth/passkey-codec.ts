@@ -24,7 +24,7 @@ export interface PasskeyRequestOptionsJson {
   extensions?: Record<string, unknown>;
 }
 
-/** Asercja zwracana serwerowi tożsamości: pola binarne w base64url. */
+/** Interfejs opisuje asercję zwracaną serwerowi tożsamości: pola binarne są w base64url. */
 export interface PasskeyAssertionJson {
   id: string;
   rawId: string;

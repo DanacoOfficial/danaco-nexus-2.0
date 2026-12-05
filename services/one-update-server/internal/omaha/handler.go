@@ -54,7 +54,7 @@ type Handler struct {
 	Now     func() time.Time
 }
 
-// bucketFromCohort odczytuje kubełek rolloutu z kohorty nadanej wcześniej przez serwer albo losuje nowy.
+// Funkcja bucketFromCohort odczytuje kubełek rolloutu z kohorty nadanej wcześniej przez serwer albo losuje nowy.
 func bucketFromCohort(cohort string) (int, string) {
 	if match := cohortPattern.FindStringSubmatch(cohort); match != nil {
 		bucket, _ := strconv.Atoi(match[1])
@@ -168,7 +168,7 @@ func (h *Handler) updateCheck(current *catalog.Catalog, app AppRequest, channel,
 	h.Logger.Info("aktualizacja", "app", app.AppID, "from", app.Version, "to", release.Version, "channel", channel)
 	run := Operation{Type: "run", Path: release.RunPath, Arguments: release.RunArguments}
 	var pipelines []Pipeline
-	// Najpierw łatka różnicowa dla bieżącej wersji klienta, potem pakiet pełny jako rezerwa.
+	// Najpierw wybiera łatkę różnicową dla bieżącej wersji klienta, potem pakiet pełny jako rezerwę.
 	for _, diff := range release.Diffs {
 		if diff.FromVersion != app.Version {
 			continue

@@ -28,7 +28,7 @@ const COPY_STATUS = {
   failed: "Nie udało się skopiować kodów. Zaznacz je ręcznie.",
 } as const;
 
-/** Lista kodów zapasowych z kopiowaniem, pobraniem i potwierdzeniem zapisania. */
+/** Komponent pokazuje listę kodów zapasowych z kopiowaniem, pobraniem i potwierdzeniem zapisania. */
 export function RecoveryCodesList({
   codes,
   onDownload,

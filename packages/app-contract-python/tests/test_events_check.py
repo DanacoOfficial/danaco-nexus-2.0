@@ -26,7 +26,8 @@ VALID_DECLARATION = {
 
 @pytest.fixture
 def repository(tmp_path: Path):
-    """Repozytorium testowe składnika `photos`: deklaracja i kod z jedną publikacją."""
+    """Funkcja tworzy repozytorium testowe składnika `photos`: deklarację i kod z jedną
+    publikacją."""
     (tmp_path / "contracts").mkdir()
     (tmp_path / "src").mkdir()
     (tmp_path / "src" / "publisher.py").write_text(

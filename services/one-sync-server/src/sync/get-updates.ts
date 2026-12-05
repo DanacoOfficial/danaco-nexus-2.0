@@ -77,7 +77,8 @@ async function selectBatch(
   return { rows, changesRemaining: Number(total?.value ?? 0) - rows.length };
 }
 
-/** Nowe znaczniki postępu: najwyższa zwrócona wersja każdego typu i potrzeba odesłania klucza Keystore. */
+/** Funkcja zwraca nowe znaczniki postępu: najwyższą zwróconą wersję każdego typu i potrzebę odesłania klucza
+Keystore. */
 function advanceMarkers(
   rows: readonly EntityRow[],
   requested: Map<number, RequestedMarker>,

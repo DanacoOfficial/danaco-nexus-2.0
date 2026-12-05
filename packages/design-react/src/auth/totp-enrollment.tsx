@@ -18,9 +18,10 @@ import { useClipboardCopy } from "./use-clipboard.ts";
 import { TOTP_LENGTH, type AuthFormStatus } from "./types.ts";
 
 export interface TotpEnrollmentProps extends BaseProps {
-  /** Adres obrazu kodu QR (na przykład `data:image/svg+xml…`) z `otpauth://` zbudowanego przez Nexus Home. */
+  /** Pole zawiera adres obrazu kodu QR (na przykład `data:image/svg+xml…`) z `otpauth://` zbudowanego przez Nexus
+  /** Home. */
   qrCodeSrc: string;
-  /** Sekret w zapisie tekstowym (Base32) dla ręcznego wpisania w aplikacji. */
+  /** Pole zawiera sekret w zapisie tekstowym (Base32) dla ręcznego wpisania w aplikacji. */
   secret: string;
   status?: AuthFormStatus;
   error?: string;
@@ -68,7 +69,8 @@ function SecretBlock({ qrCodeSrc, secret }: { qrCodeSrc: string; secret: string 
   );
 }
 
-/** Konfiguracja aplikacji uwierzytelniającej: kod QR, klucz tekstowy i pole potwierdzenia kodem. */
+/** Komponent jest ekranem konfiguracji aplikacji uwierzytelniającej: kod QR, klucz tekstowy i pole potwierdzenia
+/** kodem. */
 export function TotpEnrollment(props: TotpEnrollmentProps) {
   const { qrCodeSrc, secret, status = "idle", error, headingLevel = 1, onConfirm } = props;
   const [code, setCode] = useState("");

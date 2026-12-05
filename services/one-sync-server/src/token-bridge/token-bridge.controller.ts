@@ -13,7 +13,7 @@ import type { FastifyReply, FastifyRequest } from 'fastify';
 import { createHash } from 'node:crypto';
 import { APP_CONFIG, type AppConfig } from '../config/config.js';
 
-/** Wynik wywołania Nexusa przekazywany przeglądarce bez zmian (kod HTTP i JSON). */
+/** Interfejs opisuje wynik wywołania Nexusa, który trafia do przeglądarki bez zmian (kod HTTP i JSON). */
 interface Upstream {
   readonly status: number;
   readonly body: unknown;
@@ -29,7 +29,7 @@ const oauthError = (error: string, description: string): Upstream => ({
 });
 
 /**
- * Warstwa zgodności silnika tokenów Chromium z dostawcą OIDC Danaco Nexus (ADR-0050). Chromium wymienia token
+ * Kontroler jest warstwą zgodności silnika tokenów Chromium z dostawcą OIDC Danaco Nexus (ADR-0050). Chromium wymienia token
  * odświeżania pod `<google_apis>/oauth2/v4/token` w formacie Google (zakresy Google, pusty `client_secret`)
  * pobiera profil konta z `oauth2/v1/userinfo` i przy wylogowaniu unieważnia token przez `o/oauth2/revoke`; warstwa przekazuje do Nexusa zwykłe żądanie klienta
  * `nexus-one-desktop` (pełny przyznany zakres). Równoległe odświeżenia tym samym tokenem (Sync, profil,
@@ -66,7 +66,8 @@ export class TokenBridgeController {
       .send(JSON.stringify(result.body));
   }
 
-  /** Wylogowanie z przeglądarki: unieważnienie tokenu odświeżania (i rodziny urządzenia) w Nexusie (RFC 7009). */
+  /** Metoda obsługuje wylogowanie z przeglądarki: unieważnia token odświeżania (i rodzinę urządzenia) w Nexusie (RFC
+  7009). */
   @Post('o/oauth2/revoke')
   async revoke(
     @Body() body: Record<string, unknown> | undefined,

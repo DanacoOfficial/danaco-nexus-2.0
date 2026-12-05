@@ -23,7 +23,7 @@ const TOP_LEVEL = [
   { dataTypeId: DataTypeId.NIGORI, tag: 'google_chrome_nigori', name: 'Nigori' },
 ] as const;
 
-/** Encje stałe tworzone przy założeniu konta i po resecie danych (korzenie Nigori i zakładek). */
+/** Funkcja tworzy encje stałe przy założeniu konta i po resecie danych (korzenie Nigori i zakładek). */
 export async function createTopLevel(
   tx: Transaction,
   userId: string,

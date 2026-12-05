@@ -30,7 +30,7 @@ VOICE_LABELS = {
 }
 MIN_SPEED = 0.5
 MAX_SPEED = 2.0
-# Głośność poniżej pełnej skali, żeby nie przesterować głośników telefonów.
+# Stała ustawia głośność poniżej pełnej skali, żeby nie przesterować głośników telefonów.
 VOLUME = 0.8
 VoiceLoader = Callable[[Path], object]
 
@@ -54,7 +54,8 @@ class _LegacyPiperVoice(Protocol):
 
 
 def synthesize(voice: object, text: str, wav: wave.Wave_write, speed: float) -> None:
-    """Synteza zgodna z API piper-tts 1.3+ (`synthesize_wav`) i starszym (`synthesize`)."""
+    """Metoda wykonuje syntezę zgodną z API piper-tts 1.3+ (`synthesize_wav`) i starszym
+    (`synthesize`)."""
     length_scale = 1.0 / max(MIN_SPEED, min(speed, MAX_SPEED))
     if hasattr(voice, "synthesize_wav"):
         from piper import SynthesisConfig
@@ -66,7 +67,7 @@ def synthesize(voice: object, text: str, wav: wave.Wave_write, speed: float) -> 
 
 
 class PiperEngine:
-    """Synteza krótkich wypowiedzi głosami Piper z katalogu modeli."""
+    """Klasa syntetyzuje krótkie wypowiedzi głosami Piper z katalogu modeli."""
 
     def __init__(self, directory: Path, loader: VoiceLoader = load_piper_voice) -> None:
         self._directory = directory

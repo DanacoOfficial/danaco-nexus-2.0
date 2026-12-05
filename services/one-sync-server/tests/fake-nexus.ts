@@ -31,7 +31,7 @@ export interface UpstreamCall {
 }
 
 /**
- * Atrapa dostawcy OIDC Nexus Home po HTTP: klucze publiczne (JWKS), punkt tokenów, unieważniania i profilu.
+ * Klasa udaje dostawcę OIDC Nexus Home po HTTP: klucze publiczne (JWKS), punkt tokenów, unieważniania i profilu.
  * Podpisuje access tokeny kluczem ES256, którego publiczna część jest w JWKS.
  */
 export class FakeNexus {
@@ -75,7 +75,7 @@ export class FakeNexus {
       .sign(options.key ?? this.privateKey);
   }
 
-  /** Token bez oświadczenia `scope`. */
+  /** Metoda zwraca token bez oświadczenia `scope`. */
   tokenWithoutScope(): Promise<string> {
     return new SignJWT({})
       .setProtectedHeader({ alg: 'ES256', typ: 'at+jwt', kid: KID })

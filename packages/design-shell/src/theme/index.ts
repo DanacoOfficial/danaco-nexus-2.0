@@ -48,7 +48,7 @@ function setThemeColor(doc: Document, resolved: ResolvedTheme): void {
 }
 
 /**
- * Jedyna implementacja stosowania motywu. Wybór `light` i `dark` ustawia `data-theme`; `system`
+ * Funkcja jest jedyną implementacją stosowania motywu. Wybór `light` i `dark` ustawia `data-theme`; `system`
  * zdejmuje atrybut, a tokeny zgodnie z `prefers-color-scheme` wybierają wygląd same.
  */
 export function applyTheme(theme: ThemePreference, doc: Document = document): ResolvedTheme {
@@ -81,7 +81,7 @@ export function watchSystemTheme(
   };
 }
 
-/** Motyw zapisany lokalnie; przy braku, błędzie dostępu albo wartości spoza zbioru `system`. */
+/** Funkcja zwraca motyw zapisany lokalnie; przy braku, błędzie dostępu albo wartości spoza zbioru zwraca `system`. */
 export function readStoredTheme(
   storage: Pick<Storage, "getItem"> | null = safeStorage(),
 ): ThemePreference {
@@ -113,7 +113,7 @@ export function broadcastTheme(theme: ThemePreference): void {
 }
 
 /**
- * Nasłuch zmiany motywu w innej karcie. Przyjmuje każdy komunikat z poprawnym polem `theme`
+ * Funkcja nasłuchuje zmiany motywu w innej karcie. Przyjmuje każdy komunikat z poprawnym polem `theme`
  * (także pełny dokument preferencji), więc nie zależy od formatu wysyłanego przez klienta preferencji.
  */
 export function watchThemeBroadcast(onTheme: (theme: ThemePreference) => void): () => void {

@@ -68,7 +68,7 @@ export function useAccountActions(shell: ShellController, notify: (text: string)
   return { onAction, onTheme };
 }
 
-/** Pozostałe działania paska: wyszukiwanie, powiadomienia, Agent, banery planu. */
+/** Hook zwraca pozostałe działania paska: wyszukiwanie, powiadomienia, Agenta, banery planu. */
 export function useBarActions(shell: ShellController) {
   const { view, emit, navigateTo } = shell;
   const submitSearch = (query: string): void => {

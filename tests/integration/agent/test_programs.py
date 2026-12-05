@@ -90,7 +90,7 @@ def registry_dir(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Path:
     return directory
 
 
-# --- spis -------------------------------------------------------------------------------------
+# Sekcja obejmuje spis.
 
 
 def test_tools_are_in_registry_and_license_check() -> None:
@@ -140,7 +140,7 @@ def test_listing_does_not_show_agent_engine(harness: ToolHarness, registry_dir: 
     assert "claude" not in json.dumps(call(harness, "server_programs", area="grafika").data)
 
 
-# --- uruchomienie ------------------------------------------------------------------------------
+# Sekcja obejmuje uruchomienie.
 
 
 @requires_sandbox

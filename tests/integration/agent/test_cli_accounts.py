@@ -51,7 +51,7 @@ def save_account(profile: Path, names: tuple[str, ...] = ("konto-1", "konto-2", 
         (directory / name).write_text(TOKENS[name] + "\n", encoding="utf-8")
 
 
-# --- wybór kont ---------------------------------------------------------------------------
+# Sekcja obejmuje wybór kont.
 
 
 def test_accounts_in_name_order_without_empty_and_hidden(tmp_path: Path) -> None:
@@ -124,7 +124,7 @@ def test_cli_environment_with_token_of_given_account(tmp_path: Path) -> None:
     )
 
 
-# --- przebieg agenta ----------------------------------------------------------------------
+# Sekcja obejmuje przebieg agenta.
 
 
 async def test_run_after_limit_moves_to_next_account(
@@ -215,7 +215,7 @@ async def test_single_account_without_directory_does_not_retry(
     assert [w["token"] for w in calls(log)] == ["token-testowy"]
 
 
-# --- doctor ---------------------------------------------------------------------------------
+# Sekcja obejmuje doctor.
 
 
 def test_doctor_checks_every_account(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
@@ -261,7 +261,7 @@ def test_doctor_checks_every_account(tmp_path: Path, monkeypatch: pytest.MonkeyP
     assert "--account konto-4" in online["claude online konto-4"].detail
 
 
-# --- save-token.sh ----------------------------------------------------------------------
+# Sekcja obejmuje save-token.sh.
 
 
 @pytest.mark.skipif(sys.platform == "win32", reason="skrypt bash")

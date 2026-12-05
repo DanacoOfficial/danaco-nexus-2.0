@@ -39,7 +39,8 @@ export function toEntries(raw: unknown): StreamEntry[] {
   return ((raw ?? []) as unknown[]).map(toEntry);
 }
 
-/** Odpowiedź `XREADGROUP`: lista par `[strumień, wpisy]` albo `null` po upływie `BLOCK`. */
+/** Funkcja przekształca odpowiedź `XREADGROUP` (lista par `[strumień, wpisy]` albo `null` po upływie `BLOCK`) w
+/** partie wpisów. */
 export function toBatches(raw: unknown): { stream: string; entries: StreamEntry[] }[] {
   return ((raw ?? []) as [string, unknown][]).map(([stream, entries]) => ({ stream, entries: toEntries(entries) }));
 }

@@ -79,7 +79,7 @@ class PostgresCluster:
         return f"postgresql+psycopg://{self.user}@/{database}?host={self.sockets}&port={self.port}"
 
     def environment(self, database: str) -> dict[str, str]:
-        """Zmienne `PG*` jak w jednostce migracji."""
+        """Funkcja zwraca zmienne `PG*` jak w jednostce migracji."""
         return {
             "PGHOST": str(self.sockets),
             "PGPORT": str(self.port),

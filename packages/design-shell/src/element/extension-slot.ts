@@ -37,7 +37,7 @@ interface RunState {
 }
 
 /**
- * Punkt rozszerzenia Premium w Lit: aktywny, zaślepka (`teaser`) albo brak potomków
+ * Element jest punktem rozszerzenia Premium w Lit: bywa aktywny, bywa zaślepką (`teaser`) albo nie ma potomków
  * (`hidden`). Element stoi w drzewie aplikacji, ale w Free nie ma w nim żadnego węzła.
  */
 export class NxExtensionSlot extends NxElement {

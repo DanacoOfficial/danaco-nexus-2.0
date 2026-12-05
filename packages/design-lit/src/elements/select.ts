@@ -33,7 +33,7 @@ interface Placement {
   maxHeight: number | null;
 }
 
-/** Granice najbliższego przodka przycinającego zawartość albo okna. */
+/** Funkcja zwraca granice najbliższego przodka przycinającego zawartość albo okna. */
 function clippingBounds(element: HTMLElement): { top: number; bottom: number } {
   for (let node = element.parentElement; node; node = node.parentElement) {
     const overflow = getComputedStyle(node).overflowY;
@@ -55,7 +55,7 @@ function measurePlacement(trigger: HTMLElement): Placement {
   return { above: placeAbove, maxHeight: Math.max(MIN_LIST_HEIGHT, placeAbove ? above : below) };
 }
 
-/** Lista wyboru: wzorzec WAI-ARIA combobox + listbox, bez elementu natywnego. */
+/** Element jest listą wyboru według wzorca WAI-ARIA combobox + listbox, bez elementu natywnego. */
 export class NxSelect extends NxElement {
   static override properties = {
     label: { type: String },

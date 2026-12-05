@@ -90,7 +90,7 @@ def test_queue_diagnostics_with_long_runs(tmp_path: Path) -> None:
         result = await check_queue(settings)
         return result.ok, result.detail
 
-    # Wznowiony po wydaniu: założony godziny temu, ale w kolejce dopiero od chwili.
+    # Zadanie jest wznowione po wydaniu: założone godziny temu, ale w kolejce dopiero od chwili.
     long_ago = utcnow() - timedelta(hours=5)
     asyncio.run(add(status="queued", created_at=long_ago, heartbeat_at=utcnow(), attempt=1))
     assert asyncio.run(check())[0] is True

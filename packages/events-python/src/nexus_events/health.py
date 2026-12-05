@@ -8,7 +8,8 @@
 # Author:           Danaco Official
 # Version:          1.0.0, 2026-12-05
 # License:          see the LICENSE file or https://www.danaco-group.pl
-"""Wkład szyny do `/health/ready?rodzaj=ciezka`: łączność z Valkey, wiek outboksu, opóźnienie grup."""
+"""Wkład szyny do `/health/ready?rodzaj=ciezka`: łączność z Valkey, wiek outboksu, opóźnienie
+grup."""
 
 import time
 from collections.abc import Sequence
@@ -36,7 +37,8 @@ async def check_bus(
     sessions: async_sessionmaker[AsyncSession] | None,
     consumers: Sequence[Consumer] = (),
 ) -> dict[str, Any]:
-    """Stan szyny z poziomem `ok`, `warning` albo `error` (progi z `nexus-doctor`: 5 i 30 minut)."""
+    """Funkcja zwraca stan szyny z poziomem `ok`, `warning` albo `error` (progi z `nexus-doctor`: 5
+    i 30 minut)."""
     try:
         await valkey.ping()
     except Exception:  # noqa: BLE001 - każda awaria łączności to błąd gotowości

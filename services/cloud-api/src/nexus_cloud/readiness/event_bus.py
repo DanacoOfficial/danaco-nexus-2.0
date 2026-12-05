@@ -28,7 +28,8 @@ from nexus_cloud.runtime import Runtime
 
 
 def _by_age(name: str, seconds: float) -> Check:
-    """Powyżej progu ostrzeżenia `warning`, powyżej progu błędu `ok=false` (progi `doctor`)."""
+    """Funkcja ustawia `warning` powyżej progu ostrzeżenia i `ok=false` powyżej progu błędu (progi
+    `doctor`)."""
     if seconds > ERROR_SECONDS:
         return Check(name, False, details="too_old")
     if seconds > WARNING_SECONDS:

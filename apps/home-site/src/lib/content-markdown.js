@@ -20,7 +20,7 @@ import { SITE_URL, urls } from "./stage.js";
 
 const POLISH_LETTERS = { ą: "a", ć: "c", ę: "e", ł: "l", ń: "n", ó: "o", ś: "s", ź: "z", ż: "z" };
 
-/** Kotwica z tekstu nagłówka: małe litery bez polskich znaków, słowa łączone myślnikiem. */
+/** Funkcja zwraca kotwicę z tekstu nagłówka: małe litery bez polskich znaków, słowa łączone myślnikiem. */
 export function anchor(text) {
   return text
     .toLowerCase()
@@ -90,7 +90,7 @@ const OWN_ORIGINS = [production.site, staging.site].map((site) => site.replace(/
 /** Adresy witryny we wszystkich wariantach w treści zamieniane na adres budowanego wariantu: dwie budowy różnią się tylko adresami z urls.<stage>.json. */
 export const localizeOwnUrls = (markdown) => OWN_ORIGINS.reduce((text, origin) => text.split(origin).join(SITE_URL), markdown);
 
-/** Markdown na bezpieczny HTML oraz spis nagłówków drugiego stopnia (do spisu treści strony). */
+/** Funkcja zamienia Markdown na bezpieczny HTML oraz spis nagłówków drugiego stopnia (do spisu treści strony). */
 export function renderMarkdown(markdown) {
   const headings = [];
   const raw = createParser(headings, new Set()).parse(markdown ?? "");
@@ -99,7 +99,7 @@ export function renderMarkdown(markdown) {
   return { html: sanitizeHtml(wrapped, SANITIZE_OPTIONS), headings };
 }
 
-/** Czysty tekst z Markdown: opisy, liczba słów, indeks wyszukiwarki. */
+/** Funkcja zwraca czysty tekst z Markdown dla opisów, liczby słów i indeksu wyszukiwarki. */
 export function plainText(markdown) {
   return stripTags(new Marked({ gfm: true }).parse(markdown ?? "")).replace(/\s+/g, " ").trim();
 }

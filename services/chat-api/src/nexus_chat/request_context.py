@@ -22,7 +22,8 @@ _current: ContextVar[str | None] = ContextVar("request_id", default=None)
 
 
 def current_request_id() -> str | None:
-    """Identyfikator bieżącego żądania; `None` poza żądaniem (zadania w tle)."""
+    """Funkcja zwraca identyfikator bieżącego żądania; poza żądaniem (zadania w tle) zwraca
+    `None`."""
     return _current.get()
 
 

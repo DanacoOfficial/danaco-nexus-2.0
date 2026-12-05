@@ -55,7 +55,7 @@ interface Placement {
   maxHeight: number | null;
 }
 
-/** Granice najbliższego przodka przycinającego zawartość albo okna. */
+/** Funkcja zwraca granice najbliższego przodka przycinającego zawartość albo okna. */
 function clippingBounds(element: HTMLElement): { top: number; bottom: number } {
   for (let node = element.parentElement; node; node = node.parentElement) {
     const overflow = getComputedStyle(node).overflowY;
@@ -247,7 +247,7 @@ interface SelectController<V extends string> {
   selected: SelectOption<V> | undefined;
 }
 
-/** Stan listy: otwarcie, pozycja aktywna, wybór i klawiatura. */
+/** Hook przechowuje stan listy: otwarcie, pozycję aktywną, wybór i klawiaturę. */
 function useSelectController<V extends string>(
   options: readonly SelectOption<V>[],
   value: V | null,
@@ -303,7 +303,7 @@ function useSelectController<V extends string>(
   };
 }
 
-/** Lista wyboru: wzorzec WAI-ARIA combobox + listbox, bez elementu natywnego. */
+/** Komponent jest listą wyboru według wzorca WAI-ARIA combobox + listbox, bez elementu natywnego. */
 export function Select<V extends string>({
   label,
   value,

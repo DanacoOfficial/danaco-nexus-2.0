@@ -32,7 +32,7 @@ function send(options: ExtensionRequestOptions, url: string, init: RequestInit):
   return (options.fetch ?? globalThis.fetch)(url, init);
 }
 
-/** Identyfikator aplikacji gospodarza z trasy wylogowania kontekstu (`/api/<id>/v1/auth/logout`). */
+/** Funkcja zwraca identyfikator aplikacji gospodarza z trasy wylogowania kontekstu (`/api/<id>/v1/auth/logout`). */
 export function appIdFromContext(context: ShellContext | null): string | null {
   const match = /^\/api\/([a-z]+)\/v1\/auth\/logout$/u.exec(context?.links.logout ?? "");
   return match?.[1] ?? null;
@@ -48,7 +48,7 @@ export function tabSession(): string {
 
 const viewedPoints = new Set<string>();
 
-/** Wyczyszczenie stanu karty; używane wyłącznie w testach. */
+/** Funkcja czyści stan karty i służy wyłącznie testom. */
 export function resetTabState(): void {
   tabSessionId = null;
   viewedPoints.clear();
@@ -56,7 +56,7 @@ export function resetTabState(): void {
 
 export type FunnelKind = "viewed" | "activated";
 
-/** `viewed` raz na kartę i punkt, także przy ponownym zamontowaniu i kilku egzemplarzach. */
+/** Funkcja dopuszcza wysłanie `viewed` raz na kartę i punkt, także przy ponownym zamontowaniu i kilku egzemplarzach. */
 export function shouldSendFunnel(point: string, kind: FunnelKind): boolean {
   if (kind === "activated") return true;
   if (viewedPoints.has(point)) return false;
@@ -89,7 +89,7 @@ export async function sendFunnelEvent(
   }
 }
 
-/** Adres oferty z parametrem `from` równym identyfikatorowi punktu. */
+/** Funkcja zwraca adres oferty z parametrem `from` równym identyfikatorowi punktu. */
 export function premiumTarget(context: ShellContext | null, extensionId: string): string | null {
   const premium = context?.links.premium;
   return premium === undefined ? null : withQueryParam(premium, "from", extensionId);
@@ -165,7 +165,7 @@ async function acceptedResult(
 }
 
 /**
- * Wykonanie działania punktu: jedno `POST` na adres usługi. Konto bez dostępu nie wysyła
+ * Funkcja wykonuje działanie punktu: jedno `POST` na adres usługi. Konto bez dostępu nie wysyła
  * żadnego żądania, także gdy kontekst błędnie zawiera wpis `extensions`.
  */
 export async function invokeExtension(

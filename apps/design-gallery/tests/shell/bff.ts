@@ -24,13 +24,13 @@ export interface BffOptions {
   app: string;
   /** Odpowiedź kontekstu; funkcja pozwala zmieniać ją między żądaniami. */
   context?: Json | ((count: number) => Json);
-  /** Status różny od 200 (na przykład 401, 500) zamiast kontekstu. */
+  /** Pole zawiera status różny od 200 (na przykład 401, 500) zwracany zamiast kontekstu. */
   contextStatus?: number;
   /** Czeka na rozwiązanie, zanim odpowie na kontekst (stan `loading`). */
   hold?: Promise<void>;
   /** Przerywa połączenie zamiast odpowiadać (brak sieci). */
   abortContext?: boolean;
-  /** Odpowiedź kontekstu bez walidacji schematem (test odporności na zły wpis). */
+  /** Pole włącza odpowiedź kontekstu bez walidacji schematem (test odporności na zły wpis). */
   skipValidation?: boolean;
   preferencesStatuses?: number[];
   logoutBody?: Json;
@@ -153,7 +153,8 @@ async function handlePremium(route: Route): Promise<void> {
   });
 }
 
-/** Atrapa BFF aplikacji i usług: odpowiedzi kontekstu walidowane schematem `ShellContext` z kontraktów. */
+/** Funkcja instaluje atrapę BFF aplikacji i usług: odpowiedzi kontekstu walidowane są schematem `ShellContext` z
+kontraktów. */
 export async function installBff(page: Page, options: BffOptions): Promise<Bff> {
   const requests: LoggedRequest[] = [];
   const bff: Bff = { requests, options, count: (predicate) => requests.filter(predicate).length };

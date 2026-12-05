@@ -13,7 +13,7 @@ import { defaultRegistry, type EventRegistry } from "./registry.js";
 import { OUTBOX_CHANNEL, SCHEMA, checkSchema, type SqlExecutor } from "./sql.js";
 import { streamName } from "./streams.js";
 
-/** Zapis zdarzenia w transakcji składnika (`event_outbox`) i budzenie przekaźnika. */
+/** Klasa zapisuje zdarzenie w transakcji składnika (`event_outbox`) i budzi przekaźnik. */
 export class Outbox {
   private readonly insertSql: string;
 

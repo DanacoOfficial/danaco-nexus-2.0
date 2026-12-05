@@ -17,7 +17,7 @@ import { Skeleton } from "./skeleton.tsx";
 export interface TableColumn<T> {
   key: string;
   label: string;
-  /** Wyrównanie do prawej i cyfry tabelaryczne. */
+  /** Pole włącza wyrównanie do prawej i cyfry tabelaryczne. */
   numeric?: boolean;
   sortable?: boolean;
   width?: string;
@@ -30,7 +30,7 @@ export interface TableSort {
 }
 
 export interface TableProps<T> extends BaseProps {
-  /** Nazwa dostępna tabeli. */
+  /** Pole zawiera nazwę dostępną tabeli. */
   label: string;
   columns: readonly TableColumn<T>[];
   rows: readonly T[];
@@ -226,7 +226,7 @@ interface TableState<T> {
   onSort: (column: TableColumn<T>) => void;
 }
 
-/** Zaznaczanie wierszy i przełączanie kierunku sortowania. */
+/** Hook obsługuje zaznaczanie wierszy i przełączanie kierunku sortowania. */
 function useTableState<T>(props: TableProps<T>): TableState<T> {
   const { rows, rowId, sort, onSortChange, selectedIds, onSelectionChange } = props;
   const selectable = Boolean(selectedIds && onSelectionChange);
@@ -254,7 +254,8 @@ function useTableState<T>(props: TableProps<T>): TableState<T> {
   };
 }
 
-/** Tabela z sortowaniem i zaznaczaniem; kolumny liczbowe do prawej, wczytywanie przez szkielet. */
+/** Komponent jest tabelą z sortowaniem i zaznaczaniem; kolumny liczbowe wyrównuje do prawej, a wczytywanie pokazuje
+/** przez szkielet. */
 export function Table<T>(props: TableProps<T>) {
   const { label, columns, rows, rowId, sort, onOpen, loading = false, empty } = props;
   const { density = "default", className } = props;

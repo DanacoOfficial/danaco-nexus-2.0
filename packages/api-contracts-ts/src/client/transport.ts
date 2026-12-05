@@ -29,7 +29,7 @@ export interface SocketConnection {
 }
 
 /**
- * Warstwa sieciowa wstrzykiwana do klienta. W przeglądarce: `createWebTransport`
+ * Interfejs opisuje warstwę sieciową wstrzykiwaną do klienta. W przeglądarce: `createWebTransport`
  * (ciasteczko sesji BFF); w powłoce natywnej: adapter `net.fetch`, `net.stream`, `net.socket`
  * z tokenem po stronie warstwy natywnej.
  */

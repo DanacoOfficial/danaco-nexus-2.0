@@ -11,7 +11,7 @@
 import { createCipheriv, createDecipheriv, randomBytes } from 'node:crypto';
 
 /**
- * Koperta szyfrowania pól wrażliwych: [wersja 1 B][długość kid 1 B][kid][IV 12 B][tag 16 B][szyfrogram].
+ * Koperta szyfrowania pól wrażliwych ma układ: [wersja 1 B][długość kid 1 B][kid][IV 12 B][tag 16 B][szyfrogram].
  * Identyfikator klucza w kopercie pozwala dodać nowy klucz (szyfruje on nowe dane) i deszyfrować stare,
  * dopóki re-szyfrowanie nie zakończy rotacji.
  */

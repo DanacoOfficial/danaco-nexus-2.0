@@ -22,7 +22,7 @@ export interface FieldProps extends BaseProps {
   optional?: boolean | undefined;
   description?: string | undefined;
   error?: string | undefined;
-  /** Dodatek po prawej w wierszu etykiety, na przykład licznik znaków. */
+  /** Pole zawiera dodatek po prawej w wierszu etykiety, na przykład licznik znaków. */
   labelAside?: ReactNode;
   /** `auto` zdejmuje domyślne rozciągnięcie na całą szerokość rodzica. */
   width?: "full" | "auto" | undefined;
@@ -31,7 +31,7 @@ export interface FieldProps extends BaseProps {
 
 export { describedBy };
 
-/** Oprawa pola formularza: etykieta, znacznik „opcjonalne”, opis i komunikat błędu. */
+/** Komponent renderuje oprawę pola formularza: etykietę, znacznik „opcjonalne”, opis i komunikat błędu. */
 export function Field({
   id,
   label,

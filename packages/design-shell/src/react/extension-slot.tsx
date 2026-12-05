@@ -27,16 +27,16 @@ import { ExtensionResultPanel } from "./extension-result.tsx";
 import { ActiveItems, Teaser } from "./slot-items.tsx";
 
 export interface ExtensionSlotProps {
-  /** `id` wpisu z `extensions/premium.json` aplikacji. */
+  /** Pole zawiera `id` wpisu z `extensions/premium.json` aplikacji. */
   point: string;
   placement: Placement;
   contextType: string;
   contextId: string;
-  /** Domyślnie kontekst powłoki z magazynu `@nexus/design-shell/core`. */
+  /** Domyślnie pole przyjmuje kontekst powłoki z magazynu `@nexus/design-shell/core`. */
   context?: ShellContext | null;
   /** Wpis deklaracji; z niego pochodzi tryb `teaser` albo brak węzła. */
   declaration?: ExtensionDeclaration;
-  /** Tekst zaślepki w trybie `teaser`. */
+  /** Pole zawiera tekst zaślepki w trybie `teaser`. */
   teaserLabel?: string;
   /** Poziom nagłówka karty i panelu wyniku (`aria-level`); domyślnie 2, bo strona ma już nagłówek 1. */
   headingLevel?: number;
@@ -53,7 +53,8 @@ interface Invocation {
   clear: () => void;
 }
 
-/** Wykonanie działania: zdarzenie `nexus-extension-invoke`, potem jedno żądanie do usługi i panel wyniku. */
+/** Hook wykonuje działanie: zgłasza zdarzenie `nexus-extension-invoke`, potem wysyła jedno żądanie do usługi i
+/** pokazuje panel wyniku. */
 function useInvocation(
   props: ExtensionSlotProps,
   context: ShellContext | null,
@@ -86,8 +87,8 @@ function useInvocation(
 }
 
 /**
- * Punkt rozszerzenia Premium: aktywny dla konta z usługą, zaślepka (`teaser`) albo brak węzła
- * w drzewie (`hidden`). W Free nic nie trafia do DOM ani nie wywołuje usług Premium.
+ * Komponent jest punktem rozszerzenia Premium: dla konta z usługą bywa aktywny, w innym razie jest zaślepką
+ * (`teaser`) albo nie tworzy węzła w drzewie (`hidden`). W Free nic nie trafia do DOM ani nie wywołuje usług Premium.
  */
 export function ExtensionSlot(props: ExtensionSlotProps) {
   const { point, placement, declaration, teaserLabel, headingLevel = 2 } = props;

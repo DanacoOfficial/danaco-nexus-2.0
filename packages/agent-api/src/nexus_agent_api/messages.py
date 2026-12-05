@@ -368,7 +368,7 @@ async def _attach_to_ongoing(
 
 
 def _title_from(text: str, records: list[StoredFile]) -> str:
-    """Tytuł rozmowy z pierwszej wiadomości."""
+    """Funkcja zwraca tytuł rozmowy zbudowany z pierwszej wiadomości."""
     source = " ".join(text.split()) or (records[0].name if records else DEFAULT_TITLE)
     return source if len(source) <= 60 else source[:57].rstrip() + "…"
 

@@ -59,7 +59,7 @@ def valkey_check(url: str, password: str | None) -> Check:
 
 
 def register_checks(settings: Settings, health: HealthRegistry) -> None:
-    """Zestaw kontrol wspólny dla wszystkich ról procesu."""
+    """Funkcja rejestruje zestaw kontroli wspólny dla wszystkich ról procesu."""
     health.register("database", database_check(settings.database_conninfo))
     health.register("valkey", valkey_check(settings.valkey_url, settings.valkey_password))
     health.register("migrations", migrations_check(settings.database_conninfo), CheckKind.HEAVY)

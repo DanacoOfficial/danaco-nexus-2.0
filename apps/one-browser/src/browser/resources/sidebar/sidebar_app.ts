@@ -67,7 +67,7 @@ export class NexusSidebarAppElement extends NexusSidebarBackupElement {
   protected accessor noteText_: string = '';
   protected accessor collections_: Collection[] = [];
   protected accessor collectionId_: string = '';
-  // Pozycje wybranej kolekcji; wyliczane w willUpdate.
+  // Pole zawiera pozycje wybranej kolekcji; element wylicza je w willUpdate.
   protected accessor activeItems_: CollectionItem[] = [];
   protected accessor newCollectionTitle_: string = '';
 

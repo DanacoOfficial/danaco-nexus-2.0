@@ -27,7 +27,7 @@ InpaintMethod = Literal["telea", "ns"]
 def regions_mask(
     size: tuple[int, int], regions: list[tuple[float, float, float, float]]
 ) -> Image.Image:
-    """Maska z prostokątów podanych ułamkami wymiarów (x, y, szerokość, wysokość)."""
+    """Funkcja buduje maskę z prostokątów podanych ułamkami wymiarów (x, y, szerokość, wysokość)."""
     width, height = size
     mask = np.zeros((height, width), np.uint8)
     for x, y, w, h in regions:

@@ -105,7 +105,7 @@ export function PremiumRequiredBanner(props: BannerComponentProps) {
   return <BannerComponent kind="premium-required" {...props} />;
 }
 
-/** Baner 429 `plan-limit-exceeded` z paskiem zużycia i propozycją wyższego planu. */
+/** Komponent renderuje baner 429 `plan-limit-exceeded` z paskiem zużycia i propozycją wyższego planu. */
 export function PlanLimitBanner(props: BannerComponentProps) {
   return <BannerComponent kind="plan-limit" {...props} />;
 }

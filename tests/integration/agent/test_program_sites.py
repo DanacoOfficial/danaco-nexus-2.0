@@ -19,7 +19,7 @@ from nexus_agent.tools.base import ToolError
 from support.harness import ToolHarness
 from support.programs import call, requires_sandbox
 
-# --- pliki strony i projekt modułu Kod --------------------------------------------------------
+# Sekcja obejmuje pliki strony i projekt modułu Kod.
 
 
 def _site(harness: ToolHarness) -> None:

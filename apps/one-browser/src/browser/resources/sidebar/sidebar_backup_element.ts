@@ -38,7 +38,7 @@ export class NexusSidebarBackupElement extends NexusSidebarBackupElementBase {
   protected accessor status_: string = '';
   protected accessor downloads_: Download[] = [];
   protected accessor backups_: Backup[] = [];
-  // Fraza synchronizacji do kopii — tylko w pamięci strony, czyszczona po operacji.
+  // Pole zawiera frazę synchronizacji do kopii — tylko w pamięci strony, czyszczoną po operacji.
   protected accessor passphrase_: string = '';
   protected accessor restoreSummary_: RestoreSummary|null = null;
   protected readonly proxy_ = SidebarBrowserProxy.getInstance();

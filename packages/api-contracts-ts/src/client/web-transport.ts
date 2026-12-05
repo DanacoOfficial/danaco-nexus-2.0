@@ -15,7 +15,7 @@ import type { SocketConnection, StreamEvent, StreamHandle, Transport } from "./t
 const CSRF_HEADER = "X-Nexus-Request";
 
 export interface WebTransportOptions {
-  /** Adres bazowy BFF aplikacji, na przykład `https://mail.danaco-nexus.pl`; bez końcowego ukośnika. */
+  /** Funkcja zwraca adres bazowy BFF aplikacji, na przykład `https://mail.danaco-nexus.pl`, bez końcowego ukośnika. */
   baseUrl: (appId: string) => string;
   fetchImplementation?: typeof fetch;
   createSocket?: (url: string) => WebSocket;
@@ -47,7 +47,7 @@ function socketConnection(socket: WebSocket): SocketConnection {
   };
 }
 
-/** Transport przeglądarkowy: żądania do BFF aplikacji z ciasteczkiem sesji i nagłówkiem CSRF. */
+/** Funkcja tworzy transport przeglądarkowy: żądania do BFF aplikacji z ciasteczkiem sesji i nagłówkiem CSRF. */
 export function createWebTransport(options: WebTransportOptions): Transport {
   const send = options.fetchImplementation ?? ((...args) => globalThis.fetch(...args));
   const createSocket = options.createSocket ?? ((url: string) => new WebSocket(url));

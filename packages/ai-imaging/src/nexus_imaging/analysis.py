@@ -29,7 +29,7 @@ DOCUMENT_INK_RANGE = (0.01, 0.35)
 
 
 def analyze_image(image: Bgr) -> dict[str, Any]:
-    """Metryki jakości: jasność, kontrast, przepalenia, ostrość, szum, zafarb.
+    """Funkcja zwraca metryki jakości: jasność, kontrast, przepalenia, ostrość, szum, zafarbowanie.
 
     Dla dokumentów dodaje pochylenie tekstu.
     """
@@ -92,7 +92,7 @@ _RULES = (
 
 
 def assess(metrics: dict[str, Any]) -> list[str]:
-    """Słowne wnioski z metryk."""
+    """Funkcja zwraca słowne wnioski z metryk."""
     notes = [text for rule, text in _RULES if rule(metrics)]
     return notes or ["brak wyraźnych problemów"]
 

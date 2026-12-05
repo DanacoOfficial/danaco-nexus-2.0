@@ -18,7 +18,7 @@ from PIL import Image
 
 
 def make_photo(width: int = 160, height: int = 120, seed: int = 7) -> Image.Image:
-    """Gradient z drobnym szumem i jasnym prostokątem."""
+    """Funkcja zwraca gradient z drobnym szumem i jasnym prostokątem."""
     rng = np.random.default_rng(seed)
     xs = np.linspace(40, 200, width, dtype=np.float32)[None, :, None]
     ys = np.linspace(30, 180, height, dtype=np.float32)[:, None, None]
@@ -29,7 +29,7 @@ def make_photo(width: int = 160, height: int = 120, seed: int = 7) -> Image.Imag
 
 
 def make_cutout(size: tuple[int, int] = (80, 60)) -> Image.Image:
-    """Czerwone koło na przezroczystym tle."""
+    """Funkcja zwraca czerwone koło na przezroczystym tle."""
     width, height = size
     ys, xs = np.mgrid[0:height, 0:width]
     inside = (xs - width / 2) ** 2 + (ys - height / 2) ** 2 < (min(size) / 3) ** 2
@@ -39,7 +39,7 @@ def make_cutout(size: tuple[int, int] = (80, 60)) -> Image.Image:
 
 
 def make_document(width: int = 400, height: int = 300) -> Image.Image:
-    """Biała kartka z poziomymi liniami tekstu."""
+    """Funkcja zwraca białą kartkę z poziomymi liniami tekstu."""
     page = np.full((height, width, 3), 245, np.uint8)
     for row in range(40, height - 30, 22):
         page[row : row + 8, 30 : width - 30] = 30

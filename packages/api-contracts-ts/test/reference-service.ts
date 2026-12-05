@@ -100,7 +100,8 @@ async function nativeWhoami(request: IncomingMessage, verifier: TokenVerifier): 
   return { sub: principal.sub, client_id: principal.clientId };
 }
 
-/** Usługa wzorcowa: najmniejsze API spełniające kontrakty wspólne, dla testu kontraktowego wspólnego (overview.md, załącznik „Konwencje API”). */
+/** Funkcja tworzy usługę wzorcową: najmniejsze API spełniające kontrakty wspólne, dla testu kontraktowego wspólnego
+/** (overview.md, załącznik „Konwencje API”). */
 export function createReferenceServer(verifier: TokenVerifier): Server {
   const routes = routeTable();
   return createServer(async (request, response) => {

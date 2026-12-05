@@ -12,7 +12,7 @@ import { Controller, Get, HttpCode, Inject, ServiceUnavailableException } from '
 import type { Pool } from 'pg';
 import { PG_POOL } from '../database/database.module.js';
 
-/** Sondy zdrowia serwera Sync Nexus One: proces (`live`) i baza Sync (`ready`). */
+/** Kontroler udostępnia sondy zdrowia serwera Sync Nexus One: proces (`live`) i bazę Sync (`ready`). */
 @Controller('health')
 export class HealthController {
   constructor(@Inject(PG_POOL) private readonly pool: Pool) {}

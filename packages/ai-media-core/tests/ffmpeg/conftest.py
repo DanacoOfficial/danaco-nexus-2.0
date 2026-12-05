@@ -49,7 +49,7 @@ def probe(path: Path) -> dict[str, Any]:
 
 @pytest.fixture(scope="session")
 def assets(tmp_path_factory: pytest.TempPathFactory) -> dict[str, MediaFile]:
-    """Cztery zdjęcia, dwa klipy krótsze od ujęcia, lektor i podkład wygenerowane przez ffmpeg."""
+    """Funkcja generuje ffmpegiem cztery zdjęcia, dwa klipy krótsze od ujęcia, lektora i podkład."""
     directory = tmp_path_factory.mktemp("assets")
     files: dict[str, MediaFile] = {}
     colors = ["red", "green", "blue", "yellow"]

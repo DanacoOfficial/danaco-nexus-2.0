@@ -74,7 +74,7 @@ class FakeIdentity:
 
 
 class FakeNextcloud:
-    """`status.php` ze stanem do przestawiania i WebDAV z jednym kontem (Basic)."""
+    """Klasa udaje `status.php` ze stanem do przestawiania i WebDAV z jednym kontem (Basic)."""
 
     def __init__(self, user: str, password: str) -> None:
         self.installed = True

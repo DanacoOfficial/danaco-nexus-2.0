@@ -17,7 +17,7 @@ import { tokenSet, valuesByVariable } from "./support/token-set.ts";
 
 type Tolerances = readonly (readonly [RegExp, number])[];
 
-/** Największa dopuszczona różnica ΔE (CIE76) między starym kolorem a jego aliasem, według grup nazw. */
+/** Stała określa największą dopuszczoną różnicę ΔE (CIE76) między starym kolorem a jego aliasem, według grup nazw. */
 const COLOR_TOLERANCE: Tolerances = [
   [/^--nm-color-brand-/, 0.5],
   [/^--nm-color-violet-/, 9],
@@ -26,7 +26,7 @@ const COLOR_TOLERANCE: Tolerances = [
   [/^--nm-theme-/, 30],
 ];
 
-/** Największa dopuszczona różnica wymiaru (px lub ms) między starą wartością a aliasem. */
+/** Stała określa największą dopuszczoną różnicę wymiaru (px lub ms) między starą wartością a aliasem. */
 const DIMENSION_TOLERANCE: Tolerances = [
   [/^--nm-space-/, 0],
   [/^--nm-font-size-/, 3],
@@ -96,7 +96,8 @@ describe.each(["light", "dark", "amoled"] as const)(
   },
 );
 
-/** Warstwy przejęte ze skali Nexus One (tabela „Konflikty wartości tokenów i rozstrzygnięcia”, wiersz „Warstwy”): jedyne zmiany wartości. */
+/** Stała wymienia warstwy przejęte ze skali Nexus One (tabela „Konflikty wartości tokenów i rozstrzygnięcia”, wiersz
+/** „Warstwy”): to jedyne zmiany wartości. */
 const AI_CHANGED_VALUES = ["--z-drop-overlay", "--z-popover", "--z-toast", "--z-tooltip"];
 
 function aiValues(theme: "light" | "dark"): Map<string, string> {

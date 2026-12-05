@@ -15,7 +15,7 @@ const HEADER_SIZE = 6;
 const ENTRY_SIZE = 16;
 const BITS_PER_PIXEL = 32;
 
-/** Plik ICO z obrazami PNG: nagłówek ICONDIR, wpisy ICONDIRENTRY, dane. Rozmiar 256 zapisuje się jako 0. */
+/** Funkcja koduje plik ICO z obrazami PNG: nagłówek ICONDIR, wpisy ICONDIRENTRY, dane. Rozmiar 256 zapisuje się jako 0. */
 export function encodeIco(images: readonly Buffer[]): Buffer {
   if (images.length === 0) {
     throw new Error("ICO wymaga co najmniej jednego obrazu");

@@ -35,7 +35,8 @@ afterAll(async () => {
 const PLAINTEXT_MARKER = 'JawnyTekstHasla-7f3a';
 const sensitive = [...SENSITIVE_TYPES];
 
-/** Klient z włączoną frazą synchronizacji (Nigori CUSTOM_PASSPHRASE) — warunek przyjęcia danych wrażliwych. */
+/** Funkcja tworzy klienta z włączoną frazą synchronizacji (Nigori CUSTOM_PASSPHRASE) — to warunek przyjęcia danych
+wrażliwych. */
 async function clientWithCustomPassphrase(userId: string): Promise<SyncTestClient> {
   const client = new SyncTestClient({
     app: testApp.app,
@@ -68,7 +69,7 @@ describe('wymaganie kontraktu Sync: w bazie tylko szyfrogramy danych wrażliwych
           id_string: `t${type}`,
           version: 0,
           client_tag_hash: `jawne-${type}`,
-          // Pole typu z treścią jawną i bez pola `encrypted`.
+          // Pole typu ma treść jawną i nie ma pola `encrypted`.
           specifics: lengthField(type, PLAINTEXT_MARKER),
         })),
     ];

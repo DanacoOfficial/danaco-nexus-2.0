@@ -25,11 +25,11 @@ export interface EmptyStateProps extends BaseProps {
   icon?: IconSlot;
   title: string;
   description?: string;
-  /** Poziom nagłówka dopasowany do widoku. */
+  /** Pole zawiera poziom nagłówka dopasowany do widoku. */
   headingLevel?: 2 | 3 | 4;
   primaryAction?: EmptyStateAction;
   secondaryAction?: EmptyStateAction;
-  /** Działanie asystenta; wariant `ai` przycisku. */
+  /** Pole opisuje działanie asystenta i używa wariantu `ai` przycisku. */
   aiAction?: EmptyStateAction;
 }
 
@@ -75,7 +75,7 @@ function EmptyStateActions({ primaryAction, secondaryAction, aiAction }: Actions
   );
 }
 
-/** Pusty stan zawsze z następnym krokiem. */
+/** Komponent pokazuje pusty stan zawsze z następnym krokiem. */
 export function EmptyState({
   variant = "empty",
   icon,

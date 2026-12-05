@@ -18,7 +18,7 @@ export type CommandGroup = "files" | "conversations" | "projects" | "commands" |
 export type CommandMode = "all" | "commands" | "files" | "projects" | "help";
 
 export interface CommandRunOptions {
-  /** Pozycja otwierana w drugim panelu okna (Shift+Enter albo Ctrl/⌘+kliknięcie). */
+  /** Pole włącza otwarcie pozycji w drugim panelu okna (Shift+Enter albo Ctrl/⌘+kliknięcie). */
   sideBySide?: boolean;
 }
 
@@ -30,7 +30,7 @@ export interface CommandItem {
   icon?: IconValue;
   shortcut?: Shortcut;
   meta?: string;
-  /** Trafienie po znaczeniu, nie po słowach. */
+  /** Pole oznacza trafienie po znaczeniu, nie po słowach. */
   semanticMatch?: boolean;
   preview?: () => Renderable;
   /** Pozycję można otworzyć w drugim panelu okna. */
@@ -69,7 +69,8 @@ function groupItems(items: readonly CommandItem[]): [CommandGroup, CommandItem[]
   return [...groups.entries()];
 }
 
-/** Paleta poleceń (Ctrl K): combobox z listboxem, grupy, tryby `>` `@` `#` `?` i podgląd pozycji. */
+/** Element jest paletą poleceń (Ctrl K): comboboxem z listboxem, grupami, trybami `>` `@` `#` `?` i podglądem
+/** pozycji. */
 export class NxCommandPalette extends NxElement {
   static override properties = {
     open: { type: Boolean, reflect: true },

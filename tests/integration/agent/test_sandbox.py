@@ -105,7 +105,7 @@ def test_write_outside_given_directory_is_impossible(tmp_path: Path) -> None:
     assert not Path("/usr/proba").exists()
 
 
-# --- sieć (KR-2) -------------------------------------------------------------------------
+# Sekcja obejmuje sieć (KR-2).
 
 
 #: Usługi serwera na pętli zwrotnej: API Nexusa, Qdrant, serwer chmury.
@@ -165,7 +165,7 @@ def test_setting_disables_sandbox() -> None:
     assert sandbox_active(Settings(sandbox_enabled=False)) is False
 
 
-# --- środowisko procesu ------------------------------------------------------------------
+# Sekcja obejmuje środowisko procesu.
 
 
 def test_server_environment_does_not_enter_sandbox(tmp_path: Path, monkeypatch) -> None:
@@ -217,7 +217,7 @@ def test_cli_environment_passes_only_cli_settings() -> None:
     assert not [name for name in clean if name.startswith("DANACO_NEXUS_2_")]
 
 
-# --- wgląd w system i konfigurację serwera -----------------------------------------
+# Sekcja obejmuje wgląd w system i konfigurację serwera.
 
 #: Ścieżki, których z żadnej piaskownicy nie widać: konfiguracja serwera i usług, dane kont,
 #: katalogi domowe i dzienniki. ``/danaco/nexus`` poza przestrzenią zadania też nie.
@@ -447,7 +447,7 @@ def test_passwd_and_hosts_do_not_reveal_server(tmp_path: Path) -> None:
     assert socket.gethostname() not in rest.split()
 
 
-# --- token subskrypcji Claude --------------------------------------------------------------
+# Sekcja obejmuje token subskrypcji Claude.
 
 TOKEN_PREFIX = "sk" + "-ant-oat01-"
 TRIAL_TOKEN = TOKEN_PREFIX + "Q" * 12 + "W216ZNACZNIK"

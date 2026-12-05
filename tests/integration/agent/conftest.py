@@ -29,7 +29,7 @@ if TYPE_CHECKING:
 
 @pytest.fixture
 def harness(tmp_path: Path) -> ToolHarness:
-    """Środowisko wykonywania narzędzi."""
+    """Fixture zwraca środowisko wykonywania narzędzi."""
     from support.harness import ToolHarness
 
     return ToolHarness(tmp_path)
@@ -49,7 +49,8 @@ def _force_remove(function, path, _info) -> None:
 
 
 def _private_tmp() -> None:
-    """Cały przebieg pracuje w jednym katalogu tymczasowym, usuwanym na końcu (TMPDIR po przebiegu bez zmian)."""
+    """Cały przebieg pracuje w jednym katalogu tymczasowym, usuwanym na końcu (TMPDIR po przebiegu
+    bez zmian)."""
     base = os.environ.get(TEST_TMP_VARIABLE)
     if not base:
         base = tempfile.mkdtemp(prefix="a.")
@@ -108,13 +109,14 @@ PRODUCTION_ONLY_SETTINGS = (
     "DANACO_NEXUS_2_WORK_ROOT",
     "DANACO_NEXUS_2_CACHE_DIR",
     "DANACO_NEXUS_2_DOWNLOADS_DIR",
-    # /pobierz z klientów wersji — test przełącznika włącza go sam.
+    # Polecenie /pobierz z klientów wersji — test przełącznika włącza go sam.
     "DANACO_NEXUS_2_DOWNLOADS_FROM_RELEASE",
 )
 
 
 # Testy narzędzi, które sprawdzają zachowanie **po** kontroli piaskownicy (bubblewrap).
-# Na runnerze CI (bez bwrap i bez /danaco-nexus/danaco-programs) narzędzie odmawia wcześniej — „piaskownica
+# Na runnerze CI (bez bwrap i bez /danaco-nexus/danaco-programs) narzędzie odmawia wcześniej —
+# „piaskownica
 # nie działa na tym serwerze” — i test nie ma czego sprawdzić. Na serwerze biegną w bramce wydań.
 REQUIRE_SANDBOX = frozenset(
     {

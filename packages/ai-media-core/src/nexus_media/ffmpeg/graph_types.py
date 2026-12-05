@@ -48,7 +48,7 @@ TITLE_STYLE = TextStyle(size_ratio=0.08, y_ratio=0.42, portrait_y_ratio=0.38)
 
 @dataclass(frozen=True)
 class MontageOptions:
-    """Parametry zależne od środowiska: krój pisma i katalog przejść."""
+    """Klasa przechowuje parametry zależne od środowiska: krój pisma i katalog przejść."""
 
     font_file: str
     transitions: TransitionCatalog
@@ -69,7 +69,8 @@ class InputSpec:
 
 @dataclass(frozen=True)
 class MontagePlan:
-    """Wynik budowy: wejścia, graf filtrów, pliki tekstowe i etykiety strumieni wynikowych."""
+    """Klasa przechowuje wynik budowy: wejścia, graf filtrów, pliki tekstowe i etykiety strumieni
+    wynikowych."""
 
     inputs: list[InputSpec]
     graph: list[str]

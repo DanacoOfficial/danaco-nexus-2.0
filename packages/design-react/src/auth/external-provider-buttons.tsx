@@ -16,9 +16,10 @@ export type { ExternalProvider } from "./provider-marks.tsx";
 export interface ExternalProviderButtonsProps extends BaseProps {
   /** Włączeni dostawcy z `GET /api/identity/v1/external/providers`; pusta lista nie rysuje nic. */
   providers: readonly ExternalProvider[];
-  /** Adres startu przepływu dostawcy (`…/external/{provider}/start`) wraz z identyfikatorem interakcji. */
+  /** Funkcja zwraca adres startu przepływu dostawcy (`…/external/{provider}/start`) wraz z identyfikatorem
+  /** interakcji. */
   hrefFor: (provider: ExternalProvider) => string;
-  /** `continue` w logowaniu, `signup` w rejestracji. */
+  /** Pole przyjmuje `continue` w logowaniu i `signup` w rejestracji. */
   intent?: "continue" | "signup";
 }
 

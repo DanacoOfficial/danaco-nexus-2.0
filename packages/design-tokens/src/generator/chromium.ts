@@ -44,7 +44,7 @@ function assertSameRoles(set: TokenSet, expected: string): void {
 }
 
 /**
- * Nagłówek C++ z kolorami ról semantycznych każdego motywu dla miksera kolorów Chromium.
+ * Funkcja zwraca nagłówek C++ z kolorami ról semantycznych każdego motywu dla miksera kolorów Chromium.
  * Struktura ma jedno pole na rolę, więc brak roli w którymkolwiek motywie przerywa generowanie.
  */
 export function formatChromiumHeader(set: TokenSet): string {

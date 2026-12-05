@@ -58,7 +58,7 @@ async function account() {
   return { token: await testApp.nexus.token({ sub: userId }), userId };
 }
 
-/** Klient z włączoną frazą synchronizacji (Nigori CUSTOM_PASSPHRASE) — warunek dla haseł. */
+/** Funkcja włącza u klienta frazę synchronizacji (Nigori CUSTOM_PASSPHRASE) — to warunek dla haseł. */
 async function withCustomPassphrase(sync: SyncTestClient) {
   const initial = await sync.getUpdates(TYPES);
   const nigori = initial.get_updates?.entries.find(

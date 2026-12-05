@@ -84,7 +84,7 @@ STATIC_GRANTS = (
 
 
 def _policies() -> list[tuple[str, str, str]]:
-    """Krotki: tabela, nazwa polityki, pełna instrukcja CREATE POLICY."""
+    """Krotki zawierają tabelę, nazwę polityki i pełną instrukcję CREATE POLICY."""
     conditions = {table: OWNER_CONDITION for table in OWNER_TABLES} | PARENT_CONDITIONS
     policies = [
         (

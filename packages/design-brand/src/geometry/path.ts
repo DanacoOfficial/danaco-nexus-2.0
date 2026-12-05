@@ -47,7 +47,7 @@ export function polar(cx: number, cy: number, radius: number, degrees: number): 
 export const move = (x: number, y: number): Segment => ({ kind: "move", x, y });
 export const line = (x: number, y: number): Segment => ({ kind: "line", x, y });
 
-/** Kąty w stopniach: 0 = godzina 3, rosnąco zgodnie z ruchem wskazówek zegara (oś y w dół). */
+/** Funkcja przyjmuje kąty w stopniach: 0 = godzina 3, rosnąco zgodnie z ruchem wskazówek zegara (oś y w dół). */
 export const arc = (cx: number, cy: number, r: number, from: number, to: number): Segment => ({
   kind: "arc",
   cx,

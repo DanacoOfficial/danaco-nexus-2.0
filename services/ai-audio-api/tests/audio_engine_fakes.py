@@ -24,7 +24,7 @@ def make_voice_files(directory: Path, *voice_ids: str) -> None:
 
 
 class CurrentApiVoice:
-    """Głos z API piper-tts 1.3+ (`synthesize_wav` z `SynthesisConfig`)."""
+    """Klasa udaje głos z API piper-tts 1.3+ (`synthesize_wav` z `SynthesisConfig`)."""
 
     def __init__(self) -> None:
         self.calls: list[tuple[str, float | None, float]] = []
@@ -40,7 +40,7 @@ class CurrentApiVoice:
 
 
 class LegacyApiVoice:
-    """Głos ze starszego API piper-tts (`synthesize` z `length_scale`)."""
+    """Klasa udaje głos ze starszego API piper-tts (`synthesize` z `length_scale`)."""
 
     def __init__(self) -> None:
         self.calls: list[tuple[str, float]] = []

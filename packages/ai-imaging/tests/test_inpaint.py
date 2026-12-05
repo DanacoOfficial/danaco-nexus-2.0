@@ -22,7 +22,8 @@ from PIL import Image
 
 
 def _mask_data_url(size: tuple[int, int], rectangle: tuple[int, int, int, int]) -> str:
-    """Maska jak z płótna edytora: przezroczyste tło, zamalowany obszar nieprzezroczysty."""
+    """Funkcja zwraca maskę jak z płótna edytora: tło jest przezroczyste, a zamalowany obszar
+    nieprzezroczysty."""
     mask = Image.new("RGBA", size, (0, 0, 0, 0))
     mask.paste((255, 45, 85, 255), rectangle)
     buffer = io.BytesIO()

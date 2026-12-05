@@ -32,7 +32,7 @@ from support.sandbox import in_sandbox, required_sandbox, sandbox_mark  # noqa: 
 pytestmark = sandbox_mark
 
 
-# --- zapis programów w piaskownicy (audyt zapisu programów) ----------------------------------
+# Sekcja obejmuje zapis programów w piaskownicy (audyt zapisu programów).
 
 
 def test_programs_environment_redirects_writes_outside_toolchain(

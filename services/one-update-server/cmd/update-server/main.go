@@ -68,7 +68,7 @@ func env(name, fallback string) string {
 	return fallback
 }
 
-// probe zwraca błąd, gdy punkt zdrowia nie odpowiada kodem 200 w ciągu 3 sekund.
+// Funkcja probe zwraca błąd, gdy punkt zdrowia nie odpowiada kodem 200 w ciągu 3 sekund.
 func probe(url string) error {
 	client := &http.Client{Timeout: 3 * time.Second}
 	response, err := client.Get(url)

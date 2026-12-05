@@ -20,7 +20,7 @@ function captionBase(base) {
   return folder === "kampania" ? `kampania/napisy/${base.slice(slash + 1)}` : base;
 }
 
-/** Pliki mediów filmu: wideo w dwóch kontenerach, plakat i napisy w dwóch językach. */
+/** Funkcja zwraca pliki mediów filmu: wideo w dwóch kontenerach, plakat i napisy w dwóch językach. */
 export function filmFiles(medium) {
   const base = medium.file.replace(/\.mp4$/, "");
   const captions = captionBase(base);
@@ -35,7 +35,7 @@ export function filmFiles(medium) {
   };
 }
 
-/** Wszystkie pliki mediów użyte przez listę mediów pozycji. */
+/** Funkcja zwraca wszystkie pliki mediów użyte przez listę mediów pozycji. */
 export function usedMediaFiles(media = []) {
   return media.flatMap((medium) => {
     if (medium.kind !== "film") return [medium.file, ...(medium.poster ? [medium.poster] : [])];

@@ -27,7 +27,7 @@ async function setTheme(page: Page, theme: (typeof THEMES)[number]): Promise<voi
   await expect(page.locator("html")).toHaveAttribute("data-theme", theme);
 }
 
-/** Wartość odczytana z klas presetu oraz wartość oczekiwana z tokenów `--nx-*` na tej samej stronie. */
+/** Funkcja zwraca wartość odczytaną z klas presetu oraz wartość oczekiwaną z tokenów `--nx-*` na tej samej stronie. */
 async function readSample(page: Page): Promise<{ actual: SampleStyles; expected: SampleStyles }> {
   return page
     .locator("#sample-card")

@@ -8,7 +8,8 @@
 # Author:           Danaco Official
 # Version:          1.0.0, 2026-12-05
 # License:          see the LICENSE file or https://www.danaco-group.pl
-"""Fixtures usługi: prawdziwy PostgreSQL, Valkey i clamd oraz lokalni wystawcy tokenów i Nextcloud."""
+"""Fixtures usługi: prawdziwy PostgreSQL, Valkey i clamd oraz lokalni wystawcy tokenów i
+Nextcloud."""
 
 import subprocess
 import sys
@@ -81,7 +82,7 @@ def nextcloud() -> Iterator[FakeNextcloud]:
 
 
 def migrate(cluster: PostgresCluster, database: str) -> None:
-    """Prawdziwe polecenie migracji z `nexus-release.toml` na świeżej bazie."""
+    """Funkcja uruchamia prawdziwe polecenie migracji z `nexus-release.toml` na świeżej bazie."""
     subprocess.run(
         [sys.executable, "-m", "alembic", "-c", str(MIGRATIONS / "alembic.ini"), "upgrade", "head"],
         check=True,

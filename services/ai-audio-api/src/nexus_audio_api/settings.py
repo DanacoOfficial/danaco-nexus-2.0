@@ -29,7 +29,7 @@ FALSE_VALUES = frozenset({"0", "false", "no", "off"})
 
 @dataclass(frozen=True)
 class Settings:
-    """Port HTTP i konfiguracja silników mowy w procesie.
+    """Klasa przechowuje port HTTP i konfigurację silników mowy w procesie.
 
     Trasy wewnętrzne i metryki działają na porcie o jeden wyższym. Dostawca Google
     przekazuje głos poza serwer, więc jest wyłączony, dopóki nie włączy go właściciel.

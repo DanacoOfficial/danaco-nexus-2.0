@@ -13,7 +13,7 @@ import type { Shortcut } from "@nexus/design-styles";
 import { defineElement, NxElement } from "../base/nx-element.ts";
 import { kbd, shortcutConverter } from "../base/template.ts";
 
-/** Skrót klawiszowy: `<nx-kbd keys="Ctrl,K">`. */
+/** Element wyświetla skrót klawiszowy: `<nx-kbd keys="Ctrl,K">`. */
 export class NxKbd extends NxElement {
   static override properties = {
     keys: { converter: shortcutConverter },

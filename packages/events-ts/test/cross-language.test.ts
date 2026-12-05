@@ -23,7 +23,8 @@ const PEER = join(HERE, "support", "python", "cross_peer.py");
 const PYTHON_PROJECT = resolve(HERE, "..", "..", "..", "..", "platforma");
 const STREAM = "nexus:events:cloud";
 
-/** Interpreter z biblioteką nexus-events: DANACO_NEXUS_2_EVENTS_TEST_PYTHON albo `uv run --python 3.12` w projekcie Pythona repozytorium (platforma). */
+/** Funkcja zwraca interpreter z biblioteką nexus-events: DANACO_NEXUS_2_EVENTS_TEST_PYTHON albo `uv run --python
+/** 3.12` w projekcie Pythona repozytorium (platforma). */
 function pythonCommand(): string[] | null {
   const explicit = process.env["DANACO_NEXUS_2_EVENTS_TEST_PYTHON"];
   if (explicit) return [explicit];

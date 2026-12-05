@@ -75,7 +75,7 @@ async def write_metadata(
     *,
     dry_run: bool,
 ) -> dict[str, Any]:
-    """Raport bez danych osobowych: identyfikatory Stripe, `sub` i wynik na konto."""
+    """Funkcja zwraca raport bez danych osobowych: identyfikatory Stripe, `sub` i wynik na konto."""
     async with engine.connect() as connection:
         rows = {
             row.account_sub: row for row in await connection.execute(_SELECT, {"subs": accounts})

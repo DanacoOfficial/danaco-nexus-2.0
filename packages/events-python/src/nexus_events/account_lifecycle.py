@@ -37,7 +37,9 @@ ExportBuilder = Callable[[AsyncSession, str, str], Awaitable[bytes]]
 
 
 class IdentityReceipts(Protocol):
-    """Klient tras wewnętrznych `nexus-identity` (token usługi, `Idempotency-Key`)."""
+    """Funkcja wysyła potwierdzenie usunięcia przez klienta tras wewnętrznych `nexus-identity`
+    (token usługi,
+    `Idempotency-Key`)."""
 
     async def send_deletion_receipt(
         self, subject: str, component: str, deletion_id: str, result: str, counts: Mapping[str, int]
@@ -49,7 +51,7 @@ class IdentityReceipts(Protocol):
 
 
 def repr_digest(archive: bytes) -> str:
-    """Nagłówek `Repr-Digest` (RFC 9530) dla części eksportu."""
+    """Funkcja zwraca nagłówek `Repr-Digest` (RFC 9530) dla części eksportu."""
     return f"sha-256=:{base64.b64encode(hashlib.sha256(archive).digest()).decode()}:"
 
 

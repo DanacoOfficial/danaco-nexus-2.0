@@ -21,7 +21,7 @@ export interface SwitchProps extends BaseProps {
   disabled?: boolean;
 }
 
-/** Przełącznik ustawienia działającego natychmiast. */
+/** Komponent jest przełącznikiem ustawienia działającego natychmiast. */
 export function Switch({
   checked,
   onChange,

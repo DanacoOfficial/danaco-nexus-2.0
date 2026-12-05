@@ -20,7 +20,7 @@ import { createRemoteJWKSet, jwtVerify, type JWTVerifyGetKey } from 'jose';
 import { APP_CONFIG, type AppConfig } from '../config/config.js';
 import { DomainError } from '../common/problem.js';
 
-/** Odbiorca i zakres tokenów serwera Sync u dostawcy OIDC Nexusa . */
+/** Stałe określają odbiorcę i zakres tokenów serwera Sync u dostawcy OIDC Nexusa. */
 export const SYNC_AUDIENCE = 'nexus-one-sync';
 export const SYNC_SCOPE = 'nexus.sync';
 export const invalidToken = () =>
@@ -29,13 +29,13 @@ export const invalidToken = () =>
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 export interface NexusIdentity {
-  /** `sub` konta Nexusa — klucz danych Sync. */
+  /** Pole zawiera `sub` konta Nexusa — klucz danych Sync. */
   readonly userId: string;
 }
 
 export const DANACO_NEXUS_2_JWKS = Symbol('DANACO_NEXUS_2_JWKS');
 
-/** Klucze publiczne wystawcy z pamięcią podręczną i ograniczeniem częstości pobierania (jose). */
+/** Stała udostępnia klucze publiczne wystawcy z pamięcią podręczną i ograniczeniem częstości pobierania (jose). */
 export const nexusJwksFactory = {
   provide: DANACO_NEXUS_2_JWKS,
   inject: [APP_CONFIG],
@@ -46,8 +46,8 @@ export const nexusJwksFactory = {
 type IdentifiedRequest = FastifyRequest & { nexus?: NexusIdentity };
 
 /**
- * Weryfikacja access tokenu Nexusa lokalnie przez JWKS, bez introspekcji (uzgodnione z Nexusem): ES256,
- * `typ: at+jwt`, wystawca etapu, odbiorca `nexus-one-sync` (także w tablicy odbiorców), zakres `nexus.sync`.
+ * Strażnik weryfikuje access token Nexusa lokalnie przez JWKS, bez introspekcji (uzgodnione z Nexusem): ES256, `typ:
+ * at+jwt`, wystawca etapu, odbiorca `nexus-one-sync` (także w tablicy odbiorców), zakres `nexus.sync`.
  * Cofnięcie urządzenia w Nexusie działa najpóźniej po wygaśnięciu tokenu (15 min).
  */
 @Injectable()
@@ -88,7 +88,7 @@ export class NexusTokenGuard implements CanActivate {
   }
 }
 
-/** Tożsamość ustawiona przez `NexusTokenGuard` (dekorator tylko na trasach chronionych tym strażnikiem). */
+/** Dekorator zwraca tożsamość ustawioną przez `NexusTokenGuard` (tylko na trasach chronionych tym strażnikiem). */
 export const NexusAuth = createParamDecorator(
   (_data: unknown, context: ExecutionContext): NexusIdentity =>
     context.switchToHttp().getRequest<IdentifiedRequest>().nexus as NexusIdentity,

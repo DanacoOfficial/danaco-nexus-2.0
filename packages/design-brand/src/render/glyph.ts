@@ -15,7 +15,7 @@ import type { Glyph } from "../geometry/glyph.js";
 const opacityAttribute = (opacity: number | undefined): string =>
   opacity === undefined ? "" : ` opacity="${n(opacity)}"`;
 
-/** Kreski, punkty i kontury glifu jednym kolorem (`paint`: kolor, `url(#…)` albo `currentColor`). */
+/** Funkcja zwraca kreski, punkty i kontury glifu jednym kolorem (`paint`: kolor, `url(#…)` albo `currentColor`). */
 export function glyphMarkup(glyph: Glyph, paint: string): string {
   const strokes = glyph.strokes
     .map((shape) => {

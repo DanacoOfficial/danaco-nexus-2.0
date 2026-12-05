@@ -30,7 +30,7 @@ function toLab(hex: string): [number, number, number] {
   return [116 * y - 16, 500 * (x - y), 200 * (y - z)];
 }
 
-/** Różnica barw ΔE (CIE76) między dwoma kolorami szesnastkowymi. */
+/** Funkcja zwraca różnicę barw ΔE (CIE76) między dwoma kolorami szesnastkowymi. */
 export function colorDifference(first: string, second: string): number {
   const [l1, a1, b1] = toLab(first);
   const [l2, a2, b2] = toLab(second);

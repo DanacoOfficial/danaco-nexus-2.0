@@ -138,9 +138,9 @@ export interface IconButtonProps extends Omit<
   "children" | "iconStart" | "iconEnd" | "loadingLabel" | "fullWidth"
 > {
   icon: IconSlot;
-  /** `aria-label` i treść dymka. */
+  /** Pole zawiera `aria-label` i treść dymka. */
   label: string;
-  /** Tryb przełącznika narzędzia. */
+  /** Pole włącza tryb przełącznika narzędzia. */
   pressed?: boolean;
   tooltipSide?: "top" | "right" | "bottom" | "left";
   /** Dymek pomijany, gdy nazwa jest widoczna obok. */

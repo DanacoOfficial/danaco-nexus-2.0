@@ -12,7 +12,8 @@ import { routesWithoutClients, type OpenApiDocument } from "./internal-routes.js
 import { checkProblemDocument, PROBLEM_MEDIA_TYPE } from "./problems.js";
 import { isValidRequestId, REQUEST_ID_HEADER } from "./request-id.js";
 
-/** Test kontraktowy wspólny (overview.md, załącznik „Konwencje API”, sekcja „Test kontraktowy wspólny”), uruchamiany przez repozytorium na własnym API. */
+/** Interfejs opisuje przypadek testu kontraktowego wspólnego (overview.md, załącznik „Konwencje API”, sekcja „Test
+/** kontraktowy wspólny”), uruchamianego przez repozytorium na własnym API. */
 export interface ContractCase {
   method: string;
   path: string;

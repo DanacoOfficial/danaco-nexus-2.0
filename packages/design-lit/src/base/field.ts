@@ -20,13 +20,13 @@ export interface FieldParts {
   optional?: boolean | undefined;
   description?: string | undefined;
   error?: string | undefined;
-  /** Dodatek po prawej w wierszu etykiety, na przykład licznik znaków. */
+  /** Pole zawiera dodatek po prawej w wierszu etykiety, na przykład licznik znaków. */
   labelAside?: Renderable;
   width?: "full" | "auto" | undefined;
   className?: string | undefined;
 }
 
-/** Oprawa pola formularza: etykieta, znacznik „opcjonalne”, opis i komunikat błędu. */
+/** Funkcja renderuje oprawę pola formularza: etykietę, znacznik „opcjonalne”, opis i komunikat błędu. */
 export function renderField(parts: FieldParts, control: Renderable): TemplateResult {
   const { id, label, hideLabel = false, optional = false, description, error, labelAside } = parts;
   const aside =

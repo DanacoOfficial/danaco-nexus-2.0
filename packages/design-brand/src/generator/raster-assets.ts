@@ -91,7 +91,7 @@ function webAndMobileAssets(mark: Mark): Asset[] {
   ];
 }
 
-/** Rastry i kontenery ikon systemowych: poza paczką npm, do katalogu wersji rejestru. */
+/** Funkcja zwraca rastry i kontenery ikon systemowych, które trafiają poza paczkę npm, do katalogu wersji rejestru. */
 export function rasterAssets(mark: Mark): Asset[] {
   return [...desktopAssets(mark), ...webAndMobileAssets(mark)];
 }

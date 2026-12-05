@@ -22,7 +22,7 @@ import {
   type SyncEntityMessage,
 } from '../src/protocol/protocol.js';
 
-/** Kodowanie protobuf pól specifics w testach (odpowiednik `EntitySpecifics` klienta Chromium). */
+/** Poniższe funkcje kodują protobuf pól specifics w testach (odpowiednik `EntitySpecifics` klienta Chromium). */
 function varint(value: number): number[] {
   const bytes: number[] = [];
   let remaining = value;
@@ -46,7 +46,7 @@ export function varintField(number: number, value: number): Uint8Array {
 
 const concat = (...parts: Uint8Array[]) => Uint8Array.from(parts.flatMap((part) => [...part]));
 
-/** BookmarkSpecifics: url = 1, legacy_canonicalized_title = 6 (wystarczające do porównania bajtów). */
+/** Funkcja buduje BookmarkSpecifics: url = 1, legacy_canonicalized_title = 6 (wystarczające do porównania bajtów). */
 export const bookmarkSpecifics = (title: string, url = '') =>
   lengthField(DataTypeId.BOOKMARKS, concat(lengthField(1, url), lengthField(6, title)));
 
@@ -67,7 +67,7 @@ export const nigoriSpecifics = (passphraseType: number) =>
 export const preferenceSpecifics = (name: string, value: string) =>
   lengthField(37702, concat(lengthField(1, name), lengthField(2, value)));
 
-/** EntitySpecifics z polem `encrypted` i pustym polem typu (tryb „szyfruj wszystko” klienta). */
+/** Funkcja buduje EntitySpecifics z polem `encrypted` i pustym polem typu (tryb „szyfruj wszystko” klienta). */
 export const encryptedEntity = (dataTypeId: number, ciphertext: string) =>
   concat(
     lengthField(1, concat(lengthField(1, 'custom-key'), lengthField(2, ciphertext))),

@@ -36,7 +36,7 @@ HASH_PLACEHOLDER = "#<hash>"
 
 @dataclass(frozen=True)
 class ComponentAccess:
-    """Strumienie i klucze składnika bez prefiksu środowiska."""
+    """Klasa przechowuje strumienie i klucze składnika bez prefiksu środowiska."""
 
     publish: str | None
     read: tuple[str, ...]
@@ -80,7 +80,8 @@ def user_rules(registry: EventRegistry, component_id: str, environment: str) -> 
 def render_acl_lines(
     registry: EventRegistry, environment: str, user_prefix: str = "nexus_"
 ) -> list[str]:
-    """Wiersze `user …` dla wszystkich składników rejestru (bez wiersza administratora)."""
+    """Funkcja zwraca wiersze `user …` dla wszystkich składników rejestru (bez wiersza
+    administratora)."""
     owners = sorted({*registry.groups.values(), *(t.owner for t in registry.types.values())})
     return [
         " ".join(

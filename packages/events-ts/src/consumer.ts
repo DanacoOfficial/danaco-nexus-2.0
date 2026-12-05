@@ -59,7 +59,8 @@ export interface ConsumerOptions {
   group: string;
   handler: Handler;
   settings: EventBusSettings;
-  /** Pula bazy składnika: skutek i `processed_events` w jednej transakcji; bez niej deduplikacja kluczem Valkey. */
+  /** Pole zawiera pulę bazy składnika: skutek i `processed_events` zapisują się w jednej transakcji; bez puli
+  /** deduplikacja działa kluczem Valkey. */
   pool?: pg.Pool;
   streams?: readonly string[];
   metrics?: Metrics;
@@ -268,7 +269,7 @@ export class Consumer {
     }
   }
 
-  /** Wywołania po `COMMIT` (na przykład potwierdzenie usunięcia). Gdy któreś zawiedzie, znacznik
+  /** Metoda wykonuje wywołania po `COMMIT` (na przykład potwierdzenie usunięcia). Gdy któreś zawiedzie, znacznik
    * `processed_events` jest cofany, żeby ponowne dostarczenie wykonało je jeszcze raz. */
   private async runAfterCommit(pool: pg.Pool, tx: Transaction, envelope: Envelope): Promise<void> {
     try {

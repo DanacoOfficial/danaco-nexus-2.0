@@ -51,7 +51,7 @@ func TestStoreReloadKeepsLastGoodCatalog(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	// Bez zmiany pliku — brak ponownego wczytania.
+	// Bez zmiany pliku nie dochodzi do ponownego wczytania.
 	if err := store.Reload(); err != nil {
 		t.Fatal(err)
 	}

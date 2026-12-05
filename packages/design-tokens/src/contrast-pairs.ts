@@ -18,9 +18,9 @@ export const TEXT_MIN_RATIO = 4.5;
 export const NON_TEXT_MIN_RATIO = 3;
 
 export interface ContrastPair {
-  /** Rola koloru pierwszoplanowego, na przykład `fg`. */
+  /** Pole zawiera rolę koloru pierwszoplanowego, na przykład `fg`. */
   readonly foreground: string;
-  /** Rola tła, na przykład `raised`. */
+  /** Pole zawiera rolę tła, na przykład `raised`. */
   readonly background: string;
   readonly minimum: number;
   readonly usage: string;

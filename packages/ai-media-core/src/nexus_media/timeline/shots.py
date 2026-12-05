@@ -55,7 +55,7 @@ MUSIC_TRACK_ID = "music"
 
 @dataclass(frozen=True)
 class Shot:
-    """Ujęcie: plik z Nexus Cloud pokazywany przez `seconds` sekund."""
+    """Klasa opisuje ujęcie: plik z Nexus Cloud pokazywany przez `seconds` sekund."""
 
     clip_id: str
     seconds: float

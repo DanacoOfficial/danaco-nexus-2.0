@@ -81,7 +81,7 @@ async def _run_one(runtime: Runtime, name: str, function: CheckFunction) -> Chec
 
 
 async def run_checks(runtime: Runtime) -> list[Check]:
-    """Kontrole wykonywane równolegle."""
+    """Funkcja wykonuje kontrole równolegle."""
     return list(await asyncio.gather(*(_run_one(runtime, name, fn) for name, fn in CHECKS)))
 
 

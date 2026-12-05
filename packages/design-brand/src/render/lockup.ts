@@ -38,7 +38,7 @@ function loadFont(file: string) {
 
 const FONTS = { brand: loadFont("figtree-bold.ttf"), product: loadFont("figtree-medium.ttf") };
 
-/** Logo poziome: sygnet i napis zamieniony na kontury (bez zależności od kroju w przeglądarce). */
+/** Funkcja zwraca logo poziome: sygnet i napis zamieniony na kontury (bez zależności od kroju w przeglądarce). */
 export function lockupSvg(mark: Mark, theme: Theme): string {
   const options = { letterSpacing: LETTER_SPACING };
   let cursor = TEXT_X;

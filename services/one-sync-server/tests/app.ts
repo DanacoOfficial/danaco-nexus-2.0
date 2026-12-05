@@ -33,7 +33,7 @@ export interface TestApp {
   /** Zmienne środowiska, z którymi uruchomiono aplikację. */
   env: Record<string, string>;
   secretDir: string;
-  /** Kolejna aplikacja z tą samą bazą i atrapą Nexusa, ale zmienionymi zmiennymi środowiska. */
+  /** Metoda uruchamia kolejną aplikację z tą samą bazą i atrapą Nexusa, ale zmienionymi zmiennymi środowiska. */
   startVariant(overrides: Record<string, string>): Promise<NestFastifyApplication>;
   close(): Promise<void>;
 }
@@ -46,7 +46,7 @@ async function listen(env: Record<string, string>): Promise<NestFastifyApplicati
   return app;
 }
 
-/** Serwer Sync z własną bazą i atrapą dostawcy tokenów — wywołania przez `app.inject`. */
+/** Funkcja uruchamia serwer Sync z własną bazą i atrapą dostawcy tokenów — wywołania idą przez `app.inject`. */
 export async function startTestApp(): Promise<TestApp> {
   const nexus = await FakeNexus.start();
   const secretDir = mkdtempSync(join(tmpdir(), 'nexus-sync-'));

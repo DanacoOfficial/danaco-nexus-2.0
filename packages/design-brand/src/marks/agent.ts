@@ -13,7 +13,7 @@ import { premiumMark } from "./premium-tile.js";
 
 const GLOW_OPACITY = 0.3;
 
-/** Punkt w Aurora z poświatą: łuk obrysowy o obniżonej krycie wokół środka znaku. */
+/** Znak zawiera punkt w Aurora z poświatą: łuk obrysowy o obniżonej krycie wokół środka znaku. */
 export const agent = premiumMark(
   "agent",
   "Agent Nexus",

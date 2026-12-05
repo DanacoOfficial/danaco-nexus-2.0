@@ -48,13 +48,13 @@ export function fullBleedSvg(mark: Mark, radiusRatio = 1): string {
   return `${svgOpen(GRID_SIZE)}${definitions(mark)}<rect width="${size}" height="${size}" fill="url(#tile)"/><rect width="${size}" height="${size}" fill="url(#shine)"/>${glyph}</svg>`;
 }
 
-/** Warstwa tła ikony adaptacyjnej Androida: sam gradient rodziny. */
+/** Funkcja zwraca warstwę tła ikony adaptacyjnej Androida: sam gradient rodziny. */
 export function androidBackgroundSvg(mark: Mark): string {
   const size = n(GRID_SIZE);
   return `${svgOpen(GRID_SIZE)}${definitions(mark)}<rect width="${size}" height="${size}" fill="url(#tile)"/><rect width="${size}" height="${size}" fill="url(#shine)"/></svg>`;
 }
 
-/** Warstwa pierwszego planu: glif w strefie bezpiecznej 66 dp ze 108 dp. */
+/** Funkcja zwraca warstwę pierwszego planu: glif w strefie bezpiecznej 66 dp ze 108 dp. */
 export function androidForegroundSvg(mark: Mark): string {
   const glyph = scaledAroundCenter(coloredGlyph(mark), fitScale(mark, ANDROID_SAFE_RADIUS));
   return `${svgOpen(GRID_SIZE)}${definitions(mark)}${glyph}</svg>`;

@@ -20,7 +20,8 @@ const LEGACY_CSS = readFileSync(
   "utf8",
 );
 
-/** Zmiany nazw z tabeli „Konflikty wartości tokenów i rozstrzygnięcia” w design.md (cienie, efekty, warstwy). */
+/** Stała wymienia zmiany nazw z tabeli „Konflikty wartości tokenów i rozstrzygnięcia” w design.md (cienie, efekty,
+/** warstwy). */
 const RENAMED: Readonly<Record<string, string>> = {
   "--shadow-soft": "--nx-elevation-flat",
   "--shadow-medium": "--nx-elevation-raised",

@@ -141,7 +141,7 @@ func (c *Catalog) app(appID string) *App {
 	return nil
 }
 
-// clone kopiuje katalog głęboko — zmiana, która nie przejdzie walidacji, nie dotyka oryginału.
+// Metoda clone kopiuje katalog głęboko — zmiana, która nie przejdzie walidacji, nie dotyka oryginału.
 func (c *Catalog) clone() *Catalog {
 	next := &Catalog{Apps: make([]App, len(c.Apps))}
 	for i, app := range c.Apps {

@@ -37,7 +37,8 @@ class HeaderAccessPolicy:
 
 
 def build_app(settings: Settings, database: Database, services: AccountServices) -> FastAPI:
-    """Aplikacja z routerami rozmów, przebiegów i poleceń oraz stanem wymaganym przez trasy."""
+    """Funkcja tworzy aplikację z routerami rozmów, przebiegów i poleceń oraz stanem wymaganym przez
+    trasy."""
     app = FastAPI()
     app.state.settings = settings
     app.state.database = database

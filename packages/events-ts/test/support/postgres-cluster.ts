@@ -44,7 +44,8 @@ function run(command: string, args: string[]): void {
   if (result.status !== 0) throw new Error(`${command} zakończone kodem ${result.status}: ${result.stderr}`);
 }
 
-/** Klaster PostgreSQL 18 na gnieździe uniksowym; adres jak w usługach: `?host=<katalog>&port=<port>`. */
+/** Funkcja uruchamia klaster PostgreSQL 18 na gnieździe uniksowym; adres ma postać jak w usługach:
+/** `?host=<katalog>&port=<port>`. */
 export async function startCluster(): Promise<ClusterInfo> {
   const root = mkdtempSync(join(tmpdir(), "nx-pg-"));
   const info = { root, port: await freePort(), sockets: join(root, "sockets"), user: userInfo().username };

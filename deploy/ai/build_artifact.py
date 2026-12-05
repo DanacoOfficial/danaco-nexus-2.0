@@ -8,7 +8,8 @@
 # Author:           Danaco Official
 # Version:          1.0.0, 2026-12-05
 # License:          see the LICENSE file or https://www.danaco-group.pl
-"""Budowa artefaktów elementu ai: koła pakietów Pythona usług i bibliotek oraz interfejsy TypeScript.
+"""Budowa artefaktów elementu ai: koła pakietów Pythona usług i bibliotek oraz interfejsy
+TypeScript.
 
 Uruchamiać z dowolnego katalogu: `python3 deploy/ai/build_artifact.py`. Koła trafiają do
 `dist/ai/wheels/` w korzeniu repozytorium.
@@ -27,7 +28,8 @@ WHEELS_DIRECTORY = "dist/ai/wheels"
 
 
 def wheel_packages(root: Path = ROOT) -> tuple[str, ...]:
-    """Nazwy dystrybucji wszystkich składników Pythona elementu ai (katalogi z `pyproject.toml`)."""
+    """Funkcja zwraca nazwy dystrybucji wszystkich składników Pythona elementu ai (katalogi z
+    `pyproject.toml`)."""
     manifests = sorted(
         manifest
         for pattern in COMPONENT_GLOBS

@@ -36,7 +36,7 @@ function blockHeader(code: string, length: number): Buffer {
   return header;
 }
 
-/** Plik ICNS: nagłówek `icns` z długością całości, potem bloki (typ, długość z nagłówkiem, PNG). */
+/** Funkcja koduje plik ICNS: nagłówek `icns` z długością całości, potem bloki (typ, długość z nagłówkiem, PNG). */
 export function encodeIcns(entries: readonly { type: IcnsType; png: Buffer }[]): Buffer {
   if (entries.length === 0) {
     throw new Error("ICNS wymaga co najmniej jednego obrazu");

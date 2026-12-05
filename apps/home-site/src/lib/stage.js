@@ -13,7 +13,7 @@ import staging from "../data/urls.staging.json" with { type: "json" };
 
 const STAGES = { production, staging };
 
-/** Wartości z urls.<stage>.json dla budowy wybranej zmienną SITE_STAGE (domyślnie production). */
+/** Stała zawiera wartości z urls.<stage>.json dla budowy wybranej zmienną SITE_STAGE (domyślnie production). */
 export const urls = STAGES[process.env.SITE_STAGE ?? "production"];
 export const SITE_URL = urls.site.replace(/\/+$/, "");
 

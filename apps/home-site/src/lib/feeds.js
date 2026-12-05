@@ -15,13 +15,13 @@ import { SITE_URL } from "./stage.js";
 import { absoluteUrl } from "./urls.js";
 
 const FEED_LIMIT = 50;
-/** Identyfikator kanału z dzisiejszego portalu; w wariancie produkcyjnym równy dawnemu. */
+/** Stała zawiera identyfikator kanału z dzisiejszego portalu; w wariancie produkcyjnym jest równa dawnemu. */
 const FEED_ID = `${SITE_URL}/portal/blog`;
 const FEED_TITLE = "Nexus: blog";
 
 const escapeXml = (text) => String(text).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
 
-/** Stabilny identyfikator wpisu: dawny adres w portalu albo urn:uuid z identyfikatora pozycji. */
+/** Funkcja zwraca stabilny identyfikator wpisu: dawny adres w portalu albo urn:uuid z identyfikatora pozycji. */
 export const entryId = (entry) => (entry.formerUrls[0] ? `${SITE_URL}${entry.formerUrls[0]}` : `urn:uuid:${entry.id}`);
 
 const feedEntries = () => newestItems("blog", FEED_LIMIT);

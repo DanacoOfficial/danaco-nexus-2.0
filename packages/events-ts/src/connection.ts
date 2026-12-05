@@ -15,7 +15,7 @@ export const DEFAULT_COMMAND_TIMEOUT_MS = 15_000;
 const RETRY_STEP_MS = 200;
 const RETRY_MAX_MS = 2_000;
 
-/** Klient Valkey przez gniazdo uniksowe.
+/** Funkcja zwraca klienta Valkey przez gniazdo uniksowe.
  *
  * Polecenia przy zerwanym połączeniu kończą się błędem po pierwszej próbie ponowienia, a
  * wysłane bez odpowiedzi nie są ponawiane automatycznie: o ponowieniu decyduje przekaźnik

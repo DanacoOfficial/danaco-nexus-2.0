@@ -8,7 +8,8 @@
 # Author:           Danaco Official
 # Version:          1.0.0, 2026-12-05
 # License:          see the LICENSE file or https://www.danaco-group.pl
-"""Treść wsadów importu (kontrakt `billing.md`, rozdział „Migracja subskrypcji Stripe — kontrakt danych dla poza planem 2.0”)."""
+"""Treść wsadów importu (kontrakt `billing.md`, rozdział „Migracja subskrypcji Stripe — kontrakt
+danych dla poza planem 2.0”)."""
 
 from __future__ import annotations
 
@@ -115,7 +116,7 @@ class MarginParameter(Record):
 
 
 class FunnelBatch(Record):
-    """Wsad lejka: cztery listy, razem do 500 rekordów."""
+    """Klasa przechowuje wsad lejka: cztery listy, razem do 500 rekordów."""
 
     dry_run: bool = False
     test_accounts: list[FunnelTestAccount] = Field(default_factory=list, max_length=MAX_BATCH)

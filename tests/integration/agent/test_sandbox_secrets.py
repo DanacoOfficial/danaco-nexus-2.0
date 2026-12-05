@@ -27,7 +27,7 @@ from support.sandbox import in_sandbox, required_sandbox, sandbox_mark  # noqa: 
 pytestmark = sandbox_mark
 
 
-# --- sekrety łańcucha narzędzi ------------------------------------------------------
+# Sekcja obejmuje sekrety łańcucha narzędzi.
 
 
 def _chain_with_secrets(directory: Path) -> dict[str, str]:

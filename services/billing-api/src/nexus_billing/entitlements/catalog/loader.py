@@ -73,7 +73,7 @@ class Tier:
 
 @dataclass(frozen=True)
 class PlanRow:
-    """Kolumny tabeli `plans` wypełniane wyłącznie z `tiers.yaml`."""
+    """Klasa opisuje kolumny tabeli `plans`, które wypełnia się wyłącznie z `tiers.yaml`."""
 
     code: str
     level: str

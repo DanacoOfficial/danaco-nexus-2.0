@@ -28,7 +28,7 @@ export interface MenuItemData {
   shortcut?: Shortcut;
   destructive?: boolean;
   disabled?: boolean;
-  /** Pozycja wyboru: rola `menuitemradio` z `aria-checked`. */
+  /** Pole zaznacza pozycję wyboru w roli `menuitemradio` z `aria-checked`. */
   checked?: boolean;
   onSelect?: () => void;
 }

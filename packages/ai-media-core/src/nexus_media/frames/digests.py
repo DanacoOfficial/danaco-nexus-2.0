@@ -20,17 +20,17 @@ from .protocol import FRAME_NAME_DIGITS
 
 
 def frame_path(directory: Path, index: int) -> Path:
-    """Ścieżka pliku klatki o podanym numerze."""
+    """Funkcja zwraca ścieżkę pliku klatki o podanym numerze."""
     return directory / f"{index:0{FRAME_NAME_DIGITS}d}.png"
 
 
 def frame_digest(directory: Path, index: int) -> str:
-    """Suma SHA-256 pliku klatki."""
+    """Funkcja zwraca sumę SHA-256 pliku klatki."""
     return hashlib.sha256(frame_path(directory, index).read_bytes()).hexdigest()
 
 
 def frame_digests(directory: Path, indices: Iterable[int]) -> dict[int, str]:
-    """Sumy SHA-256 wskazanych klatek."""
+    """Funkcja zwraca sumy SHA-256 wskazanych klatek."""
     return {index: frame_digest(directory, index) for index in indices}
 
 # Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.

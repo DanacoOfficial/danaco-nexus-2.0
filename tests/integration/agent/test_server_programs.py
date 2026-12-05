@@ -178,7 +178,8 @@ def test_mail_server_is_hidden_from_agent(registry_dir: Path) -> None:
 def test_hidden_skill_does_not_leak_through_invalid_mapping(
     registry_dir: Path, programs: Path, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    """Mapowanie w indeks.json na skill programu ukrytego (na przykład node — claude) nie wydaje jego
+    """Mapowanie w indeks.json na skill programu ukrytego (na przykład node — claude) nie wydaje
+    jego
     treści;
     sam program zostaje widoczny w dziedzinie."""
     skills = tmp_path / "skille"
@@ -427,7 +428,7 @@ def test_instructions_do_not_point_to_ready_made_tools() -> None:
         )
 
 
-# --- narzędzia ukryte przed agentem -----------------------------------------------------------
+# Sekcja obejmuje narzędzia ukryte przed agentem.
 
 
 def test_hidden_tools_are_in_registry_but_not_for_agent() -> None:

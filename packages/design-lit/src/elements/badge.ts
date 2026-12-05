@@ -52,7 +52,7 @@ export class NxBadge extends NxElement {
   }
 }
 
-/** Etykieta interaktywna: filtr z możliwością usunięcia (`nx-remove`). */
+/** Element jest etykietą interaktywną: filtrem z możliwością usunięcia (`nx-remove`). */
 export class NxTag extends NxElement {
   static override properties = {
     label: { type: String },

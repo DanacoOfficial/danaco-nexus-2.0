@@ -13,7 +13,7 @@ import type { SlotDeclaration, SlotShellContext } from "./slot-spec.js";
 export interface TabEnvironment {
   /** Zastępuje `fetch` karty; komponent nie może używać innego kanału sieciowego. */
   fetch: typeof fetch;
-  /** Wywoływane zamiast przejścia przeglądarki na nowy adres (przejście na ofertę). */
+  /** Funkcja jest wywoływana zamiast przejścia przeglądarki na nowy adres (przejście na ofertę). */
   navigate: (url: string) => void;
 }
 
@@ -60,9 +60,10 @@ export interface SlotScenario {
     free: SlotShellContext;
     premium: SlotShellContext;
     premiumWithoutService: SlotShellContext;
-    /** Konto Free z wpisem `extensions` (stan niedozwolony schematem, obrona w głąb). */
+    /** Pole zawiera konto Free z wpisem `extensions` (stan niedozwolony schematem, obrona w głąb). */
     freeWithExtension: SlotShellContext;
-    /** Konto Premium z wpisem `extensions`, ale bez usługi punktu w `services` (stan niedozwolony schematem, obrona w głąb). */
+    /** Pole zawiera konto Premium z wpisem `extensions`, ale bez usługi punktu w `services` (stan niedozwolony
+    /** schematem, obrona w głąb). */
     premiumWithExtensionOnly: SlotShellContext;
   };
 }

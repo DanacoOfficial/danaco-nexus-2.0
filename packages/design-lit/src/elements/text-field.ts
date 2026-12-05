@@ -14,7 +14,7 @@ import { renderField } from "../base/field.ts";
 import { defineElement, nextId, NxElement } from "../base/nx-element.ts";
 import { attr, flag, renderIcon, type IconValue, type Renderable } from "../base/template.ts";
 
-/** Atrybuty przekazywane wprost do natywnego `<input>` (menedżery haseł, klawiatury mobilne). */
+/** Interfejs opisuje atrybuty przekazywane wprost do natywnego `<input>` (menedżery haseł, klawiatury mobilne). */
 export interface InputAttributes {
   autocomplete?: string | undefined;
   inputMode?: string | undefined;
@@ -27,7 +27,7 @@ export interface InputAttributes {
 }
 
 /**
- * Pole jednowierszowe. Natywny `<input>` leży w drzewie światła, a `autocomplete`,
+ * Element jest polem jednowierszowym. Natywny `<input>` leży w drzewie światła, a `autocomplete`,
  * `inputmode` i `enterkeyhint` trafiają bezpośrednio do niego.
  */
 export class NxTextField extends NxElement {
@@ -113,7 +113,7 @@ export class NxTextField extends NxElement {
     return this.inputId || this.#generatedId;
   }
 
-  /** Wartości wymuszane przez odmiany pola (hasło, kod jednorazowy); domyślnie atrybuty elementu. */
+  /** Metoda zwraca wartości wymuszane przez odmiany pola (hasło, kod jednorazowy); domyślnie są to atrybuty elementu. */
   protected inputAttributes(): InputAttributes {
     return {
       autocomplete: this.autocomplete,
@@ -131,7 +131,7 @@ export class NxTextField extends NxElement {
     return this.type;
   }
 
-  /** Dodatkowa kontrolka po prawej stronie pola (na przykład przycisk „Pokaż hasło”). */
+  /** Metoda zwraca dodatkową kontrolkę po prawej stronie pola (na przykład przycisk „Pokaż hasło”). */
   protected endAction(): Renderable {
     return nothing;
   }
@@ -144,7 +144,7 @@ export class NxTextField extends NxElement {
     return "";
   }
 
-  /** Przekształcenie wpisywanej wartości przed zapisaniem (na przykład same cyfry). */
+  /** Metoda przekształca wpisywaną wartość przed zapisaniem (na przykład zostawia same cyfry). */
   protected sanitize(value: string): string {
     return value;
   }

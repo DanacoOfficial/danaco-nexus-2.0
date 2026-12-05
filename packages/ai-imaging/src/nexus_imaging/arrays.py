@@ -35,7 +35,7 @@ def bgr_to_rgb(image: Bgr) -> Bgr:
 
 
 def bgr_to_pil(image: Bgr) -> Image.Image:
-    """Tablica BGR albo skali szarości jako obraz Pillow."""
+    """Funkcja zamienia tablicę BGR albo skali szarości na obraz Pillow."""
     if image.ndim == 2:
         return Image.fromarray(image)
     return Image.fromarray(bgr_to_rgb(image))

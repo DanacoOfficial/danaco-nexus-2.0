@@ -22,7 +22,7 @@ from nexus_imaging.arrays import Array, Bgr
 
 
 def skin_mask(image: Bgr) -> Array:
-    """Miękka maska odcieni skóry (YCrCb), wartości 0-1."""
+    """Funkcja zwraca miękką maskę odcieni skóry (YCrCb), o wartościach 0-1."""
     ycrcb = cv2.cvtColor(image, cv2.COLOR_BGR2YCrCb)
     mask: Array = cv2.inRange(ycrcb, (0, 135, 85), (255, 180, 135)).astype(np.float32) / 255.0
     mask = cv2.morphologyEx(mask, cv2.MORPH_OPEN, np.ones((5, 5), np.uint8))
@@ -30,7 +30,7 @@ def skin_mask(image: Bgr) -> Array:
 
 
 def smooth_skin(image: Bgr, strength: float = 0.5) -> Bgr:
-    """Naturalne wygładzenie skóry z zachowaniem krawędzi i tekstury."""
+    """Funkcja wygładza skórę naturalnie, z zachowaniem krawędzi i tekstury."""
     strength = float(np.clip(strength, 0.0, 1.0))
     if strength == 0:
         return image
@@ -45,7 +45,7 @@ def smooth_skin(image: Bgr, strength: float = 0.5) -> Bgr:
 
 @dataclass(frozen=True, slots=True)
 class RetouchOptions:
-    """Parametry retuszu portretu."""
+    """Klasa przechowuje parametry retuszu portretu."""
 
     skin_smoothing: float = 0.4
     warmth: float = 0.1

@@ -8,7 +8,8 @@
 # Author:           Danaco Official
 # Version:          1.0.0, 2026-12-05
 # License:          see the LICENSE file or https://www.danaco-group.pl
-"""Ustawienia procesu: zmienne środowiska i sekrety z katalogu poświadczeń (`CREDENTIALS_DIRECTORY`)."""
+"""Ustawienia procesu: zmienne środowiska i sekrety z katalogu poświadczeń
+(`CREDENTIALS_DIRECTORY`)."""
 
 from __future__ import annotations
 
@@ -29,11 +30,12 @@ class Role(StrEnum):
 
 
 class SettingsError(ValueError):
-    """Brak albo błędna wartość ustawienia wymaganego przez proces."""
+    """Wyjątek oznacza brak albo błędną wartość ustawienia wymaganego przez proces."""
 
 
 def read_secret(name: str, file_name: str) -> str | None:
-    """Sekret ze zmiennej środowiska, a w jej braku z pliku w `CREDENTIALS_DIRECTORY`."""
+    """Funkcja czyta sekret ze zmiennej środowiska, a w jej braku z pliku w
+    `CREDENTIALS_DIRECTORY`."""
     direct = os.environ.get(name)
     if direct:
         return direct

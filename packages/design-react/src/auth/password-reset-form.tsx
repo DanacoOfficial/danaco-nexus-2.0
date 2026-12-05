@@ -71,7 +71,7 @@ function ResetFields({
   );
 }
 
-/** Ekran odzyskiwania hasła: adres e-mail i jednakowy komunikat po wysłaniu. */
+/** Komponent jest ekranem odzyskiwania hasła: pyta o adres e-mail i po wysłaniu pokazuje jednakowy komunikat. */
 export function PasswordResetForm(props: PasswordResetFormProps) {
   const { status = "idle", error, headingLevel = 1, signInHref, onSubmit } = props;
   const [email, setEmail] = useState("");

@@ -32,7 +32,8 @@ FOLLOW_BLOCK_MS = 5000
 
 
 class OperatorError(RuntimeError):
-    """Polecenie operatora niemożliwe do wykonania w tym środowisku albo na tych danych."""
+    """Wyjątek oznacza polecenie operatora niemożliwe do wykonania w tym środowisku albo na tych
+    danych."""
 
 
 def _line(entry_id: str, fields: dict[str, str]) -> dict[str, Any]:
@@ -42,7 +43,7 @@ def _line(entry_id: str, fields: dict[str, str]) -> dict[str, Any]:
 async def tail(
     valkey: Any, stream: str, count: int = 20, follow: bool = False
 ) -> AsyncIterator[dict[str, Any]]:
-    """Ostatnie `count` wpisów (od najstarszego), a przy `follow` także nowe."""
+    """Funkcja zwraca ostatnie `count` wpisów (od najstarszego), a przy `follow` także nowe."""
     entries = list(reversed(await valkey.xrevrange(stream, count=count)))
     last = entries[-1][0] if entries else "0-0"
     for entry_id, fields in entries:

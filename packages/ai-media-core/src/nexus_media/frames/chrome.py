@@ -31,13 +31,13 @@ VERSION_PATTERN = re.compile(r"(\d+\.\d+\.\d+\.\d+)")
 
 @cache
 def pinned_chrome_version() -> str:
-    """Wersja chrome zapisana w artefakcie wydania (plik chrome-version.json)."""
+    """Funkcja zwraca wersję chrome zapisaną w artefakcie wydania (plik chrome-version.json)."""
     text = resources.files("nexus_media.frames").joinpath("chrome-version.json").read_text("utf-8")
     return str(json.loads(text)["version"])
 
 
 def find_program(env_name: str, default_name: str) -> str:
-    """Ścieżka programu: zmienna środowiska albo wyszukanie w PATH."""
+    """Funkcja zwraca ścieżkę programu: ze zmiennej środowiska albo przez wyszukanie w PATH."""
     configured = os.environ.get(env_name)
     found = configured if configured else shutil.which(default_name)
     if not found or not Path(found).is_file():
@@ -48,7 +48,8 @@ def find_program(env_name: str, default_name: str) -> str:
 
 
 def find_playwright_modules(node: str) -> str:
-    """Katalog node_modules z Playwright: zmienna środowiska albo globalny katalog npm obok node."""
+    """Funkcja zwraca katalog node_modules z Playwright: ze zmiennej środowiska albo globalny
+    katalog npm obok node."""
     configured = os.environ.get(PLAYWRIGHT_MODULES_ENV)
     if configured:
         return configured
@@ -65,7 +66,7 @@ def find_playwright_modules(node: str) -> str:
 
 
 def installed_chrome_version(chrome: str) -> str:
-    """Wersja zainstalowanego chrome odczytana z `chrome --version`."""
+    """Funkcja zwraca wersję zainstalowanego chrome odczytaną z `chrome --version`."""
     result = subprocess.run([chrome, "--version"], capture_output=True, text=True, check=False)
     match = VERSION_PATTERN.search(result.stdout)
     if result.returncode != 0 or match is None:

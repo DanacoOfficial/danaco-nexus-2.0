@@ -19,9 +19,9 @@ const HEADER =
 const NEW_PREFIX = `--${CSS_PREFIX}-`;
 
 export interface CompatLayerSpec {
-  /** Nazwa pliku mapy (`compat/<name>.json`) i arkusza (`css/compat/<name>.css`). */
+  /** Pole zawiera nazwę pliku mapy (`compat/<name>.json`) i arkusza (`css/compat/<name>.css`). */
   readonly name: string;
-  /** Dodatkowe selektory motywu ciemnego obowiązujące w starej aplikacji, poza `[data-theme]`. */
+  /** Pole zawiera dodatkowe selektory motywu ciemnego obowiązujące w starej aplikacji, poza `[data-theme]`. */
   readonly darkSelectors: readonly string[];
 }
 

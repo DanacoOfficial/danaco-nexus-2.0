@@ -230,7 +230,7 @@ function useSwitcherWindow(open: boolean, close: () => void) {
   return { root, button };
 }
 
-/** Przełącznik aplikacji: przycisk z oknem `dialog`, sekcje „Twoje aplikacje” i „Nexus Premium”. */
+/** Komponent renderuje przełącznik aplikacji: przycisk z oknem `dialog` i sekcje „Twoje aplikacje” i „Nexus Premium”. */
 export function AppSwitcher({
   view,
   iconUrl = defaultAppIconUrl,

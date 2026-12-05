@@ -19,7 +19,7 @@ export const VALKEY_SERVER = spawnSync("sh", ["-c", "command -v valkey-server"])
 
 const sleep = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
 
-/** Prawdziwy Valkey (AOF, `noeviction`) na gnieździe uniksowym w katalogu tymczasowym. */
+/** Klasa uruchamia prawdziwy Valkey (AOF, `noeviction`) na gnieździe uniksowym w katalogu tymczasowym. */
 export class ValkeyInstance {
   readonly socket: string;
   private process: ChildProcess | undefined;

@@ -17,7 +17,8 @@ export const MIGRATIONS_FOLDER = fileURLToPath(
   new URL('../../../../databases/migrations/one', import.meta.url),
 );
 
-/** Migracje SQL z katalogu databases/migrations/one/ (generowane `pnpm db:generate`, przeglądane w PR). */
+/** Funkcja uruchamia migracje SQL z katalogu databases/migrations/one/ (generowane `pnpm db:generate`, przeglądane w
+/** PR). */
 export async function runMigrations(
   databaseUrl: string,
   migrationsFolder = MIGRATIONS_FOLDER,

@@ -54,7 +54,7 @@ export class NxStack extends NxLayoutElement {
   }
 }
 
-/** Rząd elementów zawijany do kolejnych wierszy. */
+/** Element jest rzędem elementów zawijanym do kolejnych wierszy. */
 export class NxCluster extends NxLayoutElement {
   static override properties = { gap: { type: String }, justify: { type: String } };
 
@@ -75,7 +75,7 @@ export class NxCluster extends NxLayoutElement {
 }
 
 /**
- * Przejście między widokami. Zmiana `view-key` uruchamia animację wejścia od nowa;
+ * Element jest przejściem między widokami. Zmiana `view-key` uruchamia animację wejścia od nowa;
  * `transition(update)` wykonuje podmianę treści w View Transitions API, gdy przeglądarka je ma
  * i ruch nie jest ograniczony, a w innym razie od razu.
  */

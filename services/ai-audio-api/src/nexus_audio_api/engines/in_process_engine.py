@@ -29,7 +29,8 @@ MP3 = "audio/mpeg"
 
 
 class InProcessVoiceEngine:
-    """Modele mowy współdzielone przez żądania API; Google tylko po jawnym włączeniu."""
+    """Klasa przechowuje modele mowy współdzielone przez żądania API; Google działa tylko po jawnym
+    włączeniu."""
 
     def __init__(
         self,

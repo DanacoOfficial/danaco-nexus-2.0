@@ -33,7 +33,7 @@ export class ApiError extends Error {
     super(problem?.detail ?? `Odpowiedź HTTP ${status}`);
   }
 
-  /** Identyfikator typu z katalogu błędów, na przykład `premium-required`. */
+  /** Metoda zwraca identyfikator typu z katalogu błędów, na przykład `premium-required`. */
   get code(): string | null {
     return this.problem === null ? null : (this.problem.type.split("/").pop() ?? null);
   }

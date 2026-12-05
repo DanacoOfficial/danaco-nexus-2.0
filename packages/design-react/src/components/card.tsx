@@ -16,14 +16,14 @@ export interface CardProps extends BaseProps {
   onClick?: () => void;
   href?: string;
   selected?: boolean;
-  /** Uniesienie przy wskazaniu; domyślnie włączone dla kart klikalnych. */
+  /** Pole włącza uniesienie przy wskazaniu; domyślnie jest włączone dla kart klikalnych. */
   interactive?: boolean;
   header?: ReactNode;
   footer?: ReactNode;
   children?: ReactNode;
 }
 
-/** Wspólna powierzchnia treści. Karta z `href` jest odsyłaczem, z `onClick` przyciskiem. */
+/** Komponent jest wspólną powierzchnią treści. Karta z `href` jest odsyłaczem, z `onClick` przyciskiem. */
 export function Card({
   onClick,
   href,

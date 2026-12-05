@@ -11,9 +11,12 @@
 # License:          see the LICENSE file or https://www.danaco-group.pl
 """Nexus One: generuje pliki .xtb z tłumaczeń utrzymywanych w JSON (NF-8).
 
-Tłumacze edytują `nexus/app/translations/nexus_strings_<język>.json` ({nazwa komunikatu: tekst}). Plik .xtb
-wymaga identyfikatora-odcisku treści angielskiej, który wylicza parser GRIT z drzewa Chromium. Skrypt
-kończy się błędem, gdy tłumaczenie wskazuje nieistniejący komunikat albo komunikat nie ma tłumaczenia
+Tłumacze edytują `nexus/app/translations/nexus_strings_<język>.json` ({nazwa komunikatu: tekst}).
+Plik .xtb
+wymaga identyfikatora-odcisku treści angielskiej, który wylicza parser GRIT z drzewa Chromium.
+Skrypt
+kończy się błędem, gdy tłumaczenie wskazuje nieistniejący komunikat albo komunikat nie ma
+tłumaczenia
 (pełne pokrycie języków NF-8).
 
 Użycie: update-translations.py <katalog src Chromium>
@@ -49,7 +52,7 @@ def messages(src):
 
 
 def render(text, placeholders):
-    """Tekst tłumaczenia z `$NAZWA` — XML .xtb z elementami <ph name="NAZWA"/>."""
+    """Funkcja zwraca tekst tłumaczenia z `$NAZWA` — XML .xtb z elementami <ph name="NAZWA"/>."""
     def replace(match):
         name = match.group(1)
         if name not in placeholders:
@@ -72,7 +75,8 @@ def main(src):
         if unknown or missing:
             raise SystemExit(f'{entry}: nieznane {unknown}, brakujące {missing}')
         lines = ['<?xml version="1.0" ?>', '<!DOCTYPE translationbundle>', f'<translationbundle lang="{lang}">']
-        # Komunikaty o identycznej treści angielskiej mają ten sam identyfikator — jedno tłumaczenie.
+        # Komunikaty o identycznej treści angielskiej mają ten sam identyfikator — jedno
+        # tłumaczenie.
         emitted = {}
         for name in sorted(translations, key=lambda key: known[key][0]):
             message_id, placeholders = known[name]

@@ -30,7 +30,7 @@ export type Counts = Record<string, number>;
 export type DeletionHandler = (tx: SqlExecutor, subject: string) => Promise<Counts>;
 export type ExportBuilder = (tx: SqlExecutor, subject: string, exportId: string) => Promise<Uint8Array>;
 
-/** Klient tras wewnętrznych `nexus-identity` (token usługi, `Idempotency-Key`). */
+/** Interfejs opisuje klienta tras wewnętrznych `nexus-identity` (token usługi, `Idempotency-Key`). */
 export interface IdentityReceipts {
   sendDeletionReceipt(
     subject: string,
@@ -42,7 +42,7 @@ export interface IdentityReceipts {
   sendExportPart(exportId: string, component: string, archive: Uint8Array, digest: string): Promise<void>;
 }
 
-/** Nagłówek `Repr-Digest` (RFC 9530) dla części eksportu. */
+/** Funkcja zwraca nagłówek `Repr-Digest` (RFC 9530) dla części eksportu. */
 export function reprDigest(archive: Uint8Array): string {
   return `sha-256=:${createHash("sha256").update(archive).digest("base64")}:`;
 }

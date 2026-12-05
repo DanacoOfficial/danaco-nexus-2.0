@@ -63,7 +63,7 @@ export function relativeLuminance(color: Rgba): number {
 }
 
 /**
- * Stosunek kontrastu `foregroundHex` do `backgroundHex`. Półprzezroczyste tło jest najpierw
+ * Funkcja zwraca stosunek kontrastu `foregroundHex` do `backgroundHex`. Półprzezroczyste tło jest najpierw
  * nakładane na `backdropHex` (domyślnie nieprzezroczysta musi być sama wartość tła).
  */
 export function contrastRatio(

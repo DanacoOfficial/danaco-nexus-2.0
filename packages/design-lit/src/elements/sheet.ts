@@ -15,7 +15,7 @@ import { defineElement, nextId, NxElement } from "../base/nx-element.ts";
 
 export type SheetSide = "right" | "left" | "bottom";
 
-/** Panel wysuwany (szuflada) na natywnym `<dialog>`; stopka w gnieździe `footer`. */
+/** Element jest panelem wysuwanym (szufladą) na natywnym `<dialog>`; stopka leży w gnieździe `footer`. */
 export class NxSheet extends NxElement {
   static override properties = {
     open: { type: Boolean, reflect: true },

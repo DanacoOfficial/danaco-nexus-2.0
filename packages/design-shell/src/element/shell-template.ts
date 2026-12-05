@@ -91,7 +91,8 @@ function renderBanners(view: ShellView): TemplateResult | typeof nothing {
     <nx-plan-limit .problem=${view.problem} .context=${view.context}></nx-plan-limit>`;
 }
 
-/** Pasek górny: odnośnik do treści, pasek z przełącznikiem, wyszukiwaniem i kontem oraz banery planu. */
+/** Funkcja renderuje pasek górny: odnośnik do treści, pasek z przełącznikiem, wyszukiwaniem i kontem oraz banery
+/** planu. */
 export function renderShell(ui: ShellUi): TemplateResult {
   const { view } = ui;
   const search = {

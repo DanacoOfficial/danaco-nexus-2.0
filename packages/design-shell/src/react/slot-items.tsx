@@ -145,7 +145,7 @@ export interface ActiveItemsProps {
   headingLevel: number;
 }
 
-/** Działania aktywnego punktu w układzie zależnym od `placement`. */
+/** Komponent renderuje działania aktywnego punktu w układzie zależnym od `placement`. */
 export function ActiveItems({ placement, entries, onRun, headingLevel }: ActiveItemsProps) {
   if (placement === "dashboard_card") {
     return <DashboardCardItems entries={entries} onRun={onRun} headingLevel={headingLevel} />;
@@ -161,7 +161,7 @@ interface TeaserProps {
   app: string | null;
 }
 
-/** Zaślepka Free: przycisk z odznaką Premium; lejek `viewed` i `activated` idzie do BFF aplikacji. */
+/** Komponent jest zaślepką Free: przyciskiem z odznaką Premium; lejek `viewed` i `activated` idzie do BFF aplikacji. */
 export function Teaser({ declaration, label, context, app }: TeaserProps) {
   useEffect(() => {
     if (app !== null) void sendFunnelEvent(app, declaration, "viewed");

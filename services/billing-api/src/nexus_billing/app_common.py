@@ -38,12 +38,14 @@ def create_base_app(
     extra_heavy_checks: Sequence[Check] = (),
     stripe: StripeClient | None = None,
 ) -> FastAPI:
-    """Aplikacja z identyfikatorem żądania, błędami problem+json i trasami `/health/*`.
+    """Funkcja tworzy aplikację z identyfikatorem żądania, błędami problem+json i trasami
+    `/health/*`.
 
     Silnik i weryfikator można podać z zewnątrz (testy, procesy współdzielące połączenia);
     inaczej powstają z ustawień przy starcie i są zamykane przy zatrzymaniu.
     `extra_heavy_checks` to kontrole gotowości składnika wykonywane tylko w trybie ciężkim.
-    Klient Stripe jest opcjonalny: trasy, które go wymagają, odpowiadają 503, gdy proces go nie dostał.
+    Klient Stripe jest opcjonalny: trasy, które go wymagają, odpowiadają 503, gdy proces go nie
+    dostał.
     """
     resolved = settings or Settings.from_environment()
     owned_engine = engine is None

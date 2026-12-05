@@ -30,7 +30,7 @@ export interface BeforeAfterCompareProps extends BaseProps {
   onPositionChange?: (position: number) => void;
   /** Tylko wynik: uchwyt i obraz „przed” są ukryte. */
   resultOnly?: boolean;
-  /** Wysokość obszaru jako wartość CSS; domyślnie połowa panelu szerokiego. */
+  /** Pole zawiera wysokość obszaru jako wartość CSS; domyślnie jest to połowa panelu szerokiego. */
   height?: string;
 }
 
@@ -43,7 +43,7 @@ interface Split {
   update: (value: number) => void;
 }
 
-/** Położenie podziału: własny stan albo wartość kontrolowana z zewnątrz. */
+/** Hook zwraca położenie podziału: własny stan albo wartość kontrolowaną z zewnątrz. */
 function useSplit(
   position: number | undefined,
   onChange: ((position: number) => void) | undefined,
@@ -113,7 +113,7 @@ function CompareHandle({ split, area }: HandleProps) {
   );
 }
 
-/** Porównanie przed i po. Uchwyt jest suwakiem: strzałki przesuwają o 5%, Home i End do krańców. */
+/** Komponent jest porównaniem przed i po. Uchwyt jest suwakiem: strzałki przesuwają o 5%, Home i End do krańców. */
 export function BeforeAfterCompare({
   beforeUrl,
   afterUrl,

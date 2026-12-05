@@ -48,7 +48,7 @@ def requires_program(name: str) -> pytest.MarkDecorator:
 
 
 def character_error_rate(expected: str, actual: str) -> float:
-    """Współczynnik błędów znakowych (odległość Levenshteina / długość wzorca)."""
+    """Funkcja zwraca współczynnik błędów znakowych (odległość Levenshteina / długość wzorca)."""
     a = re.sub(r"\s+", " ", expected).strip()
     b = re.sub(r"\s+", " ", actual).strip()
     previous = list(range(len(b) + 1))
@@ -70,7 +70,7 @@ def render_text_image(
     noise: float = 0.0,
     font_size: float = 12,
 ) -> np.ndarray:
-    """Strona A4 z tekstem jako obraz w skali szarości (symulacja skanu)."""
+    """Funkcja zwraca stronę A4 z tekstem jako obraz w skali szarości (symulacja skanu)."""
     with pymupdf.open() as document:
         page = document.new_page(width=595, height=842)
         page.insert_font(fontname="doc", fontfile=FONT_FILE)

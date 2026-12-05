@@ -32,12 +32,12 @@ export function isSafeAbsoluteUrl(value: unknown, policy: UrlPolicy = {}): value
   return policy.allowLocalhost === true && url.protocol === "http:" && url.hostname === "localhost";
 }
 
-/** Ścieżka tego samego pochodzenia (`/…`, bez `//` i znaków sterujących). */
+/** Funkcja sprawdza, czy wartość jest ścieżką tego samego pochodzenia (`/…`, bez `//` i znaków sterujących). */
 export function isSameOriginPath(value: unknown): value is string {
   return typeof value === "string" && /^\/(?![/\\])\S*$/u.test(value);
 }
 
-/** Adres do nawigacji: bezpieczny bezwzględny albo ścieżka względna; w innym razie `null`. */
+/** Funkcja zwraca adres do nawigacji: bezpieczny bezwzględny albo ścieżkę względną; w innym razie `null`. */
 export function safeNavigationUrl(value: unknown, policy: UrlPolicy = {}): string | null {
   if (isSafeAbsoluteUrl(value, policy) || isSameOriginPath(value)) return value;
   return null;
