@@ -26,7 +26,7 @@ from .template_match import structure_gaps
 PACKAGE_FILE = "package.json"
 ESLINT_FILE = "eslint.config.mjs"
 ESLINT_RULES_FILE = "eslint.rules.mjs"
-#: Stała wymienia pliki, które ESLint czyta przed `eslint.config.mjs`, przez co reguły szablonu
+#: Stała wymienia pliki, które ESLint czyta przed `eslint.config.mjs`, przez co reguły szablonu.
 #: przestają działać
 ESLINT_SHADOWING_FILES = ("eslint.config.js", "eslint.config.cjs", "eslint.config.ts")
 ESLINT_IMPORT = f'import {{ sizeRules }} from "./{ESLINT_RULES_FILE}";\n'

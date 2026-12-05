@@ -11,7 +11,8 @@
 
 """Wszystkie programy serwera w rozmowie: spis i uruchamianie w piaskownicy.
 
-Na serwerze stoi ponad 500 programów (``/danaco-nexus/danaco-programs``). Nexus ma do użycia wszystkie,
+Na serwerze stoi ponad 500 programów (katalog programów serwera). Nexus ma do użycia
+wszystkie,
 nie tylko te z własnym narzędziem, a agent nie dostaje gotowców robiących pracę za model:
 drzewo dziedzin ma w instrukcji serwera narzędzi (``program_catalog.dziedziny_dla_instrukcji``)
 i sam z programów korzysta tutaj. Domykają to trzy narzędzia:
@@ -23,7 +24,7 @@ i sam z programów korzysta tutaj. Domykają to trzy narzędzia:
   z ``katalog/skille``: ``SKILL.md``, a na żądanie plik z ``references/``);
 * ``run_program`` — uruchomienie programu na kopiach plików użytkownika w piaskownicy z siecią
   tylko przez pośrednika, jak powłoka trybu Kod: widzi katalog roboczy, programy serwera
-  i biblioteki systemu. Agentowi uruchamia tylko programy, których opis pobrał w tym zadaniu
+  i biblioteki systemu. Agentowi uruchamia tylko programy, których opis pobrał podczas zadania
   (``program_instrukcja``) — wprost i w skryptach powłoki.
 
 Granicy pilnuje piaskownica, nie wykaz programów — ``bash`` i ``python`` też są programami
@@ -36,7 +37,8 @@ Wyniki zbiera proces roboczy, już poza piaskownicą, więc bierze wyłącznie z
 dowiązanie symboliczne utworzone przez program wskazywałoby na pliki serwera widziane
 stąd, a nie z piaskownicy.
 
-Narzędzie może uruchomić modele o licencji niekomercyjnej (między innymi F5-TTS, InsightFace, Wav2Lip),
+Narzędzie może uruchomić modele o licencji niekomercyjnej (między innymi F5-TTS, InsightFace,
+Wav2Lip),
 dlatego stoi w ``doctor.NARZEDZIA_NIEKOMERCYJNE``. Kolejka ciężkich modeli widzi tylko programy
 wywołane wprost; model uruchomiony ze skryptu ``bash`` omija ją.
 """
@@ -63,7 +65,7 @@ from nexus_agent.tools.common import (
     unique_name,
 )
 
-#: Programy liczące ciężkimi modelami: idą przez kolejkę jednego modelu naraz. Rozpoznawane
+#: Programy liczące ciężkimi modelami przechodzą przez kolejkę jednego modelu naraz. Rozpoznawane
 #: w poleceniu, argumentach i skryptach z pliki_tekstowe — ciężki model wołany ze skryptu bash
 #: też zajmuje pamięć serwera.
 from nexus_agent.tools.program_input import StartInput
@@ -112,7 +114,7 @@ def _program(command: str) -> str:
         raise ToolError(f"{command}: {reason}.")
     if "/" in command:
         # Środowiska Pythona i skrypty programów nie mają własnej nazwy w PATH
-        # (na przykład /danaco-nexus/danaco-programs/dzwiek/python-dzwiek/srodowisko/bin/python).
+        # (na przykład ``<katalog programów>/dzwiek/python-dzwiek/srodowisko/bin/python``).
         path = os.path.normpath(command)
         if not path.startswith(PROGRAM_DIRECTORIES):
             raise ToolError("Program podany ścieżką musi leżeć w /danaco-nexus/danaco-programs albo /usr/bin.")
@@ -129,7 +131,8 @@ def _program(command: str) -> str:
                 continue
             if os.path.isfile(entry["sciezka"]) and os.access(entry["sciezka"], os.X_OK):
                 return str(entry["sciezka"])
-            # Wpis bez własnego polecenia (skrypt albo moduł w katalogu programu, na przykład ComfyUI,
+            # Wpis bez własnego polecenia (skrypt albo moduł w katalogu programu, na przykład
+            # ComfyUI,
             # MOSS-TTS): da się go uruchomić tylko tak, jak podaje wywołanie z wykazu.
             if entry.get("wywolanie") and not shutil.which(command, path=_program_path()):
                 raise ToolError(
@@ -145,7 +148,7 @@ def _program(command: str) -> str:
 
 
 def _input_name(name: str) -> str:
-    """Nazwa pliku z rozmowy w katalogu roboczym — taka jak na liście załączników.
+    """Funkcja zwraca nazwę pliku z rozmowy w katalogu roboczym — taką jak na liście załączników.
 
     Argumenty idą do programu bez powłoki, więc spacje i nawiasy niczego nie psują; odpadają
     tylko ukośniki (ścieżka), znaki sterujące i kropka na początku (plik ukryty nie wraca).
@@ -235,7 +238,8 @@ def run_program(ctx: ToolContext, args: StartInput) -> ToolResult:
             "kod_wyjscia": run.returncode,
             "czas_s": run.seconds,
             "pliki": [file.name for file in result_files],
-            # Wyniki z metadanymi „treść wygenerowana przez AI” (IPTC DigitalSourceType).
+            # Funkcja zwraca wyniki z metadanymi „treść wygenerowana przez AI” (IPTC
+            # DigitalSourceType).
             **({"oznaczone_jako_ai": [file.name for file in marked]} if marked else {}),
             **(
                 {"do_wgladu": [str(p.relative_to(directory)) for p in files]}
@@ -268,7 +272,8 @@ def _check_result_limits(files: list[Path], args: StartInput) -> None:
 def _output_files(
     ctx: ToolContext, args: StartInput, command: str, directory: Path, files: list[Path]
 ) -> list[OutputFile]:
-    """Pliki wracające do rozmowy: pojedyncze, w archiwum albo żadne (pliki robocze do podglądu)."""
+    """Funkcja zwraca pliki wracające do rozmowy: pojedyncze, w archiwum albo żadne (pliki robocze
+    do podglądu)."""
     if args.to_view:
         # Pliki robocze agenta: ogląda je w podglądach, a do rozmowy nie trafiają.
         return []

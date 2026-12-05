@@ -45,7 +45,7 @@ SOURCE_KINDS = ("strona", "plik", "praca", "tekst")
 
 
 class Indexer(Protocol):
-    """Część interfejsu ``KnowledgeBase`` używana przez bazę wiedzy."""
+    """Klasa opisuje część interfejsu ``KnowledgeBase`` używaną przez bazę wiedzy."""
 
     def index(
         self,
@@ -67,7 +67,7 @@ MARKDOWN_MARKS = re.compile(r"(?m)^\s*(#{1,6}|[-*+>]|\d+[.)])\s+|\*\*|__|`")
 
 
 def excerpt(text: str, limit: int = EXCERPT_CHARS) -> str:
-    """Początek treści w jednym wierszu (bez znaczników Markdown: nagłówków,
+    """Funkcja zwraca początek treści w jednym wierszu (bez znaczników Markdown: nagłówków,
     punktorów, pogrubień)."""
     flat = " ".join(MARKDOWN_MARKS.sub(" ", text[: limit * 4]).split())
     return flat if len(flat) <= limit else flat[: limit - 1].rstrip() + "…"
@@ -76,7 +76,7 @@ def excerpt(text: str, limit: int = EXCERPT_CHARS) -> str:
 def collection_payload(
     record: KnowledgeCollection, sources: int = 0, notes: int = 0
 ) -> dict[str, Any]:
-    """Opis kolekcji dla interfejsu i narzędzi."""
+    """Funkcja zwraca opis kolekcji dla interfejsu i narzędzi."""
     return {
         "id": str(record.id),
         "name": record.name,
@@ -172,7 +172,7 @@ async def resolve_collection(
 
 
 async def collection_counts(database: Database) -> dict[uuid.UUID, tuple[int, int]]:
-    """Liczba źródeł i notatek w każdej kolekcji."""
+    """Funkcja zwraca liczbę źródeł i notatek w każdej kolekcji."""
     async with database.session() as session:
         sources = dict(
             (
@@ -275,7 +275,7 @@ async def save_note(
 
 
 def index_text(title: str, content: str, meta: dict[str, Any] | None = None) -> str:
-    """Tekst indeksowany: tytuł, opis/autorzy i treść."""
+    """Funkcja zwraca tekst indeksowany: tytuł, opis/autorzy i treść."""
     meta = meta or {}
     header = [title]
     if meta.get("authors"):
@@ -338,7 +338,8 @@ async def forget_entries(knowledge: Indexer, entry_ids: list[uuid.UUID]) -> None
 
 
 def extract_file_text(settings: Settings, path: Path, name: str, mime: str) -> str:
-    """Tekst pliku dodanego do bazy wiedzy (PDF, tekst, HTML; pozostałe przez Apache Tika)."""
+    """Funkcja zwraca tekst pliku dodanego do bazy wiedzy (PDF, tekst, HTML; pozostałe przez Apache
+    Tika)."""
     suffix = Path(name).suffix.lower()
     if mime == "application/pdf" or suffix == ".pdf":
         import pymupdf

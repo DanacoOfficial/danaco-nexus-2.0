@@ -28,7 +28,7 @@ from .template import render, skeleton_files, uses_python, variables
 
 STEP_LIMIT_S = 300
 COMMIT_MESSAGE = "Szkielet repozytorium z szablonu"
-#: Blokady zależności zakłada się tylko wtedy, gdy repozytorium ich nie ma
+#: Blokady zależności zakłada się tylko wtedy, gdy repozytorium ich nie ma.
 LOCK_STEPS = (
     ("uv.lock", ["uv", "lock"]),
     ("pnpm-lock.yaml", ["pnpm", "install", "--lockfile-only"]),
@@ -83,7 +83,7 @@ def create_repository(
     added = written + _create_locks(directory, uses_python(entry))
     if added:
         _step(["git", "add", "--", *added], directory, "git add")
-        # Commit obejmuje tylko dopisane pliki: zmiany przygotowane wcześniej w indeksie zostają
+        # Commit obejmuje tylko dopisane pliki: zmiany przygotowane wcześniej w indeksie zostają.
         # poza commitem
         commit = ["git", "commit", "-q", "-m", COMMIT_MESSAGE, "--", *added]
         _step(commit, directory, "git commit")

@@ -8,7 +8,8 @@
 # Author:           Danaco Official
 # Version:          1.0.0, 2026-12-05
 # License:          see the LICENSE file or https://www.danaco-group.pl
-"""Kontrola „Schematy rejestru aplikacji i rozszerzeń”: schematy rejestru aplikacji i rozszerzeń (`app.manifest.json`, `extensions*.json`)."""
+"""Kontrola „Schematy rejestru aplikacji i rozszerzeń”: schematy rejestru aplikacji i rozszerzeń
+(`app.manifest.json`, `extensions*.json`)."""
 
 from __future__ import annotations
 
@@ -22,7 +23,7 @@ from ..result import Outcome
 from ..run import run_command
 from .commands import tail
 
-#: (plik w repozytorium, schemat w `contracts/schemas/`, warstwy dozwolone: None = każda,
+#: (plik w repozytorium, schemat w `contracts/schemas/`, warstwy dozwolone: None = każda,.
 #: definicja w schemacie, którą waliduje plik: None = cały schemat)
 REGISTRY_FILES = (
     ("app.manifest.json", "app-registry.schema.json", None, "manifest"),

@@ -43,7 +43,8 @@ from nexus_agent.programs.paths import program_path
 
 logger = logging.getLogger(__name__)
 
-#: Kod IPTC dla treści utworzonej modelem uczonym na danych (słownik NewsCodes digitalsourcetype).
+#: Stała zawiera kod IPTC dla treści utworzonej modelem uczonym na danych (słownik NewsCodes
+#: digitalsourcetype).
 DIGITAL_SOURCE_TYPE = "http://cv.iptc.org/newscodes/digitalsourcetype/trainedAlgorithmicMedia"
 #: Komentarz w plikach dźwiękowych — pole, które pokazują odtwarzacze i edytory.
 COMMENT = f"Treść wygenerowana przez AI (IPTC DigitalSourceType: {DIGITAL_SOURCE_TYPE})"
@@ -53,26 +54,29 @@ EXIFTOOL_TYPES = frozenset(
     {".png", ".jpg", ".jpeg", ".webp", ".tif", ".tiff", ".gif", ".avif", ".heic", ".heif", ".jxl",
      ".mp4", ".mov", ".m4v", ".m4a"}
 )  # fmt: skip
-#: Dźwięk bez zapisu XMP w ``exiftool`` — metadane kontenera przez ``ffmpeg -c copy``.
+#: Dźwięk bez zapisu XMP w ``exiftool`` dostaje metadane kontenera przez ``ffmpeg -c copy``.
 SOUND_TYPES = frozenset({".wav", ".mp3", ".flac", ".ogg", ".opus"})
 
-#: Programy tworzące obraz, wideo albo dźwięk modelem: w poleceniu, argumentach i skryptach
-#: (jak kolejka ciężkich modeli w ``tools.programy``). Przedrostki nazw poleceń.
+#: Stała wykrywa programy tworzące obraz, wideo albo dźwięk modelem: w poleceniu, argumentach i
+#: skryptach
+#: (jak kolejka ciężkich modeli w ``tools.programy``). Pole zawiera przedrostki nazw poleceń.
 GENERATIVE = (
-    # Obraz i wideo z modelu na serwerze.
+    # Stała wymienia programy tworzące obraz i wideo z modelu na serwerze.
     "sd-cpp",
     "diffusers-cli",
     "comfyui",
-    # Muzyka, efekty dźwiękowe, mowa i głos.
+    # Stała wymienia programy tworzące muzykę, efekty dźwiękowe, mowę i głos.
     "acestep-",
     "audiocpp-",
     "moss_tts",
     "wav2lip",
 )
-#: Programy generatywne rozpoznawane jako całe słowo: lokalna synteza mowy. Klientów płatnych
+#: Stała wymienia programy generatywne rozpoznawane jako całe słowo: lokalna synteza mowy. Klientów
+#: płatnych
 #: API modeli obrazu, wideo i mowy katalog serwera nie ma.
 GENERATIVE_WHOLE_NAMES = ("piper",)
-#: Środowiska Pythona z modelami generatywnymi: nazwy z indeksu (``python (lektor-chatterbox)``)
+#: Stała wymienia środowiska Pythona z modelami generatywnymi: nazwy z indeksu (``python
+#: (lektor-chatterbox)``)
 #: i katalogi środowisk w układzie według dziedzin.
 GENERATIVE_ENVIRONMENT = ("lektor-", "stable-audio", "awatar-", "glos-konwersja")
 GENERATIVE_DIRECTORIES = (
@@ -93,7 +97,7 @@ _GENERATIVE_PATTERN = re.compile(
     + r")"
 )
 
-#: Uruchomienie polecenia w piaskownicy wyniku: lista argumentów — kod wyjścia.
+#: Typ opisuje uruchomienie polecenia w piaskownicy wyniku: lista argumentów — kod wyjścia.
 Start = Callable[[list[str]], int]
 
 
@@ -107,7 +111,8 @@ def _ffmpeg() -> str:
 
 
 def exiftool_command(files: list[str]) -> list[str]:
-    """``exiftool`` dopisujący ``DigitalSourceType`` do XMP plików (ścieżki względne)."""
+    """Funkcja buduje wywołanie ``exiftool``, które dopisuje ``DigitalSourceType`` do XMP plików
+    (ścieżki względne)."""
     return [
         EXIFTOOL,
         "-q",
@@ -121,7 +126,8 @@ def exiftool_command(files: list[str]) -> list[str]:
 
 
 def ffmpeg_command(file: str, target: str) -> list[str]:
-    """``ffmpeg`` kopiujący strumienie pliku dźwiękowego z dopisanym znacznikiem pochodzenia."""
+    """Funkcja buduje wywołanie ``ffmpeg``, które kopiuje strumienie pliku dźwiękowego z dopisanym
+    znacznikiem pochodzenia."""
     return [
         _ffmpeg(),
         "-nostdin",

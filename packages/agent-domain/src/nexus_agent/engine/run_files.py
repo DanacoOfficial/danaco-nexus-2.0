@@ -56,14 +56,15 @@ logger = logging.getLogger(__name__)
 
 
 def tool_display_name(name: str) -> str:
-    """Nazwa narzędzia w interfejsie: bez prefiksu MCP, podagent jako ``podagent``."""
+    """Funkcja zwraca nazwę narzędzia w interfejsie: bez prefiksu MCP, podagent jako
+    ``podagent``."""
     if name in AGENT_TOOLS:
         return AGENT_CALL_NAME
     return name.removeprefix(MCP_PREFIX)
 
 
 def conversation_mode(meta: dict[str, Any] | None) -> str:
-    """Tryb rozmowy z ``Conversation.meta`` (nieznany = ``chat``)."""
+    """Funkcja zwraca tryb rozmowy z ``Conversation.meta`` (nieznany daje ``chat``)."""
     mode = (meta or {}).get("mode")
     return mode if isinstance(mode, str) and mode in MODES else "chat"
 
@@ -104,7 +105,8 @@ def text_file(path: Path, *, without_comment: bool = False) -> str:
 
 @dataclass(frozen=True)
 class RunInstructions:
-    """Instrukcja systemowa przebiegu: główna (z granicą cache) i dopisek dla podagentów."""
+    """Funkcja zwraca instrukcję systemową przebiegu: główną (z granicą cache) i dopisek dla
+    podagentów."""
 
     main: str
     subagent: str
@@ -186,7 +188,8 @@ class RunFiles:
 def run_settings(
     settings: Settings, options: RunOptions, hooks: Path | None = None, areas: Path | None = None
 ) -> dict[str, Any]:
-    """Plik ``--settings`` profilu ze ścieżką skryptów hooków (``hooki``; bez niej — z wydania).
+    """Funkcja zapisuje plik ``--settings`` profilu ze ścieżką skryptów hooków (``hooki``; bez niej
+    — z wydania).
 
     ``dziedziny`` — gotowa odpowiedź hooka ``SubagentStart`` z drzewem dziedzin programów
     (``kontekst_podagenta``): podagent nie widzi instrukcji serwera narzędzi, a dziedziny ma znać
@@ -202,14 +205,14 @@ def run_settings(
     return result
 
 
-#: Plik z odpowiedzią hooka ``SubagentStart`` (dziedziny programów dla podagenta) w katalogu hooków.
+#: Funkcja zwraca plik z odpowiedzią hooka ``SubagentStart`` (dziedziny programów dla podagenta) w
+#: katalogu hooków.
 SUBAGENT_AREAS = "dziedziny-podagenta.json"
 
 
 def subagent_context() -> str:
-    """Odpowiedź hooka ``SubagentStart``: drzewo dziedzin programów i wykaz maszyn jako dodatkowy
-    kontekst
-    podagenta.
+    """Funkcja zwraca odpowiedź hooka ``SubagentStart``: drzewo dziedzin programów i wykaz maszyn
+    jako dodatkowy kontekst podagenta.
 
     Pusty napis, gdy katalogu programów nie ma — hooka wtedy nie ma.
     """
@@ -263,7 +266,7 @@ def prepare_files(
     if context:
         # W katalogu hooków, montowanym w piaskownicy tylko do odczytu: agent nie podmieni
         # podagentom
-        # kontekstu. Bez kopii hooków (wywołanie bez piaskownicy) — w katalogu przebiegu.
+        # kontekstu. Bez kopii hooków (wywołanie bez piaskownicy) plik leży w katalogu przebiegu.
         areas = (hooks or directory) / SUBAGENT_AREAS
         areas.write_text(context, encoding="utf-8")
     files.settings.write_text(
@@ -298,10 +301,11 @@ def mcp_config(
     guest: bool = False,
     project: Path | None = None,
 ) -> dict[str, Any]:
-    """Konfiguracja serwera MCP narzędzi dla jednego zadania.
+    """Funkcja zwraca konfigurację serwera MCP narzędzi dla jednego zadania.
 
     ``DANACO_NEXUS_2_OWNER_ID`` wskazuje konto, w którego przestrzeni pracują narzędzia: skrzynka
-    pocztowa, chmura i baza wiedzy należą do konta, a nie do serwera. ``DANACO_NEXUS_2_TRIAL_ACCOUNT=1``
+    pocztowa, chmura i baza wiedzy należą do konta, a nie do serwera.
+    ``DANACO_NEXUS_2_TRIAL_ACCOUNT=1``
     mówi narzędziom, że konto jest kontem próbnym (gość) — runner ustala to raz na przebieg.
     ``DANACO_NEXUS_2_PROJECT_DIRECTORY`` (sesja modułu Kod) to katalog roboczy sesji — narzędzie
     ``environment`` przesyła go do maszyny strefy i tam zwraca wyniki.
@@ -334,11 +338,12 @@ def mcp_environment(
     guest: bool = False,
     project: Path | None = None,
 ) -> dict[str, str]:
-    """Środowisko serwera MCP uruchamianego przez most (poza piaskownicą).
+    """Funkcja zwraca środowisko serwera MCP uruchamianego przez most (poza piaskownicą).
 
     To środowisko serwera, a nie procesu CLI: narzędzia potrzebują bazy danych i magazynu
     plików. ``DANACO_NEXUS_2_OWNER_ID`` wskazuje konto, w którego przestrzeni pracują;
-    ``DANACO_NEXUS_2_TRIAL_ACCOUNT`` ustawione na „1” oznacza konto próbne (gościa). Wartość dziedziczona z
+    ``DANACO_NEXUS_2_TRIAL_ACCOUNT`` ustawione na „1” oznacza konto próbne (gościa). Wartość
+    dziedziczona z
     procesu serwera nie może podnieść uprawnień, więc bez gościa zmienna jest zawsze usuwana.
     """
     environment = {
@@ -372,7 +377,8 @@ def session_tools(settings: Settings, options: RunOptions) -> list[str]:
 
 
 def agent_definitions(settings: Settings, options: RunOptions) -> dict[str, Any]:
-    """Definicja podagenta ``pomocnik`` (``--agents``): narzędzia sesji bez zlecania dalej."""
+    """Funkcja zwraca definicję podagenta ``pomocnik`` (``--agents``): narzędzia sesji bez zlecania
+    dalej."""
     from nexus_agent.tools import registry
 
     tools = [f"{MCP_PREFIX}{name}" for name in registry.agent_names()]

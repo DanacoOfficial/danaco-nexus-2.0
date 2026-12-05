@@ -29,7 +29,7 @@ DEFAULT_TEMPLATE = binding_file(
 )
 SUFFIX = ".tmpl"
 PLACEHOLDER = re.compile(r"\{%([a-z_]+)%\}")
-#: Stała wymienia pliki, których treść jest w całości zarządzana szablonem (kontrola jakości „Pliki
+#: Stała wymienia pliki, których treść jest w całości zarządzana szablonem (kontrola jakości „Pliki.
 #: szablonu”)
 MANAGED_FILES = (
     ".npmrc",
@@ -39,7 +39,7 @@ MANAGED_FILES = (
     "ruff.toml",
     "eslint.rules.mjs",
 )
-#: Stała wymienia pliki Pythona szkieletu; repozytorium bez profilu `python` ich nie ma
+#: Stała wymienia pliki Pythona szkieletu; repozytorium bez profilu `python` ich nie ma.
 PYTHON_FILES = ("pyproject.toml", ".python-version", "ruff.toml")
 
 

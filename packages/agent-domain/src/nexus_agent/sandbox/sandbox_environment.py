@@ -64,7 +64,8 @@ def system_environment() -> dict[str, str]:
 
 
 def program_environment(home: Path, *, memory: Path | None = None) -> dict[str, str]:
-    """Zmienne ``/etc/environment`` dla programów w piaskownicy, z zapisem poza łańcuchem narzędzi.
+    """Funkcja zwraca zmienne ``/etc/environment`` dla programów w piaskownicy, z zapisem poza
+    łańcuchem narzędzi.
 
     ``dom`` to katalog domowy uruchomienia (zapisywalny w piaskownicy); ``pamiec`` — trwała
     pamięć zależności budów konta (Gradle, pnpm, npm, Maven), także zapisywalna. Bez niej
@@ -87,7 +88,7 @@ def program_environment(home: Path, *, memory: Path | None = None) -> dict[str, 
 
 
 def build_memory_directory(nexus_memory: Path, account: object) -> Path:
-    """Katalog trwałej pamięci budów konta (bez zakładania)."""
+    """Funkcja zwraca katalog trwałej pamięci budów konta (bez zakładania)."""
     return nexus_memory / BUILD_MEMORY / str(account)
 
 
@@ -113,7 +114,7 @@ def build_memory(nexus_memory: Path, account: object) -> Path:
 
 
 def _size(directory: Path) -> int:
-    """Suma rozmiarów plików w drzewie, bez wchodzenia w dowiązania."""
+    """Funkcja zwraca sumę rozmiarów plików w drzewie, bez wchodzenia w dowiązania."""
     together = 0
     for path, _directories, files in os.walk(directory):
         for name in files:
@@ -125,7 +126,8 @@ def _size(directory: Path) -> int:
 
 
 def gradle_settings(directory: Path) -> None:
-    """``gradle.properties`` z przekaźnikiem sieci w ``GRADLE_USER_HOME`` (wrapper i demon Gradle).
+    """Funkcja zapisuje ``gradle.properties`` z przekaźnikiem sieci w ``GRADLE_USER_HOME`` (wrapper
+    i demon Gradle).
 
     Zakłada plik tylko wtedy, gdy go nie ma — zmiany użytkownika zostają. Katalog bywa trwały
     i zapisywalny z piaskownicy (pamięć budów konta), więc zapis idzie przez deskryptory
@@ -146,7 +148,7 @@ def gradle_settings(directory: Path) -> None:
                 directory.name, os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW, dir_fd=parent
             )
         except OSError:
-            return  # dowiązanie albo plik w miejscu katalogu — nic nie zapisujemy
+            return  # Dowiązanie albo plik w miejscu katalogu — nic nie zapisujemy.
         try:
             flags = os.O_WRONLY | os.O_CREAT | os.O_EXCL | os.O_NOFOLLOW
             file = os.open("gradle.properties", flags, 0o644, dir_fd=gradle)
@@ -162,7 +164,8 @@ def gradle_settings(directory: Path) -> None:
 
 
 def bazelrc(memory: Path | None) -> str:
-    """Treść ``~/.bazelrc`` uruchomienia: katalog wyjściowy Bazela poza projektem.
+    """Funkcja zwraca treść ``~/.bazelrc`` uruchomienia: katalog wyjściowy Bazela leży poza
+    projektem.
 
     Domyślny (``~/.cache/bazel``) leży w katalogu domowym uruchomienia, a ten — wewnątrz katalogu
     roboczego albo projektu, i Bazel odmawia budowy („The repo contents cache … is inside the main

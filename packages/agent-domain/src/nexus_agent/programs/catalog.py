@@ -9,7 +9,7 @@
 # Version:          1.0.0, 2026-12-05
 # License:          see the LICENSE file or https://www.danaco-group.pl
 
-"""Programy serwera a agent: katalog ``/danaco-nexus/danaco-programs`` i droga do każdego programu.
+"""Programy serwera a agent: katalog programów serwera i droga do każdego programu.
 
 Na serwerze stoi ponad tysiąc programów. Agent, który widzi tylko programy z własnym narzędziem
 w ``nexus.tools``, nie wie o reszcie — odpowiada wtedy, że czegoś nie umie (na przykład tworzyć
@@ -25,7 +25,7 @@ Wiedza o programach przychodzi warstwami, jak w sesjach serwera (serwer MCP ``da
    narzędzie ``server_programs``);
 3. przed pierwszym użyciem w zadaniu — opis szczegółowy i instrukcja programu (skill z
    ``katalog/skille``, narzędzie ``program_instrukcja``); ``run_program`` odrzuca program,
-   którego opisu agent w tym zadaniu nie pobrał.
+   którego opisu agent nie pobrał podczas zadania.
 
 Wszystko powstaje z katalogu serwera (``katalog/rejestr/*.json``, ``katalog/dzialy.json``) przy
 każdym zadaniu, więc program dopisany do katalogu agent widzi od razu — bez zmian w kodzie Nexusa.
@@ -45,7 +45,8 @@ from nexus_agent.programs import paths as program_paths
 REGISTRY = Path(os.environ.get("DANACO_NEXUS_2_PROGRAM_REGISTRY", "/danaco-nexus/danaco-programs/katalog/rejestr"))
 
 
-#: Instrukcje programów (skille): ``<id>/SKILL.md`` z ``references/`` i ``scripts/`` oraz mapa
+#: Stała wskazuje instrukcje programów (skille): ``<id>/SKILL.md`` z ``references/`` i ``scripts/``
+#: oraz mapa
 #: polecenie — id w ``indeks.json`` (``deploy/serwer/indeks-skilli.py``). Na starym serwerze
 #: katalogu nie ma — indeks instrukcji nie ma wtedy znaczników, a narzędzie mówi to wprost.
 SKILLS = Path(os.environ.get("DANACO_NEXUS_2_PROGRAM_SKILLS", "/danaco-nexus/danaco-programs/katalog/skille"))
@@ -54,7 +55,7 @@ SKILLS = Path(os.environ.get("DANACO_NEXUS_2_PROGRAM_SKILLS", "/danaco-nexus/dan
 SKILL_INDEX = "indeks.json"
 
 
-#: Katalog programów serwera — rozpoznawanie dziedziny programu po jego ścieżce.
+#: Klasa jest katalogiem programów serwera — rozpoznaje dziedzinę programu po jego ścieżce.
 PROGRAMS = program_paths.PROGRAMS
 
 
@@ -103,7 +104,8 @@ pomocy) — "
 
 
 def nexus_service(path: str | os.PathLike[str]) -> bool:
-    """Program z katalogu usług samego Nexusa (``USLUGI``), także przez dowiązanie symboliczne."""
+    """Funkcja rozpoznaje program z katalogu usług samego Nexusa (``USLUGI``), także przez
+    dowiązanie symboliczne."""
     return Path(os.path.realpath(path)).is_relative_to(os.path.realpath(SERVICES))
 
 
@@ -177,7 +179,7 @@ def _placeholder(entry: dict[str, Any]) -> dict[str, Any]:
 
 
 def server_directory(registry: Path | None = None) -> dict[str, str]:
-    """Polecenia katalogu serwera z programem na dysku: polecenie — dziedzina."""
+    """Funkcja zwraca polecenia katalogu serwera z programem na dysku: polecenie — dziedzina."""
     return {entry["polecenie"]: entry["dzial"] for entry in directory_entries(registry)}
 
 
@@ -188,7 +190,7 @@ SKILL_NAME = re.compile(r"^[a-z0-9][a-z0-9_.+-]{0,99}$")
 
 
 def commands_key(name: str) -> str:
-    """Nazwa programu do porównań między rejestrem, listą skilli i katalogami skilli.
+    """Funkcja zwraca nazwę programu do porównań między rejestrem, listą skilli i katalogami skilli.
 
     Rejestr pisze „java (jdk-21)” i „python 3.12 / 3.13”, lista skilli „java-(jdk-21)”, a katalog
     skilla „python-3.12-3.13” — po sprowadzeniu do tej postaci nazwy się spotykają.
@@ -201,7 +203,8 @@ def commands_key(name: str) -> str:
 
 @dataclass(frozen=True)
 class Skills:
-    """Instrukcje programów na dysku: polecenie (``klucz_polecenia``) — id katalogu skilla."""
+    """Funkcja zwraca instrukcje programów na dysku: polecenie (``klucz_polecenia``) — id katalogu
+    skilla."""
 
     directory: Path
     commands: dict[str, str]
@@ -258,7 +261,8 @@ def skills(directory: Path | None = None) -> Skills | None:
 
 # Sekcja obejmuje dziedziny i programy dziedziny.
 
-#: Opisy dziedzin katalogu (klucz = pole ``dzial`` rejestru) — obok katalogu ``rejestr``.
+#: Funkcja zwraca opisy dziedzin katalogu (klucz = pole ``dzial`` rejestru) — obok katalogu
+#: ``rejestr``.
 SECTIONS_DESCRIPTIONS = "dzialy.json"
 
 
@@ -274,7 +278,7 @@ AREA_INTRO = """Programy serwera tworzą drzewo dziedzin. Poniżej są wszystkie
 zawartości (w nawiasie liczba programów). Gdy zadanie dotyczy dziedziny, otwórz ją: \
 server_programs z polem dziedzina podaje wszystkie jej programy z krótkim opisem. Przed pierwszym \
 użyciem programu w zadaniu obowiązkowo pobierz program_instrukcja (opis szczegółowy, wywołanie \
-i instrukcja programu) — run_program odrzuca program, którego opisu w tym zadaniu nie pobrano. \
+i instrukcja programu) — run_program odrzuca program, którego opisu podczas zadania nie pobrano. \
 Zanim powiesz, że czegoś nie umiesz, otwórz właściwą dziedzinę."""
 
 
@@ -335,7 +339,8 @@ def sections_descriptions(registry: Path | None = None) -> dict[str, str]:
 
 
 def areas(registry: Path | None = None) -> dict[str, tuple[str, int]]:
-    """Dziedziny z programami dla agenta: klucz — (opis bez nazw silników, liczba programów).
+    """Funkcja zwraca dziedziny z programami dla agenta: klucz — (opis bez nazw silników, liczba
+    programów).
 
     Kolejność z ``dzialy.json``; dziedzina z rejestru bez opisu stoi na końcu. Dziedziny bez
     żadnego programu, który ``run_program`` uruchomi, nie ma.
@@ -350,7 +355,8 @@ def areas(registry: Path | None = None) -> dict[str, tuple[str, int]]:
 
 
 def areas_programs(section: str, registry: Path | None = None) -> list[tuple[str, str]]:
-    """Wszystkie programy dziedziny dla agenta: (polecenie, krótki opis), według nazwy."""
+    """Funkcja zwraca wszystkie programy dziedziny dla agenta: (polecenie, krótki opis), według
+    nazwy."""
     return sorted(
         (
             (entry["polecenie"], short_description(entry))
@@ -362,7 +368,8 @@ def areas_programs(section: str, registry: Path | None = None) -> list[tuple[str
 
 
 def areas_for_instructions(registry: Path | None = None) -> str:
-    """Drzewo dziedzin dla agenta: zasady i każda dziedzina z opisem zawartości, bez nazw programów.
+    """Funkcja zwraca drzewo dziedzin dla agenta: zasady i każdą dziedzinę z opisem zawartości, bez
+    nazw programów.
 
     Trafia do instrukcji serwera narzędzi (``nexus.mcp_server``), nie do instrukcji systemowej:
     wykazu programów nie ma na starcie wcale — dziedzinę otwiera ``server_programs``. Pusty napis,

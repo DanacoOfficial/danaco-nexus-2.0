@@ -40,7 +40,8 @@ from nexus_agent.db import ADMIN_OWNER
 
 PROJECT_NAME = re.compile(r"[A-Za-z0-9][A-Za-z0-9._-]{0,63}")
 DRIVE = re.compile(r"[A-Za-z]:")
-#: Wykaz właścicieli projektów. Katalog projektu nie ma pola konta, a projekt to miejsce,
+#: Stała wskazuje wykaz właścicieli projektów. Katalog projektu nie ma pola konta, a projekt to
+#: miejsce,
 #: w którym uruchamiają się programy — bez tego wykazu każda sesja sięgałaby do cudzego.
 OWNERS = ".wlasciciele.json"
 #: Katalog projektów kont, których nazwa jest już zajęta w płaskiej przestrzeni.
@@ -48,25 +49,28 @@ ACCOUNTS_DIR = ".konta"
 
 
 class WorkspaceError(ValueError):
-    """Niepoprawna nazwa projektu lub ścieżka spoza projektu."""
+    """Wyjątek oznacza niepoprawną nazwę projektu lub ścieżkę spoza projektu."""
 
 
-#: Zmienna środowiska serwera MCP z katalogiem roboczym sesji modułu Kod. Ustawia ją wyłącznie
+#: Stała zawiera nazwę zmiennej środowiska serwera MCP z katalogiem roboczym sesji modułu Kod.
+#: Ustawia ją wyłącznie
 #: runner
 #: (``mcp_config``, ``srodowisko_mcp``); narzędzie ``srodowisko`` bierze z niej projekt sesji.
 PROJECT_DIRECTORY_VARIABLE = "DANACO_NEXUS_2_PROJECT_DIRECTORY"
 
 
 def valid_project_name(name: str) -> bool:
-    """Nazwa katalogu projektu: litery, cyfry, ``._-``, bez ``..`` i ukrytych katalogów."""
+    """Funkcja sprawdza nazwę katalogu projektu: litery, cyfry, ``._-``, bez ``..`` i ukrytych
+    katalogów."""
     return bool(PROJECT_NAME.fullmatch(name)) and ".." not in name
 
 
 def project_dir(settings: Settings, name: str, owner: uuid.UUID | None = None) -> Path:
-    """Katalog projektu (bez sprawdzania istnienia); błąd dla niepoprawnej nazwy.
+    """Funkcja zwraca katalog projektu (bez sprawdzania istnienia); dla niepoprawnej nazwy zgłasza
+    błąd.
 
-    Bez ``owner`` – katalog w płaskiej przestrzeni (dawne zachowanie). Z ``owner`` – katalog,
-    w którym projekt tego konta istnieje albo zostałby założony.
+    Bez ``owner`` funkcja zwraca katalog w płaskiej przestrzeni (dawne zachowanie). Z ``owner``
+    funkcja zwraca katalog, w którym projekt tego konta istnieje albo zostałby założony.
     """
     if not valid_project_name(name):
         raise WorkspaceError(
@@ -79,7 +83,8 @@ def project_dir(settings: Settings, name: str, owner: uuid.UUID | None = None) -
 
 
 def existing_project(settings: Settings, name: str, owner: uuid.UUID | None = None) -> Path | None:
-    """Katalog istniejącego projektu albo ``None`` (z ``owner`` – tylko projekt tego konta)."""
+    """Funkcja zwraca katalog istniejącego projektu albo ``None`` (z ``owner`` – tylko projekt tego
+    konta)."""
     try:
         path = project_dir(settings, name)
     except WorkspaceError:
@@ -141,13 +146,14 @@ class UnreadableList(WorkspaceError):
 
     To nie jest to samo, co brak wykazu. Pusty wykaz znaczy „wszystko należy do właściciela
     instalacji” — gdyby uszkodzony plik dawał ten sam wynik, jedna nieudana zapisana bajtem
-    operacja przepisałaby projekty wszystkich kont na administratora. Lepiej odmówić obsługi
+    operacja przepisałaby projekty wszystkich kont na administratora. Lepiej jest odmówić obsługi
     niż po cichu zmienić właściciela.
     """
 
 
 def _list(settings: Settings) -> dict[str, str]:
-    """Zawartość wykazu właścicieli. Brak pliku = pusty wykaz; plik nieczytelny = wyjątek."""
+    """Funkcja zwraca zawartość wykazu właścicieli. Brak pliku oznacza pusty wykaz; plik nieczytelny
+    oznacza wyjątek."""
     file = settings.code_dir / OWNERS
     try:
         content = file.read_text(encoding="utf-8")
@@ -166,7 +172,7 @@ def _list(settings: Settings) -> dict[str, str]:
 
 @contextmanager
 def _under_lock(settings: Settings) -> Iterator[None]:
-    """Wyłączny dostęp do wykazu na czas odczytu-zmiany-zapisu.
+    """Funkcja zapewnia wyłączny dostęp do wykazu na czas odczytu-zmiany-zapisu.
 
     Bez tego dwa konta zakładające projekt w tej samej chwili czytają ten sam wykaz
     i drugi zapis kasuje pierwszy — projekt zostaje bez właściciela, czyli trafia do
@@ -224,7 +230,8 @@ def assign_project(settings: Settings, name: str, owner: uuid.UUID) -> None:
 def reserve_project(settings: Settings, name: str, owner: uuid.UUID) -> Path:
     """Zajmuje nazwę i zakłada pusty katalog projektu konta (pod blokadą wykazu).
 
-    Nazwa zajęta w tym koncie – ``WorkspaceError``. Nazwa zajęta przez *inne* konto nie jest
+    Gdy nazwa jest zajęta w tym koncie, funkcja zgłasza ``WorkspaceError``. Nazwa zajęta przez
+    *inne* konto nie jest
     przeszkodą: projekt trafia do katalogu konta. Wpis w wykazie powstaje razem z katalogiem,
     więc równoległe zakładanie tej samej nazwy przez dwa konta nie miesza właścicieli.
     """
@@ -262,7 +269,7 @@ def forget_project(settings: Settings, name: str, owner: uuid.UUID | None = None
             del list_[name]
             _save_list(settings, list_)
         if owner is not None:
-            try:  # pusty katalog konta nie ma po co zostawać
+            try:  # Pusty katalog konta nie ma po co zostawać.
                 (settings.code_dir / ACCOUNTS_DIR / str(owner)).rmdir()
             except OSError:
                 pass
@@ -276,7 +283,7 @@ def account_project(settings: Settings, name: str, owner: uuid.UUID) -> Path | N
 
 
 def account_projects(settings: Settings, owner: uuid.UUID) -> list[Path]:
-    """Katalogi projektów należących do konta (bez katalogów ukrytych i dowiązań)."""
+    """Funkcja zwraca katalogi projektów należących do konta (bez katalogów ukrytych i dowiązań)."""
     root = settings.code_dir
     if not root.is_dir():
         return []

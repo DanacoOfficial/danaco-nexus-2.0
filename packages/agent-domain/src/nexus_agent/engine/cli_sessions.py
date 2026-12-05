@@ -71,7 +71,7 @@ def find_session_file(profile: Path, session_id: str) -> Path | None:
 def move_sessions(profile: Path, session_id: str, owner: uuid.UUID) -> Path | None:
     """Zapis sesji w katalogu konta: przenosi go tam z innego miejsca profilu (stary układ).
 
-    Razem z plikiem ``<id>.jsonl`` idzie katalog ``<id>/`` (zapisy podagentów, duże wyniki
+    Razem z plikiem ``<id>.jsonl`` przenosi się katalog ``<id>/`` (zapisy podagentów, duże wyniki
     narzędzi). Zwraca ścieżkę zapisu w katalogu konta albo ``None``, gdy zapisu nie ma.
     """
     file = find_session_file(profile, session_id)

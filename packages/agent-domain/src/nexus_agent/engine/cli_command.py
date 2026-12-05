@@ -80,7 +80,7 @@ def cli_in_sandbox(
         # Dowiązanie (na przykład /danaco/uslugi/claude/bin/claude-uslugi) prowadzi do katalogu
         # wersji, a do
         # piaskownicy wchodzi tylko ten katalog (cli_directory) — w środku CLI startuje spod ścieżki
-        # docelowej; inaczej polecenie kończy się kodem 127 (próba 2026-10-02).
+        # docelowej; inaczej polecenie kończy się kodem 127.
         command = [str(cli_path(settings)), *command[1:]]
     profile, config, sessions = _profile_directories(settings, env)
     environment_inside, pipe = pipe_token(filter_cli_environment(env))
@@ -88,8 +88,8 @@ def cli_in_sandbox(
     environment_inside["CLAUDE_CONFIG_DIR"] = str(config)
     environment_inside["CLAUDE_CODE_PROJECT_DIR_NAME"] = sessions.name
     try:
-        # Blokada i wtyczka Gradle Fluttera do zapisu (``flutter build`` w trybie Kod) — w nowym
-        # katalogu zadania, sprzątanym razem z ``run_dir``.
+        # Funkcja tworzy blokadę i wtyczkę Gradle Fluttera do zapisu (``flutter build`` w trybie
+        # Kod) — w nowym katalogu zadania, sprzątanym razem z ``run_dir``.
         sdk_directory = Path(tempfile.mkdtemp(prefix="sdk-", dir=run_dir))
         copies = bwrap_overlay.sdk_write(sdk_directory)
         environment_inside.update(bwrap_overlay.chrome_overlay(sdk_directory / "bin"))

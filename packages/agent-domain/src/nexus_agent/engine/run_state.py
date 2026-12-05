@@ -39,7 +39,7 @@ class StreamBuffer:
 
 @dataclass
 class ToolCallState:
-    """Trwające wywołanie narzędzia (także podagenta) w przebiegu."""
+    """Klasa opisuje trwające wywołanie narzędzia (także podagenta) w przebiegu."""
 
     call_id: int
     name: str
@@ -84,11 +84,12 @@ class RunState:
     turn_usage: dict[str, dict[str, Any]] = field(default_factory=dict)
     #: Konto, z którego schodzą kredyty (w grupie — założyciela); ustala je strażnik.
     account: uuid.UUID | None = None
-    #: Powód zatrzymania przez strażnika („kredyty”, „pulap”, „bezczynnosc”).
+    #: Pole zawiera powód zatrzymania przez strażnika („kredyty”, „pulap”, „bezczynnosc”).
     end_reason: str = ""
     #: Ile kredytów może zużyć ten przebieg (``CreditAccounting.run_cap``; 0 = bez pułapu).
     cap: int = 0
-    #: Konto Claude bieżącej próby (``nexus.agent.konta``) i konta wypróbowane w przebiegu.
+    #: Pole zawiera konto Claude bieżącej próby (``nexus.agent.konta``) i konta wypróbowane w
+    #: przebiegu.
     claude_account: str = ""
     tried_account: set[str] = field(default_factory=set)
     #: Tryb rozmowy (lista poleceń „/” zależy od trybu).
@@ -97,13 +98,14 @@ class RunState:
     interruption: bool = False
     #: Polski komunikat zamiast odpowiedzi lokalnego polecenia CLI (na przykład po /compact).
     confirmation: str = ""
-    #: Kontekst głównego agenta po ostatnim wywołaniu modelu (wejście z cache) — dla /context.
+    #: Pole zawiera kontekst głównego agenta po ostatnim wywołaniu modelu (wejście z cache) — dla
+    #: /context.
     context: int = 0
 
 
 @dataclass
 class RunJob:
-    """Dane zadania wczytane przed startem przebiegu."""
+    """Klasa przechowuje dane zadania wczytane przed startem przebiegu."""
 
     run: Run
     conversation: Conversation | None

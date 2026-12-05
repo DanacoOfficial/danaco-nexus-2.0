@@ -23,7 +23,8 @@ from nexus_agent.tools.base import (
     ToolInput,
 )
 
-#: Katalog pracy w maszynie każdej strefy (projekt po ``przeslij``) i location programów.
+#: Stała wskazuje katalog pracy w maszynie każdej strefy (projekt po ``przeslij``) i location
+#: programów.
 WORK_DIRECTORY = {
     "windows": "C:\\praca",
     "linux": "/home/danaco/praca",

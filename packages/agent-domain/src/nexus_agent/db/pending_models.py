@@ -27,7 +27,8 @@ class PendingAction(Base):
     """Model opisuje działanie przygotowane przez agenta, wykonywane dopiero po zatwierdzeniu w
     interfejsie.
 
-    ``kind``: ``mail`` (wiadomość do wysłania) albo ``kalendarz_usun`` (usunięcie wydarzenia).
+    Pole ``kind`` przyjmuje ``mail`` (wiadomość do wysłania) albo ``kalendarz_usun`` (usunięcie
+    wydarzenia).
     ``status``: ``pending``, ``done``, ``cancelled`` albo ``failed``.
     """
 

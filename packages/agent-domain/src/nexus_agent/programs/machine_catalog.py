@@ -23,7 +23,7 @@ from nexus_agent.programs.catalog import _ENGINE, SKILL_NAME, areas_for_instruct
 
 # Sekcja obejmuje maszyny (strefy środowisk).
 
-#: Wykaz maszyn stref środowisk generowany przez ``zbuduj_indeks.py`` katalogu serwera z
+#: Wykaz maszyn stref środowisk jest generowany przez ``zbuduj_indeks.py`` katalogu serwera z
 #: konfiguracji
 #: usługi stref, ``WZORZEC-NARZEDZIA.md`` i frontmattera skilli maszyn — jedno źródło prawdy dla
 #: sesji
@@ -62,7 +62,8 @@ def machine(file: Path | None = None) -> dict[str, dict[str, Any]]:
 
 
 def machine_for_instructions(file: Path | None = None) -> str:
-    """Wykaz maszyn dla agenta: zasady wejścia i każda maszyna z jednym zdaniem opisu."""
+    """Funkcja zwraca wykaz maszyn dla agenta: zasady wejścia i każdą maszynę z jednym zdaniem
+    opisu."""
     list_ = machine(file)
     if not list_:
         return ""
@@ -86,8 +87,8 @@ def _time(seconds: Any) -> str:
 
 
 def machine_list(zone: str, file: Path | None = None) -> dict[str, Any] | None:
-    """Szczegóły maszyny dla agenta: system, opis, dostęp, uprawnienia, limity Nexusa, programy i
-    braki.
+    """Funkcja zwraca szczegóły maszyny dla agenta: system, opis, dostęp, uprawnienia, limity
+    Nexusa, programy i braki.
 
     Z opisu wzorca agent dostaje tabele (programy i ich stan), bez notatek administratora o
     odtwarzaniu wzorca. ``None``, gdy maszyny nie ma w wykazie.
@@ -154,7 +155,8 @@ def instructions_zone(skill_id: str, file: Path | None = None) -> str:
 
 
 def knowledge_for_instructions(registry: Path | None = None) -> str:
-    """Instrukcja serwera narzędzi: drzewo dziedzin programów i wykaz maszyn (strefy środowisk)."""
+    """Funkcja zwraca instrukcję serwera narzędzi: drzewo dziedzin programów i wykaz maszyn (strefy
+    środowisk)."""
     return "\n\n".join(
         part for part in (areas_for_instructions(registry), machine_for_instructions()) if part
     )

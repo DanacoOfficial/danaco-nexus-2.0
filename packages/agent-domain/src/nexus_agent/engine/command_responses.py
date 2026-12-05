@@ -39,7 +39,7 @@ async def local_response(
     credits: CreditAccounting,
     current: uuid.UUID | None = None,
 ) -> str:
-    """Odpowiedź Nexusa na polecenie zastąpione (Markdown po polsku).
+    """Funkcja zwraca odpowiedź Nexusa na polecenie zastąpione (Markdown po polsku).
 
     ``biezacy`` to przebieg, który odpowiada na polecenie — nie liczy się do zadań w toku.
     """

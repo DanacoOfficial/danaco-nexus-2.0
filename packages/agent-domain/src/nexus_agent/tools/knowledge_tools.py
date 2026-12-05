@@ -292,7 +292,7 @@ async def _read_source(
 async def _read_collection(
     database: Database, ctx: ToolContext, name: str
 ) -> tuple[dict[str, Any], str]:
-    """Spis źródeł i notatek jednej kolekcji."""
+    """Funkcja zwraca spis źródeł i notatek jednej kolekcji."""
     collection = await store.resolve_collection(database, name, create=False, owner=ctx.owner_id)
     if collection is None:
         raise ToolError(f"Nie znaleziono kolekcji: {name}")

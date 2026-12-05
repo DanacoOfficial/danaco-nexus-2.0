@@ -23,7 +23,7 @@ Quad = tuple[Point, Point, Point, Point]
 
 
 class ExportFormat(StrEnum):
-    """Formaty plików wynikowych."""
+    """Typ wylicza formaty plików wynikowych."""
 
     PDF = "pdf"
     TXT = "txt"
@@ -31,7 +31,7 @@ class ExportFormat(StrEnum):
 
 
 class DocumentStatus(StrEnum):
-    """Stan przetwarzania pojedynczego dokumentu."""
+    """Typ wylicza stan przetwarzania pojedynczego dokumentu."""
 
     PENDING = "pending"
     PROCESSING = "processing"
@@ -43,7 +43,7 @@ class DocumentStatus(StrEnum):
 
 @dataclass(frozen=True, slots=True)
 class OcrWord:
-    """Rozpoznane słowo wraz z czworokątem położenia.
+    """Klasa opisuje rozpoznane słowo wraz z czworokątem położenia.
 
     Wierzchołki ``quad`` są uporządkowane: lewy górny, prawy górny,
     prawy dolny, lewy dolny; układ współrzędnych ma początek w lewym
@@ -57,19 +57,19 @@ class OcrWord:
 
 @dataclass(slots=True)
 class OcrLine:
-    """Wiersz tekstu złożony ze słów w kolejności czytania."""
+    """Klasa opisuje wiersz tekstu złożony ze słów w kolejności czytania."""
 
     words: list[OcrWord]
     confidence: float
 
     @property
     def text(self) -> str:
-        """Treść wiersza ze słowami rozdzielonymi spacją."""
+        """Metoda zwraca treść wiersza ze słowami rozdzielonymi spacją."""
         return " ".join(word.text for word in self.words)
 
     @property
     def bounds(self) -> tuple[float, float, float, float]:
-        """Prostokąt otaczający wiersz: ``(x0, y0, x1, y1)``."""
+        """Metoda zwraca prostokąt otaczający wiersz: ``(x0, y0, x1, y1)``."""
         xs = [x for word in self.words for x, _ in word.quad]
         ys = [y for word in self.words for _, y in word.quad]
         return min(xs), min(ys), max(xs), max(ys)
@@ -77,7 +77,7 @@ class OcrLine:
 
 @dataclass(slots=True)
 class OcrPageResult:
-    """Wynik OCR jednej strony w punktach PDF strony wyprostowanej.
+    """Klasa przechowuje wynik OCR jednej strony w punktach PDF strony wyprostowanej.
 
     Współrzędne słów odnoszą się do strony w orientacji docelowej
     (po obrocie o ``rotation``), z początkiem w lewym górnym rogu.
@@ -93,13 +93,13 @@ class OcrPageResult:
 
     @property
     def text(self) -> str:
-        """Treść strony wiersz po wierszu."""
+        """Metoda zwraca treść strony wiersz po wierszu."""
         return "\n".join(line.text for line in self.lines)
 
 
 @dataclass(slots=True)
 class PageContent:
-    """Treść strony przekazywana do eksportu.
+    """Klasa przechowuje treść strony przekazywaną do eksportu.
 
     Strona poddana OCR ma wypełnione ``ocr``; strona pominięta
     (z istniejącą warstwą tekstową) ma wypełnione ``existing_text``.
@@ -112,7 +112,7 @@ class PageContent:
 
 @dataclass(slots=True)
 class DocumentResult:
-    """Podsumowanie przetworzenia dokumentu."""
+    """Klasa przechowuje podsumowanie przetworzenia dokumentu."""
 
     source: Path
     status: DocumentStatus
@@ -125,7 +125,7 @@ class DocumentResult:
 
 @dataclass(frozen=True, slots=True)
 class ProgressEvent:
-    """Postęp przetwarzania bieżącego dokumentu."""
+    """Klasa przechowuje postęp przetwarzania bieżącego dokumentu."""
 
     source: Path
     pages_done: int

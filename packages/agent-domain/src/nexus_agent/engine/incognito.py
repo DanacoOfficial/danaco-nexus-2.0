@@ -35,7 +35,7 @@ from nexus_agent.storage import FileStorage
 
 logger = logging.getLogger("nexus_agent.engine.incognito")
 
-#: Tytuł rozmowy incognito poza samą rozmową (zadania w toku, powiadomienia push).
+#: Stała zawiera tytuł rozmowy incognito poza samą rozmową (zadania w toku, powiadomienia push).
 PLACEHOLDER_TITLE = "Rozmowa incognito"
 #: Narzędzia agenta zapisujące do bazy wiedzy konta; w rozmowie incognito odmawiają.
 KNOWLEDGE_WRITE_TOOLS = frozenset({"index_documents", "knowledge_save"})
@@ -163,7 +163,8 @@ def _boundary(settings: Settings) -> datetime:
 
 
 def _without_activity(boundary: datetime) -> list[Any]:
-    """Warunki SQL bezczynnej rozmowy: bez wiadomości, bez zadania w toku i bez świeżo zakończonego.
+    """Funkcja zwraca warunki SQL bezczynnej rozmowy: bez wiadomości, bez zadania w toku i bez
+    świeżo zakończonego.
 
     Ostatnia aktywność to późniejsza z chwil: ostatnia wiadomość (``updated_at``) i koniec
     ostatniego zadania — długie zadanie nie przesuwa ``updated_at``, a jego wynik nie może
@@ -178,7 +179,7 @@ def _without_activity(boundary: datetime) -> list[Any]:
 
 
 async def idle(settings: Settings, database: Database) -> list[uuid.UUID]:
-    """Bezczynne rozmowy incognito wszystkich kont (najwyżej 500 na krok)."""
+    """Funkcja zwraca bezczynne rozmowy incognito wszystkich kont (najwyżej 500 na krok)."""
     async with database.session() as session:
         rows = await session.scalars(
             select(Conversation.id)

@@ -18,7 +18,7 @@ from pathlib import Path
 
 
 class RunCancelled(Exception):
-    """Przebieg anulowany przez użytkownika."""
+    """Wyjątek oznacza przebieg anulowany przez użytkownika."""
 
 
 class RunTimedOut(Exception):
@@ -26,11 +26,11 @@ class RunTimedOut(Exception):
 
 
 class RunInterrupted(Exception):
-    """Przebieg przerwany przez zatrzymanie procesu roboczego."""
+    """Wyjątek oznacza przebieg przerwany przez zatrzymanie procesu roboczego."""
 
 
 class RunStopped(Exception):
-    """Przebieg zatrzymany przez strażnika: „kredyty” albo „bezczynnosc”."""
+    """Wyjątek oznacza przebieg zatrzymany przez strażnika: „kredyty” albo „bezczynnosc”."""
 
     def __init__(self, reason: str) -> None:
         super().__init__(reason)
@@ -67,7 +67,7 @@ class MissingSandbox(CliFailure):
 
 @dataclass(frozen=True)
 class RunOptions:
-    """Ustawienia przebiegu wynikające z rozmowy i wiadomości."""
+    """Klasa przechowuje ustawienia przebiegu wynikające z rozmowy i wiadomości."""
 
     mode: str = "chat"
     workspace: Path | None = None
@@ -82,12 +82,14 @@ class RunOptions:
 
 @dataclass
 class RunOutcome:
-    """Wynik jednego przebiegu: stan końcowy zapisywany w bazie i okoliczności jego rozliczenia."""
+    """Klasa przechowuje wynik jednego przebiegu: stan końcowy zapisywany w bazie i okoliczności
+    jego rozliczenia."""
 
     status: str = "done"
     error: str = ""
     end_reason: str = ""
-    #: Odmowa przed startem (na przykład bez piaskownicy): praca się nie odbyła, więc nie kosztuje nic.
+    #: Odmowa przed startem (na przykład bez piaskownicy): praca się nie odbyła, więc nie kosztuje
+    #: nic.
     denial: bool = False
     #: Przebieg wraca do kolejki po restarcie procesu roboczego i wznawia sesję CLI.
     resume: bool = False

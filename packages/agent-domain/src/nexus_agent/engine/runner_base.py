@@ -138,7 +138,8 @@ class RunnerBase:
         )
 
     async def _cost_so_far(self, state: RunState) -> int:
-        """Koszt przebiegu liczony tak samo jak przy rozliczeniu, z bieżącą turą włącznie."""
+        """Funkcja zwraca koszt przebiegu liczony tak samo jak przy rozliczeniu, z bieżącą turą
+        włącznie."""
         async with self._db.session() as session:
             tools = list(
                 (

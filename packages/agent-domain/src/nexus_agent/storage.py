@@ -45,7 +45,7 @@ EXTRA_MIME_TYPES: dict[str, str] = {
 
 
 def guess_mime(name: str) -> str:
-    """Typ MIME na podstawie rozszerzenia nazwy pliku."""
+    """Funkcja zwraca typ MIME na podstawie rozszerzenia nazwy pliku."""
     suffix = Path(name).suffix.lower()
     if suffix in EXTRA_MIME_TYPES:
         return EXTRA_MIME_TYPES[suffix]
@@ -54,7 +54,8 @@ def guess_mime(name: str) -> str:
 
 
 def safe_filename(name: str, default: str = "plik") -> str:
-    """Bezpieczna nazwa pliku (bez ścieżek i znaków sterujących), z polskimi literami."""
+    """Funkcja zwraca bezpieczną nazwę pliku (bez ścieżek i znaków sterujących), z polskimi
+    literami."""
     # Ukośniki (na przykład „FV 1/2026”) zamieniane są na „_” – nazwa nigdy nie wskazuje katalogu.
     name = unicodedata.normalize("NFC", name.replace("/", "_").replace("\\", "_"))
     name = re.sub(r"[\x00-\x1f<>:\"/\\|?*]+", "_", name).strip(" .")
@@ -65,14 +66,14 @@ def safe_filename(name: str, default: str = "plik") -> str:
 
 
 class FileStorage:
-    """Zapis plików w katalogu danych, rozproszonych w podkatalogach."""
+    """Klasa zapisuje pliki w katalogu danych, rozproszone w podkatalogach."""
 
     def __init__(self, root: Path) -> None:
         self.root = root
         self.root.mkdir(parents=True, exist_ok=True)
 
     def path_of(self, record: StoredFile) -> Path:
-        """Ścieżka pliku na dysku."""
+        """Metoda zwraca ścieżkę pliku na dysku."""
         return self.root / record.storage_path
 
     def _new_location(self, file_id: uuid.UUID, name: str) -> tuple[Path, str]:

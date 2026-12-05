@@ -45,7 +45,7 @@ CATEGORIES = {
     "inne": "Inne",
 }
 
-#: Zasoby (nie programy) względem katalogu programów.
+#: Funkcja zwraca zasoby (nie programy) względem katalogu programów.
 RESOURCES = [
     ("modele", "modele AI według dziedzin (mowa, lektor, obraz, wideo, muzyka, tekst, 3D)"),
     (
@@ -72,7 +72,8 @@ Entry = dict[str, Any]
 
 
 def fold(text: str) -> str:
-    """Tekst bez polskich znaków diakrytycznych i wielkich liter — do wyszukiwania."""
+    """Funkcja zwraca tekst bez polskich znaków diakrytycznych i wielkich liter — do
+    wyszukiwania."""
     text = unicodedata.normalize("NFKD", text.replace("ł", "l").replace("Ł", "L"))
     return "".join(char for char in text if not unicodedata.combining(char)).lower()
 
@@ -89,7 +90,7 @@ def registry_entries() -> list[Entry]:
 
 
 def skill_files() -> dict[str, str]:
-    """Nazwa polecenia — plik SKILL.md z pełną instrukcją (indeks skilli)."""
+    """Funkcja zwraca nazwę polecenia — plik SKILL.md z pełną instrukcją (indeks skilli)."""
     try:
         with open(os.path.join(SKILLS_DIR, "indeks.json"), encoding="utf-8") as handle:
             skills = json.load(handle).get("skille", {})

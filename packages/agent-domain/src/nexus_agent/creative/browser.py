@@ -69,7 +69,8 @@ _warned_of_tmp = False
 
 
 def session_directory() -> Path:
-    """Katalog gniazd sesji przeglądarki, wspólny dla procesu API i serwera MCP zadania.
+    """Funkcja zwraca katalog gniazd sesji przeglądarki, wspólny dla procesu API i serwera MCP
+    zadania.
 
     Oba procesy muszą widzieć ten sam katalog: sterownik zakłada gniazdo w procesie serwera MCP
     (usługa robocza), a podgląd łączy się z nim z procesu API. Usługi mają ``PrivateTmp=true``,
@@ -143,7 +144,8 @@ class Browser:
         }
 
     def _start_proxy(self) -> None:
-        """Pośrednik sieci z kontrolą adresu i lokalny przekaźnik TCP dla Chromium (bez SOCKS5).
+        """Funkcja uruchamia pośrednik sieci z kontrolą adresu i lokalny przekaźnik TCP dla Chromium
+        (bez SOCKS5).
 
         Pośrednik nasłuchuje na gnieździe uniksowym, a Chromium łączy się przez TCP; most
         (``Lacze.PRZEKAZNIK``) stoi na losowym porcie pętli zwrotnej hosta.
@@ -199,7 +201,7 @@ class Browser:
             raise BrowserError("Brak sterownika przeglądarki na serwerze.")
         if not Path(NODE).exists():
             raise BrowserError("Brak środowiska Node do uruchomienia przeglądarki.")
-        self._release_proxy()  # Po padzie poprzedniego sterownika stary pośrednik nie może zostać
+        self._release_proxy()  # Po padzie poprzedniego sterownika stary pośrednik nie może zostać.
         self._start_proxy()
         try:
             return subprocess.Popen(

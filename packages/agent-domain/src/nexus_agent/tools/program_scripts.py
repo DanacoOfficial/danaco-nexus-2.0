@@ -76,15 +76,16 @@ def _tokens(script: str) -> list[str]:
     try:
         return list(lekser)
     except ValueError:
-        # Niedomknięty cudzysłów (na przykład apostrof w tekście heredoc): słowa odcinków między
-        # separatorami.
+        # Przy niedomkniętym cudzysłowie (na przykład apostrofie w tekście heredoc) funkcja zwraca
+        # słowa odcinków między separatorami.
         return [
             word for segment in re.split(r"[;&|()\n]", script) for word in [*segment.split(), ";"]
         ]
 
 
 def script_commands(script: str) -> set[str]:
-    """Nazwy poleceń w pozycji polecenia skryptu powłoki, także w ``bash -c '…'`` i za ``xvfb-run``.
+    """Funkcja zwraca nazwy poleceń w pozycji polecenia skryptu powłoki, także w ``bash -c '…'`` i
+    za ``xvfb-run``.
 
     Rozbiór jest przybliżony (bez heredoc i rozwinięć): nadmiar w wyniku to najwyżej prośba
     o opis programu, którego skrypt nie uruchamia, a nie przepuszczenie programu bez opisu.
@@ -167,7 +168,8 @@ def call_programs(args: StartInput, program: str) -> set[str]:
 
 
 def _require_description(ctx: ToolContext, args: StartInput, program: str) -> None:
-    """Odmowa uruchomienia programu, którego opisu agent w tym zadaniu nie pobrał."""
+    """Wyjątek oznacza odmowę uruchomienia programu, którego opisu agent nie pobrał podczas
+    zadania."""
     missing = sorted(call_programs(args, program) - described(ctx.run_id), key=str.lower)
     if missing:
         calls = ", ".join(f"program_instrukcja(nazwa='{name}')" for name in missing)

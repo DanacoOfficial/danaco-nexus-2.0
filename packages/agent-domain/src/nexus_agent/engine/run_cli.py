@@ -126,8 +126,8 @@ class CliExecution(RunSupervision):
     async def _prepare_switch(
         self, state: RunState, prompt: str
     ) -> tuple[Conversation | None, str]:
-        """Stan przebiegu przed próbą na nowym koncie: sesja z bazy i polecenie z zapowiedzią
-        zmiany."""
+        """Funkcja zwraca stan przebiegu przed próbą na nowym koncie: sesję z bazy i polecenie z
+        zapowiedzią zmiany."""
         # Dopiski wpisane na wejście, których poprzedni proces nie odebrał, idą z poleceniem:
         # ich stan (przekazana) już się nie cofnie, więc nikt inny ich nie dostarczy.
         overdue = [text for _, text in state.in_route]
@@ -243,7 +243,8 @@ class CliExecution(RunSupervision):
         reasons: set[str],
     ) -> None:
         """Kończy pracę przerwaną z zewnątrz i zgłasza powód wyjątkiem."""
-        # Najpierw przerwanie tury (zapisana w sesji, wznawialna), dopiero potem sygnały.
+        # Najpierw następuje przerwanie tury (zapisanej w sesji, wznawialnej), dopiero potem
+        # wysyłane są sygnały.
         await self._interrupt(process, state, reader)
         reader.cancel()
         with contextlib.suppress(asyncio.CancelledError, Exception):

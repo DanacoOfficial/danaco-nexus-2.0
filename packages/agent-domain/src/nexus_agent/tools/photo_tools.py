@@ -143,7 +143,7 @@ def _clean_scan(
 
 
 def _unpaper(ctx: ToolContext, image: np.ndarray) -> np.ndarray:
-    """Czyszczenie artefaktów skanu programem unpaper (PGM/PPM)."""
+    """Funkcja czyści artefakty skanu programem unpaper (PGM/PPM)."""
     source = ctx.output_path("unpaper_in.pgm" if image.ndim == 2 else "unpaper_in.ppm")
     target = source.with_name("unpaper_out" + source.suffix)
     ok, encoded = cv2.imencode(source.suffix, image)

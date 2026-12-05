@@ -30,7 +30,8 @@ from nexus_agent.tools.common import (
     render_pdf_page,
 )
 
-#: Szkic strony (``strona``) i projekt modułu Kod (``projekt``) w katalogu roboczym programu.
+#: Stała opisuje szkic strony (``strona``) i projekt modułu Kod (``projekt``) w katalogu roboczym
+#: programu.
 SITE_DIRECTORY = "strona"
 
 
@@ -54,7 +55,7 @@ def _digest(path: Path) -> str:
 
 
 def _state(directory: Path) -> dict[str, tuple[int, int]]:
-    """Rozmiar i czas zmiany każdego zwykłego pliku — do rozpoznania wyników."""
+    """Funkcja zwraca rozmiar i czas zmiany każdego zwykłego pliku — do rozpoznania wyników."""
     state: dict[str, tuple[int, int]] = {}
     for path in _regular_files(directory):
         description = path.lstat()
@@ -63,7 +64,8 @@ def _state(directory: Path) -> dict[str, tuple[int, int]]:
 
 
 def _regular_files(directory: Path) -> list[Path]:
-    """Zwykłe pliki katalogu roboczego, bez ukrytych ścieżek, bez wchodzenia w dowiązania."""
+    """Funkcja zwraca zwykłe pliki katalogu roboczego, bez ukrytych ścieżek, bez wchodzenia w
+    dowiązania."""
     files: list[Path] = []
     for root, directories, names in os.walk(directory, followlinks=False):
         directories[:] = [name for name in directories if not name.startswith(".")]
@@ -78,7 +80,7 @@ def _regular_files(directory: Path) -> list[Path]:
 def _results(
     directory: Path, before: dict[str, tuple[int, int]], patterns: list[str]
 ) -> list[Path]:
-    """Pliki nowe i zmienione przez program, zawężone wzorcami.
+    """Funkcja zwraca pliki nowe i zmienione przez program, zawężone wzorcami.
 
     Pliki strony (``strona/``) wracają do szkicu strony, a nie do rozmowy; projekt modułu Kod
     (``projekt/``) jest tylko do odczytu i poza piaskownicą jego punkt montowania jest pusty.
@@ -88,7 +90,8 @@ def _results(
         relative = str(path.relative_to(directory))
         if relative.split("/", 1)[0] in (SITE_DIRECTORY, PROJECT_DIRECTORY):
             continue
-        # Baza SQLite „w pamięci” zapisana przez bibliotekę programu jako plik (na przykład „:memory:.ses”)
+        # Baza SQLite „w pamięci” zapisana przez bibliotekę programu jako plik (na przykład
+        # „:memory:.ses”)
         # — nigdy nie jest wynikiem, a w rozmowie wyglądała na zepsuty plik użytkownika.
         if path.name.startswith(":memory:"):
             continue
@@ -104,7 +107,7 @@ def _results(
 
 
 def _previews(files: list[Path]) -> list[bytes]:
-    """Podglądy do oceny wyniku: kilka obrazów i pierwsza strona pierwszego PDF-u."""
+    """Funkcja zwraca podglądy do oceny wyniku: kilka obrazów i pierwszą stronę pierwszego PDF-u."""
     previews: list[bytes] = []
     for path in files:
         if len(previews) >= MAX_PREVIEWS:
@@ -125,7 +128,7 @@ def _tail(text: str) -> str:
 
 
 def _file_tail(path: Path) -> str:
-    """Koniec dziennika programu — czytany od końca, bez wczytywania całości."""
+    """Funkcja zwraca koniec dziennika programu — czytany od końca, bez wczytywania całości."""
     try:
         with path.open("rb") as file:
             file.seek(0, os.SEEK_END)

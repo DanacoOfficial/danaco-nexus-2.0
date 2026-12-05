@@ -23,7 +23,8 @@ i łączy się wyłącznie z adresem publicznym (``is_global``) na porcie z list
 (``DANACO_NEXUS_2_PROXY_PORTS``, domyślnie 80 i 443). Pętla, sieci prywatne, adresy lokalne łącza
 (w tym metadane chmury), CGNAT i adresy zarezerwowane dostają odmowę, a tak samo adresy samego
 serwera (``DANACO_NEXUS_2_PROXY_OWN_ADDRESSES`` i adresy interfejsów): są publiczne, a słuchają na
-nich usługi otwarte na wszystkich adresach, między innymi poczta na 25, 465, 587 i 993. Adres sprawdzany
+nich usługi otwarte na wszystkich adresach, między innymi poczta na 25, 465, 587 i 993. Adres
+sprawdzany
 jest po rozwiązaniu nazwy, a połączenie idzie do sprawdzonego adresu, więc podmiana DNS między
 sprawdzeniem a połączeniem niczego nie daje.
 
@@ -90,7 +91,7 @@ MAVEN_VIA_PROXY = " ".join(
 
 
 #: Zmienne, z których programy w piaskownicy biorą przekaźnik: Claude Code, curl, git, pip, npm
-#: i Node od wersji 24 (``NODE_USE_ENV_PROXY``). Pętla zwrotna piaskownicy idzie wprost.
+#: i Node od wersji 24 (``NODE_USE_ENV_PROXY``). Pętla zwrotna piaskownicy jest osiągana wprost.
 VARIABLES = {
     **dict.fromkeys(("HTTP_PROXY", "HTTPS_PROXY", "http_proxy", "https_proxy"), ADDRESS),
     **dict.fromkeys(("NO_PROXY", "no_proxy"), "localhost,127.0.0.1,::1"),
@@ -153,7 +154,8 @@ while True:
 
 
 async def _connect(host: str, port: int) -> tuple[asyncio.StreamReader, asyncio.StreamWriter]:
-    """Połączenie z pierwszym publicznym adresem hosta — sprawdzonym przed połączeniem."""
+    """Funkcja nawiązuje połączenie z pierwszym publicznym adresem hosta — sprawdzonym przed
+    połączeniem."""
     loop = asyncio.get_running_loop()
     try:
         addresses = await loop.getaddrinfo(host, port, type=socket.SOCK_STREAM)
@@ -211,7 +213,8 @@ async def _pump(source: asyncio.StreamReader, target: asyncio.StreamWriter) -> N
 
 
 class NetworkProxy:
-    """Pośrednik na gnieździe uniksowym, działający we własnym wątku na czas jednego programu."""
+    """Klasa jest pośrednikiem na gnieździe uniksowym, działającym we własnym wątku na czas jednego
+    programu."""
 
     def __init__(self, sock: Path) -> None:
         self.sock = sock
@@ -316,7 +319,7 @@ class NetworkProxy:
 
 
 class Join:
-    """Wyjście do sieci jednego procesu w piaskownicy bez sieci hosta.
+    """Klasa zapewnia wyjście do sieci jednego procesu w piaskownicy bez sieci hosta.
 
     Jedna droga dla procesu CLI agenta, terminala modułu Kod i ``run_program``:
     ``piaskownica.polecenie(…, posrednik=lacze)`` montuje katalog łącza do zapisu, dopisuje
@@ -336,7 +339,7 @@ class Join:
 
     @property
     def variables(self) -> dict[str, str]:
-        """Zmienne procesu w piaskownicy wskazujące przekaźnik."""
+        """Funkcja zwraca zmienne procesu w piaskownicy wskazujące przekaźnik."""
         return dict(VARIABLES)
 
     def command(self, command: list[str]) -> list[str]:

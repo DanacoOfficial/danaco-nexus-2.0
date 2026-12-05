@@ -130,7 +130,7 @@ def test_server_loopback_is_out_of_reach(tmp_path: Path) -> None:
     """Domyślna piaskownica nie ma sieci hosta: API, Qdrant i chmura są nieosiągalne."""
     with _listen() as port:
         with socket.create_connection(("127.0.0.1", port), timeout=5):
-            pass  # Z hosta port jest osiągalny — inaczej test niczego by nie dowodził
+            pass  # Z hosta port jest osiągalny — inaczej test niczego by nie dowodził.
         ports = (port, *SERVER_SERVICES)
         output = in_sandbox("; ".join(_trial(p) for p in ports), tmp_path)
     assert output.split() == [f"{p}:brak" for p in ports]

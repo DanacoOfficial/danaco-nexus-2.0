@@ -51,7 +51,7 @@ from nexus_agent.creative.site_rules import (
 
 
 class SiteStore:
-    """Strony użytkownika na dysku serwera.
+    """Klasa przechowuje strony użytkownika na dysku serwera.
 
     ``owner`` zawęża magazyn do jednego konta: metadane, pliki, wersje i publikacja cudzej
     strony są wtedy nieosiągalne — jak strona, której nie ma. Bez ``owner`` (serwowanie

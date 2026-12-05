@@ -24,8 +24,8 @@ from nexus_agent.sandbox.bwrap_constants import CHROME, CHROME_VARIABLES, SDK_WR
 
 @dataclass(frozen=True)
 class Overlay:
-    """Warstwa overlay nad katalogiem programu: ``cel`` (dolna, tylko do odczytu), ``gora`` i
-    ``praca``."""
+    """Klasa opisuje warstwę overlay nad katalogiem programu: ``cel`` (dolna, tylko do odczytu),
+    ``gora`` i ``praca``."""
 
     target: Path
     upper: Path
@@ -33,7 +33,7 @@ class Overlay:
 
 
 def sdk_write(directory: Path) -> tuple[tuple[Path, Path] | Overlay, ...]:
-    """Miejsca zapisu programów w ``katalog`` — dla ``polecenie(pliki=…)``.
+    """Funkcja zwraca miejsca zapisu programów w ``katalog`` — dla ``polecenie(pliki=…)``.
 
     Nic nie jest kopiowane: plik blokady jest pusty, a warstwy overlay mają puste katalogi ``gora``
     i ``praca`` (ten sam system plików — wymóg overlay). ``katalog`` ma być świeży i niewidoczny dla
@@ -55,7 +55,7 @@ def sdk_write(directory: Path) -> tuple[tuple[Path, Path] | Overlay, ...]:
 
 
 def delete_tree(path: Path) -> None:
-    """``shutil.rmtree`` także dla katalogu roboczego warstwy overlay.
+    """Funkcja wywołuje ``shutil.rmtree`` także dla katalogu roboczego warstwy overlay.
 
     Jądro zakłada w katalogu roboczym overlay (``Nakladka.praca``) podkatalog ``work`` z prawami
     000; ``rmtree`` nie wejdzie do niego i zostawiłby całe drzewo zadania. Katalogi bez prawa

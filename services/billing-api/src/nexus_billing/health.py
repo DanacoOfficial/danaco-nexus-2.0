@@ -52,7 +52,7 @@ async def check_database(settings: Settings, engine: AsyncEngine) -> CheckResult
         await ping(engine)
     except (
         DATABASE_ERRORS
-    ):  # Treść wyjątku może zawierać adres i ścieżki, więc nie trafia do odpowiedzi
+    ):  # Treść wyjątku może zawierać adres i ścieżki, więc nie trafia do odpowiedzi.
         return CheckResult("database", False, details="Baza nie odpowiada.")
     return CheckResult("database", True)
 

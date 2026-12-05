@@ -65,7 +65,7 @@ def secret_file(path: Path) -> bool:
 
 
 def _search_secret(root: Path) -> tuple[Path, ...]:
-    """Zwykłe pliki z sekretami w łańcuchu (bez dowiązań), z limitem głębokości.
+    """Funkcja zwraca zwykłe pliki z sekretami w łańcuchu (bez dowiązań), z limitem głębokości.
 
     Nazwę sprawdza przed wywołaniami systemowymi: kandydatów jest kilkadziesiąt na ponad sto tysięcy
     plików, a ``stat`` każdego pliku na zimnej pamięci dysku był głównym kosztem przeszukania.
@@ -114,7 +114,8 @@ _first_search = threading.Lock()
 
 
 def _refresh_secrets(root: Path) -> tuple[Path, ...]:
-    """Przeszukanie i zapis listy. Błąd przeszukania nie zapisuje niczego (dawniej pusta lista na
+    """Funkcja przeszukuje łańcuch i zapisuje listę. Błąd przeszukania nie zapisuje niczego (dawniej
+    pusta lista na
     ``SEKRETY_WAZNOSC_S`` — piaskownica bez zasłon): pierwsze wywołanie zgłasza go dalej, więc
     polecenie piaskownicy nie powstaje, a odświeżenie w tle zostawia poprzednią, pełną listę."""
     try:
@@ -133,7 +134,7 @@ def _refresh_secrets(root: Path) -> tuple[Path, ...]:
 
 
 def secret_files(root: Path | None = None) -> tuple[Path, ...]:
-    """Pliki z sekretami w łańcuchu narzędzi do zasłonięcia w piaskownicy.
+    """Funkcja zwraca pliki z sekretami w łańcuchu narzędzi do zasłonięcia w piaskownicy.
 
     Pierwsze wywołanie w procesie przeszukuje łańcuch (pomiar: ok. 0,3 s na ciepłej pamięci dysku);
     równoległe pierwsze wywołania czekają na to jedno przeszukanie. Kod asynchroniczny przygotowuje
@@ -189,14 +190,15 @@ def forget_secrets() -> None:
 
 
 def enabled_masking() -> bool:
-    """Przełącznik ``DANACO_NEXUS_2_SANDBOX_MASK_SECRETS`` (domyślnie włączony)."""
+    """Funkcja czyta przełącznik ``DANACO_NEXUS_2_SANDBOX_MASK_SECRETS`` (domyślnie włączony)."""
     from nexus_agent.config import get_settings
 
     return get_settings().sandbox_mask_secrets
 
 
 def prepare() -> None:
-    """Rozgrzewka przy starcie procesu (w wątku): sprawdzenie ``bwrap`` i lista sekretów łańcucha.
+    """Funkcja rozgrzewa proces przy starcie (w wątku): sprawdza ``bwrap`` i listę sekretów
+    łańcucha.
 
     Oba kroki są leniwe i synchroniczne — bez rozgrzewki pierwsze polecenie piaskownicy po starcie
     API albo workera wykonałoby je w pętli zdarzeń i zatrzymało wszystkie żądania procesu.

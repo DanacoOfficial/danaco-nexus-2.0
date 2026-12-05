@@ -40,7 +40,8 @@ PASSTHROUGHS_NAME = "most-mcp.mjs"
 # montowanie pod tą samą ścieżką.
 SOCKETS_DIRECTORY = Path(tempfile.gettempdir()) / "nexus-mcp"
 
-# Przelotka: stdin — gniazdo, gniazdo — stdout. Nic więcej; żadnego dostępu do plików.
+# Funkcja jest przelotką: stdin trafia do gniazda, a gniazdo do stdout. Nie robi nic więcej i nie
+# daje żadnego dostępu do plików.
 PASSTHROUGH = """\
 import net from "node:net";
 
@@ -71,7 +72,8 @@ class McpBridge:
 
     @property
     def socket_directory(self) -> Path:
-        """Katalog gniazda — do wpuszczenia w piaskownicę (poza katalogiem zadania)."""
+        """Funkcja zwraca katalog gniazda, który należy wpuścić w piaskownicę (poza katalogiem
+        zadania)."""
         return self._directory
 
     @property
@@ -157,7 +159,8 @@ class McpBridge:
 
 
 def config_via_bridge(bridge: McpBridge, node: str, server_name: str) -> dict[str, object]:
-    """Konfiguracja ``--mcp-config`` wskazująca przelotkę zamiast serwera MCP wprost."""
+    """Funkcja zwraca konfigurację ``--mcp-config`` wskazującą przelotkę zamiast serwera MCP
+    wprost."""
     return {
         "mcpServers": {
             server_name: {

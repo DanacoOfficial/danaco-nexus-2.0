@@ -23,10 +23,10 @@ THRESHOLD_MODES: tuple[str, ...] = ("auto", "always", "never")
 
 @dataclass(slots=True)
 class PreprocessingSettings:
-    """Wstępne przetwarzanie obrazu przed OCR.
+    """Klasa opisuje wstępne przetwarzanie obrazu przed OCR.
 
-    ``adaptive_threshold``: ``auto`` (progowanie dla Tesseract), ``always``
-    albo ``never``.
+    Pole ``adaptive_threshold`` przyjmuje ``auto`` (progowanie dla Tesseract), ``always`` albo
+    ``never``.
     """
 
     rotation_detection: bool = True
@@ -39,7 +39,7 @@ class PreprocessingSettings:
 
 @dataclass(slots=True)
 class OcrOptions:
-    """Ustawienia jednego zlecenia OCR."""
+    """Klasa przechowuje ustawienia jednego zlecenia OCR."""
 
     language: str = "pol+eng"
     render_dpi: int = 300
@@ -55,7 +55,7 @@ class OcrOptions:
     preprocessing: PreprocessingSettings = field(default_factory=PreprocessingSettings)
 
     def thread_count(self) -> int:
-        """Liczba równoległych procesów Tesseract."""
+        """Pole zawiera liczbę równoległych procesów Tesseract."""
         if self.threads > 0:
             return self.threads
         return max(1, min(8, (os.cpu_count() or 2) // 2))

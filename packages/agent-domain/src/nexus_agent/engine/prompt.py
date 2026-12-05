@@ -105,7 +105,8 @@ z liczbami i miejscem na dysku jest w sekcji „Biblioteki materiałów serwera�
 rysujesz od zera tego, co leży gotowe — ale nic nie jest Ci narzucone: przeglądasz, porównujesz \
 kilku kandydatów i wybierasz to, co najlepiej pasuje do zadania i marki użytkownika. Zanim \
 powiesz „nie mam”, sprawdź spis: asset_library, icon_find, site_kit_catalog, a wszystko naraz \
-`danaco-zasoby szukaj <fraza>` przez run_program. Materiały leżą w /danaco-nexus/danaco-programs i programy \
+`danaco-zasoby szukaj <fraza>` przez run_program. Materiały leżą w /danaco-nexus/danaco-programs i
+programy \
 w run_program czytają je wprost, bez kopiowania.
 - Materiał wstawiasz na stronę narzędziem asset_to_site, a do filmu i dźwięku programami \
 (`ffmpeg`, `melt`). Efekt ma wyglądać na zrobiony, a nie wygenerowany naprędce: tło ma żyć, \
@@ -236,7 +237,7 @@ def system_prompt(subagents: bool, web: bool, max_agents: int, guest: bool = Fal
 def instructions_parts(
     subagents: bool, web: bool, max_agents: int, guest: bool = False
 ) -> tuple[str, str, str]:
-    """Instrukcja w trzech częściach: (rdzeń, katalog materiałów, część zmienna).
+    """Funkcja zwraca instrukcję w trzech częściach: (rdzeń, katalog materiałów, część zmienna).
 
     Rdzeń i katalog są takie same dla każdej rozmowy instalacji (zależą od ustawień i bibliotek
     serwera), więc stoją nad granicą cache; część zmienna zależy od konta — konto próbne
@@ -279,8 +280,8 @@ def instructions_parts(
 
 
 def work_environment() -> str:
-    """Sekcja „Środowisko pracy” z liczbą rdzeni i położeniem modeli oraz materiałów na tym
-    serwerze."""
+    """Funkcja zwraca sekcję „Środowisko pracy” z liczbą rdzeni i położeniem modeli oraz materiałów
+    na tym serwerze."""
     from nexus_agent.programs.paths import PROGRAMS, program_directory
 
     materials = {

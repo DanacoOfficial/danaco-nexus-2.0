@@ -31,12 +31,12 @@ from .registry import SRODOWISKA
 # Usługi wspólne środowisk (PostgreSQL, Qdrant, Valkey) trzymają dane w
 # <środowiska>/<staging|production>/nexus-home/data.
 KORZEN_SRODOWISK = Path(os.environ.get("DANACO_NEXUS_2_ENVIRONMENTS_DIR", "environments"))
-#: Stała wskazuje element, do którego należą usługi wspólne środowiska
+#: Stała wskazuje element, do którego należą usługi wspólne środowiska.
 ELEMENT_USLUG_WSPOLNYCH = "nexus-home"
 ETAP_SRODOWISKA = {"production": "production", "staging": "staging", "test": "test"}
 # Sekrety leżą poza katalogiem danych: ten sam układ katalogów, inny korzeń.
 KORZEN_SEKRETOW = Path(os.environ.get("DANACO_NEXUS_2_SECRETS_DIR", "secrets"))
-#: Stała wskazuje katalog gniazd uniksowych klastrów PostgreSQL, Valkey i szyny zdarzeń
+#: Stała wskazuje katalog gniazd uniksowych klastrów PostgreSQL, Valkey i szyny zdarzeń.
 KATALOG_GNIAZD = os.environ.get("DANACO_NEXUS_2_SOCKETS_DIR", "sockets")
 # Słownik mapuje identyfikator środowiska w rejestrze na katalog środowiska.
 KATALOG_SRODOWISKA = {"produkcja": "production", "test": "test", "przedsionek": "staging"}

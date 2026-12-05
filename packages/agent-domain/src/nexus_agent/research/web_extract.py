@@ -40,7 +40,7 @@ MAX_LINKS = 40
 
 @dataclass(slots=True)
 class PageContent:
-    """Treść pobranej strony (tekst i metadane)."""
+    """Klasa przechowuje treść pobranej strony (tekst i metadane)."""
 
     url: str
     final_url: str
@@ -59,7 +59,7 @@ class PageContent:
     links: list[dict[str, str]] = field(default_factory=list)
 
     def as_dict(self) -> dict[str, Any]:
-        """Słownik do wyniku narzędzia / odpowiedzi API."""
+        """Metoda zwraca słownik do wyniku narzędzia / odpowiedzi API."""
         return asdict(self)
 
 
@@ -88,8 +88,8 @@ SKIP_ROLES = frozenset(
 )
 
 
-# Klasy i identyfikatory elementów pomocniczych (menu, stopki, listy języków, spisy treści,
-# reklamy).
+# Stała wymienia klasy i identyfikatory elementów pomocniczych (menu, stopki, listy języków, spisy
+# treści, reklamy).
 BOILERPLATE = re.compile(
     r"^(nav|navbar|navigation|menu|menubar|sidebar|breadcrumbs?|cookies?|cookie[-_].*|consent.*|footer|"
     r"site-header|lang|languages?|interlanguage.*|share|sharing|social.*|related|advert.*|ads?|banner|"
@@ -180,7 +180,7 @@ def _is_boilerplate(tag: str, attributes: dict[str, str]) -> bool:
 
 
 class _HtmlExtractor(HTMLParser):
-    """Parser HTML zbierający tekst głównej treści, metadane i odnośniki.
+    """Klasa jest parserem HTML, który zbiera tekst głównej treści, metadane i odnośniki.
 
     Otwarte elementy są na stosie, więc brakujące znaczniki zamykające (częste w HTML)
     nie psują pomijania menu, stopek i innych elementów pomocniczych.
@@ -319,7 +319,7 @@ def normalize_text(text: str) -> str:
 
 
 def extract_html(html: str, base_url: str) -> dict[str, Any]:
-    """Tytuł, metadane, główny tekst i odnośniki strony HTML."""
+    """Funkcja zwraca tytuł, metadane, główny tekst i odnośniki strony HTML."""
     parser = _HtmlExtractor(base_url)
     try:
         parser.feed(html)
@@ -364,7 +364,7 @@ def decode_body(body: bytes, content_type: str) -> str:
 
 
 def pdf_text(body: bytes, max_pages: int = 300) -> tuple[str, str]:
-    """Tekst i tytuł dokumentu PDF pobranego z sieci."""
+    """Funkcja zwraca tekst i tytuł dokumentu PDF pobranego z sieci."""
     import pymupdf
 
     try:

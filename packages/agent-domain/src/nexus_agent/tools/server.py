@@ -51,7 +51,8 @@ logger = logging.getLogger("nexus.mcp")
 
 SERVER_NAME = "nexus"
 PROGRESS_MIN_INTERVAL = 0.7
-#: Zmienna środowiska serwera MCP: „1” = konto próbne (gość). Ustawia ją runner.
+#: Stała zawiera nazwę zmiennej środowiska serwera MCP: „1” oznacza konto próbne (gość). Ustawia ją
+#: runner.
 TRIAL_ACCOUNT_VARIABLE = "DANACO_NEXUS_2_TRIAL_ACCOUNT"
 # Claude Code przekazuje identyfikator wywołania narzędzia w ``_meta`` żądania MCP – dzięki
 # niemu postęp równoległych wywołań (na przykład kilku podagentów) trafia do właściwego elementu.
@@ -77,7 +78,7 @@ def _error(message: str) -> types.CallToolResult:
 
 
 class ToolServer:
-    """Obsługa żądań MCP dla jednego zadania agenta."""
+    """Klasa obsługuje żądania MCP dla jednego zadania agenta."""
 
     def __init__(self, services: AccountServices | None = None) -> None:
         self._settings = get_settings()
@@ -115,8 +116,8 @@ class ToolServer:
 
     @staticmethod
     def instructions() -> str:
-        """Instrukcja serwera narzędzi: drzewo dziedzin programów i wykaz maszyn, bez wykazu
-        programów.
+        """Funkcja zwraca instrukcję serwera narzędzi: drzewo dziedzin programów i wykaz maszyn, bez
+        wykazu programów.
 
         Trafia do modelu kanałem instrukcji serwera MCP, nie do instrukcji systemowej; wykaz
         programów dziedziny daje dopiero ``server_programs``, szczegóły maszyny ``srodowisko``
@@ -238,7 +239,7 @@ class ToolServer:
 
 
 def main() -> None:
-    """Punkt wejścia serwera MCP."""
+    """Funkcja jest punktem wejścia serwera MCP."""
     settings = get_settings()
     # Jeden proces na zadanie agenta: plik dobowy zamiast rotacji, starsze pliki znikają po
     # DANACO_NEXUS_2_MCP_LOG_DAYS dniach (retencja dzienników).

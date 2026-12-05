@@ -19,7 +19,7 @@ from pathlib import Path
 
 from nexus_agent.programs.paths import program_path
 
-# Katalogi systemowe montowane tylko do odczytu. ``/etc`` wchodzi wyłącznie wykazem
+# Stała wymienia katalogi systemowe montowane tylko do odczytu. ``/etc`` wchodzi wyłącznie wykazem
 # ``ETC_DOZWOLONE``.
 SYSTEM_RO = ("/usr",)
 
@@ -32,7 +32,7 @@ ETC = Path("/etc")
 #: Z ``danaco`` wchodzi wyłącznie podkatalog ``klucze``. Wykaz dozwolonych, nie zasłanianych: nowy
 #: katalog konfiguracji usługi na serwerze nie wycieka sam z siebie. Nieobecne wpisy są pomijane.
 ALLOWED_ETC_PATHS = (
-    # Konsolidator i rozwiązywanie nazw.
+    # Stała wymienia pliki konsolidatora i rozwiązywania nazw.
     "ld.so.cache",
     "ld.so.conf",
     "ld.so.conf.d",
@@ -52,7 +52,7 @@ ALLOWED_ETC_PATHS = (
     "ca-certificates.conf",
     "gnutls",
     "pki/tls/certs",
-    # Kroje, grafika, okna (Xvfb, GTK, Qt, Vulkan).
+    # Stała wymienia kroje, grafikę i okna (Xvfb, GTK, Qt, Vulkan).
     "fonts",
     "X11",
     "xdg",
@@ -71,7 +71,7 @@ ALLOWED_ETC_PATHS = (
     "java-21-openjdk",
     # Maven z pakietu systemowego: ``/usr/share/maven/conf`` i ``bin/m2.conf`` prowadzą tu.
     "maven",
-    # Pozostałe pliki czytane przez programy.
+    # Stała wymienia pozostałe pliki czytane przez programy.
     "alternatives",
     "mime.types",
     "magic",
@@ -120,7 +120,8 @@ SYSTEM_LINKS = (
 )
 
 
-# Łańcuch narzędzi serwera: programy, nie dane. Bez tego moduł Kod nie ma czym pracować.
+# Stała wskazuje łańcuch narzędzi serwera: programy, nie dane. Bez tego moduł Kod nie ma czym
+# pracować.
 TOOLCHAIN = Path("/danaco-nexus/danaco-programs")
 
 
@@ -167,11 +168,12 @@ SECRETS_ENV_EXCEPTIONS = frozenset({"go.env"})
 SECRETS_PATTERNS = (".example", ".sample", ".template", ".dist", ".schema")
 
 
-#: ``.npmrc`` zasłaniany tylko z danymi logowania do rejestru.
+#: Plik ``.npmrc`` jest zasłaniany tylko z danymi logowania do rejestru.
 LOGIN_NPMRC = re.compile(r"_auth(?:token)?\s*=|_password\s*=|:username\s*=", re.IGNORECASE)
 
 
-#: Przeszukiwanie łańcucha: głębokość katalogów, katalogi pomijane i ważność wyniku. Limitu czasu
+#: Stałe opisują przeszukiwanie łańcucha: głębokość katalogów, katalogi pomijane i ważność wyniku.
+#: Limitu czasu
 #: nie ma:
 #: przeszukanie urwane w połowie zostawiałoby pliki z sekretami bez zasłony (pomiar: ok. 0,3 s).
 SECRETS_DEPTH = 6
@@ -182,7 +184,7 @@ SECRETS_SKIPPED = frozenset(
 )
 
 
-#: Katalogi pierwszego poziomu łańcucha bez sekretów do zasłonięcia (patrz wyżej).
+#: Stała wymienia katalogi pierwszego poziomu łańcucha bez sekretów do zasłonięcia (patrz wyżej).
 SECRETS_SKIPPED_ROOT = frozenset({"zasoby", "modele"})
 
 
@@ -216,13 +218,14 @@ ALLOWED_ENV_VARS = (
 # Sekcja obejmuje środowisko programów serwera.
 #
 # Programy łańcucha narzędzi biorą położenia SDK i pamięci podręcznych z ``/etc/environment``
-# (pełny PATH, Rust, Java, Go, Android, modele). W piaskownicy ``/danaco-nexus/danaco-programs`` i
+# (pełny PATH, Rust, Java, Go, Android, modele). W piaskownicy katalog programów serwera i
 # ``/danaco/cache``
 # są tylko do odczytu, więc każda zmienna wskazująca katalog, do którego program pisze, dostaje
 # katalog zapisu uruchomienia. Inaczej ``pnpm add`` kończył się „Failed to write cafs … Read-only
 # file system”, a ``mvn`` i ``npm`` błędem ``EROFS`` (audyt zapisu programów).
 
-#: Środowisko systemu: pełny PATH i położenia SDK (Rust, Java, Go, przeglądarki, modele).
+#: Stała opisuje środowisko systemu: pełny PATH i położenia SDK (Rust, Java, Go, przeglądarki,
+#: modele).
 SYSTEM_ENVIRONMENT = Path("/etc/environment")
 
 
@@ -240,7 +243,7 @@ TO_WRITE = {
 }
 
 
-#: Zależności budów — podkatalog pamięci budów (``program_environment(memory=…)``), a bez niej
+#: Zależności budów leżą w podkatalogu pamięci budów (``program_environment(memory=…)``), a bez niej
 #: katalogu domowego. Ustawiane zawsze: bez zmiennej nakładka podstawia katalog wspólny, w
 #: piaskownicy tylko do odczytu (``zasoby/pnpm/store``, ``/danaco/cache/npm``,
 #: ``/danaco/cache/gradle``).
@@ -252,13 +255,14 @@ BUILD_DEPENDENCIES = {
 }
 
 
-#: Wspólne pamięci serwera (modele, moduły Go, zależności Gradle i Mavena): w piaskownicy tylko do
+#: Wspólne pamięci serwera (modele, moduły Go, zależności Gradle i Mavena) są w piaskownicy tylko do
 #: odczytu.
 SERVER_MEMORY = Path("/danaco/cache")
 
 
-#: Pamięci kont serwera (``admin``, ``agent``, ``danaco-nexus``) w ``PAMIEC_SERWERA``: w piaskownicy
-#: zawsze pusty ``tmpfs``. Katalog konta usługi jest czytelny dla procesu w piaskownicy, a zbierałby
+#: Pamięci kont serwera (``admin``, ``agent`` i konta Nexusa) w ``PAMIEC_SERWERA`` są w
+#: piaskownicy zawsze pustym ``tmpfs``. Katalog konta usługi jest czytelny dla procesu w
+#: piaskownicy, a zbierałby
 #: pliki programów uruchamianych dla wszystkich klientów poza piaskownicą.
 ACCOUNT_MEMORY = SERVER_MEMORY / "konta"
 
@@ -268,7 +272,7 @@ ACCOUNT_MEMORY = SERVER_MEMORY / "konta"
 MAVEN_TAIL = SERVER_MEMORY / "maven"
 
 
-#: Pamięci bibliotek (numba w librosie, matplotlib) — zawsze u siebie.
+#: Pamięci bibliotek (numba w librosie, matplotlib) zawsze leżą u siebie.
 LIBRARY_MEMORY = {"NUMBA_CACHE_DIR": ".cache/numba", "MPLCONFIGDIR": ".cache/matplotlib"}
 
 
@@ -324,8 +328,9 @@ GRADLE_PLUGIN = FLUTTER / "packages" / "flutter_tools" / "gradle"
 LIGHTHOUSE_TMP = program_path("node", "lib", "node_modules", "lighthouse", ".tmp")
 
 
-#: Plik albo katalog programu — nazwa miejsca zapisu w katalogu zadania. Plik: podpięcie pustego
-#: pliku; katalog: warstwa overlay. Punkty muszą istnieć w programie (zakłada je instalacja).
+#: Klasa opisuje plik albo katalog programu — nazwę miejsca zapisu w katalogu zadania. Dla pliku
+#: podpina się pusty plik; dla katalogu zakłada się warstwę overlay. Punkty muszą istnieć w
+#: programie (zakłada je instalacja).
 SDK_WRITE = (
     (FLUTTER / "bin" / "cache" / "lockfile", "flutter.lockfile"),
     (GRADLE_PLUGIN, "flutter-gradle"),

@@ -153,7 +153,8 @@ SILENCE_AFTER_RESULT_S = 60.0
 #: Stała zawiera treść dla przebiegu, który wrócił do kolejki po restarcie procesu roboczego: CLI
 #: wznawia
 #: tę samą sesję i ma dokończyć pracę, a nie zaczynać zadania od nowa.
-#: Treść dla przebiegu przeniesionego na inne konto Claude po limicie albo błędzie logowania.
+#: Druga stała zawiera treść dla przebiegu przeniesionego na inne konto Claude po limicie albo
+#: błędzie logowania.
 #: Sesja jest ta sama, więc model ma kontekst; polecenie powtarzamy na wypadek, gdyby
 #: poprzednia próba padła, zanim trafiło do zapisu sesji.
 ACCOUNT_SWITCH_PROMPT = (

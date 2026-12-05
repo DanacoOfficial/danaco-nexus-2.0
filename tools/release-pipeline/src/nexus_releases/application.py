@@ -27,7 +27,7 @@ from .errors import ReleaseError
 from .gate.config import load_release
 
 GATE_REPORT = "gate-report.json"
-#: Pola deklaracji, które w aplikacji z częściami składa się z deklaracji części
+#: Pola deklaracji, które w aplikacji z częściami składa się z deklaracji części.
 MERGED_LISTS = ("kinds", "profiles")
 
 

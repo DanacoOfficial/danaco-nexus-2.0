@@ -68,7 +68,7 @@ def available() -> bool:
 
 
 def _write_directories(write: tuple[Path, ...]) -> list[Path]:
-    """Katalogi do zapisu bez powtórzeń i bez ścieżek zawartych w innych."""
+    """Funkcja zwraca katalogi do zapisu bez powtórzeń i bez ścieżek zawartych w innych."""
     unique: list[Path] = []
     for directory in sorted({path.resolve() for path in write if path}, key=lambda p: len(p.parts)):
         if any(directory.is_relative_to(above) for above in unique):
@@ -78,7 +78,8 @@ def _write_directories(write: tuple[Path, ...]) -> list[Path]:
 
 
 def _etc_content() -> dict[str, str]:
-    """``passwd``, ``group`` i ``hosts`` piaskownicy: tylko bieżące konto, bez kont i nazw serwera.
+    """Funkcja zwraca ``passwd``, ``group`` i ``hosts`` piaskownicy: tylko bieżące konto, bez kont i
+    nazw serwera.
 
     Katalog domowy w ``passwd`` to ``/tmp`` — Java bierze ``user.home`` z ``getpwuid``, a nie
     z ``HOME``, a ``/tmp`` w piaskownicy jest zapisywalny.
@@ -111,7 +112,8 @@ _etc_lock = threading.Lock()
 
 
 def etc_directory() -> Path:
-    """Katalog z plikami ``/etc`` generowanymi dla piaskownicy, zakładany raz na proces.
+    """Funkcja zwraca katalog z plikami ``/etc`` generowanymi dla piaskownicy, zakładany raz na
+    proces.
 
     Znika po sprzątaniu katalogu tymczasowego, a proces roboczy żyje tygodniami — wtedy
     powstaje od nowa, zamiast psuć każde uruchomienie błędem ``bwrap`` o braku źródła.
@@ -133,7 +135,8 @@ def etc_directory() -> Path:
 
 
 def _etc_mounting() -> list[str]:
-    """Argumenty ``bwrap`` składające ``/etc`` z wykazu dozwolonych i plików generowanych."""
+    """Funkcja zwraca argumenty ``bwrap`` składające ``/etc`` z wykazu dozwolonych i plików
+    generowanych."""
     args = ["--dir", str(ETC)]
     for entry in ALLOWED_ETC_PATHS:
         path = ETC / entry

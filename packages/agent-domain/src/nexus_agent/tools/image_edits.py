@@ -53,7 +53,7 @@ def _load(ctx: ToolContext, file_id: str) -> tuple[str, Image.Image]:
 
 
 def cutout_of(ctx: ToolContext, name: str, image: Image.Image, fast: bool = False) -> Image.Image:
-    """Wycinek obiektu: obraz z przezroczystym tłem albo wynik rembg."""
+    """Funkcja zwraca wycinek obiektu: obraz z przezroczystym tłem albo wynik rembg."""
     if has_transparency(image):
         return image.convert("RGBA")
     rembg = ctx.settings.rembg_bin

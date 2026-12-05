@@ -25,7 +25,8 @@ from nexus_agent.tools.base import FileRef, OutputFile, ToolError
 
 
 class FileService:
-    """Pliki rozmów widziane przez narzędzia agenta — wyłącznie pliki jednego konta.
+    """Klasa udostępnia pliki rozmów widziane przez narzędzia agenta — wyłącznie pliki jednego
+    konta.
 
     Wyniki zapisują się na konto, dla którego pracuje narzędzie. Wcześniej trafiały na
     konto właściciela instalacji (wartość domyślna kolumny), więc klient nie mógł pobrać
@@ -40,7 +41,7 @@ class FileService:
         self._owner_id = owner_id
 
     async def resolve(self, file_id: uuid.UUID) -> FileRef:
-        """Plik o podanym identyfikatorze (z weryfikacją obecności na dysku)."""
+        """Funkcja zwraca plik o podanym identyfikatorze (z weryfikacją obecności na dysku)."""
         async with self._db.session() as session:
             record = await session.get(StoredFile, file_id)
         if record is None or record.owner_id != self._owner_id:

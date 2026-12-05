@@ -115,7 +115,7 @@ PRODUCTION_ONLY_SETTINGS = (
 
 
 # Testy narzędzi, które sprawdzają zachowanie **po** kontroli piaskownicy (bubblewrap).
-# Na runnerze CI (bez bwrap i bez /danaco-nexus/danaco-programs) narzędzie odmawia wcześniej —
+# Na runnerze CI (bez bwrap i bez katalogu programów serwera) narzędzie odmawia wcześniej —
 # „piaskownica
 # nie działa na tym serwerze” — i test nie ma czego sprawdzić. Na serwerze biegną w bramce wydań.
 REQUIRE_SANDBOX = frozenset(

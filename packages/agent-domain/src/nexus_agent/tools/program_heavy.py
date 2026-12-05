@@ -15,8 +15,9 @@ from __future__ import annotations
 
 import re
 
-#: Programy liczące ciężkimi modelami: idą przez kolejkę jednego modelu naraz. Rozpoznawane
-#: w poleceniu, argumentach i skryptach z ``text_files`` — ciężki model wołany ze skryptu bash
+#: Programy liczące ciężkimi modelami przechodzą przez kolejkę jednego modelu naraz. Wzorzec
+#: rozpoznaje je w poleceniu, argumentach i skryptach z ``text_files`` — ciężki model wołany ze
+#: skryptu bash
 #: też zajmuje pamięć serwera.
 HEAVY = (
     "sd-cpp",
@@ -50,15 +51,17 @@ HEAVY = (
 )
 
 
-#: Środowiska Pythona z ciężkimi modelami: nazwy z katalogu (``python (lektor-chatterbox)``) i ze
+#: Stała wymienia środowiska Pythona z ciężkimi modelami: nazwy z katalogu (``python
+#: (lektor-chatterbox)``) i ze
 #: starego
-#: układu (``/danaco-nexus/danaco-programs/srodowiska/<nazwa>/bin/python``).
+#: układu (``<katalog programów serwera>/srodowiska/<nazwa>/bin/python``).
 HEAVY_ENVIRONMENTS = (
     "awatar-", "lektor-", "glos", "ocena", "3d", "obrazy", "stable-audio", "twarze", "wideo",
 )  # fmt: skip
 
 
-#: Te same środowiska w układzie według dziedzin: katalog środowiska pod /danaco-nexus/danaco-programs.
+#: Stała wymienia te same środowiska w układzie według dziedzin: katalog środowiska leży pod
+#: katalogiem programów serwera.
 HEAVY_DIRS = (
     "wideo/awatary/", "dzwiek/lektor/", "dzwiek/muzyka/", "dzwiek/konwersja-glosu/", "obraz/ocena/",
     "3d/python-3d/", "obraz/python-obrazy/", "obraz/twarze/", "wideo/python-wideo/",
@@ -69,14 +72,14 @@ HEAVY_DIRS = (
 #: renderuje na wszystkich rdzeniach, a ``pbrt-imgtool`` tylko przelicza obraz; plik
 #: ``florence2_opis.py`` w argumentach nie jest wywołaniem modelu.
 HEAVY_WHOLE_NAMES = (
-    # Modele obrazu, OCR i mowy za nakładkami: florence2 ok. 5 GB, PaddleOCR (także
+    # Stała wymienia modele obrazu, OCR i mowy za nakładkami: florence2 około 5 GB, PaddleOCR (także
     # pp_structurev3) kilka GB na 16 wątkach, pycaps z transkrypcją whisper turbo.
     "florence2",
     "easyocr",
     "paddleocr",
     "python-paddleocr",
     "pycaps",
-    # Render i kompozycja na wszystkich rdzeniach oraz SonarQube (JVM ok. 2,9 GB).
+    # Stała wymienia render i kompozycję na wszystkich rdzeniach oraz SonarQube (JVM około 2,9 GB).
     "pbrt",
     "python-bpy",
     "NatronRenderer",

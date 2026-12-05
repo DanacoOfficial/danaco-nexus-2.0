@@ -23,7 +23,7 @@ State = Literal["dozwolone", "zablokowane", "zastapione"]
 Group = Literal["praca", "orkiestracja", "skille", "informacje"]
 
 
-#: Kolejność grup w menu i ich nazwy dla człowieka.
+#: Stała określa kolejność grup w menu i ich nazwy dla człowieka.
 GROUP: dict[str, str] = {
     "praca": "Praca w rozmowie",
     "orkiestracja": "Orkiestracja",
@@ -35,8 +35,9 @@ GROUP: dict[str, str] = {
 CODE_MODE = "code"
 
 
-#: Kształt polecenia: ukośnik, nazwa (litery, cyfry, myślnik, dwukropek przestrzeni nazw), potem
-#: koniec albo biały znak. ``/usr/bin/x`` nie pasuje (po nazwie stoi ukośnik) i idzie jako tekst.
+#: Wzorzec opisuje kształt polecenia: ukośnik, nazwa (litery, cyfry, myślnik, dwukropek przestrzeni
+#: nazw), potem koniec albo biały znak. ``/usr/bin/x`` nie pasuje (po nazwie stoi ukośnik) i idzie
+#: jako tekst.
 PATTERN = re.compile(r"^/([A-Za-z_][A-Za-z0-9_:-]*)(?:\s+(.*))?$", re.DOTALL)
 
 
@@ -47,11 +48,11 @@ class Command:
     name: str
     state: State
     group: Group
-    #: Opis po polsku dla klienta (etykieta w menu poleceń).
+    #: Pole zawiera opis po polsku dla klienta (etykieta w menu poleceń).
     description: str
     #: Uzasadnienie decyzji (raport, diagnostyka; nie trafia do klienta poza powodem blokady).
     justification: str
-    #: Podpowiedź argumentów w menu, na przykład ``<warunek>``.
+    #: Pole zawiera podpowiedź argumentów w menu, na przykład ``<warunek>``.
     arguments: str = ""
     #: Tryby rozmowy, w których polecenie ma sens; puste = każdy.
     modes: tuple[str, ...] = ()

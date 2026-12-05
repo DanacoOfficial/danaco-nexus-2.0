@@ -24,7 +24,7 @@ Co widać w środku:
 * z ``/etc`` wyłącznie wykaz ``ETC_DOZWOLONE`` (certyfikaty, kroje, konsolidator, DNS, klucze
   darmowych API w ``/etc/danaco/klucze``) oraz generowane ``passwd``, ``group`` i ``hosts`` —
   konfiguracji serwera i jego usług nie widać;
-* ``/danaco-nexus/danaco-programs`` tylko do odczytu — łańcuch narzędzi (node, python, git, pnpm,
+* katalog programów serwera tylko do odczytu — łańcuch narzędzi (node, python, git, pnpm,
   linters), bez którego moduł Kod nie miałby czym budować ani testować; pliki z sekretami
   w nim (``.env`` wydań wzorcowych, ``gh.env``, dane logowania do rejestrów) są zasłonięte
   pustym plikiem (``pliki_sekretow``);
@@ -38,7 +38,8 @@ Sieci hosta też nie widać: proces dostaje własną, pustą przestrzeń sieciow
 na pętli zwrotnej serwera — API, Qdrant, chmura, API Caddy — są poza zasięgiem. Internet idzie
 wyłącznie przez pośrednika sieci (``posrednik_sieci.Lacze``), tą samą drogą dla procesu CLI
 agenta, terminala modułu Kod i ``run_program``. Sieć hosta (``--share-net``) zostaje wyjściem
-awaryjnym dla CLI i terminala (``DANACO_NEXUS_2_SANDBOX_NETWORK=host``). Polecenia sieciowe w trybie Kod
+awaryjnym dla CLI i terminala (``DANACO_NEXUS_2_SANDBOX_NETWORK=host``). Polecenia sieciowe w trybie
+Kod
 ograniczają dodatkowo reguły CLI.
 """
 
@@ -68,7 +69,7 @@ if TYPE_CHECKING:
 
 
 def bwrap_environment() -> dict[str, str]:
-    """Środowisko samego procesu ``bwrap``.
+    """Funkcja zwraca środowisko samego procesu ``bwrap``.
 
     ``--clearenv`` czyści środowisko programu, ale nie procesu ``bwrap``, który w piaskownicy
     jest procesem 1: jego ``/proc/1/environ`` czyta każde polecenie agenta. Proces roboczy
@@ -78,7 +79,8 @@ def bwrap_environment() -> dict[str, str]:
 
 
 def _base_arguments(program: str, network: bool) -> list[str]:
-    """Izolacja przestrzeni, ``/proc``, ``/dev`` i pusty ``/tmp`` oraz ``/run``."""
+    """Funkcja zwraca argumenty izolujące przestrzenie, ``/proc``, ``/dev`` i pusty ``/tmp`` oraz
+    ``/run``."""
     args = [
         program,
         "--unshare-all",
@@ -103,14 +105,15 @@ def _base_arguments(program: str, network: bool) -> list[str]:
         f"/run/user/{os.getuid()}",
     ]
     # Domyślnie własna przestrzeń sieciowa bez łącza: pętla zwrotna serwera jest poza zasięgiem,
-    # a internet daje wyłącznie ``proxy``. Sieć hosta tylko jako wyjście awaryjne.
+    # a internet daje wyłącznie ``proxy``. Sieć hosta służy tylko jako wyjście awaryjne.
     if network:
         args.insert(2, "--share-net")
     return args
 
 
 def _system_mounts() -> list[str]:
-    """Biblioteki systemowe, ``/etc``, nazwa hosta i dowiązania — wszystko tylko do odczytu."""
+    """Funkcja zwraca montowania: biblioteki systemowe, ``/etc``, nazwa hosta i dowiązania —
+    wszystko tylko do odczytu."""
     args: list[str] = []
     # ``/etc/resolv.conf`` jest tu dowiązaniem do ``/run/systemd/resolve``; bez tego katalogu
     # w piaskownicy nie działa rozwiązywanie nazw, czyli nie działa ani silnik, ani sieć narzędzi.
@@ -128,7 +131,8 @@ def _system_mounts() -> list[str]:
 
 
 def _toolchain_mounts() -> list[str]:
-    """Łańcuch narzędzi serwera tylko do odczytu, z zasłoniętymi plikami sekretów."""
+    """Funkcja zwraca montowania łańcucha narzędzi serwera tylko do odczytu, z zasłoniętymi plikami
+    sekretów."""
     toolchain = bwrap_constants.TOOLCHAIN
     if not toolchain.is_dir():
         return []
@@ -143,7 +147,8 @@ def _toolchain_mounts() -> list[str]:
 
 
 def _read_mounts(read: tuple[Path, ...], empty_dirs: tuple[Path, ...]) -> list[str]:
-    """Dodatkowe katalogi tylko do odczytu oraz puste ``tmpfs`` przed katalogami zapisu."""
+    """Funkcja zwraca dodatkowe katalogi tylko do odczytu oraz puste ``tmpfs`` przed katalogami
+    zapisu."""
     args: list[str] = []
     for directory in read:
         if directory and directory.is_dir():
@@ -157,7 +162,8 @@ def _read_mounts(read: tuple[Path, ...], empty_dirs: tuple[Path, ...]) -> list[s
 
 
 def _file_mounts(files: tuple[tuple[Path, Path] | Overlay, ...]) -> list[str]:
-    """Podpięcia plików i katalogów zapisywalnych oraz warstwy overlay (``sdk_write``).
+    """Funkcja zwraca podpięcia plików i katalogów zapisywalnych oraz warstwy overlay
+    (``sdk_write``).
 
     Po montowaniach tylko do odczytu: podpięcie pliku albo katalogu przykrywa jego odpowiednik
     z łańcucha, a warstwa overlay daje zapis nad katalogiem programu.
@@ -184,7 +190,8 @@ def _file_mounts(files: tuple[tuple[Path, Path] | Overlay, ...]) -> list[str]:
 def _environment_arguments(
     process_environment: dict[str, str] | None, proxy: Join | None
 ) -> list[str]:
-    """Zmienne widoczne w środku: komplet z serwera albo wykaz podstawowy, plus adres pośrednika."""
+    """Funkcja zwraca zmienne widoczne w środku: komplet z serwera albo wykaz podstawowy, plus adres
+    pośrednika."""
     variables = dict(process_environment or base_environment())
     if proxy is not None:
         # Adres przekaźnika wygrywa z tym, co przyszło z serwera — innego pośrednika w pustej

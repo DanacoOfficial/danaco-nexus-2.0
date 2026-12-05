@@ -42,11 +42,12 @@ class FetchError(Exception):
 
 
 class BlockedAddressError(FetchError):
-    """Adres niedozwolony: inny protokół, adres prywatny, lokalny albo zarezerwowany."""
+    """Wyjątek oznacza adres niedozwolony: inny protokół, adres prywatny, lokalny albo
+    zarezerwowany."""
 
 
 def system_resolve(host: str, port: int) -> list[str]:
-    """Adresy IP nazwy hosta (systemowy resolver)."""
+    """Funkcja zwraca adresy IP nazwy hosta (systemowy resolver)."""
     try:
         infos = socket.getaddrinfo(host, port, type=socket.SOCK_STREAM)
     except socket.gaierror as error:
@@ -113,7 +114,7 @@ def check_url(url: str, resolve: Resolver = system_resolve) -> str:
 
 
 class _SafeBackend(httpcore.SyncBackend):
-    """Połączenia TCP wyłącznie na sprawdzone, publiczne adresy IP."""
+    """Klasa nawiązuje połączenia TCP wyłącznie na sprawdzone, publiczne adresy IP."""
 
     def __init__(self, resolve: Resolver) -> None:
         self._resolve = resolve
@@ -147,7 +148,8 @@ class _SafeTransport(httpx.HTTPTransport):
 
 
 def safe_client(timeout: float = 30, resolve: Resolver = system_resolve) -> httpx.Client:
-    """Klient HTTP z blokadą adresów prywatnych na poziomie połączenia (bez proxy z otoczenia)."""
+    """Funkcja tworzy klienta HTTP z blokadą adresów prywatnych na poziomie połączenia (bez proxy z
+    otoczenia)."""
     return httpx.Client(
         transport=_SafeTransport(resolve),
         timeout=httpx.Timeout(timeout, connect=min(timeout, 15)),

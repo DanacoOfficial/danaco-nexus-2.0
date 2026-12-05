@@ -72,7 +72,7 @@ async def test_pg_notify_budzi_przekaznik_przed_uplywem_sekundy(
     relay = OutboxRelay(database, valkey_instance.settings())
     task = asyncio.create_task(relay.run())
     try:
-        await asyncio.sleep(1.5)  # Przekaźnik ma już nasłuch i zasypia na pustym outboksie
+        await asyncio.sleep(1.5)  # Przekaźnik ma już nasłuch i zasypia na pustym outboksie.
         started = time.monotonic()
         await publish_to_outbox(sessions, [file_event()])
         await wait_for(lambda: _is(_published(database), 1), timeout=5)

@@ -207,7 +207,7 @@ def _changed_in_pull_request(context: Context) -> set[str] | None:
 @check(20, "Migracje wstecznie zgodne", kinds={"service"})
 def migrations(context: Context) -> Outcome:
     files = [p for p in context.tracked(f"{DIRECTORY}/*") if p.suffix in (".sql", ".py")]
-    # Plik env.py to konfiguracja Alembica, nie migracja
+    # Plik env.py to konfiguracja Alembica, nie migracja.
     files = [p for p in files if p.name not in ("__init__.py", "env.py")]
     # W PR sprawdzane są migracje tego PR; migracje już na main zostały sprawdzone przy ich
     # scaleniu.

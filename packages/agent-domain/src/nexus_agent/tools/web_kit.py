@@ -125,7 +125,7 @@ def _fonts() -> list[str]:
 
 
 def _collection() -> dict[str, Any]:
-    """Kolekcja szablonów i bibliotek bloków (projekty otwarte, każdy z licencją).
+    """Stała wskazuje kolekcję szablonów i bibliotek bloków (projekty otwarte, każdy z licencją).
 
     Zbiorczy wykaz (``kolekcja.json``) bywa nieobecny — wtedy czytamy ``meta.json`` każdego
     szablonu. Bez tego narzędzie zgłaszało zero szablonów, choć na dysku leżało ich

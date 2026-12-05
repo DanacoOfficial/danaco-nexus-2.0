@@ -23,7 +23,7 @@ from .storage import Store
 from .symlinks import version_name
 
 CHANNELS_DIRECTORY = "channels"
-#: Punkty cofnięcia produkcji leżą obok wersji (`releases/<element>/rollback`) i nie są wersją
+#: Punkty cofnięcia produkcji leżą obok wersji (`releases/<element>/rollback`) i nie są wersją.
 ROLLBACKS_DIRECTORY = "rollback"
 
 RELEASE_MANIFEST_NAME = "manifest.json"

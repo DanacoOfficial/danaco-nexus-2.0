@@ -29,7 +29,7 @@ class Command:
     arguments: Sequence[str]
     directory: Path | None = None
     limit_s: float = 600
-    #: Pole zawiera kody wyjścia uznawane za sukces (na przykład 0 dla gofmt)
+    #: Pole zawiera kody wyjścia uznawane za sukces (na przykład 0 dla gofmt).
     allowed: tuple[int, ...] = (0,)
 
 

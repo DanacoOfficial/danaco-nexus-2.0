@@ -161,7 +161,7 @@ def _pptx_text_frames(presentation: Any) -> Iterable[Any]:
         for shape in shapes:
             if getattr(shape, "shape_type", None) == 6 or hasattr(
                 shape, "shapes"
-            ):  # Ten fragment obsługuje grupę kształtów
+            ):  # Ten fragment obsługuje grupę kształtów.
                 yield from from_shapes(shape.shapes)
                 continue
             if getattr(shape, "has_text_frame", False) and shape.has_text_frame:
@@ -266,7 +266,8 @@ def _css(block: dict[str, Any]) -> str:
 
 
 def available_rect(index: int, blocks: list[dict[str, Any]], page_rect: Any) -> Any:
-    """Prostokąt na tłumaczenie: blok poszerzony w prawo i w dół do sąsiednich bloków lub marginesu.
+    """Funkcja zwraca prostokąt na tłumaczenie: blok poszerzony w prawo i w dół do sąsiednich bloków
+    lub marginesu.
 
     Tłumaczenie bywa dłuższe od oryginału – wolne miejsce obok bloku pozwala zachować wielkość
     czcionki zamiast ją zmniejszać.

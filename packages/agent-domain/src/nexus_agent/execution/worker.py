@@ -48,7 +48,7 @@ INCOGNITO_CLEANUP_EVERY_SECONDS = 300.0
 
 
 class Worker:
-    """Pętla pobierania zadań z ograniczeniem liczby równoległych przebiegów."""
+    """Metoda prowadzi pętlę pobierania zadań z ograniczeniem liczby równoległych przebiegów."""
 
     def __init__(
         self,
@@ -69,7 +69,7 @@ class Worker:
 
     @property
     def active(self) -> int:
-        """Liczba trwających przebiegów."""
+        """Metoda zwraca liczbę trwających przebiegów."""
         return len(self._tasks)
 
     def stop(self) -> None:
@@ -78,7 +78,7 @@ class Worker:
         self._stopping.set()
 
     async def run(self) -> None:
-        """Główna pętla procesu roboczego."""
+        """Metoda prowadzi główną pętlę procesu roboczego."""
         await self._database.create_schema()
         asyncio.get_running_loop().run_in_executor(None, bwrap_secrets.prepare)
         await self._recover()

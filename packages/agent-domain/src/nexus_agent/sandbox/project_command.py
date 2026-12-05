@@ -32,7 +32,8 @@ def project_sandbox_command(
 ) -> tuple[list[str], dict[str, str], Join | None]:
     """Polecenie, środowisko procesu i łącze sieci: ta sama piaskownica, w której pracuje agent.
 
-    Widać projekt, łańcuch narzędzi i katalog domowy zadania, nie widać kodu serwera ani cudzych
+    Widoczne są projekt, łańcuch narzędzi i katalog domowy zadania, nie widać kodu serwera ani
+    cudzych
     projektów. Sieci hosta nie ma: ``npm install`` czy ``git clone`` idą przez pośrednika. Łącze
     (``None`` przy sieci hosta) otwiera i zamyka wywołujący. Środowisko budowane jest od zera —
     adres bazy i ścieżki sekretów procesu API nie trafiają do polecenia.

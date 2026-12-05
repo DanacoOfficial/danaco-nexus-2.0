@@ -211,8 +211,8 @@ class Run(Base):
     heartbeat_at: Mapped[datetime | None] = mapped_column(UtcDateTime(), nullable=True)
     finished_at: Mapped[datetime | None] = mapped_column(UtcDateTime(), nullable=True)
     #: Pole opisuje zakończenie przez serwer: „kredyty” (saldo wyczerpane) albo „bezczynnosc” (agent
-    #: nic nie robił). Po sprzątaniu stanu pracy: „kredyty_sesja_usunieta” albo
-    #: „kredyty_doladowane”.
+    #: nic nie robił). Po sprzątaniu stanu pracy pole przyjmuje wartość „kredyty_sesja_usunieta”
+    #: albo „kredyty_doladowane”.
     end_reason: Mapped[str | None] = mapped_column(String(30), nullable=True)
     #: Ile razy przebieg wrócił do kolejki po restarcie procesu roboczego (wznowienie sesji).
     attempt: Mapped[int] = mapped_column(Integer, default=0)
