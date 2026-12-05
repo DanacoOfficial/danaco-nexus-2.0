@@ -47,7 +47,7 @@ export function freeContext(overrides: Partial<ShellContext> = {}): ShellContext
       security: "https://home.danaco-nexus.pl/security",
       devices: "https://home.danaco-nexus.pl/devices",
       billing: "https://home.danaco-nexus.pl/billing",
-      help: "https://danaco-nexus.pl/pomoc/mail",
+      help: "https://danaco-nexus.pl/help/mail",
       support: "https://home.danaco-nexus.pl/support?from=mail",
       notifications: "https://home.danaco-nexus.pl/notifications",
       premium: "https://home.danaco-nexus.pl/premium?from=shell",

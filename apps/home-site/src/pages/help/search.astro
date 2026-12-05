@@ -6,10 +6,10 @@ import SearchForm from "../../components/SearchForm.astro";
 import { breadcrumbs } from "../../lib/seo.js";
 import { absoluteUrl } from "../../lib/urls.js";
 
-const trail = [{ name: "Nexus", path: "/" }, { name: "Pomoc", path: "/pomoc" }, { name: "Wyszukiwarka", path: "/pomoc/szukaj" }];
+const trail = [{ name: "Nexus", path: "/" }, { name: "Pomoc", path: "/help" }, { name: "Wyszukiwarka", path: "/help/search" }];
 const description = "Przeszukaj pomoc, centrum wiedzy i blog Nexus: wpisz słowo albo frazę i wybierz artykuł.";
 ---
-<Layout title="Wyszukiwarka" description={description} path="/pomoc/szukaj" section="help" noindex jsonLd={[{ "@type": "SearchResultsPage", name: "Wyszukiwarka", url: absoluteUrl("/pomoc/szukaj") }, breadcrumbs(trail)]}>
+<Layout title="Wyszukiwarka" description={description} path="/help/search" section="help" noindex jsonLd={[{ "@type": "SearchResultsPage", name: "Wyszukiwarka", url: absoluteUrl("/help/search") }, breadcrumbs(trail)]}>
   <ContentHero trail={[trail[0], trail[1], { name: "Wyszukiwarka" }]} title="Wyszukiwarka" lead={description}>
     <SearchForm id="search-input" />
     <KindNav current="pomoc" />
@@ -17,7 +17,7 @@ const description = "Przeszukaj pomoc, centrum wiedzy i blog Nexus: wpisz słowo
   <section class="section" aria-label="Wyniki wyszukiwania">
     <div class="container">
       <p class="search-status" id="search-status" role="status">Wpisz słowo albo frazę, żeby przeszukać pomoc, centrum wiedzy i blog.</p>
-      <noscript><p class="note">Wyszukiwarka wymaga włączonej obsługi skryptów. Możesz też przejrzeć <a class="prose-link" href="/pomoc">spis pomocy</a>.</p></noscript>
+      <noscript><p class="note">Wyszukiwarka wymaga włączonej obsługi skryptów. Możesz też przejrzeć <a class="prose-link" href="/help">spis pomocy</a>.</p></noscript>
       <ol class="entry-list" id="search-results" style="margin-top: var(--space-6)"></ol>
     </div>
   </section>

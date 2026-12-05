@@ -10,7 +10,7 @@ export function getStaticPaths() {
   return helpCategories().map((category) => ({ params: { app: category.id }, props: { category } }));
 }
 const { category } = Astro.props;
-const trail = [{ name: "Nexus", path: "/" }, { name: "Pomoc", path: "/pomoc" }, { name: category.name, path: category.path }];
+const trail = [{ name: "Nexus", path: "/" }, { name: "Pomoc", path: "/help" }, { name: category.name, path: category.path }];
 const description = `Artykuły pomocy: ${category.name}. Instrukcje krok po kroku i odpowiedzi na najczęstsze pytania.`;
 ---
 <Layout title={`Pomoc: ${category.name}`} description={description} path={category.path} section="help" jsonLd={[collectionPage({ name: `Pomoc: ${category.name}`, path: category.path, items: category.articles }), breadcrumbs(trail)]}>

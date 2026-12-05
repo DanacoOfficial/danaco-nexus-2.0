@@ -9,7 +9,7 @@ import { serve } from "../home-site-checks/release/serve.mjs";
  * Użycie: node tools/home-site-screenshots/screenshots.mjs <katalog wariantu> <katalog wyników> [ścieżki...]
  */
 const [dist, output, ...requested] = process.argv.slice(2);
-const paths = requested.length ? requested : ["/", "/nexus-home", "/aplikacje", "/aplikacje/mail", "/kontakt", "/nie-ma-takiej-strony"];
+const paths = requested.length ? requested : ["/", "/nexus-home", "/apps", "/apps/mail", "/contact", "/nie-ma-takiej-strony"];
 const VIEWPORTS = [{ name: "360", width: 360, height: 800 }, { name: "1280", width: 1280, height: 800 }];
 const fileName = (path, viewport, scheme) => `${path === "/" ? "main" : path.slice(1).replace(/\//g, "-")}-${viewport}-${scheme}.png`;
 

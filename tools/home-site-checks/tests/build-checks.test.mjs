@@ -38,7 +38,7 @@ describe("prices-consistent", () => {
 });
 
 describe("reserved-routes", () => {
-  it("przepuszcza strony poza trasami zarezerwowanymi", () => assert.equal(runCheck("routes.mjs", workspace({ production: { "aplikacje/mail.html": page() } })).code, 0));
+  it("przepuszcza strony poza trasami zarezerwowanymi", () => assert.equal(runCheck("routes.mjs", workspace({ production: { "apps/mail.html": page() } })).code, 0));
   it("odrzuca stronę pod identyfikatorem aplikacji", () => assert.equal(runCheck("routes.mjs", workspace({ production: { "mail.html": page() } })).code, 1));
   it("odrzuca plik pod prefiksem trasy", () => assert.equal(runCheck("routes.mjs", workspace({ production: { "oauth/start.html": page() } })).code, 1));
   it("odrzuca plik pod /icons/", () => assert.equal(runCheck("routes.mjs", workspace({ production: { "icons/sprite.svg": "<svg></svg>" } })).code, 1));
@@ -64,11 +64,11 @@ describe("addresses-covered", () => {
   it("przepuszcza pełną mapę adresów", () => assert.equal(runCheck("addresses.mjs", workspace({ production: pages, extra: siteUrls(SITE_URLS) })).code, 0));
   it("odrzuca brak pliku site-urls.json", () => assert.equal(runCheck("addresses.mjs", workspace({ production: pages })).code, 1));
   it("odrzuca duplikat dawnego adresu", () => {
-    const duplicated = { addresses: [...SITE_URLS.addresses, { address: "/aplikacje", previous: ["/portal"] }] };
+    const duplicated = { addresses: [...SITE_URLS.addresses, { address: "/apps", previous: ["/portal"] }] };
     assert.equal(runCheck("addresses.mjs", workspace({ production: pages, extra: siteUrls(duplicated) })).code, 1);
   });
   it("odrzuca stronę stałą bez wpisu", () => {
-    const missing = { addresses: SITE_URLS.addresses.filter((entry) => entry.address !== "/kontakt") };
+    const missing = { addresses: SITE_URLS.addresses.filter((entry) => entry.address !== "/contact") };
     assert.equal(runCheck("addresses.mjs", workspace({ production: pages, extra: siteUrls(missing) })).code, 1);
   });
 });
@@ -79,10 +79,10 @@ describe("html", () => {
 });
 
 describe("links", () => {
-  const links = (body, extra = {}) => runCheck("links.mjs", workspace({ production: { "index.html": page(body), "kontakt.html": page('<h1 id="mail">Poczta</h1>'), ...extra } }));
-  it("przepuszcza istniejące odnośniki i kotwice", () => assert.equal(links('<a href="/kontakt#mail">Kontakt</a>').code, 0));
+  const links = (body, extra = {}) => runCheck("links.mjs", workspace({ production: { "index.html": page(body), "contact.html": page('<h1 id="mail">Poczta</h1>'), ...extra } }));
+  it("przepuszcza istniejące odnośniki i kotwice", () => assert.equal(links('<a href="/contact#mail">Kontakt</a>').code, 0));
   it("odrzuca martwy odnośnik", () => assert.equal(links('<a href="/nie-ma">Brak</a>').code, 1));
-  it("odrzuca brakującą kotwicę", () => assert.equal(links('<a href="/kontakt#brak">Brak</a>').code, 1));
+  it("odrzuca brakującą kotwicę", () => assert.equal(links('<a href="/contact#brak">Brak</a>').code, 1));
   it("odrzuca adres mapy witryny bez strony", () => {
     const sitemap = '<urlset><url><loc>https://danaco-nexus.pl/nie-ma</loc></url></urlset>';
     assert.equal(links("<p>Treść.</p>", { "sitemap.xml": sitemap }).code, 1);

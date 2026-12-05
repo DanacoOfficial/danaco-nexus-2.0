@@ -160,7 +160,7 @@ Oznaczenia: **W** — wbudowana w powłokę, **D** — dociągana po uprawnieniu
 
 | Platforma | Paczka | Repozytorium | Kanał dystrybucji | Aktualizacja kodu natywnego |
 |---|---|---|---|---|
-| Android | AAB wariantu `play`; APK wariantu `fullApk` (`READ_SMS`, `REQUEST_INSTALL_PACKAGES`) | `nexus-mobile` | Google Play; `fullApk` z `/pobierz` | Play; `fullApk` — serwer aktualizacji (`/api/one/v1/updates/android/...`) i `PackageInstaller` |
+| Android | AAB wariantu `play`; APK wariantu `fullApk` (`READ_SMS`, `REQUEST_INSTALL_PACKAGES`) | `nexus-mobile` | Google Play; `fullApk` z `/download` | Play; `fullApk` — serwer aktualizacji (`/api/one/v1/updates/android/...`) i `PackageInstaller` |
 | iOS | IPA | `nexus-mobile` | App Store | App Store |
 | Windows | MSI (WiX) i EXE (NSIS), x64 i arm64 | `nexus-desktop` | pobranie + Microsoft Store (aplikacja Win32) | `updater` Tauri (paczka spoza Store); Store dla wersji ze Store |
 | macOS | DMG uniwersalna (Developer ID, notaryzacja) | `nexus-desktop` | pobranie | `updater` Tauri |

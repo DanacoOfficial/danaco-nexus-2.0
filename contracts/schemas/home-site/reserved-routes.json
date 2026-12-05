@@ -8,7 +8,7 @@
     { "path": "/nexus-one/", "match": "prefix", "owner": "migration" },
     { "path": "/nexus-one2/", "match": "prefix", "owner": "migration" },
     { "path": "/s/", "match": "prefix", "owner": "migration" },
-    { "path": "/pobierz/", "match": "prefix", "owner": "migration" },
+    { "path": "/download/", "match": "prefix", "owner": "migration" },
     { "path": "/m/", "match": "prefix", "owner": "migration" },
     { "path": "/c/", "match": "prefix", "owner": "migration" },
     { "path": "/marka/e-mail/", "match": "prefix", "owner": "migration" },

@@ -234,7 +234,7 @@ Przykład — konto Free w Nexus Calendar (wariant poddomen):
   "extensions": [],
   "preferences": { "version": 7, "theme": "system", "reduced_motion": false, "language": "pl", "time_zone": "Europe/Warsaw", "start_app": "home", "date_format": "dd.mm.rrrr", "week_start": 1, "single_key_shortcuts": true },
   "unread_count": 2,
-  "links": { "home": "https://home.danaco-nexus.pl/", "profile": "https://home.danaco-nexus.pl/account", "security": "https://home.danaco-nexus.pl/security", "devices": "https://home.danaco-nexus.pl/devices", "billing": "https://home.danaco-nexus.pl/billing", "help": "danaco-nexus.pl/pomoc/calendar", "support": "https://home.danaco-nexus.pl/support?from=calendar", "notifications": "https://home.danaco-nexus.pl/notifications", "premium": "https://home.danaco-nexus.pl/premium?from=shell", "logout": "/api/calendar/v1/auth/logout" },
+  "links": { "home": "https://home.danaco-nexus.pl/", "profile": "https://home.danaco-nexus.pl/account", "security": "https://home.danaco-nexus.pl/security", "devices": "https://home.danaco-nexus.pl/devices", "billing": "https://home.danaco-nexus.pl/billing", "help": "danaco-nexus.pl/help/calendar", "support": "https://home.danaco-nexus.pl/support?from=calendar", "notifications": "https://home.danaco-nexus.pl/notifications", "premium": "https://home.danaco-nexus.pl/premium?from=shell", "logout": "/api/calendar/v1/auth/logout" },
   "degraded": []
 }
 ```

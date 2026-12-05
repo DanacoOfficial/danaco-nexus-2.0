@@ -98,7 +98,7 @@ Nexus Builder to usługa Premium, w której Agent Nexus buduje dla klienta stron
 | `tworczy/strony.py`, `tools/strony.py` (`site_*`), `tools/kit_www.py`, `tools/zewnetrzne.py`, `tools/zasoby.py` (`asset_to_site`), `tools/aplikacje.py` (`app_templates`) | pakiet `nexus_builder_agent_tools` i magazyn stron | przenieść |
 | `api/modules/strony.py` (`/s/…`), `publikacja.py` | proces hostingu i API publikacji | przenieść ze zmianą |
 | `frontend/src/modules/strony`, `PanelPodgladuWww` | moduł Builder w powłoce | przenieść |
-| dane `<dane>/strony/.meta`, szkice, `.wersje` | `sites`, `site_files`, `site_versions` (krok „Migracja stron z Nexus AI”) | migracja danych (`docs/adr/0010-start-without-data-migration.md`) |
+| dane `<dane>/pages/.meta`, szkice, `.wersje` | `sites`, `site_files`, `site_versions` (krok „Migracja stron z Nexus AI”) | migracja danych (`docs/adr/0010-start-without-data-migration.md`) |
 | programy serwera dziedziny `web` (wzorcowe CRM, ERP, sklepy) | recepty instancji | zbudować od nowa |
 
 ### 1.5 Stan wyjściowy i źródła ustaleń
@@ -110,7 +110,7 @@ Nexus Builder to usługa Premium, w której Agent Nexus buduje dla klienta stron
 
 | Obszar | Stan w Nexus AI | Źródło |
 |---|---|---|
-| Magazyn | pliki na dysku `<dane>/strony/`: szkic `<adres>/`, publikacja `.opublikowane/<adres>/`, wersje `.wersje/<adres>/v0001…` (pełne kopie katalogu, najwyżej 50), metadane `.meta/<adres>.json` (bez bazy danych) | `tworczy/strony.py` w. 1–12, 58, 356–378 |
+| Magazyn | pliki na dysku `<dane>/pages/`: szkic `<adres>/`, publikacja `.opublikowane/<adres>/`, wersje `.wersje/<adres>/v0001…` (pełne kopie katalogu, najwyżej 50), metadane `.meta/<adres>.json` (bez bazy danych) | `tworczy/strony.py` w. 1–12, 58, 356–378 |
 | Walidacja | adres `^[a-z0-9](?:[a-z0-9-]{0,46}[a-z0-9])?$` (globalny, 48 znaków), ścieżki bez `..`, ukrytych segmentów i ścieżek bezwzględnych, do 8 poziomów; 28 dozwolonych rozszerzeń; plik tekstowy 2 MB, plik 50 MB, 2000 plików, strona 200 MB (`NEXUS_TWORCZY_SITE_MAX_MB`) | `tworczy/strony.py` w. 28–58, 87–126, 278–284 |
 | Izolacja kont | `owner` w metadanych; cudza strona zwraca „nie istnieje” (404) | `tworczy/strony.py` w. 151–190 |
 | Publikacja | agent tylko prosi (`publish_request`), publikuje użytkownik przyciskiem; publikacja = kopia szkicu przez katalog `.nowa` i podmianę `rename`, potem migawka „Publikacja” | `tworczy/strony.py` w. 399–427, `tools/strony.py` w. 166–206 |

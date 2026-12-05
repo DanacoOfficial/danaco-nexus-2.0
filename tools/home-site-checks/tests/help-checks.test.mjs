@@ -12,11 +12,11 @@ const workspace = (options) => {
 
 const without = (files, name) => Object.fromEntries(Object.entries(files).filter(([key]) => key !== name));
 const item = (overrides = {}) => ({ kind: "blog", app: null, slug: "wpis", title: "Wpis", seo: {}, former_urls: [], ...overrides });
-const base = { "pomoc.html": page(), "pomoc/szukaj.html": page(), "pomoc/search-index.json": "[]", "wiedza.html": page(), "blog.html": page(), "blog/atom.xml": "<feed/>", "blog/rss.xml": "<rss/>" };
+const base = { "help.html": page(), "help/search.html": page(), "help/search-index.json": "[]", "wiedza.html": page(), "blog.html": page(), "blog/atom.xml": "<feed/>", "blog/rss.xml": "<rss/>" };
 const inputs = (items, types = [{ type: "validation-failed" }]) => ({ "apps/home-site/inputs/content.json": { version: 2, items }, "apps/home-site/inputs/problems.json": { types } });
 
 describe("content-pages", () => {
-  const files = { ...base, "blog/wpis.html": page(), "pomoc/ai.html": page(), "pomoc/ai/start.html": page(), "problemy/walidacja.html": page() };
+  const files = { ...base, "blog/wpis.html": page(), "help/ai.html": page(), "help/ai/start.html": page(), "problemy/walidacja.html": page() };
   const items = [item(), item({ kind: "pomoc", app: "ai", slug: "start" })];
   it("przepuszcza komplet stron", () => assert.equal(runCheck("content-pages.mjs", workspace({ production: files, extra: inputs(items) })).code, 0));
   it("odrzuca pozycję bez strony", () => {
@@ -27,7 +27,7 @@ describe("content-pages", () => {
     assert.equal(runCheck("content-pages.mjs", workspace({ production: files, extra: inputs(items, [{ type: "validation-failed" }, { type: "conflict" }]) })).code, 1);
   });
   it("odrzuca brak kategorii pomocy aplikacji", () => {
-    const rest = without(files, "pomoc/ai.html");
+    const rest = without(files, "help/ai.html");
     assert.equal(runCheck("content-pages.mjs", workspace({ production: rest, extra: inputs(items) })).code, 1);
   });
 });

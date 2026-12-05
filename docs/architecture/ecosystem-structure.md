@@ -263,8 +263,8 @@ Każde konto Nexus Home ma konto Stalwarta od chwili założenia — także bez 
 | Powiadomienia | dzwonek z licznikiem w pasku, centrum powiadomień w Nexus Home, Web Push, powiadomienia natywne (FCM/APNs bez treści w ładunku), e-mail z `noreply@`; ciche godziny i preferencje na aplikację | moduł `notifier` w `nexus-home` (temat „Powiadomienia w ekosystemie Nexus”) | aplikacja publikuje zdarzenie; `notifier` pobiera podgląd `GET /api/<id>/v1/internal/notification-previews/{object_id}` |
 | Miejsce | pasek zajętości miejsca planu (w Free — poczty i biletów) w panelu Nexus Home i w Cloud; przy progach 80 % i 100 % baner z propozycją wyższego planu | `nexus-billing` (licznik), `nexus-cloud` i `nexus-mail` (pomiar) | `billing.usage.threshold_reached` |
 | Plan i płatności | ekran „Plan i płatności” w Nexus Home (zakup, zmiana karty, rezygnacja); widok faktur i historii w Wallet | `nexus-billing` + Stripe | Stripe Checkout, Customer Portal |
-| Pomoc | pozycja „Pomoc” w menu konta każdej aplikacji (zawsze w tym samym miejscu), centrum pomocy `danaco-nexus.pl/pomoc/<aplikacja>` | `nexus-website` (strony), eksport treści tematu „Wsparcie i eksploatacja” | — |
-| Zgłoszenia | „Zgłoś problem” w menu konta, formularz `/kontakt` w witrynie, zgłoszenie nadużycia w czacie | moduł `support` w `nexus-platform` (`docs/adr/0015-support-and-operations.md`) | `POST /api/platform/v1/support/kontakt`, zdarzenie `chat.report.created` |
+| Pomoc | pozycja „Pomoc” w menu konta każdej aplikacji (zawsze w tym samym miejscu), centrum pomocy `danaco-nexus.pl/help/<aplikacja>` | `nexus-website` (strony), eksport treści tematu „Wsparcie i eksploatacja” | — |
+| Zgłoszenia | „Zgłoś problem” w menu konta, formularz `/contact` w witrynie, zgłoszenie nadużycia w czacie | moduł `support` w `nexus-platform` (`docs/adr/0015-support-and-operations.md`) | `POST /api/platform/v1/support/kontakt`, zdarzenie `chat.report.created` |
 | Stan usług | kafelek „Przerwa w działaniu” w panelu i przełączniku, strona stanu | Nexus Home (`app_maintenance`), temat „Wsparcie i eksploatacja” | rekomendacja tego tematu: `status.danaco-nexus.pl` |
 | Eksport i usunięcie konta | jeden przycisk w Nexus Home dla wszystkich aplikacji | `nexus-identity` koordynuje, każdy składnik wykonuje | rozdz. 8.5–8.6 |
 
@@ -317,7 +317,7 @@ Przepływy wyłącznie Premium (Agent Nexus jako „jedna inteligencja”):
 
 | Krok | Gdzie | Co widzi użytkownik | Co dzieje się technicznie | Kryterium (E2E) |
 |---|---|---|---|---|
-| 1 | witryna, np. `danaco-nexus.pl/aplikacje/mail` | „Załóż konto” | `GET {home}/api/home/v1/auth/login?screen=register&plan=free&app=mail&source=witryna-<strona>` → `/oauth/authorize?prompt=create` | krok „Wezwania do działania” (Witryna): przycisk kończy się na ekranie rejestracji z kontekstem `plan=free&app=mail` |
+| 1 | witryna, np. `danaco-nexus.pl/apps/mail` | „Załóż konto” | `GET {home}/api/home/v1/auth/login?screen=register&plan=free&app=mail&source=witryna-<strona>` → `/oauth/authorize?prompt=create` | krok „Wezwania do działania” (Witryna): przycisk kończy się na ekranie rejestracji z kontekstem `plan=free&app=mail` |
 | 2 | `danaco-nexus.pl/zaloguj/rejestracja?interakcja=<id>` | formularz: imię, adres kontaktowy, hasło (min. 12 znaków), zgody | `POST /api/identity/v1/registrations`; `identity.account.created` z `signup_context` | konto w `nexus_identity`, zdarzenie w strumieniu `nexus:events:identity` |
 | 3 | wiadomość e-mail | odnośnik potwierdzenia | `/zaloguj/potwierdzenie?token=<t>` → `POST /api/identity/v1/registrations/verify`; `identity.account.email_verified` → `nexus_active=true` | po potwierdzeniu token zawiera zakresy `nexus.mail`, `nexus.one` |
 | 4 | Nexus Home `{home}/` | panel: 10 kafelków, sekcja Nexus Premium (zablokowana, jedna oferta), pasek zajętości poczty („0 MB z 50 MB”), lista „Pierwsze kroki” (profil, adres `@nexus.mail.pl`, drugi składnik) | rejestr aplikacji `registry/apps.json` + migawka uprawnień | krok „Testy E2E Playwright” (Nexus Home) (E2E 1): rejestracja z witryny → panel Free → 10 kafelków, 9 usług zablokowanych |
@@ -326,7 +326,7 @@ Przepływy wyłącznie Premium (Agent Nexus jako „jedna inteligencja”):
 | 7 | Cloud, Photos | w Free baner z propozycją planu Personal Standard; od planu Standard pusta przestrzeń i folder `/Zdjęcia` | konto Nextcloud zakładane idempotentnie (`cloud.provisioning` albo przy pierwszym żądaniu); `cloud.account.provisioned` → Photos zakłada `/Zdjęcia` | krok „Zakładanie kont i tabela `cloud_accounts`” (Cloud) (20 równoczesnych żądań → jedno konto), krok „Folder zdjęć i dostęp do Cloud” (Photos) (≤ 30 s) |
 | 8 | przejście do dowolnej aplikacji | aplikacja otwiera się bez ekranu logowania | BFF aplikacji: OIDC kod + PKCE z `prompt=none` przy aktywnej sesji dostawcy | E2E: Home → Mail bez ekranu logowania |
 | 9 | Cloud na komputerze i telefonie | „Połącz komputer” z kodem QR | Login Flow v2 Nextclouda z `user_oidc` (klient `nexus-cloud-web`); dzisiejsze `forward_auth` i `user_saml` wygaszane | krok „Logowanie do Nextcloud przez `user_oidc` z klientem `nexus-cloud-web`” (Cloud) |
-| 10 | Nexus One | instalacja z `danaco-nexus.pl/pobierz`, logowanie kontem Nexus, fraza synchronizacji (≥ 12 znaków) | OIDC z PKCE (klient `nexus-one-desktop`, odbiorca `nexus-one`); `one.device.registered` | kroki „Przeglądarka” (One), „Fraza synchronizacji” (One) |
+| 10 | Nexus One | instalacja z `danaco-nexus.pl/download`, logowanie kontem Nexus, fraza synchronizacji (≥ 12 znaków) | OIDC z PKCE (klient `nexus-one-desktop`, odbiorca `nexus-one`); `one.device.registered` | kroki „Przeglądarka” (One), „Fraza synchronizacji” (One) |
 
 ### 8.2 Przełączanie aplikacji
 
@@ -394,7 +394,7 @@ Sekcje: powitanie i plan → komunikaty konta (adres niepotwierdzony, eksport go
 
 ### 9.3 Nawigacja witryny
 
-Pasek: znak Nexus, „Aplikacje”, „Premium”, „Cennik”, „Pomoc”, „Pobierz”; po prawej „Zaloguj się” i „Załóż konto” (oba prowadzą do tras BFF Nexus Home). Stopka: Aplikacje (10), Premium, Konto i plany, Pomoc (pomoc, wiedza, blog, kontakt, stan usług), wiersz prawny bez adresu siedziby (decyzja właściciela 29.09.2026; adres tylko na `/kontakt` i w dokumentach prawnych).
+Pasek: znak Nexus, „Aplikacje”, „Premium”, „Cennik”, „Pomoc”, „Pobierz”; po prawej „Zaloguj się” i „Załóż konto” (oba prowadzą do tras BFF Nexus Home). Stopka: Aplikacje (10), Premium, Konto i plany, Pomoc (pomoc, wiedza, blog, kontakt, stan usług), wiersz prawny bez adresu siedziby (decyzja właściciela 29.09.2026; adres tylko na `/contact` i w dokumentach prawnych).
 
 ### 9.4 Nośniki poza przeglądarką
 
@@ -506,7 +506,7 @@ Termin decyzji: najpóźniej dzień 30 harmonogramu (`docs/architecture/plans/ov
 | `one.danaco-nexus.pl/nexus-one/*` | Sync i aktualizacje Nexus One (proxy, bez przekierowań) |
 | `chat.danaco-nexus.pl/api/chat/v1/ws` | WebSocket Nexus Chat |
 | `{search}/?q=` | adres wyszukiwarki dla ekranu wyboru w Nexus One |
-| `danaco-nexus.pl/pomoc/<aplikacja>/<adres>` | centrum pomocy |
+| `danaco-nexus.pl/help/<aplikacja>/<adres>` | centrum pomocy |
 | `danaco-nexus.pl/problemy/<kod>` | opis typu błędu dla klienta |
 | `status.danaco-nexus.pl` | strona stanu usług (rekomendacja tematu „Wsparcie i eksploatacja”: host niezależny od aplikacji) |
 | domena hostingu stron Builder | osobna domena rejestrowalna (decyzja właściciela „domena hostingu stron Builder”); `/s/<adres>` → 301 na host hostingu po kroku „Migracja stron z Nexus AI” (Builder) |
@@ -517,12 +517,12 @@ Termin decyzji: najpóźniej dzień 30 harmonogramu (`docs/architecture/plans/ov
 |---|---|
 | `/` | „Co dostajesz po założeniu konta”: konto, 10 aplikacji w obszarach, naczynia połączone, Premium, cennik w skrócie, pobieranie |
 | `/nexus-home` | Nexus Home |
-| `/aplikacje`, `/aplikacje/<id>` (10) | przegląd i strony aplikacji Free |
-| `/premium`, `/premium/<id>` (9), `/premium/agent/narzedzia` | Nexus Premium, strony usług, katalog narzędzi Agenta |
+| `/apps`, `/apps/<id>` (10) | przegląd i strony aplikacji Free |
+| `/premium`, `/premium/<id>` (9), `/premium/agent/tools` | Nexus Premium, strony usług, katalog narzędzi Agenta |
 | `/cennik` | Free 0 zł i Premium z `cennik.json` |
-| `/pomoc`, `/pomoc/szukaj`, `/pomoc/<aplikacja>[/<adres>]`, `/wiedza`, `/blog` | pomoc i treści (eksport tematu „Wsparcie i eksploatacja”) |
-| `/pobierz` | Nexus One, aplikacja Nexus (mobile, desktop), instalacja PWA |
-| `/kontakt`, `/prywatnosc`, `/regulamin`, `/cookies` | kontakt (jedyne miejsce z adresem siedziby poza dokumentami prawnymi) i dokumenty prawne |
+| `/help`, `/help/search`, `/help/<aplikacja>[/<adres>]`, `/wiedza`, `/blog` | pomoc i treści (eksport tematu „Wsparcie i eksploatacja”) |
+| `/download` | Nexus One, aplikacja Nexus (mobile, desktop), instalacja PWA |
+| `/contact`, `/privacy`, `/regulamin`, `/cookies` | kontakt (jedyne miejsce z adresem siedziby poza dokumentami prawnymi) i dokumenty prawne |
 
 Witryna nie ma stron `/zaloguj` ani `/rejestracja`; ścieżki `/home`, `/<id>` 19 aplikacji i usług, `/oauth/`, `/zaloguj`, `/api/*` są zarezerwowane (`nexus-platform/contracts/trasy-zarezerwowane.json`) niezależnie od wariantu.
 
@@ -573,7 +573,7 @@ Płacących klientów nie ma, więc planów nie mapuje się i nie ma praw nabyty
 | `/m/cloud`, `/cloud`, `/chmura`, `/m/pliki` | `cloud.danaco-nexus.pl` | chmura, AI, strony, witryna |
 | `/czat`, `/c/<id>`, `/m/tlumacz`, `/m/research` | `ai.danaco-nexus.pl` (Premium; konto Free — odczyt i eksport historii) | chmura, AI, strony, witryna |
 | `/m/wiedza`, `/m/kod`, `/m/strony`, `/m/obrazy`, `/m/studio`, `/m/agenci` | `memory.`, `workspace.`, `builder.`, `studio.`, `agents.danaco-nexus.pl` | chmura, AI, strony, witryna |
-| `/portal/*` treści, `/nexus` | strony witryny (`/blog`, `/wiedza`, `/pomoc`, `/premium`) | chmura, AI, strony, witryna |
+| `/portal/*` treści, `/nexus` | strony witryny (`/blog`, `/wiedza`, `/help`, `/premium`) | chmura, AI, strony, witryna |
 | `/api/*`, `/oauth/*`, `/.well-known/*`, Sync Nexus One | bez przekierowań (proxy) | — |
 
 Okna przełączenia (migracja z Nexusa 1.0 — poza planem 2.0): O1 — tożsamość, płatności, profil Home; O2 — poczta, kalendarze, MX `nexus.mail.pl`; O3 — chmura, AI, strony, witryna. Rekomendacja: niedziele 03:00–05:00 co 7 dni (sprawa „Okna w niedziele”). Klienci dostają wiadomość co najmniej 14 dni przed zmianą warunków umowy.

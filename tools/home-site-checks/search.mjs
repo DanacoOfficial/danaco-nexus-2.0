@@ -5,11 +5,11 @@ import { distDirectory, finish, inputsDirectory, readJson } from "./shared.mjs";
 import { serve } from "./release/serve.mjs";
 
 const TOP_RESULTS = 3;
-const KIND_PATHS = { knowledge: "/wiedza", blog: "/blog", page: "/strony" };
-const itemPath = (item) => (item.kind === "pomoc" ? `/pomoc/${item.app}/${item.slug}` : `${KIND_PATHS[item.kind]}/${item.slug}`);
+const KIND_PATHS = { knowledge: "/wiedza", blog: "/blog", page: "/pages" };
+const itemPath = (item) => (item.kind === "pomoc" ? `/help/${item.app}/${item.slug}` : `${KIND_PATHS[item.kind]}/${item.slug}`);
 
 /**
- * Wyszukiwarka /pomoc/szukaj (website.md, rozdział „Centrum pomocy — miejsce i kontrakt treści”): fraza z tytułu każdej indeksowanej pozycji
+ * Wyszukiwarka /help/search (website.md, rozdział „Centrum pomocy — miejsce i kontrakt treści”): fraza z tytułu każdej indeksowanej pozycji
  * zwraca tę pozycję wśród pierwszych wyników; zapytanie bez trafień daje komunikat, a strona nie zgłasza błędów konsoli.
  */
 const contentPath = join(inputsDirectory, "content.json");
@@ -26,7 +26,7 @@ if (!existsSync(contentPath)) {
     const page = await browser.newPage({ viewport: { width: 1280, height: 800 } });
     page.on("console", (message) => { if (["error", "warning"].includes(message.type())) errors.push(`konsola: ${message.text()}`); });
     page.on("pageerror", (error) => errors.push(`błąd strony: ${error.message}`));
-    await page.goto(`${server.url}/pomoc/szukaj`, { waitUntil: "networkidle" });
+    await page.goto(`${server.url}/help/search`, { waitUntil: "networkidle" });
     for (const item of items) {
       searched += 1;
       await page.fill("#search-input", item.title);
@@ -35,7 +35,7 @@ if (!existsSync(contentPath)) {
     }
     await page.fill("#search-input", "zzzzqqqq");
     await page.waitForFunction(() => document.getElementById("search-status").textContent.startsWith("Brak wyników"));
-    await page.goto(`${server.url}/pomoc/szukaj?q=${encodeURIComponent(items[0].title)}`, { waitUntil: "networkidle" });
+    await page.goto(`${server.url}/help/search?q=${encodeURIComponent(items[0].title)}`, { waitUntil: "networkidle" });
     if ((await page.inputValue("#search-input")) !== items[0].title) errors.push("parametr q z adresu nie trafia do pola wyszukiwania");
     if ((await page.locator("#search-results a").count()) === 0) errors.push("parametr q z adresu nie uruchamia wyszukiwania");
   } finally {

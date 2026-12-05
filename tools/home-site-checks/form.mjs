@@ -15,7 +15,7 @@ const server = await serve(distDirectory());
 const browser = await chromium.launch({ args: ["--no-sandbox"] });
 const consoleErrors = [];
 
-/** Strona /kontakt z podstawionym API; `reply` dostaje żądanie i zwraca { status, body }. */
+/** Strona /contact z podstawionym API; `reply` dostaje żądanie i zwraca { status, body }. */
 async function open(reply, query = "") {
   const context = await browser.newContext({ viewport: { width: 1280, height: 900 } });
   const page = await context.newPage();
@@ -29,7 +29,7 @@ async function open(reply, query = "") {
     if (delay) await new Promise((resolve) => setTimeout(resolve, delay));
     await route.fulfill({ status, contentType: status === 201 ? "application/json" : "application/problem+json", body: JSON.stringify(body) });
   });
-  await page.goto(`${server.url}/kontakt${query}`, { waitUntil: "networkidle" });
+  await page.goto(`${server.url}/contact${query}`, { waitUntil: "networkidle" });
   return { page, requests, close: () => context.close() };
 }
 
@@ -84,7 +84,7 @@ try {
     const sent = requests[0];
     const body = JSON.parse(sent.body);
     check("żądanie: POST JSON z nagłówkiem X-Nexus-Request: 1", sent.headers["content-type"].startsWith("application/json") && sent.headers["x-nexus-request"] === "1");
-    check("ciało: name, email, subject, message, strona pusta, aplikacja, zrodlo", Object.keys(body).sort().join() === [...FIELDS, "sourceName"].sort().join() && body.page === "" && body.app === "mail" && body.sourceName === `${server.url}/kontakt` && body.name === VALID.name);
+    check("ciało: name, email, subject, message, strona pusta, aplikacja, zrodlo", Object.keys(body).sort().join() === [...FIELDS, "sourceName"].sort().join() && body.page === "" && body.app === "mail" && body.sourceName === `${server.url}/contact` && body.name === VALID.name);
     check("przycisk po zakończeniu znów aktywny", !(await page.$eval("[data-submit]", (node) => node.disabled)));
     await close();
   }
@@ -127,7 +127,7 @@ try {
     const context = await browser.newContext();
     const page = await context.newPage();
     await page.route(`**${ENDPOINT}`, (route) => route.abort("failed"));
-    await page.goto(`${server.url}/kontakt`, { waitUntil: "networkidle" });
+    await page.goto(`${server.url}/contact`, { waitUntil: "networkidle" });
     await fill(page, VALID);
     await page.click("[data-submit]");
     await page.waitForSelector("[data-form-error]:not([hidden])");
@@ -137,7 +137,7 @@ try {
   {
     const context = await browser.newContext({ viewport: { width: 360, height: 800 } });
     const page = await context.newPage();
-    await page.goto(`${server.url}/kontakt`, { waitUntil: "networkidle" });
+    await page.goto(`${server.url}/contact`, { waitUntil: "networkidle" });
     check("360 px: brak przewijania poziomego", await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
     const small = await page.$$eval("[data-contact-form] input:not([name=strona]), [data-contact-form] select, [data-contact-form] textarea, [data-submit]", (nodes) => nodes.filter((node) => node.getBoundingClientRect().height < 24).length);
     check("cele dotyku co najmniej 24 px (WCAG 2.5.8)", small === 0);
@@ -150,4 +150,4 @@ try {
 }
 
 const failed = results.filter((result) => !result.passed);
-finish("form", failed.map((result) => `${result.name}${result.detail ? ` (${result.detail})` : ""}`), `${results.length}/${results.length} warunków formularza /kontakt (100%)`);
+finish("form", failed.map((result) => `${result.name}${result.detail ? ` (${result.detail})` : ""}`), `${results.length}/${results.length} warunków formularza /contact (100%)`);

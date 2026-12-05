@@ -27,8 +27,8 @@ Agenci budowy Nexus 2.0, potok wydań `nexus-releases`, właściciel.
 | `tests/` | testy kontroli | danaco-official | tak |
 | `language-exceptions.json` | wyjątki języka: nazwy własne i uznane trafienia, z uzasadnieniem | danaco-official | tak |
 | `content-pages.mjs`, `feeds.mjs`, `search.mjs` | pokrycie stron treści, poprawność Atom i RSS, wyszukiwarka w Playwright | danaco-official | tak |
-| `legal.mjs` | strony dokumentów prawnych zawierają wszystkie sekcje, wersję i datę; adres siedziby tylko na `/kontakt` i w dokumentach prawnych | danaco-official | tak |
-| `form.mjs` | formularz `/kontakt` w Playwright z podstawionym API: 28 warunków (walidacja, 201, 422, 429, 403, 500, brak sieci, a11y) | danaco-official | tak |
+| `legal.mjs` | strony dokumentów prawnych zawierają wszystkie sekcje, wersję i datę; adres siedziby tylko na `/contact` i w dokumentach prawnych | danaco-official | tak |
+| `form.mjs` | formularz `/contact` w Playwright z podstawionym API: 28 warunków (walidacja, 201, 422, 429, 403, 500, brak sieci, a11y) | danaco-official | tak |
 
 ## Sprzątanie
 Zawartość zarządzana przez git.

@@ -4,7 +4,7 @@
 # apps/home-site/src/data
 
 ## Cel
-Treść marketingowa Nexus Home, 10 aplikacji Free i stron `/`, `/aplikacje` oraz jej schemat. Identyfikator, nazwa, adres i znak aplikacji pochodzą z rejestru aplikacji, ceny i limity z `cennik.json`.
+Treść marketingowa Nexus Home, 10 aplikacji Free i stron `/`, `/apps` oraz jej schemat. Identyfikator, nazwa, adres i znak aplikacji pochodzą z rejestru aplikacji, ceny i limity z `cennik.json`.
 
 ## Kto korzysta
 Agenci budowy Nexus 2.0, potok wydań `nexus-releases`, właściciel.
@@ -20,8 +20,8 @@ Agenci budowy Nexus 2.0, potok wydań `nexus-releases`, właściciel.
 | `problems.snapshot.json` | migawka katalogu typów problemów z kontraktu platformy, do czasu pobrania z przypiętej wersji | danaco-official | tak |
 | `problem-help.json` | teksty stron `/problemy/<typ>` (`help_title`, `help_action`), przejmowane przez pola kontraktu platformy | danaco-official | tak |
 | `help-categories.json` | kategorie pomocy poza aplikacjami z `products.json` (konto, płatności, usługi Premium) | danaco-official | tak |
-| `legal-content.json` | źródło treści dokumentów prawnych (`document`, `version`, `effective_from`, `content`); strony `/prywatnosc`, `/regulamin`, `/cookies` i API Nexus Home | danaco-official | tak |
-| `agent-tools.json` | katalog narzędzi Agenta Nexus dla `/premium/agent/narzedzia` (eksport rejestru, do czasu modułu `agent` w `nexus-ai/kod` kopia z katalogu narzędzi Nexusa 1.0) | danaco-official | tak |
+| `legal-content.json` | źródło treści dokumentów prawnych (`document`, `version`, `effective_from`, `content`); strony `/privacy`, `/regulamin`, `/cookies` i API Nexus Home | danaco-official | tak |
+| `agent-tools.json` | katalog narzędzi Agenta Nexus dla `/premium/agent/tools` (eksport rejestru, do czasu modułu `agent` w `nexus-ai/kod` kopia z katalogu narzędzi Nexusa 1.0) | danaco-official | tak |
 | `agent-tools.schema.json` | schemat katalogu narzędzi | danaco-official | tak |
 | `site.json` | dane witryny: nazwa, język, opis, producent | danaco-official | tak |
 | `seller.json` | dane sprzedawcy (Danaco Holding Group: adres, KRS, NIP, REGON) do dokumentów i stopki | danaco-official | tak |

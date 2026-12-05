@@ -5,7 +5,7 @@ import { loadPages, visibleText } from "./html.mjs";
 const seller = readJson(join(root, "apps/home-site/src/data/seller.json"));
 const sitemap = readJson(join(root, "apps/home-site/src/data/sitemap.json"));
 const legal = readJson(join(root, "apps/home-site/src/data/legal-content.json"));
-const ADDRESS_PAGES = new Set(["/kontakt", ...sitemap.legal.map((entry) => entry.path)]);
+const ADDRESS_PAGES = new Set(["/contact", ...sitemap.legal.map((entry) => entry.path)]);
 const errors = [];
 const pages = loadPages(distDirectory());
 const byPath = new Map(pages.map((page) => [page.path, page]));
@@ -27,7 +27,7 @@ for (const entry of sitemap.legal) {
 }
 for (const page of pages) {
   const hasAddress = visibleText(page.root).includes(seller.street);
-  if (hasAddress && !ADDRESS_PAGES.has(page.path)) errors.push(`${page.path}: adres siedziby poza /kontakt i dokumentami prawnymi`);
+  if (hasAddress && !ADDRESS_PAGES.has(page.path)) errors.push(`${page.path}: adres siedziby poza /contact i dokumentami prawnymi`);
   if (!hasAddress && ADDRESS_PAGES.has(page.path)) errors.push(`${page.path}: brak adresu siedziby`);
 }
 finish("legal", errors, `${sitemap.legal.length} dokumentów prawnych w pełni na stronach, adres siedziby tylko na ${ADDRESS_PAGES.size} stronach`);

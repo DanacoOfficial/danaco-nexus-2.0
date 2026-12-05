@@ -14,16 +14,16 @@ import categoryData from "../data/help-categories.json" with { type: "json" };
 import { localizeOwnUrls, plainText, renderMarkdown } from "./content-markdown.js";
 
 export const KINDS = {
-  pomoc: { path: "/pomoc", name: "Pomoc", itemName: "Artykuł", description: "Instrukcje i odpowiedzi na pytania o konto, aplikacje i usługi Nexus." },
+  pomoc: { path: "/help", name: "Pomoc", itemName: "Artykuł", description: "Instrukcje i odpowiedzi na pytania o konto, aplikacje i usługi Nexus." },
   knowledge: { path: "/wiedza", name: "Centrum wiedzy", itemName: "Poradnik", description: "Poradniki: jak zlecać Nexusowi zadania, żeby wynik był od razu dobry." },
   blog: { path: "/blog", name: "Blog", itemName: "Wpis", description: "Nowości, wydania i zmiany w Nexusie." },
-  page: { path: "/strony", name: "Strony", itemName: "Strona", description: "" },
+  page: { path: "/pages", name: "Strony", itemName: "Strona", description: "" },
 };
 
 const CONTENT_PATH = process.env.CONTENT_FILE ?? resolve(process.cwd(), "inputs/content.json");
 
 /** Adres strony pozycji według rodzaju (architektura witryny, rozdział „Mapa stron”). */
-export const itemPath = (kind, app, slug) => (kind === "pomoc" ? `/pomoc/${app}/${slug}` : `${KINDS[kind].path}/${slug}`);
+export const itemPath = (kind, app, slug) => (kind === "pomoc" ? `/help/${app}/${slug}` : `${KINDS[kind].path}/${slug}`);
 
 function loadItems() {
   const validate = new Ajv2020({ allErrors: true, strict: true }).compile(schema);
@@ -87,7 +87,7 @@ export function helpCategories() {
   const articles = itemsOfKind("pomoc");
   const unknown = [...new Set(articles.map((entry) => entry.app))].filter((id) => !known.some((category) => category.id === id));
   if (unknown.length) throw new Error(`Artykuły pomocy z nieznaną aplikacją: ${unknown.join(", ")}`);
-  return known.map((category) => ({ ...category, path: `/pomoc/${category.id}`, articles: articles.filter((entry) => entry.app === category.id) })).filter((category) => category.articles.length > 0);
+  return known.map((category) => ({ ...category, path: `/help/${category.id}`, articles: articles.filter((entry) => entry.app === category.id) })).filter((category) => category.articles.length > 0);
 }
 
 const MONTHS = ["stycznia", "lutego", "marca", "kwietnia", "maja", "czerwca", "lipca", "sierpnia", "września", "października", "listopada", "grudnia"];

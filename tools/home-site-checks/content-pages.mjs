@@ -3,8 +3,8 @@ import { join } from "node:path";
 import { distDirectory, finish, inputsDirectory, readJson } from "./shared.mjs";
 import { listFiles } from "./html.mjs";
 
-const KIND_PATHS = { knowledge: "/wiedza", blog: "/blog", page: "/strony" };
-const itemFile = (item) => (item.kind === "pomoc" ? `pomoc/${item.app}/${item.slug}.html` : `${KIND_PATHS[item.kind].slice(1)}/${item.slug}.html`);
+const KIND_PATHS = { knowledge: "/wiedza", blog: "/blog", page: "/pages" };
+const itemFile = (item) => (item.kind === "pomoc" ? `help/${item.app}/${item.slug}.html` : `${KIND_PATHS[item.kind].slice(1)}/${item.slug}.html`);
 
 /**
  * Strony treści (website.md, rozdział „Mapa stron”): każda pozycja eksportu ma stronę w obu wariantach,
@@ -30,11 +30,11 @@ if (!errors.length) {
       if (!files.has(itemFile(item))) errors.push(`${name}: brak strony ${itemFile(item)} dla pozycji ${item.kind}/${item.slug}`);
     }
     for (const app of new Set(items.filter((item) => item.kind === "pomoc").map((item) => item.app))) {
-      if (!files.has(`pomoc/${app}.html`)) errors.push(`${name}: brak strony kategorii pomoc/${app}.html`);
+      if (!files.has(`help/${app}.html`)) errors.push(`${name}: brak strony kategorii help/${app}.html`);
     }
     const problemPages = [...files].filter((file) => /^problemy\/[^/]+\.html$/.test(file));
     if (problemPages.length !== types.length) errors.push(`${name}: stron /problemy/* jest ${problemPages.length}, a typów w katalogu ${types.length}`);
-    for (const file of ["pomoc.html", "pomoc/szukaj.html", "pomoc/search-index.json", "wiedza.html", "blog.html", "blog/atom.xml", "blog/rss.xml"]) {
+    for (const file of ["help.html", "help/search.html", "help/search-index.json", "wiedza.html", "blog.html", "blog/atom.xml", "blog/rss.xml"]) {
       if (!files.has(file)) errors.push(`${name}: brak pliku ${file}`);
     }
   }

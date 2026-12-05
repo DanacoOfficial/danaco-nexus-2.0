@@ -11,7 +11,7 @@ const FORBIDDEN_WORDS = [
   "sztuczn[\\p{L}]*\\s+inteligencj[\\p{L}]*",
 ];
 const PATTERN = new RegExp(`(?<!${LETTER})(?:${FORBIDDEN_WORDS.join("|")})(?!${LETTER})`, "giu");
-const FREE_PAGES = (path) => path === "/" || path === "/nexus-home" || path.startsWith("/aplikacje");
+const FREE_PAGES = (path) => path === "/" || path === "/nexus-home" || path.startsWith("/apps");
 
 /** Fragmenty premium (odpowiednik elementów `[data-premium]`) mogą nazywać Agenta Nexus. */
 const isPremiumPath = (path) =>

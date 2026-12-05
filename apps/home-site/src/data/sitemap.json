@@ -3,7 +3,7 @@
     {
       "key": "apps",
       "label": "Aplikacje",
-      "path": "/aplikacje"
+      "path": "/apps"
     },
     {
       "key": "home",
@@ -18,17 +18,17 @@
     {
       "key": "help",
       "label": "Pomoc",
-      "path": "/pomoc"
+      "path": "/help"
     },
     {
       "key": "download",
       "label": "Pobierz",
-      "path": "/pobierz"
+      "path": "/download"
     },
     {
       "key": "contact",
       "label": "Kontakt",
-      "path": "/kontakt"
+      "path": "/contact"
     }
   ],
   "footer": [
@@ -46,11 +46,11 @@
       "links": [
         {
           "label": "Wszystkie aplikacje",
-          "path": "/aplikacje"
+          "path": "/apps"
         },
         {
           "label": "Pobierz",
-          "path": "/pobierz"
+          "path": "/download"
         }
       ]
     },
@@ -63,7 +63,7 @@
         },
         {
           "label": "Katalog narzędzi",
-          "path": "/premium/agent/narzedzia"
+          "path": "/premium/agent/tools"
         }
       ]
     },
@@ -72,7 +72,7 @@
       "links": [
         {
           "label": "Pomoc",
-          "path": "/pomoc"
+          "path": "/help"
         },
         {
           "label": "Centrum wiedzy",
@@ -84,7 +84,7 @@
         },
         {
           "label": "Kontakt",
-          "path": "/kontakt"
+          "path": "/contact"
         }
       ]
     }
@@ -101,7 +101,7 @@
       "changeFrequency": "weekly"
     },
     {
-      "path": "/aplikacje",
+      "path": "/apps",
       "priority": "0.9",
       "changeFrequency": "weekly"
     },
@@ -111,22 +111,22 @@
       "changeFrequency": "weekly"
     },
     {
-      "path": "/premium/agent/narzedzia",
+      "path": "/premium/agent/tools",
       "priority": "0.6",
       "changeFrequency": "monthly"
     },
     {
-      "path": "/pobierz",
+      "path": "/download",
       "priority": "0.8",
       "changeFrequency": "weekly"
     },
     {
-      "path": "/pomoc",
+      "path": "/help",
       "priority": "0.8",
       "changeFrequency": "weekly"
     },
     {
-      "path": "/pomoc/szukaj",
+      "path": "/help/search",
       "priority": "0.3",
       "changeFrequency": "monthly",
       "sitemap": false
@@ -154,12 +154,12 @@
       "sitemap": false
     },
     {
-      "path": "/kontakt",
+      "path": "/contact",
       "priority": "0.5",
       "changeFrequency": "monthly"
     },
     {
-      "path": "/prywatnosc",
+      "path": "/privacy",
       "priority": "0.3",
       "changeFrequency": "yearly"
     },
@@ -178,7 +178,7 @@
     {
       "document": "privacy",
       "label": "Polityka prywatności",
-      "path": "/prywatnosc"
+      "path": "/privacy"
     },
     {
       "document": "terms",
@@ -196,10 +196,10 @@
       "/portal",
       "/start"
     ],
-    "/kontakt": [
+    "/contact": [
       "/portal/kontakt"
     ],
-    "/prywatnosc": [
+    "/privacy": [
       "/portal/prywatnosc"
     ],
     "/regulamin": [
@@ -208,10 +208,10 @@
     "/cookies": [
       "/portal/cookies"
     ],
-    "/pomoc": [
+    "/help": [
       "/portal/dokumentacja"
     ],
-    "/pomoc/szukaj": [
+    "/help/search": [
       "/portal/szukaj"
     ],
     "/wiedza": [
@@ -235,7 +235,7 @@
     "/premium/ai": [
       "/portal/funkcje"
     ],
-    "/premium/agent/narzedzia": [
+    "/premium/agent/tools": [
       "/portal/narzedzia"
     ]
   }

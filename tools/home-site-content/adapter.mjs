@@ -8,14 +8,14 @@ const KIND_MAP = { blog: ["blog", null], knowledge: ["knowledge", null], documen
 
 /** Dawne adresy portalu w treści pozycji na adresy witryny według uzgodnionej listy par (architektura witryny, rozdział „Uzgodniona lista par adresów treści”). */
 const LEGACY_PATH_REWRITES = [
-  [/\/portal\/dokumentacja\/([a-z0-9-]+)/g, "/pomoc/ai/$1"],
+  [/\/portal\/dokumentacja\/([a-z0-9-]+)/g, "/help/ai/$1"],
   [/\/portal\/(blog|wiedza)(?![\w-])/g, "/$1"],
-  [/\/portal\/dokumentacja(?![\w-])/g, "/pomoc"],
-  [/\/portal\/s\/([a-z0-9-]+)/g, "/strony/$1"],
-  [/\/portal\/narzedzia(?![\w-])/g, "/premium/agent/narzedzia"],
+  [/\/portal\/dokumentacja(?![\w-])/g, "/help"],
+  [/\/portal\/s\/([a-z0-9-]+)/g, "/pages/$1"],
+  [/\/portal\/narzedzia(?![\w-])/g, "/premium/agent/tools"],
   [/\/portal\/funkcje(?![\w-])/g, "/premium/ai"],
   [/\/portal\/oferta(?![\w-])/g, "/premium"],
-  [/\/portal\/szukaj(?![\w-])/g, "/pomoc/szukaj"],
+  [/\/portal\/szukaj(?![\w-])/g, "/help/search"],
   [/\/portal\/(cennik|kontakt|prywatnosc|regulamin|cookies)(?![\w-])/g, "/$1"],
 ];
 

@@ -51,7 +51,7 @@ describe("adapter eksportu wersji 1 na 2", () => {
   });
 
   it("zamienia dawne adresy portalu w treści na adresy witryny", () => {
-    assert.equal(rewriteLegacyPaths("Otwórz /portal/narzedzia i /portal/dokumentacja/start oraz /portal/blog."), "Otwórz /premium/agent/narzedzia i /pomoc/ai/start oraz /blog.");
-    assert.equal(rewriteLegacyPaths("/portal/cennik, /portal/s/o-nas"), "/cennik, /strony/o-nas");
+    assert.equal(rewriteLegacyPaths("Otwórz /portal/narzedzia i /portal/dokumentacja/start oraz /portal/blog."), "Otwórz /premium/agent/tools i /help/ai/start oraz /blog.");
+    assert.equal(rewriteLegacyPaths("/portal/cennik, /portal/s/o-nas"), "/cennik, /pages/o-nas");
   });
 });

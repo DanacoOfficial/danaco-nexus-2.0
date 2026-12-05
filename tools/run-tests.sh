@@ -60,7 +60,7 @@ for dir in "${SKLADNIKI[@]}"; do
   [ -d "${dir}" ] || { echo "brak składnika: ${dir}" >&2; BLEDY+=("${dir}"); continue; }
   if [ -f "${dir}/go.mod" ]; then
     uruchom "${dir}" bash -c "cd '${dir}' && go test ./..."
-  elif [ -f "${dir}/pyproject.toml" ]; then
+  elif [ -f "${dir}/pyproject.toml" ] && find "${dir}" \( -name 'test_*.py' -o -name '*_test.py' \) -not -path '*/node_modules/*' -not -path '*/.venv/*' | grep -q .; then
     uruchom "${dir}" bash -c "cd '${dir}' && uv run --all-packages --frozen pytest $(printf '%q ' "${MARKER[@]}")"
   elif [ -f "${dir}/package.json" ] && grep -q '"test"' "${dir}/package.json"; then
     uruchom "${dir}" pnpm --dir "${dir}" run test

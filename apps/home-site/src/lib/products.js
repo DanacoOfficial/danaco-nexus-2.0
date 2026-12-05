@@ -29,7 +29,7 @@ export const premiumServices = [...products.premium.services].sort((a, b) => a.o
 export const findEntry = (id) => (id === home.id ? home : freeApps.find((entry) => entry.id === id) ?? premiumServices.find((entry) => entry.id === id));
 export const entryPath = (entry) => {
   if (entry.id === home.id) return "/nexus-home";
-  return entry.kind === "premium" ? `/premium/${entry.id}` : `/aplikacje/${entry.id}`;
+  return entry.kind === "premium" ? `/premium/${entry.id}` : `/apps/${entry.id}`;
 };
 export const appsInArea = (code) => freeApps.filter((entry) => entry.area === code);
 

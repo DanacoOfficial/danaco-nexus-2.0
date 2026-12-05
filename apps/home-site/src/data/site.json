@@ -13,5 +13,5 @@
   "api": { "contact": "/api/platform/v1/support/kontakt" },
   "ogImage": { "path": "/og/nexus-1200x630.png", "width": 1200, "height": 630, "alt": "Znak Nexus na tle zorzy" },
   "robots": { "blocked": [], "namedGroups": [] },
-  "closedPaths": ["/api/", "/zaloguj", "/oauth/", "/s/", "/pobierz/", "/m/", "/c/", "/share-target"]
+  "closedPaths": ["/api/", "/zaloguj", "/oauth/", "/s/", "/download/", "/m/", "/c/", "/share-target"]
 }

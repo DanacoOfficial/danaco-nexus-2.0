@@ -1,7 +1,7 @@
 // Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
 // Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
 // https://github.com/DanacoOfficial | support@danaco-group.pl
-// Indeks wyszukiwarki /pomoc/szukaj: statyczny plik JSON budowany z eksportu treści, przeszukiwany w przeglądarce.
+// Indeks wyszukiwarki /help/search: statyczny plik JSON budowany z eksportu treści, przeszukiwany w przeglądarce.
 import { KINDS, allItems, helpCategories } from "./content.js";
 
 /** Tekst treści do przeszukiwania: początek treści wystarcza, tytuł, zajawka i znaczniki są osobno. */

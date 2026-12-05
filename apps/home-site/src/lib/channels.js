@@ -12,7 +12,7 @@ import { problemTypes } from "./problems.js";
 const escapeXml = (text) => String(text).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
 
 const dynamicPages = () => [
-  ...freeApps.map((app) => ({ path: `/aplikacje/${app.id}`, priority: "0.8", changeFrequency: "monthly", previous: [] })),
+  ...freeApps.map((app) => ({ path: `/apps/${app.id}`, priority: "0.8", changeFrequency: "monthly", previous: [] })),
   ...premiumServices.map((service) => ({ path: entryPath(service), priority: "0.8", changeFrequency: "monthly", previous: sitemap.previousPaths[entryPath(service)] ?? [] })),
   ...helpCategories().map((category) => ({ path: category.path, priority: "0.7", changeFrequency: "weekly", previous: [] })),
   ...allItems().map((entry) => ({ path: entry.path, priority: "0.7", changeFrequency: "monthly", lastmod: entry.updatedAt, previous: entry.formerUrls, sitemap: isIndexable(entry) })),

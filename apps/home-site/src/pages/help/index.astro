@@ -7,10 +7,10 @@ import { KINDS, articleCount, helpCategories } from "../../lib/content.js";
 import { breadcrumbs, collectionPage } from "../../lib/seo.js";
 
 const categories = helpCategories();
-const trail = [{ name: "Nexus", path: "/" }, { name: "Pomoc", path: "/pomoc" }];
+const trail = [{ name: "Nexus", path: "/" }, { name: "Pomoc", path: "/help" }];
 const articles = categories.flatMap((category) => category.articles);
 ---
-<Layout title="Pomoc" description={KINDS.pomoc.description} path="/pomoc" section="help" jsonLd={[collectionPage({ name: "Pomoc", path: "/pomoc", items: articles }), breadcrumbs(trail)]}>
+<Layout title="Pomoc" description={KINDS.pomoc.description} path="/help" section="help" jsonLd={[collectionPage({ name: "Pomoc", path: "/help", items: articles }), breadcrumbs(trail)]}>
   <ContentHero trail={[trail[0], { name: "Pomoc" }]} title="Pomoc" lead={KINDS.pomoc.description}>
     <SearchForm id="help-search" />
     <KindNav current="pomoc" />
@@ -30,7 +30,7 @@ const articles = categories.flatMap((category) => category.articles);
       <div class="help-action">
         <h2 id="no-answer">Nie znalazłeś odpowiedzi?</h2>
         <p>Napisz do nas. Odpowiemy na adres, z którego przyszła wiadomość.</p>
-        <div class="hero__actions"><a class="button button--primary" href="/kontakt">Napisz do nas</a></div>
+        <div class="hero__actions"><a class="button button--primary" href="/contact">Napisz do nas</a></div>
       </div>
     </div>
   </section>

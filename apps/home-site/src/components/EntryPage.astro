@@ -12,7 +12,7 @@ interface Props {
 }
 const { entry } = Astro.props;
 const path = entryPath(entry);
-const trail = [{ name: "Nexus", path: "/" }, ...(entry.id === "home" ? [] : [{ name: "Aplikacje", path: "/aplikacje" }]), { name: entry.name }];
+const trail = [{ name: "Nexus", path: "/" }, ...(entry.id === "home" ? [] : [{ name: "Aplikacje", path: "/apps" }]), { name: entry.name }];
 const linked = (entry.connections ?? []).map((link: any) => ({ ...link, target: findEntry(link.z) }));
 const jsonLd = [
   softwareApplication({ entry, path }),

@@ -14,7 +14,7 @@ Agenci budowy Nexus 2.0, potok wydań `nexus-releases`, właściciel.
 |---|---|---|---|
 | `README.md` | opis katalogu | danaco-official | tak |
 | `downloads.test.mjs` | testy schematu, zapisu i kontroli adresów pobierania (`node --test tests/`) | danaco-official | tak |
-| `downloads-page.test.mjs` | testy wczytania manifestu na stronie `/pobierz` | danaco-official | tak |
+| `downloads-page.test.mjs` | testy wczytania manifestu na stronie `/download` | danaco-official | tak |
 | `media/manifest.test.mjs` | testy manifestu mediów (`node --test tests/media/`) | danaco-official | tak |
 
 

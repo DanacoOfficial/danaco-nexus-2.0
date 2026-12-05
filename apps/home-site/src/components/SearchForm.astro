@@ -5,7 +5,7 @@ interface Props {
 }
 const { query = "", id } = Astro.props;
 ---
-<form class="search-form" role="search" action="/pomoc/szukaj" method="get" data-search-form>
+<form class="search-form" role="search" action="/help/search" method="get" data-search-form>
   <label class="visually-hidden" for={id}>Szukaj w pomocy, wiedzy i blogu</label>
   <input id={id} type="search" name="q" value={query} placeholder="Czego szukasz?" autocomplete="off" required>
   <button class="button button--primary" type="submit">Szukaj</button>
