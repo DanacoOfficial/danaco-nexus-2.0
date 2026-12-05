@@ -9,7 +9,7 @@
 |---|---|
 | Klasa dokumentu | rozwiązanie tego tematu (warstwa: klienci wszystkich warstw; wykonawca główny `home`) |
 | Zlecenie | `docs/architecture/product-vision.md` (właściciel, 2026-10-03) |
-| Podstawa | `docs/architecture/overview.md`, rozdział „Rozstrzygnięcia wiążące (2026-10-04)”, rozdziały „Tożsamość: jeden dostawca OIDC”, „System projektowy, powłoka i rejestr aplikacji” i „Klienci natywni”; `docs/architecture/ecosystem-structure.md` rozdz. o nośnikach; `docs/architecture/plans/overview.md` (etap „Agent Nexus i usługi Premium”, decyzje „Repozytoria klientów natywnych” i „Płatność Premium w aplikacjach sklepowych”); `docs/architecture/ai.md`, rozdział „Migracja kodu” i `docs/architecture/plans/ai.md`, rozdział „Klienci natywni” (pierwsza wersja tego rozwiązania); `docs/architecture/platform.md`, rozdziały „Klienci natywni i rozszerzenie — miejsce w potoku” i „Sekrety potoku i środowisk, uprawnienia kont potoku”; `docs/architecture/one.md` (serwer aktualizacji, porty 9280–9288); `docs/architecture/identity.md`, rozdział „Rejestr klientów OIDC (25 repozytoriów)” (rejestr klientów); `docs/architecture/agent-nexus.md` (narzędzia `pc_*`, decyzja „Przypisania sporne narzędzi”) |
+| Podstawa | `docs/architecture/overview.md`, rozdział „Rozstrzygnięcia wiążące (2026-10-04)”, rozdziały „Tożsamość: jeden dostawca OIDC”, „System projektowy, powłoka i rejestr aplikacji” i „Klienci natywni”; `docs/architecture/ecosystem-structure.md` rozdz. o nośnikach; plan wykonawczy `overview` (poza repozytorium) (etap „Agent Nexus i usługi Premium”, decyzje „Repozytoria klientów natywnych” i „Płatność Premium w aplikacjach sklepowych”); `docs/architecture/ai.md`, rozdział „Migracja kodu” i plan wykonawczy `ai` (poza repozytorium), rozdział „Klienci natywni” (pierwsza wersja tego rozwiązania); `docs/architecture/platform.md`, rozdziały „Klienci natywni i rozszerzenie — miejsce w potoku” i „Sekrety potoku i środowisk, uprawnienia kont potoku”; `docs/architecture/one.md` (serwer aktualizacji, porty 9280–9288); `docs/architecture/identity.md`, rozdział „Rejestr klientów OIDC (25 repozytoriów)” (rejestr klientów); `docs/architecture/agent-nexus.md` (narzędzia `pc_*`, decyzja „Przypisania sporne narzędzi”) |
 | Stan faktyczny sprawdzony | 2026-10-04, odczyt repozytoriów: kod Nexusa AI 1.0, katalog `aplikacja` kodu Nexus Mail 1.0, `nexus-one-1` (dziś `<katalog repozytoriów>/nexus-one`; bez zmian w repozytoriach) |
 | Autor | Danaco Official |
 | Data | 2026-10-04 |
@@ -451,7 +451,7 @@ Przed krokiem „`nexus-mobile`” klucz Android z dzisiejszego miejsca budowy (
 
 ## 14. Kroki wdrożenia z kryteriami ukończenia i nakładem
 
-Okno w harmonogramie całości: etap „Agent Nexus i usługi Premium”, dni 17–162 (`docs/architecture/plans/overview.md`, wariant zalecany). Kroki „`nexus-mobile`”, „`nexus-desktop`”, „Port agenta komputera” i „`nexus-home` (budowa główna)” startują po decyzji „Repozytoria powłok”.
+Okno w harmonogramie całości: etap „Agent Nexus i usługi Premium”, dni 17–162 (plan wykonawczy `overview` (poza repozytorium), wariant zalecany). Kroki „`nexus-mobile`”, „`nexus-desktop`”, „Port agenta komputera” i „`nexus-home` (budowa główna)” startują po decyzji „Repozytoria powłok”.
 
 | Krok | Repozytorium | Zakres | Zależności | Kryterium ukończenia (maszynowe) | Osd |
 |---|---|---|---|---|---|
@@ -523,16 +523,16 @@ Ustalenia tego rozwiązania są naniesione w plikach składników (2026-10-04):
 
 | Sprawa | Wersja obowiązująca | Pliki |
 |---|---|---|
-| opis klientów natywnych w Nexus AI | `docs/architecture/ai.md`, rozdział „Klienci natywni ekosystemu” i `docs/architecture/plans/ai.md`, rozdział „Klienci natywni” odsyłają do tego dokumentu i podają wyłącznie elementy `ai` (krok „`nexus-ai/clients/extension`”, część kroku „Wygaszenie”) | `docs/architecture/ai.md`, `docs/architecture/plans/ai.md` |
+| opis klientów natywnych w Nexus AI | `docs/architecture/ai.md`, rozdział „Klienci natywni ekosystemu” i plan wykonawczy `ai` (poza repozytorium), rozdział „Klienci natywni” odsyłają do tego dokumentu i podają wyłącznie elementy `ai` (krok „`nexus-ai/clients/extension`”, część kroku „Wygaszenie”) | `docs/architecture/ai.md`, plan wykonawczy `ai` (poza repozytorium) |
 | budowa binariów | w potoku wydań na serwerze po scaleniu do `main` repozytorium wewnętrznego aplikacji klienta (`docs/architecture/platform.md`, rozdział „Klienci natywni i rozszerzenie — miejsce w potoku”); budowa główna przypina i sprawdza zgodność | `docs/architecture/ai.md` 10.4.2, `docs/architecture/platform.md` |
 | moduły w powłoce | sekcja `native` w `app.manifest.json`; `GET /api/home/v1/native/modules`, `/api/home/v1/native/modules/{app_id}/{version}/bundle` | `docs/architecture/ai.md`, rozdział „Powłoka natywna Nexus Home z modułami aplikacji” |
 | kanały | `dev` = przedsionek repozytorium, `beta` = produkcja wewnętrzna, `stable` = produkcja publiczna | `docs/architecture/ai.md` 10.4.2 |
 | serwer aktualizacji | własność `one`, trasy `/api/one/v1/updates/…` | `docs/architecture/ai.md`, rozdział „Sklepy, podpisywanie i aktualizacje”, `docs/architecture/one.md` |
 | metryka awarii | `nexus_home_native_crash_reports_total` | `docs/architecture/ai.md`, rozdział „Sklepy, podpisywanie i aktualizacje” |
-| klienci OIDC | `nexus-home-android`, `nexus-home-ios`, `nexus-home-desktop`; `nexus-ai-android`, `nexus-ai-desktop`, `nexus-mail-desktop`, `nexus-mail-mobile` przejściowo do kroku „Wygaszenie”; `nexus-ai-extension` bez zmian | `docs/architecture/identity.md`, rozdział „Rejestr klientów OIDC (25 repozytoriów)”, `docs/architecture/plans/identity.md` (kroki „Rejestr klientów i serwerów zasobów w bazie” i „Tokeny aplikacji natywnych”), `docs/adr/0001-single-sign-on-and-identity.md`, rozdział „Rejestr klientów” |
+| klienci OIDC | `nexus-home-android`, `nexus-home-ios`, `nexus-home-desktop`; `nexus-ai-android`, `nexus-ai-desktop`, `nexus-mail-desktop`, `nexus-mail-mobile` przejściowo do kroku „Wygaszenie”; `nexus-ai-extension` bez zmian | `docs/architecture/identity.md`, rozdział „Rejestr klientów OIDC (25 repozytoriów)”, plan wykonawczy `identity` (poza repozytorium) (kroki „Rejestr klientów i serwerów zasobów w bazie” i „Tokeny aplikacji natywnych”), `docs/adr/0001-single-sign-on-and-identity.md`, rozdział „Rejestr klientów” |
 | sekrety podpisu klientów | `<katalog konfiguracji serwera>/nexus-home/runners/release-secrets/` (0700 `nexus-wydania`, pliki 0600) | `docs/architecture/platform.md` |
-| nakład | to rozwiązanie: 89,5 osd według rozdziału „Kroki wdrożenia z kryteriami ukończenia i nakładem” | `docs/architecture/plans/overview.md`, rozdział „Tematy przekrojowe (liczone raz, poza sumami składników)”, `docs/architecture/plans/ai.md` |
-| numeracja decyzji podpisu | w planie całości: podpis Windows = decyzja „Podpis Windows”, klucz Android = sprawa kroku „Sekrety podpisu” (numery D platformy pozostają lokalne) | `docs/architecture/plans/overview.md` |
+| nakład | to rozwiązanie: 89,5 osd według rozdziału „Kroki wdrożenia z kryteriami ukończenia i nakładem” | plan wykonawczy `overview` (poza repozytorium), rozdział „Tematy przekrojowe (liczone raz, poza sumami składników)”, plan wykonawczy `ai` (poza repozytorium) |
+| numeracja decyzji podpisu | w planie całości: podpis Windows = decyzja „Podpis Windows”, klucz Android = sprawa kroku „Sekrety podpisu” (numery D platformy pozostają lokalne) | plan wykonawczy `overview` (poza repozytorium) |
 
 ---
 

@@ -10,10 +10,10 @@
 | Temat | oświadczenia planu w tokenie, zakresy OIDC na aplikację, API uprawnień, limity Free, punkty rozszerzeń Premium, organizacje Business, konta próbne i gość, odpowiedzi 402/429 i baner braku usługi Premium |
 | Warstwa | fundament |
 | Składnik właściwy | `platnosci` (repozytorium `nexus-billing`, moduł `apps/api/src/nexus_billing/entitlements/`); współwykonawcy: `tozsamosc` (`nexus-identity`), `design` (`nexus-design`), `home` (`nexus-home`), `platforma` (`nexus-platform`) |
-| Źródła | `docs/architecture/product-vision.md`; `docs/architecture/overview.md`, rozdziały „Rozstrzygnięcia wiążące (2026-10-04)”, „Reguła „Free bez AI””, „Oświadczenia planu w tokenie”, „Uprawnienia Free/Premium, płatności i kredyty” i „Kontrakty wspólne”; `docs/architecture/ecosystem-structure.md`, rozdziały o limitach Free i ofercie Premium; `docs/architecture/billing.md`, część „Model uprawnień Free/Premium”; `docs/architecture/plans/billing.md`, część „Model uprawnień Free/Premium”; `docs/architecture/identity.md`, rozdział „Interfejsy”; `docs/adr/0001-single-sign-on-and-identity.md` (rozstrzygnięcie „Jednolite logowanie i tożsamość”); `docs/adr/0004-shared-data-and-sync.md`, rozdział „Składniki kontraktu” (kontrakt aplikacji Free); `docs/adr/0014-pricing-and-funnel.md` (rozstrzygnięcie „Cennik i lejek”); kod Nexus AI `1166b63a` |
+| Źródła | `docs/architecture/product-vision.md`; `docs/architecture/overview.md`, rozdziały „Rozstrzygnięcia wiążące (2026-10-04)”, „Reguła „Free bez AI””, „Oświadczenia planu w tokenie”, „Uprawnienia Free/Premium, płatności i kredyty” i „Kontrakty wspólne”; `docs/architecture/ecosystem-structure.md`, rozdziały o limitach Free i ofercie Premium; `docs/architecture/billing.md`, część „Model uprawnień Free/Premium”; plan wykonawczy `billing` (poza repozytorium), część „Model uprawnień Free/Premium”; `docs/architecture/identity.md`, rozdział „Interfejsy”; `docs/adr/0001-single-sign-on-and-identity.md` (rozstrzygnięcie „Jednolite logowanie i tożsamość”); `docs/adr/0004-shared-data-and-sync.md`, rozdział „Składniki kontraktu” (kontrakt aplikacji Free); `docs/adr/0014-pricing-and-funnel.md` (rozstrzygnięcie „Cennik i lejek”); kod Nexus AI `1166b63a` |
 | Data | 2026-10-04 |
 | Stan | rozwiązanie gotowe do wdrożenia; wartości liczbowe limitów i sprawy oznaczone „decyzja właściciela” czekają na rozstrzygnięcie (rozdział „Ryzyka, rozbieżności do ujednolicenia, decyzje właściciela”) |
-| Nakład | liczony wyłącznie w `docs/architecture/plans/billing.md` część „Model uprawnień Free/Premium” (35,5 osobodnia, rozstrzygnięcie wiążące „Nakład liczony raz”); wpięcie w aplikacje liczą plany aplikacji (ok. 20 osobodni łącznie). Ten dokument nie dodaje osobodni |
+| Nakład | liczony wyłącznie w plan wykonawczy `billing` (poza repozytorium) część „Model uprawnień Free/Premium” (35,5 osobodnia, rozstrzygnięcie wiążące „Nakład liczony raz”); wpięcie w aplikacje liczą plany aplikacji (ok. 20 osobodni łącznie). Ten dokument nie dodaje osobodni |
 
 ## Spis treści
 
@@ -691,7 +691,7 @@ Wpięcie biblioteki w jedno repozytorium: 0,5–1,5 osobodnia (łącznie ok. 20,
 
 ## 19. Kroki wdrożenia
 
-Kroki = część „Model uprawnień Free/Premium” w `docs/architecture/plans/billing.md` (identyfikatory kroków `platnosci.U01`–`U16` w kolumnie definicji tabeli poniżej; tam nakład, tu bez podwójnego liczenia). Kontrola jakości `nexus-billing`: pytest na PostgreSQL 18, Python 3.12.14, ruff, mypy `--strict`, vitest, gitleaks, osv-scanner.
+Kroki = część „Model uprawnień Free/Premium” w plan wykonawczy `billing` (poza repozytorium) (identyfikatory kroków `platnosci.U01`–`U16` w kolumnie definicji tabeli poniżej; tam nakład, tu bez podwójnego liczenia). Kontrola jakości `nexus-billing`: pytest na PostgreSQL 18, Python 3.12.14, ruff, mypy `--strict`, vitest, gitleaks, osv-scanner.
 
 | Krok | Zakres | Zależność | Kryterium ukończenia (maszynowe) | Osd |
 |---|---|---|---|---|
@@ -714,7 +714,7 @@ Kroki = część „Model uprawnień Free/Premium” w `docs/architecture/plans/
 | `platnosci.U16` | wydanie: przedsionek `billing.przedsionek.danaco-nexus.pl` → produkcja wewnętrzna razem z częścią P; migawki istniejących kont (`lookups`, `reason=migration`, skrypt w `nexus-platform/migracje`) | krok „Wydanie” (część „Płatności, kredyty i rozliczenia”); plan `migracja` | dym przedsionka: `/me` dla każdego stanu z danych próbnych; wiersze `subject_entitlements` = liczba aktywnych kont | 1 |
 | | **Razem (liczone w `platnosci`)** | | | **35,5** |
 
-Kolejność: „Katalog cech `entitlements/catalog/features.yaml` + schemat JSON; liczby limitów w `entitlements/catalog/tiers.yaml`” → „Modele SQLAlchemy tabel uprawnień” → „Silnik migawki dla stanów konta i subskrypcji” → „API 2.6 + fragment `openapi/openapi.json`; `entitlements/callers.py`” → („Silnik migawki dla organizacji Business” po kroku „Organizacje Business”) → „Rezerwacje limitów i liczniki” → „Treść i wyzwalacze `billing.entitlements.changed`” → „Biblioteka `nexus-entitlements`” ∥ „Biblioteka `@nexus/entitlements`” → „Reguła zakresów i przypadki oświadczeń dla `nexus-identity`” → „Kontrakt banerów z `docs/architecture/design.md`” → „Testy kontraktowe uprawnień dla każdej aplikacji” → „Przypadki „Free bez AI” dla scenariusza E2E przedsionka ekosystemu” → „Rezerwacja `home.devices` w `nexus-identity`” → „Adapter w Nexus AI na czas migracji” → „Migracja oświadczeń bez zrywania Nexus One. Etap A” (etap A wcześnie, etap B po wydaniu Nexus One i decyzji „Nexus One w Free”) → „Wydanie”. Kamień `docs/architecture/plans/overview.md` M3 „Płatności i uprawnienia”: zadanie CI `entitlements-contract` zielone w każdym repozytorium; limity Free i 402/429 w warstwie 3 działają na przedsionku ekosystemu `test`.
+Kolejność: „Katalog cech `entitlements/catalog/features.yaml` + schemat JSON; liczby limitów w `entitlements/catalog/tiers.yaml`” → „Modele SQLAlchemy tabel uprawnień” → „Silnik migawki dla stanów konta i subskrypcji” → „API 2.6 + fragment `openapi/openapi.json`; `entitlements/callers.py`” → („Silnik migawki dla organizacji Business” po kroku „Organizacje Business”) → „Rezerwacje limitów i liczniki” → „Treść i wyzwalacze `billing.entitlements.changed`” → „Biblioteka `nexus-entitlements`” ∥ „Biblioteka `@nexus/entitlements`” → „Reguła zakresów i przypadki oświadczeń dla `nexus-identity`” → „Kontrakt banerów z `docs/architecture/design.md`” → „Testy kontraktowe uprawnień dla każdej aplikacji” → „Przypadki „Free bez AI” dla scenariusza E2E przedsionka ekosystemu” → „Rezerwacja `home.devices` w `nexus-identity`” → „Adapter w Nexus AI na czas migracji” → „Migracja oświadczeń bez zrywania Nexus One. Etap A” (etap A wcześnie, etap B po wydaniu Nexus One i decyzji „Nexus One w Free”) → „Wydanie”. Kamień plan wykonawczy `overview` (poza repozytorium) M3 „Płatności i uprawnienia”: zadanie CI `entitlements-contract` zielone w każdym repozytorium; limity Free i 402/429 w warstwie 3 działają na przedsionku ekosystemu `test`.
 
 Wydanie: artefakt `nexus-billing` `<RRRRMMDD>-<GGMMSS>-<commit>` przez kontrolę jakości i przedsionek składnika (baza `nexus_billing_przedsionek`, porty 9235/9236) do produkcji wewnętrznej (`rejestr/skladniki/billing/kanaly/wewnetrzna`); biblioteki w rejestrze pakietów, przypinane w `components.lock.json` (zamek ekosystemu).
 
@@ -737,7 +737,7 @@ Wydanie: artefakt `nexus-billing` `<RRRRMMDD>-<GGMMSS>-<commit>` przez kontrolę
 
 ### 20.2 Stan ujednolicenia plików składników
 
-Ustalenia naniesione w `docs/architecture/billing.md`, `docs/architecture/plans/billing.md`, `docs/architecture/overview.md`, `docs/architecture/mail.md` i `docs/architecture/ecosystem-structure.md` (2026-10-04):
+Ustalenia naniesione w `docs/architecture/billing.md`, plan wykonawczy `billing` (poza repozytorium), `docs/architecture/overview.md`, `docs/architecture/mail.md` i `docs/architecture/ecosystem-structure.md` (2026-10-04):
 
 | Sprawa | Wersja obowiązująca |
 |---|---|

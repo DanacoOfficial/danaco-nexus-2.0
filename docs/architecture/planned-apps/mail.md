@@ -9,4 +9,4 @@ Katalog zawiera wyłącznie ten opis; kod aplikacji nie został jeszcze założo
 
 ## Dokumentacja
 - Architektura: `docs/architecture/mail.md`
-- Plan wykonawczy: `docs/architecture/plans/mail.md`
+- Plan wykonawczy: plan wykonawczy `mail` (poza repozytorium)

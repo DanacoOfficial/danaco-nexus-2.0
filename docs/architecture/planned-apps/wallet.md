@@ -9,4 +9,4 @@ Katalog zawiera wyłącznie ten opis; kod aplikacji nie został jeszcze założo
 
 ## Dokumentacja
 - Architektura: `docs/architecture/wallet.md`
-- Plan wykonawczy: `docs/architecture/plans/wallet.md`
+- Plan wykonawczy: plan wykonawczy `wallet` (poza repozytorium)

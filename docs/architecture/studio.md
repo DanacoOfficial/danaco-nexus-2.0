@@ -5,7 +5,7 @@
 
 | Pole | Wartość |
 |---|---|
-| Dokument | `docs/architecture/studio.md` (para: `docs/architecture/plans/studio.md`) |
+| Dokument | `docs/architecture/studio.md` (para: plan wykonawczy `studio` (poza repozytorium)) |
 | Składnik | `studio` — Nexus Studio, usługa Nexus Premium |
 | Repozytorium | `nexus-ai/kod`, moduł `packages/studio` (repozytorium wewnętrzne aplikacji `nexus-ai`; w `repozytorium danaco-nexus-2.0` jako `nexus-ai/` przez git subtree) |
 | Pozycja w tabeli składników | `n = 22` (`docs/architecture/overview.md`, rozdział „Identyfikatory składników”); wartości — rozdział „Kontrakty wspólne, wartości składnika i oznaczenia” |
@@ -29,7 +29,7 @@ Plik stosuje rozstrzygnięcia wiążące i kontrakty wspólne z `docs/architectu
 | Sekrety | `<katalog sekretów>/` (pliki 0600), do procesu przez `LoadCredential` |
 | Inne zasoby | rendery wykonuje `nexus-agent` jako zadania w tle (`kind=program`, start od razu, bez kolejki); bez własnego procesu roboczego (korekta wiersza `docs/architecture/platform.md`, część „Usługi serwera, środowiska, izolacja, panel operatora”, rozdział „Tabela docelowa: 26 składników”, który wymienia `danaco-nexus-studio-worker`) |
 
-Architektura i plan są parą (`docs/architecture/plans/studio.md`). Kroki planu mają w planie identyfikatory w postaci `<składnik>.<numer>`, zachowane jako klucze; w tym pliku kroki własne i kroki innych planów, a także kroki rozwiązań przekrojowych, podaje się tytułem z tabeli kroków właściwego planu lub rozwiązania (rozdział „Oznaczenia kroków planów” w `docs/architecture/overview.md`).
+Architektura i plan są parą (plan wykonawczy `studio` (poza repozytorium)). Kroki planu mają w planie identyfikatory w postaci `<składnik>.<numer>`, zachowane jako klucze; w tym pliku kroki własne i kroki innych planów, a także kroki rozwiązań przekrojowych, podaje się tytułem z tabeli kroków właściwego planu lub rozwiązania (rozdział „Oznaczenia kroków planów” w `docs/architecture/overview.md`).
 
 ### 0.1 Porty i procesy składnika
 

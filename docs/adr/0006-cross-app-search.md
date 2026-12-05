@@ -9,11 +9,11 @@
 | Warstwa | aplikacje Free |
 | Składnik wiodący | `search` — Nexus Search, repozytorium `nexus-search/kod` (pozycja 16 tabeli składników, blok portów 9360–9369) |
 | Składniki dotknięte | `mail`, `cloud`, `photos`, `calendar` (z notatkami), `contacts`, `chat`, `one`, `wallet`, `password`, `home`, `design`, `tozsamosc`, `platnosci`, `platforma`, `agent-nexus`, `memory` |
-| Podstawa | `docs/architecture/product-vision.md`; `docs/architecture/overview.md` (rozdział „Rozstrzygnięcia wiążące (2026-10-04)”); `docs/architecture/ecosystem-structure.md`; `docs/architecture/plans/overview.md`; `docs/architecture/search.md` i `docs/architecture/plans/search.md`; `docs/architecture/memory.md`; `docs/architecture/agent-nexus.md` |
+| Podstawa | `docs/architecture/product-vision.md`; `docs/architecture/overview.md` (rozdział „Rozstrzygnięcia wiążące (2026-10-04)”); `docs/architecture/ecosystem-structure.md`; plan wykonawczy `overview` (poza repozytorium); `docs/architecture/search.md` i plan wykonawczy `search` (poza repozytorium); `docs/architecture/memory.md`; `docs/architecture/agent-nexus.md` |
 | Stan kodu źródłowego | odczyt 2026-10-04: `nexus-ai` `main` `1166b63a`, `nexus-mail` (`packages/domain/src/search.ts`), PostgreSQL 18.6 instancji usług `<katalog PostgreSQL>` |
 | Data | 2026-10-04 |
 
-Dokument jest rozwiązaniem gotowym do wdrożenia. Decyzje (rozdział „Decyzje projektowe”), model danych i izolacja (rozdział „Model danych i izolacja”), przebieg zapytania (rozdział „Przebieg zapytania, ranking, podpowiedzi”) i wyszukiwanie w sieci (rozdział „Wyszukiwanie w sieci”) są rozwinięciem przyjętym w `docs/architecture/search.md`; pełny kontrakt tras, zakresów, zdarzeń i punktów rozszerzeń prowadzi wyłącznie `docs/architecture/search.md` (rozdziały „Interfejsy” i „Punkty rozszerzeń Premium”), kroki — `docs/architecture/plans/search.md`. Stan ujednolicenia innych plików — rozdział „Stan ujednolicenia innych plików”.
+Dokument jest rozwiązaniem gotowym do wdrożenia. Decyzje (rozdział „Decyzje projektowe”), model danych i izolacja (rozdział „Model danych i izolacja”), przebieg zapytania (rozdział „Przebieg zapytania, ranking, podpowiedzi”) i wyszukiwanie w sieci (rozdział „Wyszukiwanie w sieci”) są rozwinięciem przyjętym w `docs/architecture/search.md`; pełny kontrakt tras, zakresów, zdarzeń i punktów rozszerzeń prowadzi wyłącznie `docs/architecture/search.md` (rozdziały „Interfejsy” i „Punkty rozszerzeń Premium”), kroki — plan wykonawczy `search` (poza repozytorium). Stan ujednolicenia innych plików — rozdział „Stan ujednolicenia innych plików”.
 
 ## Spis treści
 
@@ -56,7 +56,7 @@ Poza indeksem zawsze: Nexus Password (całość), dane finansowe Nexus Wallet, z
 |---|---|---|---|
 | Wyszukiwanie przekrojowe | nie istnieje; każde wyszukiwanie działa w jednej aplikacji, na żywo | przegląd modułów | indeks budowany od zera, bez danych do migracji |
 | Wyszukiwanie w sieci | `web_search` (`research/web.py:544`): SearXNG przy ustawionym `research_searxng_url` (`config.py:219`), inaczej POST na `https://html.duckduckgo.com/html/` (`web.py:573`) i parser `_DuckDuckGoParser` (`web.py:508`) | `nexus-ai/backend/nexus/research/web.py` | gałąź SearXNG przechodzi do `nexus-search` (dev, przedsionki); parser DuckDuckGo wygasa |
-| Konfiguracja produkcji | `NEXUS_RESEARCH_SEARXNG_URL` nieustawione w konfiguracji produkcji ani przedsionka Nexusa 1.0 — dziś działa gałąź DuckDuckGo | odczyt `docs/architecture/plans/search.md` B.3 | produkcja nie ma dziś stabilnego dostawcy (decyzja właściciela „Dostawca wyszukiwania w sieci”) |
+| Konfiguracja produkcji | `NEXUS_RESEARCH_SEARXNG_URL` nieustawione w konfiguracji produkcji ani przedsionka Nexusa 1.0 — dziś działa gałąź DuckDuckGo | odczyt plan wykonawczy `search` (poza repozytorium) B.3 | produkcja nie ma dziś stabilnego dostawcy (decyzja właściciela „Dostawca wyszukiwania w sieci”) |
 | Użycie wyszukiwania w sieci | wyłącznie narzędzie agenta (`tools/research.py:106–124`) | `nexus-ai` | dziś funkcja AI; w Nexus 2.0 staje się funkcją Free, a agent korzysta z niej przez konektor |
 | Pliki | WebDAV `SEARCH` z `d:like` po `displayname` (`cloud_service.py:53–62, 311–315`) — tylko nazwa | `nexus-ai/backend/nexus/cloud_service.py` | treść plików wymaga ekstrakcji w indeksie |
 | Ekstrakcja tekstu | `extract_file_text` (`research/store.py:316`), `_tika_text` (`tools/files.py:217`); limity `research_page_max_mb = 8`, `research_page_max_chars = 200_000` (`config.py:213–214`) | `nexus-ai` | kod przechodzi do `nexus_search/extract/` |
@@ -462,7 +462,7 @@ Zasilanie Memory: konsument `memory.indexer` czyta `search.document.indexed/.del
 
 ### 12.1 Kroki repozytorium `nexus-search`
 
-Kroki, zależności i kryteria ukończenia prowadzi `docs/architecture/plans/search.md` (kroki od „Repozytorium `nexus-search` z szablonu” do „Przedsionek ekosystemu i produkcja publiczna”, **77 osd**); dni — harmonogram `docs/architecture/plans/overview.md`, wariant zalecany.
+Kroki, zależności i kryteria ukończenia prowadzi plan wykonawczy `search` (poza repozytorium) (kroki od „Repozytorium `nexus-search` z szablonu” do „Przedsionek ekosystemu i produkcja publiczna”, **77 osd**); dni — harmonogram plan wykonawczy `overview` (poza repozytorium), wariant zalecany.
 
 | Krok | Zakres | Osd | Dni |
 |---|---|---|---|
@@ -500,7 +500,7 @@ Kroki, zależności i kryteria ukończenia prowadzi `docs/architecture/plans/sea
 
 Nakład tego rozwiązania łącznie: **79,5 osobodnia** (77 w `search` + 2,5 przekrojowo). Nakład aplikacji źródłowych na kontrakt i zdarzenia (16,5 osd, tabela w `docs/architecture/search.md`, rozdział „Co dostarcza każda aplikacja”) jest w ich planach; obserwowalność wspólna w `platforma`, moduł uprawnień w `platnosci`, piaskownica i konektory agenta w `agent-nexus` — tu bez osobodni (rozstrzygnięcie wiążące „Nakład liczony raz”). Przy decyzji „tak” w sprawie „Historia Nexus One w Search” albo „Przepustki Wallet i faktury w Search”: +0,5 osd na źródło w kroku „Odwzorowania sześciu źródeł” (oraz 4 osd kroku „Indeks historii dla Nexus Search za zgodą” planu `one` albo 1,5 osd kroku „Dokumenty dla Nexus Search” planu `wallet` w planach tych aplikacji).
 
-### 12.3 Miejsce w harmonogramie (`docs/architecture/plans/overview.md`, wariant zalecany)
+### 12.3 Miejsce w harmonogramie (plan wykonawczy `overview` (poza repozytorium), wariant zalecany)
 
 | Okres (dzień) | Kroki | Warunek wejścia |
 |---|---|---|
@@ -533,7 +533,7 @@ Blokady zewnętrzne: umowa i klucz API dostawcy wyszukiwania w sieci (decyzja w�
 
 ## 15. Stan ujednolicenia innych plików
 
-Ustalenia tego rozwiązania są naniesione w `docs/architecture/search.md`, `docs/architecture/plans/search.md`, `docs/architecture/memory.md`, `docs/architecture/agent-nexus.md`, `docs/architecture/cloud.md`, `docs/architecture/ecosystem-structure.md` i rejestrze zdarzeń `docs/adr/0004-shared-data-and-sync.md`, rozdział „Rejestr typów — stan na 2026-10-04 (nazwy nadawców)” (2026-10-04):
+Ustalenia tego rozwiązania są naniesione w `docs/architecture/search.md`, plan wykonawczy `search` (poza repozytorium), `docs/architecture/memory.md`, `docs/architecture/agent-nexus.md`, `docs/architecture/cloud.md`, `docs/architecture/ecosystem-structure.md` i rejestrze zdarzeń `docs/adr/0004-shared-data-and-sync.md`, rozdział „Rejestr typów — stan na 2026-10-04 (nazwy nadawców)” (2026-10-04):
 
 | Sprawa | Wersja obowiązująca |
 |---|---|

@@ -7,7 +7,7 @@
 
 | Pole | Wartość |
 |---|---|
-| Dokument | `docs/architecture/agent-nexus.md` (para: `docs/architecture/plans/agent-nexus.md`) |
+| Dokument | `docs/architecture/agent-nexus.md` (para: plan wykonawczy `agent-nexus` (poza repozytorium)) |
 | Składnik | `agent-nexus` — Agent Nexus, usługa Nexus Premium |
 | Repozytorium | `nexus-ai/kod`, moduł `packages/agent` (repozytorium wewnętrzne aplikacji `nexus-ai`; w `repozytorium danaco-nexus-2.0` jako `nexus-ai/` przez git subtree) |
 | Pozycja w tabeli składników | `n = 17` (`docs/architecture/overview.md`, rozdział „Identyfikatory składników”); wartości — rozdział „Kontrakty wspólne, wartości składnika i oznaczenia” |
@@ -31,7 +31,7 @@ Plik stosuje rozstrzygnięcia wiążące i kontrakty wspólne z `docs/architectu
 | Sekrety | `<katalog sekretów>/` (pliki 0600), do procesu przez `LoadCredential` |
 | Inne zasoby | jednostki przejściowe `nexus-agent-run-<run_id>` i `nexus-agent-task-<task_id>` w plasterku `nexus-agent-runs.slice`; procesy w piaskownicy na koncie `nexus-sandbox` |
 
-Architektura i plan są parą (`docs/architecture/plans/agent-nexus.md`). Kroki planu mają identyfikatory `agent-nexus.01` …; kroki innych planów i kroki rozwiązań przekrojowych wskazuje się tytułem kroku z tabeli definicji właściwego planu; identyfikator pozostaje kluczem harmonogramu (`docs/architecture/overview.md`, rozdział „Oznaczenia kroków planów”).
+Architektura i plan są parą (plan wykonawczy `agent-nexus` (poza repozytorium)). Kroki planu mają identyfikatory `agent-nexus.01` …; kroki innych planów i kroki rozwiązań przekrojowych wskazuje się tytułem kroku z tabeli definicji właściwego planu; identyfikator pozostaje kluczem harmonogramu (`docs/architecture/overview.md`, rozdział „Oznaczenia kroków planów”).
 
 ### 0.1 Porty i procesy składnika
 

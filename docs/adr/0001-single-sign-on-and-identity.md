@@ -10,7 +10,7 @@
 | Temat | jeden dostawca OIDC Nexus Home: OAuth 2.1, PKCE, ES256, JWKS; sesje przeglądarkowe, klucze urządzeń, tokeny aplikacji natywnych; MFA, passkeys, logowanie zewnętrzne, SSO organizacji; lista urządzeń i cofanie; SSO do Nextcloud i katalog OIDC Stalwarta; unieważnianie przy zmianie hasła (audyt 06); wygaszenie `nexus-mail-accounts` i kont `nexus-account` |
 | Warstwa | fundament |
 | Składnik wykonujący | `tozsamosc` → repozytorium `nexus-home/kod/konta` (identyfikator techniczny `identity`, `n = 1`, porty 9210–9219) |
-| Dokumenty źródłowe | `docs/architecture/product-vision.md`; `docs/architecture/overview.md`, rozdziały „Rozstrzygnięcia wiążące (2026-10-04)”, „Tożsamość: jeden dostawca OIDC”, „Kontrakty wspólne”, „Decyzje architektoniczne (ADR)”, „Kontrola zgodności dokumentacji i kodu” i „Sprawy do decyzji właściciela”; `docs/architecture/ecosystem-structure.md`, rozdziały „Ścieżki użytkownika” i „Stan ujednolicenia plików”; `docs/architecture/plans/overview.md`, rozdziały „Stan dokumentów i ustalenia obowiązujące”, „Etapy wykonania”, „Kolejność składników i harmonogram”, „Ścieżka krytyczna”, „Potok repozytoriów” i „Obecny system i start bez migracji”; `docs/architecture/identity.md`; `docs/architecture/plans/identity.md`; `docs/architecture/mail.md`, decyzje „Katalog OIDC Nexus Home”, „Nazwa użytkownika w Stalwarcie = oświadczenie `nexus_mail_account`” i „Konto Stalwarta dla każdego konta Nexus Home”; `docs/architecture/memory.md` (punkt decyzji zgód); `docs/architecture/billing.md`, część „Model uprawnień Free/Premium”; audyt `materialy/audyt/06-audyt-2026-10-03/` |
+| Dokumenty źródłowe | `docs/architecture/product-vision.md`; `docs/architecture/overview.md`, rozdziały „Rozstrzygnięcia wiążące (2026-10-04)”, „Tożsamość: jeden dostawca OIDC”, „Kontrakty wspólne”, „Decyzje architektoniczne (ADR)”, „Kontrola zgodności dokumentacji i kodu” i „Sprawy do decyzji właściciela”; `docs/architecture/ecosystem-structure.md`, rozdziały „Ścieżki użytkownika” i „Stan ujednolicenia plików”; plan wykonawczy `overview` (poza repozytorium), rozdziały „Stan dokumentów i ustalenia obowiązujące”, „Etapy wykonania”, „Kolejność składników i harmonogram”, „Ścieżka krytyczna”, „Potok repozytoriów” i „Obecny system i start bez migracji”; `docs/architecture/identity.md`; plan wykonawczy `identity` (poza repozytorium); `docs/architecture/mail.md`, decyzje „Katalog OIDC Nexus Home”, „Nazwa użytkownika w Stalwarcie = oświadczenie `nexus_mail_account`” i „Konto Stalwarta dla każdego konta Nexus Home”; `docs/architecture/memory.md` (punkt decyzji zgód); `docs/architecture/billing.md`, część „Model uprawnień Free/Premium”; audyt `materialy/audyt/06-audyt-2026-10-03/` |
 | Stan kodu źródłowego | `nexus-ai` `main` `1166b63a` (odczyt 2026-10-04); `nexus-one-1`; `nexus-mail/nexus-mail-accounts` |
 | Data | 2026-10-04 |
 | Relacja do `docs/architecture/identity.md` | ten dokument jest rozwiązaniem gotowym do wdrożenia: przyjmuje architekturę składnika, rozstrzyga sprawy, które składnik zostawił otwarte (N14 z `docs/architecture/overview.md` — brak źródła definicji; uzgodnienie „oświadczenia adresu pocztowego” z `docs/architecture/ecosystem-structure.md`), i podaje stan ujednolicenia plików składnika z rozstrzygnięciami wiążącymi (rozdział „Stan ujednolicenia plików składników”) |
@@ -616,7 +616,7 @@ Nakład pracy w innych składnikach jest w ich planach; tu nie jest liczony pono
 
 ## 17. Stan ujednolicenia plików składników
 
-Ustalenia tego dokumentu są naniesione w `docs/architecture/identity.md`, `docs/architecture/plans/identity.md`, `docs/architecture/memory.md`, `docs/architecture/overview.md` i `docs/architecture/ecosystem-structure.md` (2026-10-04):
+Ustalenia tego dokumentu są naniesione w `docs/architecture/identity.md`, plan wykonawczy `identity` (poza repozytorium), `docs/architecture/memory.md`, `docs/architecture/overview.md` i `docs/architecture/ecosystem-structure.md` (2026-10-04):
 
 | Sprawa | Wersja obowiązująca w plikach składników |
 |---|---|
@@ -637,7 +637,7 @@ Zgodność sprawdza kontrola jakości repozytorium listą nazw wycofanych (`docs
 
 ## 18. Kroki wdrożenia, etapy dla klienta, nakład
 
-Kroki, zależności, kryteria ukończenia i nakład prowadzi wyłącznie `docs/architecture/plans/identity.md` (kroki od „Repozytorium `nexus-identity`” do „Wygaszenie `nexus-mail-accounts` i funkcji kont `nexus-account`”, **94 osd**). Plan zawiera ustalenia tego rozwiązania: `nexus_mail_account` i token `aud` `nexus-mail` dla kont bez skrzynki (krok „Kontrakty SSO po stronie identity”), wygasanie kluczy `nxd_` po 90 dniach bez użycia (krok „Tokeny aplikacji natywnych”), punkt decyzji zgód w wymianie tokenu (krok „Wymiana tokenu RFC 8693”).
+Kroki, zależności, kryteria ukończenia i nakład prowadzi wyłącznie plan wykonawczy `identity` (poza repozytorium) (kroki od „Repozytorium `nexus-identity`” do „Wygaszenie `nexus-mail-accounts` i funkcji kont `nexus-account`”, **94 osd**). Plan zawiera ustalenia tego rozwiązania: `nexus_mail_account` i token `aud` `nexus-mail` dla kont bez skrzynki (krok „Kontrakty SSO po stronie identity”), wygasanie kluczy `nxd_` po 90 dniach bez użycia (krok „Tokeny aplikacji natywnych”), punkt decyzji zgód w wymianie tokenu (krok „Wymiana tokenu RFC 8693”).
 
 | Rozdział tego dokumentu | Kroki planu |
 |---|---|
@@ -653,7 +653,7 @@ Kroki, zależności, kryteria ukończenia i nakład prowadzi wyłącznie `docs/a
 | wygaszenie | krok „Wygaszenie `nexus-mail-accounts` i funkcji kont `nexus-account`” |
 | panel operatora | krok „Trasy operatora `/api/identity/v1/internal/admin/*`” |
 
-Etapy dla klienta (dni — harmonogram `docs/architecture/plans/overview.md`, wariant zalecany):
+Etapy dla klienta (dni — harmonogram plan wykonawczy `overview` (poza repozytorium), wariant zalecany):
 
 | Etap | Kroki | Dni | Efekt |
 |---|---|---|---|
@@ -682,8 +682,8 @@ Nakład pracy w innych składnikach (rozdział „Wpływ na aplikacje i usługi�
 | Serwer Sync produkcji bez trasy usuwania (drugi tor) | usunięcia `one` czekają | wpisy nie są porzucane; błąd gotowości po 48 h; sprawa „Serwer Sync produkcji jako odbiorca usunięć” |
 | Przełączenie katalogu Stalwarta produkcji | klienci IMAP tracą logowanie hasłem | tylko po migracji haseł aplikacji w oknie przełączenia poczty, kalendarzy i MX |
 | Biblioteki WebAuthn/SAML w Pythonie | luka albo brak funkcji | decyzja „Biblioteki Pythona dla MFA, WebAuthn i SAML”; testy przeniesione z dwóch implementacji referencyjnych jako kontrola jakości |
-| Brak kopii zapasowych (sprawa właściciela 8 w `docs/architecture/overview.md`) | utrata danych kont przy awarii w oknie przełączenia | punkt cofnięcia okna przełączenia wyłącznie w ramach automatyzacji zatwierdzonej przez właściciela (`docs/architecture/plans/overview.md`, decyzja D30 — brak źródła definicji) |
-| Niespójność plików składników (rozdział „Stan ujednolicenia plików składników”) | wykonawcy wdrożą różne warianty | pusty wynik kontroli dokumentacji z `docs/architecture/overview.md`, rozdział „Kontrola zgodności dokumentacji i kodu”, przed startem kroku „Rejestr klientów i serwerów zasobów w bazie” (warunek wejścia E1 w `docs/architecture/plans/overview.md`, rozdział „Stan ujednolicenia dokumentów” — brak źródła definicji E1) |
+| Brak kopii zapasowych (sprawa właściciela 8 w `docs/architecture/overview.md`) | utrata danych kont przy awarii w oknie przełączenia | punkt cofnięcia okna przełączenia wyłącznie w ramach automatyzacji zatwierdzonej przez właściciela (plan wykonawczy `overview` (poza repozytorium), decyzja D30 — brak źródła definicji) |
+| Niespójność plików składników (rozdział „Stan ujednolicenia plików składników”) | wykonawcy wdrożą różne warianty | pusty wynik kontroli dokumentacji z `docs/architecture/overview.md`, rozdział „Kontrola zgodności dokumentacji i kodu”, przed startem kroku „Rejestr klientów i serwerów zasobów w bazie” (warunek wejścia E1 w plan wykonawczy `overview` (poza repozytorium), rozdział „Stan ujednolicenia dokumentów” — brak źródła definicji E1) |
 
 ---
 

@@ -5,7 +5,7 @@
 
 | Pole | Wartość |
 |---|---|
-| Dokument | `docs/architecture/chat.md` (para: `docs/architecture/plans/chat.md`) |
+| Dokument | `docs/architecture/chat.md` (para: plan wykonawczy `chat` (poza repozytorium)) |
 | Składnik | `chat` — Nexus Chat, aplikacja usługowa Free (bez AI) |
 | Repozytorium | `nexus-chat/kod` (repozytorium wewnętrzne aplikacji `nexus-chat`; w `repozytorium danaco-nexus-2.0` jako `nexus-chat/` przez git subtree) |
 | Pozycja w tabeli składników | `n = 15` (rozdział „Identyfikatory składników” w `docs/architecture/overview.md`); wartości — rozdział „Kontrakty wspólne, wartości składnika i oznaczenia” |
@@ -26,7 +26,7 @@ Plik stosuje rozstrzygnięcia wiążące i kontrakty wspólne z `docs/architectu
 | Tokeny | `aud` = `nexus-chat`; zakres aplikacji `nexus.chat` (= `nexus.chat.read` + `nexus.chat.write`, załącznik „Tokeny użytkownika i oświadczenia planu”); zakres wewnętrzny `nexus.chat.internal` z listą `x-nexus-clients`; klienci `nexus-chat-web` (BFF), `nexus-chat-service` |
 | Zdarzenia | wydawca `chat.*` (strumień `nexus:events:chat`); grupa odbiorcza `chat.events`; lejek `chat.premium_extension.viewed` / `.activated` (`POST /api/chat/v1/premium-extension-events`) |
 
-Architektura i plan są parą (`docs/architecture/plans/chat.md`). Kroki planu mają identyfikatory `chat.01` …; kroki innych planów zapisuje się `<składnik>.<numer>`, kroki rozwiązań przekrojowych — krok „Schematy: envelope.schema.json, registry.schema.json, forbidden-fields.json”, krok „Schemat deklaracji premium-extensions.schema.json”, krok „Schemat notifications” … (rozdział „Oznaczenia kroków planów” w `docs/architecture/overview.md`).
+Architektura i plan są parą (plan wykonawczy `chat` (poza repozytorium)). Kroki planu mają identyfikatory `chat.01` …; kroki innych planów zapisuje się `<składnik>.<numer>`, kroki rozwiązań przekrojowych — krok „Schematy: envelope.schema.json, registry.schema.json, forbidden-fields.json”, krok „Schemat deklaracji premium-extensions.schema.json”, krok „Schemat notifications” … (rozdział „Oznaczenia kroków planów” w `docs/architecture/overview.md`).
 
 ### 0.1 Porty składnika
 
@@ -77,7 +77,7 @@ Czat **nie zawiera AI**: żadnych podpowiedzi odpowiedzi, streszczeń, tłumacze
 | C. Matrix Dendrite / pochodne (Conduit) | lżejsze serwery Matrix | jak B | jak B | jak B | jak B | lżejsze, ale rozwój spowolniony (Dendrite w trybie utrzymania), mniejsza zgodność ze specyfikacją | jak B, słabsze | AGPL / Apache | odrzucony |
 | D. XMPP ejabberd | Erlang, MUC, MAM (archiwum), push XEP-0357, OMEMO | częściowe: uwierzytelnienie zewnętrzne przez skrypt lub OAuth, własne JID i rostery | brak: HTTP Upload XEP-0363 na własny magazyn | częściowe: hooki modułów w Erlangu | częściowe | nowy język i środowisko uruchomieniowe (Erlang/OTP) poza kompetencjami i katalogiem programów; nowy pakiet | dojrzały, rozproszone klienty o różnej jakości | GPL-2.0 | odrzucony |
 
-Uzasadnienie wyboru A: warianty B–D rozwiązują federację i otwarty ekosystem klientów, których Free nie potrzebuje, a każdy z nich dubluje to, co ekosystem już ma z jednego źródła: konta (OIDC Nexus Home), limity (licznik `docs/adr/0004-shared-data-and-sync.md`), zdarzenia (szyna `docs/adr/0004-shared-data-and-sync.md`), wyszukiwanie (`docs/architecture/search.md`), powiadomienia (`docs/adr/0007-notifications.md`). Integracja dowolnego z nich wymaga mostów w każdym z tych punktów — szacunkowo więcej pracy niż sama usługa A (`docs/architecture/plans/chat.md`: ok. 60 osobodni), a dokłada drugi model danych do kopii, retencji i protokołu usuwania konta (załącznik „Usunięcie konta i eksport danych”, `docs/adr/0013-security-and-gdpr.md`). Ścieżka odwrotu: protokół własny ma kopertę z numerem wersji (`v`), więc ewentualny most do Matrix w przyszłości (federacja dla organizacji) jest dodatkiem, nie przebudową.
+Uzasadnienie wyboru A: warianty B–D rozwiązują federację i otwarty ekosystem klientów, których Free nie potrzebuje, a każdy z nich dubluje to, co ekosystem już ma z jednego źródła: konta (OIDC Nexus Home), limity (licznik `docs/adr/0004-shared-data-and-sync.md`), zdarzenia (szyna `docs/adr/0004-shared-data-and-sync.md`), wyszukiwanie (`docs/architecture/search.md`), powiadomienia (`docs/adr/0007-notifications.md`). Integracja dowolnego z nich wymaga mostów w każdym z tych punktów — szacunkowo więcej pracy niż sama usługa A (plan wykonawczy `chat` (poza repozytorium): ok. 60 osobodni), a dokłada drugi model danych do kopii, retencji i protokołu usuwania konta (załącznik „Usunięcie konta i eksport danych”, `docs/adr/0013-security-and-gdpr.md`). Ścieżka odwrotu: protokół własny ma kopertę z numerem wersji (`v`), więc ewentualny most do Matrix w przyszłości (federacja dla organizacji) jest dodatkiem, nie przebudową.
 
 ## 3. Decyzja: szyfrowanie end-to-end
 

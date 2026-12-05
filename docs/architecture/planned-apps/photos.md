@@ -9,4 +9,4 @@ Katalog zawiera wyłącznie ten opis; kod aplikacji nie został jeszcze założo
 
 ## Dokumentacja
 - Architektura: `docs/architecture/photos.md`
-- Plan wykonawczy: `docs/architecture/plans/photos.md`
+- Plan wykonawczy: plan wykonawczy `photos` (poza repozytorium)

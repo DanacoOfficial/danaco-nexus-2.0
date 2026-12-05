@@ -1,0 +1,19 @@
+#!/usr/bin/env bash
+# Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+# Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+# https://github.com/DanacoOfficial | support@danaco-group.pl
+#
+# Aktywacja elementu chat: środowisko Pythona wydania (element nie ma migracji bazy).
+# Użycie: deploy/steps/activate-chat ETAP KATALOG_WYDANIA
+# Działa jako root z katalogu wydania; zmienne DANACO_PROJECT_DIR, DANACO_STAGE, DANACO_ELEMENT i DANACO_RELEASE_DIR
+# ustawia danaco-release. Migracje muszą być zgodne wstecz z poprzednim wydaniem, bo cofnięcie nie uruchamia aktywacji.
+set -euo pipefail
+
+stage="${1:?brak etapu}"
+release_dir="${2:?brak katalogu wydania}"
+cd "${release_dir}"
+# shellcheck source=deploy/steps/lib.sh
+. deploy/steps/lib.sh
+verify_release
+echo "activate-chat: etap ${stage}"
+install_python chat-api

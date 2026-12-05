@@ -5,7 +5,7 @@
 
 | Pole | Wartość |
 |---|---|
-| Dokument | `docs/architecture/photos.md` (para: `docs/architecture/plans/photos.md`) |
+| Dokument | `docs/architecture/photos.md` (para: plan wykonawczy `photos` (poza repozytorium)) |
 | Składnik | `photos` — Nexus Photos, aplikacja usługowa Free (bez AI) |
 | Repozytorium | `nexus-photos/kod` (repozytorium wewnętrzne aplikacji `nexus-photos`; w `repozytorium danaco-nexus-2.0` jako `nexus-photos/` przez git subtree) |
 | Pozycja w tabeli składników | `n = 10` (rozdział „Identyfikatory składników” w `docs/architecture/overview.md`); wartości — rozdział „Kontrakty wspólne, wartości składnika i oznaczenia” |
@@ -26,7 +26,7 @@ Plik stosuje rozstrzygnięcia wiążące i kontrakty wspólne z `docs/architectu
 | Tokeny | `aud` = `nexus-photos`; zakres aplikacji `nexus.photos` (= `nexus.photos.read` + `nexus.photos.write`, załącznik „Tokeny użytkownika i oświadczenia planu”); zakres wewnętrzny `nexus.photos.internal` z listą `x-nexus-clients`; klienci `nexus-photos-web` (BFF), `nexus-photos-service` |
 | Zdarzenia | wydawca `photos.*` (strumień `nexus:events:photos`); grupa odbiorcza `photos.events`; lejek `photos.premium_extension.viewed` / `.activated` (`POST /api/photos/v1/premium-extension-events`) |
 
-Architektura i plan są parą (`docs/architecture/plans/photos.md`); numeracja rozdziałów pochodzi z opracowania źródłowego. Kroki planu mają w planie identyfikatory w postaci `<składnik>.<numer>`, zachowane jako klucze; w tym pliku kroki własne i kroki innych planów podaje się tytułem z tabeli kroków właściwego planu, a kroki rozwiązań przekrojowych — od kroku „Schematy” i kroku „Schemat deklaracji premium-extensions.schema.json” do kroku „Schemat notifications” (rozdział „Oznaczenia kroków planów” w `docs/architecture/overview.md`).
+Architektura i plan są parą (plan wykonawczy `photos` (poza repozytorium)); numeracja rozdziałów pochodzi z opracowania źródłowego. Kroki planu mają w planie identyfikatory w postaci `<składnik>.<numer>`, zachowane jako klucze; w tym pliku kroki własne i kroki innych planów podaje się tytułem z tabeli kroków właściwego planu, a kroki rozwiązań przekrojowych — od kroku „Schematy” i kroku „Schemat deklaracji premium-extensions.schema.json” do kroku „Schemat notifications” (rozdział „Oznaczenia kroków planów” w `docs/architecture/overview.md`).
 
 ### 0.1 Porty składnika
 
@@ -75,7 +75,7 @@ Nexus Photos to galeria zdjęć i filmów użytkownika. Free dostaje:
 | Zdarzenia `photos.*`, dokumenty Search, punkty Premium | brak | brak | tak |
 | Zależności i utrzymanie | w paczce Nextcloud | aplikacja społeczności, `exiftool`, `ffmpeg`, `go-vod` w PHP; aktualizacje zależne od wersji Nextcloud | własny kod; libvips i `ffmpeg` (obecne na serwerze) |
 | Albumy | DAV `/remote.php/dav/photos/<uid>/albums` | własne tabele | własne tabele `nexus_photos` |
-| Koszt startu | najniższy | niski | wyższy (`docs/architecture/plans/photos.md`, rozdział „Suma nakładu”: 54,5 osobodni) |
+| Koszt startu | najniższy | niski | wyższy (plan wykonawczy `photos` (poza repozytorium), rozdział „Suma nakładu”: 54,5 osobodni) |
 
 **Decyzja: wariant C — własny interfejs i usługa `nexus-photos` nad API Cloud.** Oryginały zostają w Nextcloud (wspólny magazyn i jeden licznik), a indeks, albumy, miniatury i udostępnianie prowadzi `nexus-photos`.
 
@@ -116,7 +116,7 @@ nexus-photos/
 
 | Warstwa | Technologia | Uzasadnienie |
 |---|---|---|
-| Usługa | Python 3.12, FastAPI, SQLAlchemy 2, Alembic, `httpx`, `nexus-events`, `nexus-identity-client`, `nexus-app-contract` | ten sam stos co `nexus-cloud` (przeniesiony z Nexus AI); biblioteka uprawnień `nexus-entitlements` (Python, krok „Biblioteka nexus-entitlements (Python 3.12)” w `docs/architecture/plans/billing.md`) |
+| Usługa | Python 3.12, FastAPI, SQLAlchemy 2, Alembic, `httpx`, `nexus-events`, `nexus-identity-client`, `nexus-app-contract` | ten sam stos co `nexus-cloud` (przeniesiony z Nexus AI); biblioteka uprawnień `nexus-entitlements` (Python, krok „Biblioteka nexus-entitlements (Python 3.12)” w plan wykonawczy `billing` (poza repozytorium)) |
 | Miniatury i podglądy | libvips przez `pyvips` (libvips 8.18.0 z libheif na serwerze: `vipsthumbnail --vips-version`, `/usr/lib/x86_64-linux-gnu/libheif.so.1.21.2`) | szybkie skalowanie strumieniowe, HEIC, orientacja EXIF, zapis WebP bez metadanych |
 | Metadane EXIF | Pillow + `pillow-heif` (odczyt), `piexif` (bezstratne usunięcie GPS z JPEG) | Pillow jest już zależnością Nexus AI (`backend/.venv/.../PIL`); bez zewnętrznego procesu |
 | Nazwa miejsca | tabela `geo_places` z GeoNames `cities1000` (CC BY 4.0), wyszukiwanie najbliższej miejscowości (indeks GiST `cube`/`earthdistance` albo siatka 0,1° w zwykłym B-tree) | deterministyczne, lokalne, bez usług zewnętrznych i bez AI; wymagane przez `docs/architecture/search.md` („nazwa miejsca bez GPS”) |
@@ -131,7 +131,7 @@ nexus-photos/
 | Indeksowanie (`indexing/`) | grupa `photos.ingest` konsumuje `cloud.file.created/updated/moved/deleted/restored/purged` i `cloud.account.provisioned`; filtr: `node_type = file` i `mime` `image/*`/`video/*`, potem dopasowanie `path` do folderów źródłowych (pole `path` w `data`, `docs/adr/0004-shared-data-and-sync.md`, rozdział „Rejestr typów — stan na 2026-10-04 (nazwy nadawców)”) i potwierdzenie `GET /api/cloud/v1/internal/users/{sub}/files/{file_id}` (`ancestor_ids`) — plik w folderze źródłowym → odczyt oryginału, zapis wiersza `photos`; `node_type = folder` przy `moved`/`deleted`/`restored` → przeliczenie zdjęć z prefiksem ścieżki; pełna reindeksacja z listowania źródeł |
 | Metadane EXIF (`indexing/metadata.py`) | data wykonania (`DateTimeOriginal` + `OffsetTimeOriginal`; zapasowo czas pliku), aparat, obiektyw, wymiary, orientacja, GPS (do wyświetlenia właścicielowi, nazwy miejsca i usuwania przy udostępnianiu), długość filmu |
 | Nazwa miejsca (`indexing/places.py`) | najbliższa miejscowość ≥ 1000 mieszkańców w promieniu 50 km → `place_name` (np. „Kraków, Polska”); poza zasięgiem — tylko kraj albo brak |
-| Oś czasu (`api/timeline.py`) | grupowanie po dniu/miesiącu w strefie czasowej użytkownika (preferencje Nexus Home, krok „Profil” w `docs/architecture/plans/home.md`), kursor po (`taken_at`, `id`) |
+| Oś czasu (`api/timeline.py`) | grupowanie po dniu/miesiącu w strefie czasowej użytkownika (preferencje Nexus Home, krok „Profil” w plan wykonawczy `home` (poza repozytorium)), kursor po (`taken_at`, `id`) |
 | Albumy (`api/albums.py`) | CRUD albumów i pozycji, okładka |
 | Miniatury i podglądy (`renditions/`) | `thumb` 256 px (kwadrat), `preview` 1600 px (dłuższy bok), WebP bez metadanych; ramka podglądu filmu; generowanie przy indeksowaniu i leniwie przy braku |
 | Udostępnianie (`sharing/`) | linki do albumu lub zdjęcia; strona publiczna serwowana przez `nexus-photos`; **usuwanie lokalizacji** zawsze |
@@ -277,7 +277,7 @@ Uwierzytelnienie: token `nexus-search-indexer` z `nexus.photos.internal`, parame
 
 | Składnik | Kierunek | Interfejs | Wymagane w kroku | Charakter |
 |---|---|---|---|---|
-| `cloud` (`nexus-cloud`) | korzysta z | trasy usługowe (`/api/cloud/v1/internal/users/{sub}/files…`, `folders`), przesyłanie wznawialne `/api/cloud/v1/uploads`, stan przestrzeni `GET /api/cloud/v1/quota`, 429 `limit-planu` z kwoty Nextclouda, zdarzenia `cloud.*` z `path` i `node_type` | krok „Folder zdjęć i dostęp do Cloud” ← kroki „Zakładanie kont i tabela cloud_accounts”, „Trasy usługowe dla aplikacji”; krok „Indeksowanie i EXIF” ← krok „Most Nextclouda i zdarzenia cloud.*”; krok „Przesyłanie z telefonu (API i PWA)” ← kroki „Składowa cloud licznika”, „Kwota dynamiczna Nextclouda”, „Przesyłanie wznawialne”; krok „Wydanie” ← krok „Wydanie” w `docs/architecture/plans/cloud.md`; krok „Budowa główna” ← krok „Budowa główna” w `docs/architecture/plans/cloud.md` | twarda |
+| `cloud` (`nexus-cloud`) | korzysta z | trasy usługowe (`/api/cloud/v1/internal/users/{sub}/files…`, `folders`), przesyłanie wznawialne `/api/cloud/v1/uploads`, stan przestrzeni `GET /api/cloud/v1/quota`, 429 `limit-planu` z kwoty Nextclouda, zdarzenia `cloud.*` z `path` i `node_type` | krok „Folder zdjęć i dostęp do Cloud” ← kroki „Zakładanie kont i tabela cloud_accounts”, „Trasy usługowe dla aplikacji”; krok „Indeksowanie i EXIF” ← krok „Most Nextclouda i zdarzenia cloud.*”; krok „Przesyłanie z telefonu (API i PWA)” ← kroki „Składowa cloud licznika”, „Kwota dynamiczna Nextclouda”, „Przesyłanie wznawialne”; krok „Wydanie” ← krok „Wydanie” w plan wykonawczy `cloud` (poza repozytorium); krok „Budowa główna” ← krok „Budowa główna” w plan wykonawczy `cloud` (poza repozytorium) | twarda |
 | `tozsamosc` (`docs/architecture/identity.md`) | korzysta z | `nexus-identity-client`, klienci `nexus-photos-web` i `nexus-photos-service`, zdarzenia `identity.*`, wpis `photos` w `deletion_consumers` | krok „Repozytorium nexus-photos z szablonu, kontrola jakości i szkielet usługi” ← krok „Pakiety klienckie nexus-identity-client”; krok „Folder zdjęć i dostęp do Cloud” ← krok „Rejestr klientów i serwerów zasobów w bazie”; krok „Cykl życia konta” ← krok „Procedura usunięcia konta” | twarda |
 | `home` (`docs/architecture/home.md`) | korzysta z / dostarcza dla | preferencje (strefa czasowa, `home.preferences.changed`), rejestr aplikacji w powłoce / moduł Photos | krok „API osi czasu, zdjęć, ulubionych, albumów” ← krok „Profil”; krok „Interfejs webowy Photos” ← krok „Rejestr, stan aplikacji i panel startowy” | twarda |
 | `design` (`docs/architecture/design.md`) | korzysta z | `@nexus/design-react`, `@nexus/design-shell` (z komponentem slotu punktów rozszerzeń) | kroki „Interfejs webowy Photos”, „Punkty rozszerzeń Premium” ← kroki „@nexus/design-styles + @nexus/design-react”, „@nexus/design-shell” | twarda |

@@ -27,13 +27,13 @@ Tabela jest posortowana według rodzaju, potem alfabetycznie według polskiej na
 | `--do` | `--to` | flaga CLI | `wewnetrzna cofnij --do` — `docs/architecture/platform.md` |
 | `--ekosystem` | `--ecosystem` | flaga CLI | `doctor --ekosystem` — `docs/adr/0012-observability.md` |
 | `--faza` | `--phase` | flaga CLI | `nexus-wydania migruj <id> --srodowisko produkcja --faza data` — `docs/architecture/platform.md` |
-| `--kontrola` | `--check` | flaga CLI | `nexus-doctor --kontrola sekrety` — `docs/architecture/plans/platform.md` |
+| `--kontrola` | `--check` | flaga CLI | `nexus-doctor --kontrola sekrety` — plan wykonawczy `platform` (poza repozytorium) |
 | `--lokalnie` | `--local` | flaga CLI | `--lokalnie` — `docs/architecture/platform.md` |
 | `--monolit` | `--monolith` | flaga CLI | `uslugi przelacz … --monolit` — `docs/architecture/platform.md` |
 | `--pelna` | `--full` | flaga CLI | `danaco-quality-check --pelna` — `docs/architecture/platform.md` |
 | `--pilne` | `--urgent` | flaga CLI | `--pilne` — `docs/architecture/platform.md` |
 | `--podglad` | `--preview` | flaga CLI | `--podglad` — `docs/architecture/platform.md` |
-| `--profil` | `--profile` | flaga CLI | `nexus-wydania kontrola --profil premium` — `docs/architecture/plans/agent-nexus.md` |
+| `--profil` | `--profile` | flaga CLI | `nexus-wydania kontrola --profil premium` — plan wykonawczy `agent-nexus` (poza repozytorium) |
 | `--raport` | `--report` | flaga CLI | `--raport` — `docs/architecture/agent-nexus.md` |
 | `--rejestr` | `--registry` | flaga CLI | `nexus-events acl --rejestr` — `docs/architecture/chat.md` |
 | `--skladnik` | `--component` | flaga CLI | `doctor --skladnik` — `docs/architecture/platform.md` |
@@ -52,7 +52,7 @@ Tabela jest posortowana według rodzaju, potem alfabetycznie według polskiej na
 | `maskuj_adres` | `mask_address` | funkcja | `maskuj_adres` — `docs/adr/0012-observability.md` |
 | `_odzyskaj_zawieszone()` | `_recover_stalled()` | funkcja | `_odzyskaj_zawieszone()` — `docs/adr/0007-notifications.md` |
 | `plik_dobowy()` | `daily_file()` | funkcja | `plik_dobowy()` — `docs/adr/0012-observability.md` |
-| `podpisz_ladunek` | `sign_payload` | funkcja | `podpisz_ladunek` — `docs/architecture/plans/billing.md` |
+| `podpisz_ladunek` | `sign_payload` | funkcja | `podpisz_ladunek` — plan wykonawczy `billing` (poza repozytorium) |
 | `_polacz_smtp` | `_connect_smtp` | funkcja | `_polacz_smtp` — `docs/adr/0007-notifications.md` |
 | `_przerwa()` | `_backoff()` | funkcja | `_przerwa()` — `docs/adr/0007-notifications.md` |
 | `slad_bez_adresow()` | `trace_without_addresses()` | funkcja | `slad_bez_adresow()` — `docs/adr/0012-observability.md` |
@@ -72,10 +72,10 @@ Tabela jest posortowana według rodzaju, potem alfabetycznie według polskiej na
 | `<id>.przedsionek.danaco-nexus.pl` | `<id>.staging.danaco-nexus.pl` | host | `<id>.przedsionek.danaco-nexus.pl` — `docs/architecture/platform.md` |
 | `<id>.test.danaco-nexus.pl` | `<id>.beta.danaco-nexus.pl` | host | `<id>.test.danaco-nexus.pl` — `docs/architecture/platform.md` |
 | `pr-<n>.<id>.przedsionek` | `pr-<n>.<id>.staging.danaco-nexus.pl` | host | `pr-<n>.<id>.przedsionek…` — `docs/architecture/platform.md` |
-| `test.danaco-nexus.pl` | `beta.danaco-nexus.pl` | host | `test.danaco-nexus.pl` — `docs/architecture/plans/overview.md` |
-| `ekosystem-poprzednie` | `ecosystem-previous` | identyfikator kanału | `ekosystem-poprzednie` — `docs/architecture/plans/platform.md` |
-| `produkcja-poprzednie` | `production-previous` | identyfikator kanału | `produkcja-poprzednie/1…5` — `docs/architecture/plans/mail.md` |
-| `publiczna-poprzednie` | `public-previous` | identyfikator kanału | `publiczna-poprzednie` — `docs/architecture/plans/calendar.md` |
+| `test.danaco-nexus.pl` | `beta.danaco-nexus.pl` | host | `test.danaco-nexus.pl` — plan wykonawczy `overview` (poza repozytorium) |
+| `ekosystem-poprzednie` | `ecosystem-previous` | identyfikator kanału | `ekosystem-poprzednie` — plan wykonawczy `platform` (poza repozytorium) |
+| `produkcja-poprzednie` | `production-previous` | identyfikator kanału | `produkcja-poprzednie/1…5` — plan wykonawczy `mail` (poza repozytorium) |
+| `publiczna-poprzednie` | `public-previous` | identyfikator kanału | `publiczna-poprzednie` — plan wykonawczy `calendar` (poza repozytorium) |
 | `wewnetrzna` | `internal` | identyfikator kanału | `wewnetrzna` — `docs/architecture/platform.md` |
 | `wewnetrzna-poprzednie` | `internal-previous` | identyfikator kanału | `wewnetrzna-poprzednie/N` — `docs/architecture/platform.md` |
 | `platforma` | `platform` | identyfikator składnika | `platforma` — `docs/architecture/platform.md` |
@@ -91,8 +91,8 @@ Tabela jest posortowana według rodzaju, potem alfabetycznie według polskiej na
 | `danaco-nexus-<id>-retencja` | `danaco-nexus-<id>-retention` | jednostka systemd | `danaco-nexus-<id>-retencja` — `docs/adr/0013-security-and-gdpr.md` |
 | `danaco-nexus-<id>[-<rola>]-przedsionek.service` | `danaco-nexus-<id>[-<role>]-staging.service` | jednostka systemd | `danaco-nexus-<id>[-<rola>]-przedsionek.service` — `docs/architecture/overview.md` |
 | `danaco-nexus-qdrant-przedsionki` | `danaco-nexus-qdrant-staging` | jednostka systemd | `danaco-nexus-qdrant-przedsionki` — `docs/architecture/platform.md` |
-| `danaco-nexus-agents-kontrola` | `danaco-nexus-agents-check` | jednostka systemd | `danaco-nexus-agents-kontrola` — `docs/architecture/plans/agents.md` |
-| `danaco-nexus-billing-raport-marzy` | `danaco-nexus-billing-margin-report` | jednostka systemd | `billing-raport-marzy` — `docs/architecture/plans/billing.md` |
+| `danaco-nexus-agents-kontrola` | `danaco-nexus-agents-check` | jednostka systemd | `danaco-nexus-agents-kontrola` — plan wykonawczy `agents` (poza repozytorium) |
+| `danaco-nexus-billing-raport-marzy` | `danaco-nexus-billing-margin-report` | jednostka systemd | `billing-raport-marzy` — plan wykonawczy `billing` (poza repozytorium) |
 | `danaco-nexus-mail-stalwart-logi` | `danaco-nexus-mail-stalwart-logs` | jednostka systemd | `mail-stalwart-logi/.timer` — `docs/architecture/platform.md` |
 | `danaco-nexus-obs-raport` | `danaco-nexus-obs-report` | jednostka systemd | `obs-raport` — `docs/adr/0012-observability.md` |
 | `danaco-nexus-platform-doctor-ostrzezenia` | `danaco-nexus-platform-doctor-warnings` | jednostka systemd | `platform-doctor-ostrzezenia` — `docs/architecture/platform.md` |
@@ -147,7 +147,7 @@ Tabela jest posortowana według rodzaju, potem alfabetycznie według polskiej na
 | `rejestr/npm/` | `registries/npm/` | katalog rejestru wydań | `/danaco/nexus/rejestr/npm/` — `docs/architecture/platform.md` |
 | `rejestr/pakiety/` | `registries/` | katalog rejestru wydań | `rejestr/pakiety/wydane.jsonl` — `docs/architecture/platform.md` |
 | `rejestr/skladniki/` | `releases/apps/` | katalog rejestru wydań | `rejestr/skladniki/website/akceptacje/<wersja>.json` — `docs/architecture/platform.md` |
-| `robocze/` | `work/` | katalog rejestru wydań | `robocze/` — `docs/architecture/plans/platform.md` |
+| `robocze/` | `work/` | katalog rejestru wydań | `robocze/` — plan wykonawczy `platform` (poza repozytorium) |
 | `skladniki/` | `apps/` (w releases/) | katalog rejestru wydań | `rejestr/skladniki/website/akceptacje/<wersja>.json` — `docs/architecture/platform.md` |
 | `wersje/` | `versions/` | katalog rejestru wydań | `rejestr/ekosystem/wersje/<we>.tmp/` — `docs/architecture/platform.md` |
 | `biezaca` | `app` | katalog środowiska | `biezaca` — `docs/architecture/platform.md` |
@@ -161,16 +161,16 @@ Tabela jest posortowana według rodzaju, potem alfabetycznie według polskiej na
 | `strona-produkcja` | `site-production` | katalog środowiska | `strona-produkcja/` — `docs/architecture/website.md` |
 | `strona-przedsionek` | `site-staging` | katalog środowiska | `strona-przedsionek/` — `docs/architecture/website.md` |
 | `wspolne/` | `shared/` | katalog środowiska | `wspolne/<produkcja\\|przedsionki>/valkey/users.acl` — `docs/architecture/platform.md` |
-| `zewnetrzni/` | `external-providers/` | katalog środowiska | `<srod>/identity/sekrety/zewnetrzni/*` — `docs/architecture/plans/identity.md` |
+| `zewnetrzni/` | `external-providers/` | katalog środowiska | `<srod>/identity/sekrety/zewnetrzni/*` — plan wykonawczy `identity` (poza repozytorium) |
 | `awatary/` | `avatars/` | katalog w repozytorium | `<środowisko>/home/dane/awatary/` — `docs/architecture/home.md` |
 | `dane/` (src/dane) | `data/` | katalog w repozytorium | `src/dane/cennik.json` — `docs/architecture/website.md` |
-| `decyzje/` | `decisions/` | katalog w repozytorium | `nexus-platform/docs/decyzje/` — `docs/architecture/plans/overview.md` |
+| `decyzje/` | `decisions/` | katalog w repozytorium | `nexus-platform/docs/decyzje/` — plan wykonawczy `overview` (poza repozytorium) |
 | `dokumenty/` | `documents/` | katalog w repozytorium | `serwer/dokumenty/` — `docs/architecture/platform.md` |
 | `e2e/` (E2E przekrojowe) | `tests/e2e/` (`repozytorium/testy-e2e`) | katalog w repozytorium | `e2e/` — `docs/architecture/overview.md` |
 | `eksport/` | `export/` | katalog w repozytorium | `eksport/<export_id>/home.json` — `docs/architecture/home.md` |
 | `izolacja/` | `isolation/` | katalog w repozytorium | `izolacja` — `docs/adr/0013-security-and-gdpr.md` |
-| `kody-odpowiedzi/` | `response-codes/` | katalog w repozytorium | `kody-odpowiedzi` — `docs/architecture/plans/memory.md` |
-| `kontrakty/` | `contracts/` | katalog w repozytorium | `nexus-platform/kontrakty` — `docs/architecture/plans/overview.md` |
+| `kody-odpowiedzi/` | `response-codes/` | katalog w repozytorium | `kody-odpowiedzi` — plan wykonawczy `memory` (poza repozytorium) |
+| `kontrakty/` | `contracts/` | katalog w repozytorium | `nexus-platform/kontrakty` — plan wykonawczy `overview` (poza repozytorium) |
 | `migracje/` | `migrations/` | katalog w repozytorium | `nexus-platform/migracje` — `docs/architecture/platform.md` |
 | `narzedzia/` | `tools/` | katalog w repozytorium | `narzedzia/zasoby.sh` — `docs/architecture/design.md` |
 | `narzedzia/kontrola/` | `tools/checks/` | katalog w repozytorium | `narzedzia/kontrola/` — `docs/architecture/website.md` |
@@ -178,17 +178,17 @@ Tabela jest posortowana według rodzaju, potem alfabetycznie według polskiej na
 | `oczekiwania/` | `expectations/` | katalog w repozytorium | `nexus-wydania ekosystem oczekiwania` — `docs/architecture/platform.md` |
 | `pliki/pobieranie/` | `files/downloads/` | katalog w repozytorium | `pliki/pobieranie/` — `docs/architecture/platform.md` |
 | `pomoc/` | `help/` | katalog w repozytorium | `nexus-<id>/docs/pomoc/NN-adres.md` — `docs/adr/0015-support-and-operations.md` |
-| `prywatnosc/` | `privacy/` | katalog w repozytorium | `prywatnosc` — `docs/architecture/plans/audio.md` |
-| `przekierowania/` | `redirects/` | katalog w repozytorium | `contracts/przekierowania/konto.json` — `docs/architecture/plans/home.md` |
+| `prywatnosc/` | `privacy/` | katalog w repozytorium | `prywatnosc` — plan wykonawczy `audio` (poza repozytorium) |
+| `przekierowania/` | `redirects/` | katalog w repozytorium | `contracts/przekierowania/konto.json` — plan wykonawczy `home` (poza repozytorium) |
 | `runbooki/` | `runbooks/` | katalog w repozytorium | `nexus-platform/docs/runbooki/` — `docs/adr/0015-support-and-operations.md` |
 | `screens/` | `tests/visual/screens/` | katalog w repozytorium | `apps/home-login/src/screens/` — `docs/architecture/home.md` |
-| `testy-kontraktowe/` | `tests/contract/` | katalog w repozytorium | `testy-kontraktowe/prywatnosc` — `docs/architecture/plans/agents.md` |
+| `testy-kontraktowe/` | `tests/contract/` | katalog w repozytorium | `testy-kontraktowe/prywatnosc` — plan wykonawczy `agents` (poza repozytorium) |
 | `testy/` | `tests/` | katalog w repozytorium | `testy/test_rejestr.py` — `docs/architecture/overview.md` |
 | `tworczy/` | `creative/` | katalog w repozytorium | `tworczy/zadania.py` — `docs/architecture/studio.md` |
 | `udostepnianie/` | `sharing/` | katalog w repozytorium | `udostepnianie/<id>/` — `docs/architecture/home.md` |
 | `ustawienia/` | `settings/` | katalog w repozytorium | `ustawienia/index.tsx` — `docs/architecture/home.md` |
 | `wejscia/` | `inputs/` | katalog w repozytorium | `wejscia/cennik.json` — `docs/architecture/website.md` |
-| `wstrzykniecia/` | `injection/` | katalog w repozytorium | `nexus-platform/testy-kontraktowe/wstrzykniecia/` — `docs/architecture/plans/agent-nexus.md` |
+| `wstrzykniecia/` | `injection/` | katalog w repozytorium | `nexus-platform/testy-kontraktowe/wstrzykniecia/` — plan wykonawczy `agent-nexus` (poza repozytorium) |
 | `zasady/` (docs/zasady) | `guidelines/` | katalog w repozytorium | `nexus-design/apps/docs/zasady/*.mdx` — `docs/architecture/design.md` |
 | `zdarzenia/` | `events/` | katalog w repozytorium | `nexus-platform/contracts/zdarzenia/registry.json` — `docs/adr/0004-shared-data-and-sync.md` |
 | `zgodnosc/` | `compliance/` | katalog w repozytorium | `nexus-home/docs/zgodnosc/dpia/klony-glosu.md` — `docs/architecture/audio.md` |
@@ -238,7 +238,7 @@ Tabela jest posortowana według rodzaju, potem alfabetycznie według polskiej na
 | `nexus_platform.doctor.kontrole` | `nexus_platform.doctor.checks` | moduł | `nexus_platform.doctor.kontrole` — `docs/architecture/platform.md` |
 | `nexus_wydania.artefakt` | `nexus_releases.artifact` | moduł | `nexus_wydania/artefakt.py` — `docs/architecture/platform.md` |
 | `nexus_wydania.bledy` | `nexus_releases.errors` | moduł | `"podsumowanie":{"ok","ostrzezenia","bledy"}` — `docs/architecture/platform.md` |
-| `nexus_wydania.blokada` | `nexus_releases.lock` | moduł | `nexus_wydania.blokada` — `docs/architecture/plans/platform.md` |
+| `nexus_wydania.blokada` | `nexus_releases.lock` | moduł | `nexus_wydania.blokada` — plan wykonawczy `platform` (poza repozytorium) |
 | `nexus_wydania.dowiazania` | `nexus_releases.symlinks` | moduł | `nexus_wydania.dowiazania` — `docs/architecture/platform.md` |
 | `nexus_wydania.dym` | `nexus_releases.smoke` | moduł | `nexus_wydania.dym` — `docs/architecture/platform.md` |
 | `nexus_wydania.kanaly` | `nexus_releases.channels` | moduł | `nexus_wydania/kanaly.py (cofnij)` — `docs/architecture/platform.md` |
@@ -248,7 +248,7 @@ Tabela jest posortowana według rodzaju, potem alfabetycznie według polskiej na
 | `nexus_wydania.rejestr` | `nexus_releases.registry` | moduł | `nexus_wydania/rejestr.py` — `docs/architecture/platform.md` |
 | `nexus_wydania.sprzataj` | `nexus_releases.prune` | moduł | `nexus_wydania (sprzataj, wersje)` — `docs/architecture/platform.md` |
 | `nexus_wydania.wersja` | `nexus_releases.version` | moduł | `nexus_wydania.wersja` — `docs/architecture/platform.md` |
-| `nexus_wydania.wersje` | `nexus_releases.versions` | moduł | `pakiet nexus_wydania: dowiazania, kanaly, wersja, blokada, wersje, sprzataj` — `docs/architecture/plans/platform.md` |
+| `nexus_wydania.wersje` | `nexus_releases.versions` | moduł | `pakiet nexus_wydania: dowiazania, kanaly, wersja, blokada, wersje, sprzataj` — plan wykonawczy `platform` (poza repozytorium) |
 | `martwe-zdarzenia` | `dead-letter-events` | nazwa kolejki | `martwe-zdarzenia` — `docs/architecture/chat.md` |
 | `05-witryna-spojnosc` | `05-website-consistency` | nazwa kontroli | `05-witryna-spojnosc/PLAN.md` — `docs/architecture/website.md` |
 | `ceny-zgodne` | `prices-consistent` | nazwa kontroli | `ceny-zgodne` — `docs/architecture/website.md` |
@@ -275,7 +275,7 @@ Tabela jest posortowana według rodzaju, potem alfabetycznie według polskiej na
 | `aplikacja-worker.service.szablon` | `app-worker.service.template` | plik | `aplikacja-worker.service.szablon` — `docs/architecture/platform.md` |
 | `artefakt.py` | `artifact.py` | plik | `nexus_wydania/artefakt.py` — `docs/architecture/platform.md` |
 | `ATRYBUCJA.md` | `attribution.md` | plik | `ATRYBUCJA.md` — `docs/architecture/audio.md` |
-| `badania.spec.ts` | `research.spec.ts` | plik | `badania.spec.ts` — `docs/architecture/plans/ai.md` |
+| `badania.spec.ts` | `research.spec.ts` | plik | `badania.spec.ts` — plan wykonawczy `ai` (poza repozytorium) |
 | `billing-cennik.json` | `billing-pricing.json` | plik | `contracts/oczekiwania/billing-cennik.json` — `docs/architecture/website.md` |
 | `.blokada` | `.lock` | plik | `/danaco/nexus/potok/robocze/blokady/przedsionek/<id>.blokada` — `docs/architecture/platform.md` |
 | `buduj.sh` | `build.sh` | plik | `clients/extension/buduj.sh` — `docs/adr/0009-mobile-and-desktop-clients.md` |
@@ -284,7 +284,7 @@ Tabela jest posortowana według rodzaju, potem alfabetycznie według polskiej na
 | `cennik.schema.json` | `pricing.schema.json` | plik | `cennik.schema.json` — `docs/architecture/website.md` |
 | `ceny.mjs` | `prices.mjs` | plik | `narzedzia/kontrola/ceny.mjs` — `docs/architecture/website.md` |
 | `chmura-sso-sekret` | `cloud-sso-secret` | plik | `<katalog konfiguracji serwera>/caddy/chmura-sso-sekret*` — `docs/architecture/cloud.md` |
-| `czat.spec.ts` | `chat.spec.ts` | plik | `czat.spec.ts` — `docs/architecture/plans/ai.md` |
+| `czat.spec.ts` | `chat.spec.ts` | plik | `czat.spec.ts` — plan wykonawczy `ai` (poza repozytorium) |
 | `dokumenty.jsonl` | `documents.jsonl` | plik | `dokumenty.jsonl` — `docs/architecture/memory.md` |
 | `dopiski.py` | `follow_ups.py` | plik | `dopiski.py` — `docs/architecture/memory.md` |
 | `dowiazania.py` | `symlinks.py` | plik | `nexus-platform/potok/nexus_wydania/dowiazania.py` — `docs/architecture/platform.md` |
@@ -298,9 +298,9 @@ Tabela jest posortowana według rodzaju, potem alfabetycznie według polskiej na
 | `dziennik-dostepu.csv` | `access-log.csv` | plik | `dziennik-dostepu.csv` — `docs/architecture/memory.md` |
 | `dzwiek.py` | `sound.py` | plik | `dzwiek.py` — `docs/architecture/audio.md` |
 | `e2e-raport.json` | `e2e-report.json` | plik | `e2e-raport.json` — `docs/architecture/platform.md` |
-| `edycja.spec.ts` | `editing.spec.ts` | plik | `e2e/edycja.spec.ts` — `docs/architecture/plans/studio.md` |
+| `edycja.spec.ts` | `editing.spec.ts` | plik | `e2e/edycja.spec.ts` — plan wykonawczy `studio` (poza repozytorium) |
 | `ekosystem.yml` | `ecosystem.yml` | plik | `ekosystem.yml` — `docs/architecture/platform.md` |
-| `ekrany.yml` | `screens.yml` | plik | `ekrany.yml` — `docs/architecture/plans/platform.md` |
+| `ekrany.yml` | `screens.yml` | plik | `ekrany.yml` — plan wykonawczy `platform` (poza repozytorium) |
 | `eksport-tresci.sh` | `export-content.sh` | plik | `narzedzia/eksport-tresci.sh` — `docs/architecture/website.md` |
 | `eksport.spec.ts` | `export.spec.ts` | plik | `eksport.spec.ts` — `docs/architecture/audio.md` |
 | `fakty.py` | `facts.py` | plik | `fakty.py` — `docs/architecture/billing.md` |
@@ -309,15 +309,15 @@ Tabela jest posortowana według rodzaju, potem alfabetycznie według polskiej na
 | `free-bez-ai.json` | `free-without-ai.json` | plik | `free-bez-ai.json` — `docs/architecture/platform.md` |
 | `free-bez-ai.spec.ts` | `free-without-ai.spec.ts` | plik | `free-bez-ai.spec.ts` — `docs/architecture/ai.md` |
 | `funkcje-rozszerzone.md` | `extended-features.md` | plik | `nexus-one-1/docs/architecture/funkcje-rozszerzone.md` — `docs/architecture/agents.md` |
-| `generowanie.spec.ts` | `generation.spec.ts` | plik | `e2e/generowanie.spec.ts` — `docs/architecture/plans/studio.md` |
+| `generowanie.spec.ts` | `generation.spec.ts` | plik | `e2e/generowanie.spec.ts` — plan wykonawczy `studio` (poza repozytorium) |
 | `generuj.py` | `generate.py` | plik | `nexus-platform/obserwowalnosc/generuj.py` — `docs/adr/0012-observability.md` |
 | `github-odczyt.token` | `github-read.token` | plik | `/danaco/nexus/potok/sekrety/github-odczyt.token` — `docs/architecture/platform.md` |
 | `github-zapis.token` | `github-write.token` | plik | `/danaco/nexus/potok/sekrety/github-zapis.token` — `docs/architecture/platform.md` |
-| `glos.spec.ts` | `voice.spec.ts` | plik | `glos.spec.ts` — `docs/architecture/plans/ai.md` |
+| `glos.spec.ts` | `voice.spec.ts` | plik | `glos.spec.ts` — plan wykonawczy `ai` (poza repozytorium) |
 | `grupy.py` | `groups.py` | plik | `platnosci/grupy.py` — `docs/architecture/workspace.md` |
 | `gsc_konto_uslugi.py` | `gsc_service_account.py` | plik | `gsc_konto_uslugi.py` — `docs/architecture/website.md` |
 | `historia.json` | `history.json` | plik | `historia.json` — `docs/adr/0015-support-and-operations.md` |
-| `home-rejestracja.json` | `home-registration.json` | plik | `home-rejestracja.json` — `docs/architecture/plans/website.md` |
+| `home-rejestracja.json` | `home-registration.json` | plik | `home-rejestracja.json` — plan wykonawczy `website` (poza repozytorium) |
 | `ikony.mjs` | `icons.mjs` | plik | `narzedzia/ikony.mjs` — `docs/architecture/website.md` |
 | `INCYDENTY.md` | `incidents.md` | plik | `docs/eksploatacja/INCYDENTY.md` — `docs/adr/0015-support-and-operations.md` |
 | `instaluj.py` | `install.py` | plik | `serwer/instaluj.py` — `docs/architecture/platform.md` |
@@ -341,19 +341,19 @@ Tabela jest posortowana według rodzaju, potem alfabetycznie według polskiej na
 | `konta-potoku.json` | `pipeline-accounts.json` | plik | `konta-potoku.json` — `docs/architecture/platform.md` |
 | `konta.py` | `accounts.py` | plik | `usuwanie_konta.py` — `docs/architecture/billing.md` |
 | `kontakt.js` | `contact.js` | plik | `src/skrypty/kontakt.js` — `docs/architecture/website.md` |
-| `konto.json` | `account.json` | plik | `contracts/przekierowania/konto.json` — `docs/architecture/plans/home.md` |
+| `konto.json` | `account.json` | plik | `contracts/przekierowania/konto.json` — plan wykonawczy `home` (poza repozytorium) |
 | `kontrast.mjs` | `contrast.mjs` | plik | `kontrast.mjs` — `docs/architecture/website.md` |
 | `kontrola.yml` | `gate.yml` | plik | `kontrola.yml` — `docs/architecture/platform.md` |
 | `korespondencja.py` | `correspondence.py` | plik | `korespondencja.py` — `docs/adr/0007-notifications.md` |
 | `kredyty.py` | `credits.py` | plik | `kredyty.py` — `docs/adr/0003-billing-and-payments.md` |
-| `.licencja.txt` | `.license.txt` | plik | `.licencja.txt` — `docs/architecture/plans/studio.md` |
+| `.licencja.txt` | `.license.txt` | plik | `.licencja.txt` — plan wykonawczy `studio` (poza repozytorium) |
 | `liczba_testow.py` | `test_count.py` | plik | `nexus_wydania/kontrola/liczba_testow.py` — `docs/architecture/platform.md` |
 | `main-z-pr.yml` | `main-without-pr.yml` | plik | `main-z-pr.yml` (dawny przepływ szablonu, usuwany przez `repository check --fix`) — `docs/architecture/platform.md` |
 | `mapa-pokrycia.csv` | `coverage-map.csv` | plik | `mapa-pokrycia.csv` — `docs/architecture/platform.md` |
 | `mapa-witryny.json` | `sitemap.json` | plik | `mapa-witryny.json` — `docs/architecture/website.md` |
 | `marza.py` | `margin.py` | plik | `lejek/marza.py` — `docs/architecture/billing.md` |
 | `materialy.py` | `materials.py` | plik | `portal/materialy.py` — `docs/adr/0015-support-and-operations.md` |
-| `metryki.txt` | `metrics.txt` | plik | `observability/metryki.txt` — `docs/architecture/plans/agent-nexus.md` |
+| `metryki.txt` | `metrics.txt` | plik | `observability/metryki.txt` — plan wykonawczy `agent-nexus` (poza repozytorium) |
 | `model_krotki.py` | `quick_model.py` | plik | `model_krotki.py` — `docs/architecture/agent-nexus.md` |
 | `modele.schema.json` | `models.schema.json` | plik | `schemas/modele.schema.json` — `docs/architecture/agent-nexus.md` |
 | `modele.yaml` | `models.yaml` | plik | `modele.yaml` — `docs/architecture/agent-nexus.md` |
@@ -369,7 +369,7 @@ Tabela jest posortowana według rodzaju, potem alfabetycznie według polskiej na
 | `obrazy.py` | `images.py` | plik | `tools/obrazy.py` — `docs/architecture/studio.md` |
 | `obserwacja.json` | `observation.json` | plik | `obserwacja.json` — `docs/architecture/platform.md` |
 | `obserwacja.toml` | `observation.toml` | plik | `obserwacja.toml` — `docs/architecture/platform.md` |
-| `ODDZIELENIE-PRZEDSIONKA.md` | `staging-separation.md` | plik | `ODDZIELENIE-PRZEDSIONKA.md` — `docs/architecture/plans/platform.md` |
+| `ODDZIELENIE-PRZEDSIONKA.md` | `staging-separation.md` | plik | `ODDZIELENIE-PRZEDSIONKA.md` — plan wykonawczy `platform` (poza repozytorium) |
 | `ODDZIELENIE-SRODOWISK.md` | `environment-separation.md` | plik | `ODDZIELENIE-SRODOWISK.md` — `docs/architecture/platform.md` |
 | `oddzielenie_etapow.py` | `stage_separation.py` | plik | `oddzielenie_etapow.py` — `docs/architecture/platform.md` |
 | `odnosniki.mjs` | `links.mjs` | plik | `narzedzia/kontrola/odnosniki.mjs` — `docs/architecture/website.md` |
@@ -377,12 +377,12 @@ Tabela jest posortowana według rodzaju, potem alfabetycznie według polskiej na
 | `one-sync-sekret` | `one-sync-secret` | plik | `<srod>/identity/sekrety/one-sync-sekret` — `docs/architecture/platform.md` |
 | `operacje.jsonl` | `operations.jsonl` | plik | `operacje.jsonl` — `docs/architecture/platform.md` |
 | `osadzanie.py` | `embedding.py` | plik | `api/modules/osadzanie.py` — `docs/architecture/ai.md` |
-| `PANEL-OPERATORA.md` | `operator-panel.md` | plik | `serwer/dokumenty/PANEL-OPERATORA.md` — `docs/architecture/plans/platform.md` |
-| `piaskownica.py` | `sandbox.py` | plik | `test_git_piaskownica.py` — `docs/architecture/plans/workspace.md` |
+| `PANEL-OPERATORA.md` | `operator-panel.md` | plik | `serwer/dokumenty/PANEL-OPERATORA.md` — plan wykonawczy `platform` (poza repozytorium) |
+| `piaskownica.py` | `sandbox.py` | plik | `test_git_piaskownica.py` — plan wykonawczy `workspace` (poza repozytorium) |
 | `plany.py` | `plans.py` | plik | `plany.py` — `docs/adr/0014-pricing-and-funnel.md` |
 | `pobieranie.json` | `downloads.json` | plik | `wejscia/pobieranie.json` — `docs/architecture/website.md` |
 | `pobierz-moduly.mjs` | `fetch-modules.mjs` | plik | `scripts/pobierz-moduly.mjs` — `docs/adr/0009-mobile-and-desktop-clients.md` |
-| `pobierz-nexus-design.sh` | `fetch-nexus-design.sh` | plik | `nexus-one/tools/pobierz-nexus-design.sh` — `docs/architecture/plans/design.md` |
+| `pobierz-nexus-design.sh` | `fetch-nexus-design.sh` | plik | `nexus-one/tools/pobierz-nexus-design.sh` — plan wykonawczy `design` (poza repozytorium) |
 | `pobierz-tresci.sh` | `fetch-content.sh` | plik | `narzedzia/pobierz-tresci.sh` — `docs/architecture/website.md` |
 | `pobierz-wejscia.sh` | `fetch-inputs.sh` | plik | `pobierz-wejscia.sh --zastepczy` — `docs/architecture/website.md` |
 | `pochodzenie.py` | `provenance.py` | plik | `pochodzenie.py` — `docs/architecture/agent-nexus.md` |
@@ -392,7 +392,7 @@ Tabela jest posortowana według rodzaju, potem alfabetycznie według polskiej na
 | `podsumowanie.json` | `summary.json` | plik | `podsumowanie.json` — `docs/architecture/website.md` |
 | `podswietlanie.ts` | `highlighting.ts` | plik | `podswietlanie.ts` — `docs/architecture/workspace.md` |
 | `polaczenie.ts` | `connection.ts` | plik | `polaczenie.ts` — `docs/architecture/workspace.md` |
-| `porty.yaml` | `ports.yaml` | plik | `porty.yaml` — `docs/architecture/plans/builder.md` |
+| `porty.yaml` | `ports.yaml` | plik | `porty.yaml` — plan wykonawczy `builder` (poza repozytorium) |
 | `proxy_sieci.py` | `network_proxy.py` | plik | `proxy_sieci.py` — `docs/architecture/agent-nexus.md` |
 | `Potwierdzenie.tsx` | `Confirmation.tsx` | plik | `Potwierdzenie.tsx` — `docs/architecture/workspace.md` |
 | `powiadom@.service.szablon` | `notify@.service.template` | plik | `powiadom@.service.szablon` — `docs/architecture/platform.md` |
@@ -429,7 +429,7 @@ Tabela jest posortowana według rodzaju, potem alfabetycznie według polskiej na
 | `rejestr.key` | `release-signing.key` | plik | `/danaco/nexus/potok/sekrety/rejestr.key` — `docs/architecture/platform.md` |
 | `rejestr.pub` | `release-signing.pub` | plik | `cosign verify-blob --key rejestr/klucze/rejestr.pub` — `docs/architecture/platform.md` |
 | `rejestr.py` | `registry.py` | plik | `sprawdz-rejestr.py` — `docs/adr/0013-security-and-gdpr.md` |
-| `renderuj.py` | `render.py` | plik | `renderuj.py --sprawdz` — `docs/architecture/plans/platform.md` |
+| `renderuj.py` | `render.py` | plik | `renderuj.py --sprawdz` — plan wykonawczy `platform` (poza repozytorium) |
 | `renderuj.sh` | `render.sh` | plik | `renderuj.sh` — `docs/architecture/one.md` |
 | `rendery.json` | `renders.json` | plik | `rendery.json` — `docs/architecture/studio.md` |
 | `repozytorium.py` | `repository.py` | plik | `portal/repozytorium.py` — `docs/adr/0015-support-and-operations.md` |
@@ -446,9 +446,9 @@ Tabela jest posortowana według rodzaju, potem alfabetycznie według polskiej na
 | `skladniki.json` | `components.json` | plik | `nexus-platform/uslugi/skladniki.json` — `docs/architecture/platform.md` |
 | `skladniki.toml` | `components.toml` | plik | `observability/skladniki.toml` — `docs/architecture/workspace.md` |
 | `skrzynki.py` | `mailboxes.py` | plik | `skrzynki.py` — `docs/architecture/ai.md` |
-| `sprawdz-asvs.py` | `check-asvs.py` | plik | `sprawdz-asvs.py` — `docs/architecture/plans/password.md` |
+| `sprawdz-asvs.py` | `check-asvs.py` | plik | `sprawdz-asvs.py` — plan wykonawczy `password` (poza repozytorium) |
 | `sprawdz-free-bez-ai.mjs` | `check-free-without-ai.mjs` | plik | `scripts/sprawdz-free-bez-ai.mjs` — `docs/adr/0009-mobile-and-desktop-clients.md` |
-| `sprawdz-licencje-modeli.py` | `check-model-licenses.py` | plik | `sprawdz-licencje-modeli.py` — `docs/architecture/plans/studio.md` |
+| `sprawdz-licencje-modeli.py` | `check-model-licenses.py` | plik | `sprawdz-licencje-modeli.py` — plan wykonawczy `studio` (poza repozytorium) |
 | `sprawdz-rejestr.py` | `check-registry.py` | plik | `sprawdz-rejestr.py` — `docs/adr/0013-security-and-gdpr.md` |
 | `sprzedawca.json` | `seller.json` | plik | `sprzedawca.json` — `docs/architecture/website.md` |
 | `srodowisko.target.szablon` | `environment.target.template` | plik | `srodowisko.target.szablon` — `docs/architecture/platform.md` |
@@ -462,11 +462,11 @@ Tabela jest posortowana według rodzaju, potem alfabetycznie według polskiej na
 | `sumy_programow.py` | `program_checksums.py` | plik | `kontrole/sumy_programow.py` — `docs/architecture/platform.md` |
 | `szyna-zdarzen.md` | `event-bus.md` | plik | `szyna-zdarzen.md` — `docs/adr/0015-support-and-operations.md` |
 | `test_lejek.py` | `test_funnel.py` | plik | `test_lejek.py` — `docs/adr/0003-billing-and-payments.md` |
-| `test_platnosci.py` | `test_billing.py` | plik | `test_platnosci.py` — `docs/architecture/plans/billing.md` |
+| `test_platnosci.py` | `test_billing.py` | plik | `test_platnosci.py` — plan wykonawczy `billing` (poza repozytorium) |
 | `test_rejestr.py` | `test_registry.py` | plik | `testy/test_rejestr.py` — `docs/architecture/overview.md` |
 | `test_usuwanie_konta.py` | `test_account_deletion.py` | plik | `test_usuwanie_konta.py` — `docs/architecture/home.md` |
 | `tlumacz.py` | `translator.py` | plik | `tools/tlumacz.py` — `docs/architecture/ai.md` |
-| `tlumacz.spec.ts` | `translator.spec.ts` | plik | `tlumacz.spec.ts` — `docs/architecture/plans/ai.md` |
+| `tlumacz.spec.ts` | `translator.spec.ts` | plik | `tlumacz.spec.ts` — plan wykonawczy `ai` (poza repozytorium) |
 | `tlumaczenie.py` | `translation.py` | plik | `tworczy/tlumaczenie.py` — `docs/architecture/agent-nexus.md` |
 | `transkrypcja_proces.py` | `transcription_worker.py` | plik | `transkrypcja_proces.py` — `docs/architecture/audio.md` |
 | `trasy-zarezerwowane.json` | `reserved-routes.json` | plik | `trasy-zarezerwowane.json` — `docs/architecture/website.md` |
@@ -477,7 +477,7 @@ Tabela jest posortowana według rodzaju, potem alfabetycznie według polskiej na
 | `tresci.js` | `content.js` | plik | `tresci.js` — `docs/architecture/website.md` |
 | `tresci.json` | `content.json` | plik | `tresci.json` — `docs/adr/0015-support-and-operations.md` |
 | `uczestnicy.yaml` | `participants.yaml` | plik | `uczestnicy.yaml` — `docs/architecture/builder.md` |
-| `Uklad.astro` | `Layout.astro` | plik | `Uklad.astro` — `docs/architecture/plans/website.md` |
+| `Uklad.astro` | `Layout.astro` | plik | `Uklad.astro` — plan wykonawczy `website` (poza repozytorium) |
 | `uprawnienia.py` | `entitlements.py` | plik | `platnosci/uprawnienia.py` — `docs/architecture/billing.md` |
 | `usuniecie-konta.spec.ts` | `account-deletion.spec.ts` | plik | `repozytorium/testy-e2e/usuniecie-konta.spec.ts` — `docs/architecture/agents.md` |
 | `usuwanie_konta.py` | `account_deletion.py` | plik | `usuwanie_konta.py` — `docs/architecture/billing.md` |
@@ -494,10 +494,10 @@ Tabela jest posortowana według rodzaju, potem alfabetycznie według polskiej na
 | `wydanie.sh` | `release.sh` | plik | `wydanie.sh` — `docs/architecture/one.md` |
 | `wydanie.yml` | `release.yml` | plik | `wydanie.yml` — `docs/adr/0011-repository-and-release-pipeline.md` |
 | `wyjatki.yaml` | `exceptions.yaml` | plik | `izolacja-wyjatki.yaml` — `docs/adr/0013-security-and-gdpr.md` |
-| `WYLACZONE.toml` | `disabled.toml` | plik | `repozytorium/testy-e2e/WYLACZONE.toml` — `docs/architecture/plans/platform.md` |
+| `WYLACZONE.toml` | `disabled.toml` | plik | `repozytorium/testy-e2e/WYLACZONE.toml` — plan wykonawczy `platform` (poza repozytorium) |
 | `zagrozenia.md` | `threat-model.md` | plik | `docs/bezpieczenstwo/zagrozenia.md` — `docs/adr/0013-security-and-gdpr.md` |
 | `zainstaluj.py` | `install.py` | plik | `uslugi/zainstaluj.py` — `docs/architecture/platform.md` |
-| `zaproszenie-i-dostep.spec.ts` | `invitation-and-access.spec.ts` | plik | `e2e/zaproszenie-i-dostep.spec.ts` — `docs/architecture/plans/workspace.md` |
+| `zaproszenie-i-dostep.spec.ts` | `invitation-and-access.spec.ts` | plik | `e2e/zaproszenie-i-dostep.spec.ts` — plan wykonawczy `workspace` (poza repozytorium) |
 | `zasada-oceny.md` | `evaluation-rule.md` | plik | `docs/lejek/zasada-oceny.md` — `docs/adr/0014-pricing-and-funnel.md` |
 | `zasady.py` | `policies.py` | plik | `oidc/zasady.py` — `docs/architecture/identity.md` |
 | `zasoby.json` | `assets.json` | plik | `zasoby.json` — `docs/architecture/studio.md` |
@@ -525,22 +525,22 @@ Tabela jest posortowana według rodzaju, potem alfabetycznie według polskiej na
 | `uslugi port` | `services port` | podpolecenie nexus-platform | `nexus-platform uslugi port <id> --srodowisko <srod> --wewnetrzny` — `docs/architecture/platform.md` |
 | `uslugi przelacz` | `services switch` | podpolecenie nexus-platform | `nexus-platform uslugi przelacz` — `docs/architecture/platform.md` |
 | `uslugi renderuj` | `services render` | podpolecenie nexus-platform | `nexus-platform uslugi renderuj` — `docs/adr/0015-support-and-operations.md` |
-| `uslugi zainstaluj` | `services install` | podpolecenie nexus-platform | `nexus-platform uslugi zainstaluj` — `docs/architecture/plans/agents.md` |
+| `uslugi zainstaluj` | `services install` | podpolecenie nexus-platform | `nexus-platform uslugi zainstaluj` — plan wykonawczy `agents` (poza repozytorium) |
 | `akceptacja` | `approve` | podpolecenie nexus-releases | `nexus-wydania akceptacja website` — `docs/architecture/platform.md` |
 | `artefakt zbuduj` | `artifact build` | podpolecenie nexus-releases | `nexus-wydania artefakt zbuduj` — `docs/adr/0011-repository-and-release-pipeline.md` |
 | `cofnij` | `rollback` | podpolecenie nexus-releases | `nexus-wydania ekosystem cofnij --skladnik website` — `docs/architecture/website.md` |
-| `ekosystem aktualizuj` | `ecosystem update` | podpolecenie nexus-releases | `nexus-wydania ekosystem aktualizuj` — `docs/architecture/plans/studio.md` |
+| `ekosystem aktualizuj` | `ecosystem update` | podpolecenie nexus-releases | `nexus-wydania ekosystem aktualizuj` — plan wykonawczy `studio` (poza repozytorium) |
 | `ekosystem cofnij` | `ecosystem rollback` | podpolecenie nexus-releases | `nexus-wydania ekosystem cofnij` — `docs/architecture/platform.md` |
 | `ekosystem oczekiwania` | `ecosystem expectations` | podpolecenie nexus-releases | `nexus-wydania ekosystem oczekiwania` — `docs/architecture/platform.md` |
 | `ekosystem promuj` | `ecosystem promote` | podpolecenie nexus-releases | `nexus-wydania ekosystem promuj` — `docs/architecture/platform.md` |
-| `ekosystem przedsionek` | `ecosystem stage` | podpolecenie nexus-releases | `nexus-wydania ekosystem przedsionek` — `docs/architecture/plans/chat.md` |
+| `ekosystem przedsionek` | `ecosystem stage` | podpolecenie nexus-releases | `nexus-wydania ekosystem przedsionek` — plan wykonawczy `chat` (poza repozytorium) |
 | `ekosystem rejestr aplikacje` | `ecosystem registry apps` | podpolecenie nexus-releases | `nexus-wydania ekosystem rejestr aplikacje` — `docs/architecture/platform.md` |
 | `ekosystem rejestr rozszerzenia` | `ecosystem registry extensions` | podpolecenie nexus-releases | `nexus-wydania ekosystem rejestr rozszerzenia` — `docs/architecture/platform.md` |
 | `ekosystem sprawdz` | `ecosystem check` | podpolecenie nexus-releases | `nexus-wydania ekosystem sprawdz` — `docs/architecture/platform.md` |
 | `ekosystem test` | `ecosystem test` | podpolecenie nexus-releases | `nexus-wydania ekosystem test` — `docs/architecture/platform.md` |
 | `ekosystem zloz` | `ecosystem assemble` | podpolecenie nexus-releases | `nexus-wydania ekosystem zloz` — `docs/architecture/platform.md` |
-| `ekrany pokaz` | `screens show` | podpolecenie nexus-releases | `nexus-wydania ekrany pokaz` — `docs/architecture/plans/platform.md` |
-| `kontrola` (podpolecenie) | `gate` | podpolecenie nexus-releases | `nexus-wydania kontrola --profil premium` — `docs/architecture/plans/agent-nexus.md` |
+| `ekrany pokaz` | `screens show` | podpolecenie nexus-releases | `nexus-wydania ekrany pokaz` — plan wykonawczy `platform` (poza repozytorium) |
+| `kontrola` (podpolecenie) | `gate` | podpolecenie nexus-releases | `nexus-wydania kontrola --profil premium` — plan wykonawczy `agent-nexus` (poza repozytorium) |
 | `kontrola bezpieczenstwo-kontrakty` | `gate security-contracts` | podpolecenie nexus-releases | `nexus-wydania kontrola bezpieczenstwo-kontrakty` — `docs/adr/0013-security-and-gdpr.md` |
 | `kontrola free-bez-ai` | `gate free-without-ai` | podpolecenie nexus-releases | `nexus-wydania kontrola free-bez-ai` — `docs/architecture/platform.md` |
 | `migruj` | `migrate` | podpolecenie nexus-releases | `nexus-wydania migruj <id> --srodowisko produkcja --faza data` — `docs/architecture/platform.md` |
@@ -555,14 +555,14 @@ Tabela jest posortowana według rodzaju, potem alfabetycznie według polskiej na
 | `repozytorium aktualizuj-szablon` | `repository update-template` | podpolecenie nexus-releases | `nexus-wydania repozytorium aktualizuj-szablon` — `docs/architecture/platform.md` |
 | `repozytorium rozmiar` | `repository size` | podpolecenie nexus-releases | `nexus-wydania repozytorium rozmiar` — `docs/architecture/overview.md` |
 | `repozytorium sprawdz` | `repository check` | podpolecenie nexus-releases | `nexus-wydania repozytorium sprawdz` — `docs/architecture/platform.md` |
-| `repozytorium zaloz` | `repository create` | podpolecenie nexus-releases | `nexus-wydania repozytorium zaloz` — `docs/architecture/plans/cloud.md` |
+| `repozytorium zaloz` | `repository create` | podpolecenie nexus-releases | `nexus-wydania repozytorium zaloz` — plan wykonawczy `cloud` (poza repozytorium) |
 | `sprzataj` | `prune` | podpolecenie nexus-releases | `nexus-wydania sprzataj` — `docs/adr/0015-support-and-operations.md` |
 | `wersje` (podpolecenie) | `versions` | podpolecenie nexus-releases | `nexus-wydania wersje <id>` — `docs/architecture/overview.md` |
 | `wewnetrzna cofnij` | `internal rollback` | podpolecenie nexus-releases | `nexus-wydania wewnetrzna cofnij <id> [N]` — `docs/architecture/platform.md` |
-| `adres` (pomoc) | `slug` | pole JSON | `adres` — `docs/architecture/plans/website.md` |
+| `adres` (pomoc) | `slug` | pole JSON | `adres` — plan wykonawczy `website` (poza repozytorium) |
 | `bez_hasla_przedsionka` | `no_staging_password` | pole JSON | `{sciezka, cel, limit_tresci, websocket, bez_hasla_przedsionka}` — `docs/architecture/platform.md` |
 | `bledy` | `errors` | pole JSON | `"podsumowanie":{"ok","ostrzezenia","bledy"}` — `docs/architecture/platform.md` |
-| `cel` | `target` | pole JSON | `cel: plik` — `docs/architecture/plans/website.md` |
+| `cel` | `target` | pole JSON | `cel: plik` — plan wykonawczy `website` (poza repozytorium) |
 | `czas_ms` | `duration_ms` | pole JSON | `{"skladnik","usluga","wersja","srodowisko","tryb","start","czas_ms","kontrole":[…]}` — `docs/architecture/platform.md` |
 | `dane_trwale` | `persistent_data` | pole JSON | `dane_trwale` — `docs/architecture/platform.md` |
 | `decyzja_wlasciciela` | `owner_decision` | pole JSON | `decyzja_wlasciciela` — `docs/architecture/platform.md` |
@@ -606,7 +606,7 @@ Tabela jest posortowana według rodzaju, potem alfabetycznie według polskiej na
 | `tresc_md` | `body_md` | pole JSON | `tresc_md` — `docs/adr/0015-support-and-operations.md` |
 | `typ` | `type` | pole JSON | `"role": [{"nazwa", "typ": "api\|worker\|timer\|oneshot", "port_dodatkowy"}]` — `docs/architecture/platform.md` |
 | `usluga` | `service` | pole JSON | `{"skladnik","usluga","wersja","srodowisko","tryb","start","czas_ms",…}` — `docs/architecture/platform.md` |
-| `w_toku` | `in_progress` | pole JSON | `w_toku` — `docs/architecture/plans/overview.md` |
+| `w_toku` | `in_progress` | pole JSON | `w_toku` — plan wykonawczy `overview` (poza repozytorium) |
 | `wersja` | `version` | pole JSON | `{"skladnik","usluga","wersja","srodowisko","tryb",…}` — `docs/architecture/platform.md` |
 | `zapisal` | `recorded_by` | pole JSON | `zapisal` — `docs/architecture/platform.md` |
 | `zrodla_migracji` | `migration_sources` | pole JSON | `zrodla_migracji` — `docs/architecture/platform.md` |
@@ -615,7 +615,7 @@ Tabela jest posortowana według rodzaju, potem alfabetycznie według polskiej na
 | `nexus-platform serwer` | `nexus-platform server` | polecenie CLI | `nexus-platform serwer/sekrety.py` — `docs/architecture/overview.md` |
 | `nexus-platform uslugi` | `nexus-platform services` | polecenie CLI | `nexus-platform uslugi migruj` — `docs/architecture/platform.md` |
 | `nexus-wydania` | `nexus-releases` | polecenie CLI | `nexus-wydania` — `docs/architecture/platform.md` |
-| `-kontrola` | `-check` | przyrostek nazwy | `nexus-doctor --kontrola sekrety` — `docs/architecture/plans/platform.md` |
+| `-kontrola` | `-check` | przyrostek nazwy | `nexus-doctor --kontrola sekrety` — plan wykonawczy `platform` (poza repozytorium) |
 | `-migracje` | `-migrations` | przyrostek nazwy | `-migracje` — `docs/architecture/calendar.md` |
 | `-poprzednie` | `-previous` | przyrostek nazwy | `*-poprzednie/1…5` — `docs/architecture/platform.md` |
 | `_przedsionek` | `_staging` | przyrostek nazwy | `nexus_<id>_przedsionek` — `docs/architecture/platform.md` |
@@ -674,11 +674,11 @@ Tabela jest posortowana według rodzaju, potem alfabetycznie według polskiej na
 | `kasa_otwarta` | `checkout_opened` | zdarzenie lejka | `kasa_otwarta` — `docs/adr/0014-pricing-and-funnel.md` |
 | `plany_obejrzane` | `plans_viewed` | zdarzenie lejka | `plany_obejrzane` — `docs/adr/0014-pricing-and-funnel.md` |
 | `platnosc_udana` | `payment_succeeded` | zdarzenie lejka | `platnosc_udana` — `docs/adr/0014-pricing-and-funnel.md` |
-| `NEXUS_BILLING_ENVIRONMENT=przedsionek` | `NEXUS_BILLING_ENVIRONMENT=staging` | zmienna środowiska | `NEXUS_BILLING_ENVIRONMENT=przedsionek` — `docs/architecture/plans/billing.md` |
+| `NEXUS_BILLING_ENVIRONMENT=przedsionek` | `NEXUS_BILLING_ENVIRONMENT=staging` | zmienna środowiska | `NEXUS_BILLING_ENVIRONMENT=przedsionek` — plan wykonawczy `billing` (poza repozytorium) |
 | `NEXUS_KONTROLA_PELNA_CO_H` | `NEXUS_FULL_GATE_INTERVAL_H` | zmienna środowiska | `NEXUS_KONTROLA_PELNA_CO_H` — `docs/architecture/platform.md` |
 | `NEXUS_KREDYT_1K_WEJSCIE` | `NEXUS_CREDITS_PER_1K_INPUT` | zmienna środowiska | `NEXUS_KREDYT_1K_WEJSCIE` — `docs/adr/0014-pricing-and-funnel.md` |
 | `NEXUS_KREDYTY_ZDALNE` | `NEXUS_REMOTE_CREDITS` | zmienna środowiska | `NEXUS_KREDYTY_ZDALNE=1` — `docs/adr/0003-billing-and-payments.md` |
-| `NEXUS_MIN_OBSERWACJA_MIN` | `NEXUS_MIN_OBSERVATION_MIN` | zmienna środowiska | `NEXUS_MIN_OBSERWACJA_MIN` — `docs/architecture/plans/one.md` |
+| `NEXUS_MIN_OBSERWACJA_MIN` | `NEXUS_MIN_OBSERVATION_MIN` | zmienna środowiska | `NEXUS_MIN_OBSERWACJA_MIN` — plan wykonawczy `one` (poza repozytorium) |
 | `NEXUS_OIDC_WYSTAWCA` | `NEXUS_OIDC_ISSUER` | zmienna środowiska | `NEXUS_OIDC_WYSTAWCA` — `docs/architecture/identity.md` |
 | `NEXUS_PIASKOWNICA_SIEC` | `NEXUS_SANDBOX_NETWORK` | zmienna środowiska | `NEXUS_PIASKOWNICA_SIEC=host` — `docs/architecture/agent-nexus.md` |
 | `NEXUS_PLATNOSCI_CENY` | `NEXUS_BILLING_PRICES` | zmienna środowiska | `NEXUS_PLATNOSCI_CENY` — `docs/architecture/billing.md` |
@@ -687,12 +687,12 @@ Tabela jest posortowana według rodzaju, potem alfabetycznie według polskiej na
 | `NEXUS_PROXY_PORTY` | `NEXUS_PROXY_PORTS` | zmienna środowiska | `NEXUS_PROXY_PORTY` — `docs/architecture/agent-nexus.md` |
 | `NEXUS_PROMOCJA_CZEKAJ_S` | `NEXUS_PROMOTION_WAIT_S` | zmienna środowiska | `NEXUS_PROMOCJA_CZEKAJ_S` — `docs/architecture/platform.md` |
 | `NEXUS_PULAP_PRZEBIEGU` | `NEXUS_RUN_CREDIT_CAP` | zmienna środowiska | `NEXUS_PULAP_PRZEBIEGU` — `docs/architecture/billing.md` |
-| `NEXUS_REJESTR_DIR` | `NEXUS_RELEASES_DIR` | zmienna środowiska | `NEXUS_REJESTR_DIR` — `docs/architecture/plans/platform.md` |
-| `NEXUS_SKRZYNKI_KONTA` | `NEXUS_MAILBOXES_PER_ACCOUNT` | zmienna środowiska | `NEXUS_SKRZYNKI_KONTA` — `docs/architecture/plans/mail.md` |
+| `NEXUS_REJESTR_DIR` | `NEXUS_RELEASES_DIR` | zmienna środowiska | `NEXUS_REJESTR_DIR` — plan wykonawczy `platform` (poza repozytorium) |
+| `NEXUS_SKRZYNKI_KONTA` | `NEXUS_MAILBOXES_PER_ACCOUNT` | zmienna środowiska | `NEXUS_SKRZYNKI_KONTA` — plan wykonawczy `mail` (poza repozytorium) |
 | `NEXUS_SRODOWISKA_DIR` | `NEXUS_ENVIRONMENTS_DIR` | zmienna środowiska | `NEXUS_SRODOWISKA_DIR` — `docs/architecture/platform.md` |
 | `NEXUS_SRODOWISKO` | `NEXUS_ENVIRONMENT` | zmienna środowiska | `NEXUS_SRODOWISKO` — `docs/adr/0004-shared-data-and-sync.md` |
 | `NEXUS_STRONY_KARENCJA_DNI` | `NEXUS_SITES_GRACE_DAYS` | zmienna środowiska | `NEXUS_STRONY_KARENCJA_DNI` — `docs/architecture/builder.md` |
 | `NEXUS_STRONY_LIMITY` | `NEXUS_SITES_LIMITS` | zmienna środowiska | `NEXUS_STRONY_LIMITY` — `docs/architecture/builder.md` |
 | `NEXUS_TWORCZY_SITE_MAX_MB` | `NEXUS_CREATIVE_SITE_MAX_MB` | zmienna środowiska | `NEXUS_TWORCZY_SITE_MAX_MB` — `docs/architecture/builder.md` |
 | `NEXUS_WERSJA` | `NEXUS_VERSION` | zmienna środowiska | `Environment=NEXUS_WERSJA=<w>` — `docs/architecture/platform.md` |
-| `NEXUS_WYMAGAJ_PIASKOWNICY` | `NEXUS_REQUIRE_SANDBOX` | zmienna środowiska | `NEXUS_WYMAGAJ_PIASKOWNICY=1` — `docs/architecture/plans/agent-nexus.md` |
+| `NEXUS_WYMAGAJ_PIASKOWNICY` | `NEXUS_REQUIRE_SANDBOX` | zmienna środowiska | `NEXUS_WYMAGAJ_PIASKOWNICY=1` — plan wykonawczy `agent-nexus` (poza repozytorium) |

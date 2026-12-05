@@ -7,7 +7,7 @@
 
 | Pole | Wartość |
 |---|---|
-| Dokument | `docs/architecture/audio.md` (para: `docs/architecture/plans/audio.md`) |
+| Dokument | `docs/architecture/audio.md` (para: plan wykonawczy `audio` (poza repozytorium)) |
 | Składnik | `audio` — Nexus Audio, usługa Nexus Premium |
 | Repozytorium | `nexus-ai/kod`, moduł `packages/audio` (repozytorium wewnętrzne aplikacji `nexus-ai`; w `repozytorium danaco-nexus-2.0` jako `nexus-ai/` przez git subtree) |
 | Pozycja w tabeli składników | `n = 24` (`docs/architecture/overview.md`, rozdział „Identyfikatory składników”); wartości — rozdział „Kontrakty wspólne, wartości składnika i oznaczenia” |
@@ -31,7 +31,7 @@ Plik stosuje rozstrzygnięcia wiążące i kontrakty wspólne z `docs/architectu
 | Sekrety | `<katalog sekretów>/` (pliki 0600), do procesu przez `LoadCredential` |
 | Inne zasoby | transkrypcja plików i synteza długa jako zadania `nexus-agent` (start od razu, bez kolejki); bez własnego procesu roboczego (korekta wiersza `docs/architecture/platform.md` część E 5.3) |
 
-Architektura i plan są parą (`docs/architecture/plans/audio.md`). Kroki planu mają identyfikatory `audio.01` …; kroki innych planów zapisuje się `<składnik>.<numer>`, kroki rozwiązań przekrojowych — `r04.R01`, `r12.01`, `r13.01` … (`docs/architecture/overview.md`, rozdział „Oznaczenia kroków planów”).
+Architektura i plan są parą (plan wykonawczy `audio` (poza repozytorium)). Kroki planu mają identyfikatory `audio.01` …; kroki innych planów zapisuje się `<składnik>.<numer>`, kroki rozwiązań przekrojowych — `r04.R01`, `r12.01`, `r13.01` … (`docs/architecture/overview.md`, rozdział „Oznaczenia kroków planów”).
 
 ### 0.1 Porty i procesy składnika
 
@@ -486,7 +486,7 @@ Wymagania z opracowania „Bezpieczeństwo i RODO ekosystemu Nexus” (`docs/adr
 | V1 | Klon powstaje wyłącznie z rekordem zgody: próbka, oświadczenie użytkownika z pola wyboru (dla głosu innej osoby), `speaker_name`, oświadczenie użytkownika o prawdziwości zgody | `POST /api/audio/v1/voices/clones` waliduje obecność obu plików i oświadczenia; wersja zaakceptowanego regulaminu i treść oświadczenia z pola wyboru w rekordzie | żądanie bez `consent_cloud_file_id` → 422 (krok „Klony głosu za zgodą”) |
 | V8 | Dane biometryczne: głos jest daną osobową osoby nagranej; jeśli usługa kiedykolwiek porównuje głosy w celu rozpoznania osoby (np. weryfikacja, że próbka należy do `speaker_name`), staje się to przetwarzaniem art. 9 — **zakazane bez decyzji właściciela i DPIA**; dziś klon nie identyfikuje osoby | brak funkcji rozpoznawania mówcy w `audio` (diaryzacja transkrypcji oznacza mówców jako „Mówca 1, 2” bez przypisania tożsamości) | przegląd kodu w kontroli jakości: brak importu bibliotek weryfikacji mówcy w `nexus-audio` (reguła semgrep) |
 | V9 | Retencja rekordu zgody: czas istnienia klonu + 3 lata od cofnięcia; po usunięciu konta rekord pseudonimizowany (faza 2, `docs/adr/0013-security-and-gdpr.md`, rozdział „Usunięcie konta we wszystkich aplikacjach — jedna procedura”) | zadanie `retencja` `audio`; metryka `nexus_audio_retention_deleted_total{object="voice_consent"}` | test z przesuniętym zegarem |
-| V10 | DPIA dla CZ-18 przed wydaniem kroku „Klony głosu za zgodą”; do tego czasu krok wyłączony flagą `NEXUS_AUDIO_VOICE_CLONES=false` (ryzyka w `docs/architecture/plans/audio.md`) | dokument DPIA w `nexus-home/docs/zgodnosc/dpia/klony-glosu.md` | kontrola wydania `audio`: flaga włączona tylko z plikiem DPIA zatwierdzonym przez właściciela |
+| V10 | DPIA dla CZ-18 przed wydaniem kroku „Klony głosu za zgodą”; do tego czasu krok wyłączony flagą `NEXUS_AUDIO_VOICE_CLONES=false` (ryzyka w plan wykonawczy `audio` (poza repozytorium)) | dokument DPIA w `nexus-home/docs/zgodnosc/dpia/klony-glosu.md` | kontrola wydania `audio`: flaga włączona tylko z plikiem DPIA zatwierdzonym przez właściciela |
 
 ## 13. Obserwowalność — standard `docs/adr/0012-observability.md` dla składnika
 
@@ -508,7 +508,7 @@ Wymagania z opracowania „Obserwowalność ekosystemu Nexus” (`docs/adr/0012-
 
 | Składnik | Proces → port | Metryki własne z opracowania (zachowane) | Dopisane przez standard rozwiązania „Obserwowalność ekosystemu Nexus” | Zmiana w opracowaniu |
 |---|---|---|---|---|
-| `audio` | API + modele w procesie + outboxy → 9441 | `speech_realtime_seconds{voice,engine}`, `transcription_realtime_seconds{engine}`, `speech_chars_total{engine,mode}`, `transcribed_audio_seconds_total{engine,diarized}`, `jobs_total{kind,status}`, `model_loaded{model}`, `credits_charged_total{kind}` | `inference_duration_seconds` zastępują istniejące `*_realtime_seconds` (bez dublowania); `process_resident_memory_bytes` pod alertem pamięci (jedna instancja na serwer, `MemoryMax` — ryzyka w `docs/architecture/plans/audio.md`); zestaw zdarzenia | `docs/architecture/audio.md`: `status` → `status_class` w metrykach HTTP |
+| `audio` | API + modele w procesie + outboxy → 9441 | `speech_realtime_seconds{voice,engine}`, `transcription_realtime_seconds{engine}`, `speech_chars_total{engine,mode}`, `transcribed_audio_seconds_total{engine,diarized}`, `jobs_total{kind,status}`, `model_loaded{model}`, `credits_charged_total{kind}` | `inference_duration_seconds` zastępują istniejące `*_realtime_seconds` (bez dublowania); `process_resident_memory_bytes` pod alertem pamięci (jedna instancja na serwer, `MemoryMax` — ryzyka w plan wykonawczy `audio` (poza repozytorium)); zestaw zdarzenia | `docs/architecture/audio.md`: `status` → `status_class` w metrykach HTTP |
 
 ### 13.4 SLO (`docs/adr/0012-observability.md`, rozdział „SLO”)
 

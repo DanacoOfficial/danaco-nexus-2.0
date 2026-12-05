@@ -74,7 +74,7 @@ Razem: Nexus Home, 10 aplikacji usługowych (Mail, One, Cloud, Photos, Calendar,
 - `docs/architecture/overview.md`
 - `docs/architecture/ecosystem-structure.md`
 - `architektura-<aplikacja lub usługa>.md` — dla każdej pojedynczej aplikacji i usługi składowej
-- `docs/architecture/plans/overview.md`
+- plan wykonawczy `overview` (poza repozytorium)
 - `plan-wykonawczy-<aplikacja lub usługa>.md` — dla każdej pojedynczej aplikacji i usługi składowej
 - oraz opracowania konkretnych rozwiązań dla portfolio Nexus (15 tematów) w `docs/adr/`.
 - Opis katalogu, jeżeli powstaje, nazywa się `README.md` (nie `OPIS.md`).

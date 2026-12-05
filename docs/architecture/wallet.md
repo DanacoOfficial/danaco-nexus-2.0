@@ -7,7 +7,7 @@
 
 | Pole | Wartość |
 |---|---|
-| Dokument | `docs/architecture/wallet.md` (para: `docs/architecture/plans/wallet.md`) |
+| Dokument | `docs/architecture/wallet.md` (para: plan wykonawczy `wallet` (poza repozytorium)) |
 | Składnik | `wallet` — Nexus Wallet, aplikacja usługowa Free (bez AI) |
 | Repozytorium | `nexus-wallet/kod` (repozytorium wewnętrzne aplikacji `nexus-wallet`; w `repozytorium danaco-nexus-2.0` jako `nexus-wallet/` przez git subtree) |
 | Pozycja w tabeli składników | `n = 14` (rozdział „Identyfikatory składników” w `docs/architecture/overview.md`); wartości — rozdział „Kontrakty wspólne, wartości składnika i oznaczenia” |
@@ -28,7 +28,7 @@ Plik stosuje rozstrzygnięcia wiążące i kontrakty wspólne z `docs/architectu
 | Tokeny | `aud` = `nexus-wallet`; zakres aplikacji `nexus.wallet` (= `nexus.wallet.read` + `nexus.wallet.write`, załącznik „Tokeny użytkownika i oświadczenia planu”); zakres wewnętrzny `nexus.wallet.internal` z listą `x-nexus-clients`; klienci `nexus-wallet-web` (BFF), `nexus-wallet-service` |
 | Zdarzenia | wydawca `wallet.*` (strumień `nexus:events:wallet`, `source` = `nexus-wallet/api` albo `nexus-wallet/reminders`); grupa odbiorcza `wallet.events`; lejek `wallet.premium_extension.viewed` / `.activated` (`POST /api/wallet/v1/premium-extension-events`) |
 
-Architektura i plan są parą (`docs/architecture/plans/wallet.md`). Kroki planu mają identyfikatory `wallet.01` …; kroki innych planów zapisuje się `<składnik>.<numer>`, kroki rozwiązań przekrojowych — krok „Schematy: envelope.schema.json, registry.schema.json, forbidden-fields.json”, krok „Schemat deklaracji premium-extensions.schema.json”, krok „Schemat notifications” … (rozdział „Oznaczenia kroków planów” w `docs/architecture/overview.md`).
+Architektura i plan są parą (plan wykonawczy `wallet` (poza repozytorium)). Kroki planu mają identyfikatory `wallet.01` …; kroki innych planów zapisuje się `<składnik>.<numer>`, kroki rozwiązań przekrojowych — krok „Schematy: envelope.schema.json, registry.schema.json, forbidden-fields.json”, krok „Schemat deklaracji premium-extensions.schema.json”, krok „Schemat notifications” … (rozdział „Oznaczenia kroków planów” w `docs/architecture/overview.md`).
 
 ### 0.1 Porty składnika
 
@@ -44,7 +44,7 @@ Zegar przypomnień jest jednostką `oneshot` bez portu (rozstrzygnięcie „Port
 | Sprawa | Ustalenie |
 |---|---|
 | Źródło prawdy płatności | wyłącznie `nexus-billing` (`docs/architecture/billing.md`, część „Płatności, kredyty i rozliczenia”, rozdział „Styk z Nexus Wallet”); Wallet jest widokiem tylko do odczytu, zapis wykonuje ekran `{home}/billing` (krok „Plan i płatności w features/plan”) |
-| Przepustki Wallet w Nexus Search | **decyzja właściciela „indeksować przepustki”** (`docs/architecture/plans/overview.md`, sprawa „Historia Nexus One w Search, przepustki Wallet w Search”); rekomendacja: poza indeksem w etapie 1 (`docs/architecture/search.md`, decyzja „wyłączenia z indeksu”). Krok „Dokumenty dla Nexus Search” jest warunkowy — wykonywany tylko po decyzji „indeksować” |
+| Przepustki Wallet w Nexus Search | **decyzja właściciela „indeksować przepustki”** (plan wykonawczy `overview` (poza repozytorium), sprawa „Historia Nexus One w Search, przepustki Wallet w Search”); rekomendacja: poza indeksem w etapie 1 (`docs/architecture/search.md`, decyzja „wyłączenia z indeksu”). Krok „Dokumenty dla Nexus Search” jest warunkowy — wykonywany tylko po decyzji „indeksować” |
 | Wstępne sprawdzenie miejsca przed zapisem PDF | `GET /api/cloud/v1/internal/users/{sub}/quota` (trasa usługowa z kroku „Trasy usługowe dla aplikacji (port wewnętrzny)”, zakres `nexus.cloud.internal`); zależność Wallet od Cloud = wyłącznie krok „Trasy usługowe dla aplikacji (port wewnętrzny)” |
 | Usunięcie konta i eksport | konsument `identity.account.deleted` i `identity.account.export_requested` w grupie `wallet.events` (rozstrzygnięcia „Usunięcie konta” i „Eksport danych”, załącznik „Usunięcie konta i eksport danych”) |
 | Rodzaje powiadomień | katalog `docs/adr/0007-notifications.md`, rozdział „Tożsamość, płatności, Nexus Home”: rodzaje `wallet.*` (także dla zdarzeń `billing.*`), adresy `{wallet}/…` i `{home}/billing` |

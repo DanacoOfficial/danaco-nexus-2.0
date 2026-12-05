@@ -5,7 +5,7 @@
 
 | Pole | Wartość |
 |---|---|
-| Dokument | `docs/architecture/search.md` (para: `docs/architecture/plans/search.md`) |
+| Dokument | `docs/architecture/search.md` (para: plan wykonawczy `search` (poza repozytorium)) |
 | Składnik | `search` — Nexus Search, aplikacja usługowa Free (bez AI) |
 | Repozytorium | `nexus-search/kod` (repozytorium wewnętrzne aplikacji `nexus-search`; w `repozytorium danaco-nexus-2.0` jako `nexus-search/` przez git subtree) |
 | Pozycja w tabeli składników | `n = 16` (rozdział „Identyfikatory składników” w `docs/architecture/overview.md`); wartości — rozdział „Kontrakty wspólne, wartości składnika i oznaczenia” |
@@ -26,7 +26,7 @@ Plik stosuje rozstrzygnięcia wiążące i kontrakty wspólne z `docs/architectu
 | Tokeny | `aud` = `nexus-search`; zakres aplikacji `nexus.search` (= `nexus.search.read` + `nexus.search.write`, załącznik „Tokeny użytkownika i oświadczenia planu”); zakres wewnętrzny `nexus.search.internal` z listą `x-nexus-clients`; klienci `nexus-search-web` (BFF), `nexus-search-service` (API i indeksator) |
 | Zdarzenia | wydawca `search.*` (strumień `nexus:events:search`, `source` = `nexus-search/api` albo `nexus-search/indexer`); grupy odbiorcze `search.indexer` (strumienie aplikacji źródłowych) i `search.events` (cykl życia konta, plan, preferencje, zgody); lejek `search.premium_extension.viewed` / `.activated` (`POST /api/search/v1/premium-extension-events`) |
 
-Architektura i plan są parą (`docs/architecture/plans/search.md`). Kroki planu mają identyfikatory `search.01` …; kroki innych planów zapisuje się `<składnik>.<numer>`, kroki rozwiązań przekrojowych — krok „Schematy: envelope.schema.json, registry.schema.json, forbidden-fields.json”, krok „Schemat deklaracji premium-extensions.schema.json”, krok „Publikacja kontraktu search-documents i search-acl-groups” … (rozdział „Oznaczenia kroków planów” w `docs/architecture/overview.md`).
+Architektura i plan są parą (plan wykonawczy `search` (poza repozytorium)). Kroki planu mają identyfikatory `search.01` …; kroki innych planów zapisuje się `<składnik>.<numer>`, kroki rozwiązań przekrojowych — krok „Schematy: envelope.schema.json, registry.schema.json, forbidden-fields.json”, krok „Schemat deklaracji premium-extensions.schema.json”, krok „Publikacja kontraktu search-documents i search-acl-groups” … (rozdział „Oznaczenia kroków planów” w `docs/architecture/overview.md`).
 
 ### 0.1 Porty składnika
 
@@ -42,7 +42,7 @@ Procesy dodatkowe przedsionków dostają porty z puli 9460–9499 przydzielane w
 
 | Sprawa | Ustalenie |
 |---|---|
-| Historia Nexus One w indeksie | **decyzja właściciela „historia Nexus One w indeksie”** (`docs/architecture/plans/overview.md`, sprawa „Historia Nexus One w Search, przepustki Wallet w Search”); rekomendacja i stan obowiązujący do decyzji: wyłącznie lokalnie w przeglądarce (decyzja „historia i zakładki Nexus One wyłącznie lokalnie”); krok „Indeks historii dla Nexus Search za zgodą” warunkowy |
+| Historia Nexus One w indeksie | **decyzja właściciela „historia Nexus One w indeksie”** (plan wykonawczy `overview` (poza repozytorium), sprawa „Historia Nexus One w Search, przepustki Wallet w Search”); rekomendacja i stan obowiązujący do decyzji: wyłącznie lokalnie w przeglądarce (decyzja „historia i zakładki Nexus One wyłącznie lokalnie”); krok „Indeks historii dla Nexus Search za zgodą” warunkowy |
 | Przepustki Wallet w indeksie | **decyzja właściciela „indeksować przepustki”**; rekomendacja i stan obowiązujący do decyzji: poza indeksem (decyzja „wyłączenia z indeksu”); krok „Dokumenty dla Nexus Search” warunkowy |
 | Wyszukiwanie w sieci | **decyzja właściciela „Wyszukiwanie w sieci bez AI”** (decyzja „wyszukiwanie w sieci przez adapter WebSearchProvider”); rekomendacja: płatne API niezależnego indeksu, przekierowanie do wyszukiwarki zewnętrznej jako rezerwa |
 | Usunięcie konta i eksport | konsument `identity.account.deleted` i `identity.account.export_requested` wyłącznie w grupie `search.events` (rozstrzygnięcia „Usunięcie konta” i „Eksport danych”, załącznik „Usunięcie konta i eksport danych”; decyzja „podział grup konsumentów search.indexer i search.events”) |

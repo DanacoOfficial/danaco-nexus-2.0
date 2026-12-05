@@ -7,7 +7,7 @@
 
 | Pole | Wartość |
 |---|---|
-| Dokument | `docs/architecture/ai.md` (para: `docs/architecture/plans/ai.md`) |
+| Dokument | `docs/architecture/ai.md` (para: plan wykonawczy `ai` (poza repozytorium)) |
 | Składnik | `ai` — Nexus AI, usługa Nexus Premium |
 | Repozytorium | `nexus-ai/kod` (repozytorium wewnętrzne aplikacji `nexus-ai`; w `repozytorium danaco-nexus-2.0` jako `nexus-ai/` przez git subtree) |
 | Pozycja w tabeli składników | `n = 18` (`docs/architecture/overview.md`, rozdział „Identyfikatory składników”); wartości — rozdział „Kontrakty wspólne, wartości składnika i oznaczenia” |
@@ -31,7 +31,7 @@ Plik stosuje rozstrzygnięcia wiążące i kontrakty wspólne z `docs/architectu
 | Sekrety | `<katalog sekretów>/` (pliki 0600), do procesu przez `LoadCredential` |
 | Inne zasoby | — |
 
-Architektura i plan są parą (`docs/architecture/plans/ai.md`). Kroki planu mają identyfikatory `ai.01` …; kroki innych planów zapisuje się `<składnik>.<numer>`, kroki rozwiązań przekrojowych — `r04.R01`, `r12.01`, `r13.01` … (`docs/architecture/overview.md`, rozdział „Oznaczenia kroków planów”).
+Architektura i plan są parą (plan wykonawczy `ai` (poza repozytorium)). Kroki planu mają identyfikatory `ai.01` …; kroki innych planów zapisuje się `<składnik>.<numer>`, kroki rozwiązań przekrojowych — `r04.R01`, `r12.01`, `r13.01` … (`docs/architecture/overview.md`, rozdział „Oznaczenia kroków planów”).
 
 ### 0.1 Porty i procesy składnika
 
@@ -754,7 +754,7 @@ Wymagania z opracowania „Obserwowalność ekosystemu Nexus” (`docs/adr/0012-
 | D-ai-8 | Rozszerzenie przeglądarki w repozytorium `nexus-ai` (`clients/extension`), wyłącznie w Premium, część artefaktu `ai` | każda funkcja rozszerzenia (panel, streszczenie, przybornik, tłumaczenie) to AI; Free bez AI; rozszerzenie jest klientem jednej usługi, nie elementem struktury | tak |
 | D-ai-9a | Incognito ustawiane przy tworzeniu rozmowy (`POST /api/agent/v1/conversations`), nie w przebiegu | `docs/architecture/agent-nexus.md`: `agent.conversations.incognito`, `POST /runs` bez tej flagi | tak |
 | D-ai-9b | Tryby przebiegu Nexus AI: `chat`, `research`, `documents` (rozmowa z dokumentami) i `translate`; instrukcje `research`, `documents`, `translate` w pakiecie `nexus_ai_agent_tools`; głos = pole `input.voice`; tłumaczenie dokumentu i szybkie akcje = zadania `kind=tool` | `docs/architecture/agent-nexus.md`, rozdział „Tryby przebiegu — zamknięty rejestr z trybami dostarczanymi przez usługi”, decyzja „Rejestr trybów `ModeSpec`” | tak |
-| D-ai-9c | Wymagania wobec `docs/architecture/agent-nexus.md` W-01…W-09: W-01, W-02, W-03, W-05, W-06, W-09 przyjęte; W-04 odrzucone (rozmowy w części `agent/` eksportu konta); W-07 przyjęte przez `docs/architecture/home.md`, `docs/architecture/memory.md`, `docs/architecture/audio.md`; W-08 — decyzja właściciela | stan po uzgodnieniu z `docs/architecture/agent-nexus.md` (`docs/architecture/plans/agent-nexus.md`, rozdział „Wkład do planu głównego i zależności między składnikami”) | tak |
+| D-ai-9c | Wymagania wobec `docs/architecture/agent-nexus.md` W-01…W-09: W-01, W-02, W-03, W-05, W-06, W-09 przyjęte; W-04 odrzucone (rozmowy w części `agent/` eksportu konta); W-07 przyjęte przez `docs/architecture/home.md`, `docs/architecture/memory.md`, `docs/architecture/audio.md`; W-08 — decyzja właściciela | stan po uzgodnieniu z `docs/architecture/agent-nexus.md` (plan wykonawczy `agent-nexus` (poza repozytorium), rozdział „Wkład do planu głównego i zależności między składnikami”) | tak |
 | D-ai-10 | Opis obrazu (Florence-2, moondream) należy do `ai`: narzędzie i zadanie `describe_image` uruchamiające programy `florence2` i `moondream` jako `kind=program`; miniatury i metryki przez `nexus-imaging` w procesie `nexus-ai`; `nexus-ai` nie woła `/api/studio/v1/ops` | `docs/architecture/studio.md`, rozdział „Granica Studio / Photos / AI” (tabela granicy, wiersze „Opis obrazu” i „Miniatury”); trasy `/analysis` i `/thumbnails` z wersji 1 nie istnieją | tak |
 | D-ai-11 | Głos: klient woła `nexus-audio` przez proxy BFF `nexus-ai` (`/api/ai/v1/voice/*`) z `X-Run-Id`; jedyne źródło zużycia głosu to `nexus-audio` (`service=audio`); `nexus-ai` nie zapisuje nagrań, nie ma sesji głosowych ani zdarzenia zużycia | zasada BFF; brak podwójnego rozliczania; proxy strumieniuje bez buforowania na pętli zwrotnej serwera | tak |
 | D-ai-12 | Ustawienia rozmowy głosowej (`voice`, `speech_speed`, `recognition_language`, `default_mode`) są ustawieniem aplikacji `ai` w Nexus Home (`app_settings[ai]`, schemat `contracts/app-settings/ai.json`); moduł `@nexus/ai` czyta je przez BFF (`GET /api/ai/v1/settings` → trasa wewnętrzna Home), edycja w ustawieniach Nexus Home (formularz ze schematu); `nexus-audio` dostaje `voice` w każdym `/speech`, a jego BFF czyta wartość początkową trasą wewnętrzną Home; `nexus-ai` nie ma tabeli ani pamięci podręcznej; migracja `glos` w kroku „Przekazanie danych do migracji” | jedna wersja z `docs/architecture/home.md` (ustawienia aplikacji renderowane w Nexus Home), `docs/architecture/memory.md` D-23 i `docs/architecture/audio.md` D-A8; ustawienie nie wygasa razem z pamięcią po utracie Premium | tak |

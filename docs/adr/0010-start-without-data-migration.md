@@ -7,7 +7,7 @@
 |---|---|
 | Temat | start Nexus 2.0 bez migracji obecnych klientów i danych |
 | Warstwa | fundament |
-| Podstawa | decyzja właściciela 07.10.2026; `docs/architecture/overview.md`; `docs/architecture/plans/overview.md`, rozdział „Obecny system i start bez migracji” |
+| Podstawa | decyzja właściciela 07.10.2026; `docs/architecture/overview.md`; plan wykonawczy `overview` (poza repozytorium), rozdział „Obecny system i start bez migracji” |
 | Data | 2026-10-07 |
 
 Poprzednie rozwiązanie tego tematu (migracja obecnych klientów i danych w trzech oknach przełączenia: tożsamość, płatności i profil Home; poczta, kalendarze i MX `nexus.mail.pl`; chmura, AI, strony i witryna; skrypty `nexus-migracje`, punkty cofnięcia) przestało obowiązywać: Nexus 2.0 jest samodzielny i startuje bez migracji danych z Nexusa 1.0.

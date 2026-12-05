@@ -10,7 +10,7 @@
 | Temat | Jeden pakiet tokenów W3C DTCG i komponentów (React oraz Lit dla WebUI Nexus One), motywy, znak i warianty na aplikację, powłoka Nexus Home (przełącznik aplikacji, konto, powiadomienia, wyszukiwarka), wspólne adresy, WCAG 2.2 AA, scalenie trzech obecnych systemów projektowych |
 | Warstwa | fundament |
 | Składnik wykonawczy | `design` → repozytorium `nexus-design/kod` (pakiety `@nexus/design-*`) |
-| Dokumenty bazowe (wiążące) | `docs/architecture/product-vision.md`; rozstrzygnięcia wiążące 2026-10-04 (`docs/architecture/overview.md`, rozdział „Rozstrzygnięcia wiążące (2026-10-04)”); `docs/architecture/design.md`, `docs/architecture/plans/design.md`; `docs/architecture/overview.md`, rozdział „System projektowy, powłoka i rejestr aplikacji”; `docs/architecture/ecosystem-structure.md`, rozdziały od „Ścieżki użytkownika” do „Nazewnictwo”; `docs/architecture/home.md`, rozdział „Panel startowy i rejestr aplikacji”; `docs/architecture/one.md`, rozdział „Wymagania dla powłoki `nexus-design` — nawigacja z Nexus One” |
+| Dokumenty bazowe (wiążące) | `docs/architecture/product-vision.md`; rozstrzygnięcia wiążące 2026-10-04 (`docs/architecture/overview.md`, rozdział „Rozstrzygnięcia wiążące (2026-10-04)”); `docs/architecture/design.md`, plan wykonawczy `design` (poza repozytorium); `docs/architecture/overview.md`, rozdział „System projektowy, powłoka i rejestr aplikacji”; `docs/architecture/ecosystem-structure.md`, rozdziały od „Ścieżki użytkownika” do „Nazewnictwo”; `docs/architecture/home.md`, rozdział „Panel startowy i rejestr aplikacji”; `docs/architecture/one.md`, rozdział „Wymagania dla powłoki `nexus-design` — nawigacja z Nexus One” |
 | Rola dokumentu | jedno rozwiązanie gotowe do wdrożenia: rozstrzyga sprzeczności między plikami składników w sprawach powłoki, uzupełnia brakujące elementy (wyszukiwarka, licznik powiadomień, tryb `teaser` slotu, WebUI Nexus One, jednolity schemat kontekstu powłoki) i podaje kolejność wdrożenia z nakładem |
 | Stan kodu | odczyt 2026-10-04: `nexus-ai` `main` `1166b63a`, `nexus-one-1`, `nexus-mail/nexus-mail`, `danaco-nexus-pl` (tylko odczyt) |
 | Data | 2026-10-04 |
@@ -53,7 +53,7 @@ Hierarchia źródeł: `docs/architecture/product-vision.md` → rozstrzygnięcia
 | Adresy | **decyzja właściciela**; rekomendacja: poddomeny `<id>.danaco-nexus.pl`, wystawca OIDC i witryna na `danaco-nexus.pl` bez zmiany; przy wyborze ścieżek warunek minimalny: Nexus Password i Nexus Wallet na osobnych poddomenach (rozdział „Adresy aplikacji — decyzja właściciela”) |
 | Znaki | rodzina na wspólnym kaflu (superelipsa n = 4,6, kreska 12 j.), gradient według rodziny barw, glif według aplikacji; Premium jako kafel Night z glifem w Aurora |
 | Dostępność | WCAG 2.2 AA jako testy kontroli jakości `nexus-design` i każdej aplikacji (axe, Playwright, `pa11y-ci`), 0 naruszeń `serious`/`critical` |
-| Nakład | 98 osobodni w składniku `design` (88,5 z `docs/architecture/plans/design.md` + 9,5 z tego rozwiązania) oraz 0,5 osobodnia w `home`; kroki w repozytoriach aplikacji liczone w ich planach (rozdział „Kroki wdrożenia, kryteria i nakład”) |
+| Nakład | 98 osobodni w składniku `design` (88,5 z plan wykonawczy `design` (poza repozytorium) + 9,5 z tego rozwiązania) oraz 0,5 osobodnia w `home`; kroki w repozytoriach aplikacji liczone w ich planach (rozdział „Kroki wdrożenia, kryteria i nakład”) |
 
 ## 2. Stan wyjściowy: trzy systemy projektowe
 
@@ -385,7 +385,7 @@ Narzędzia: `@axe-core/playwright`, Playwright, `pa11y-ci` na trasach z pola `we
 
 ## 9. Kroki wdrożenia, kryteria i nakład
 
-Kroki, zależności i kryteria ukończenia prowadzi `docs/architecture/plans/design.md` (kroki od „Repozytorium `nexus-design/kod` z szablonu” do „Menu konta”, **98 osd**); kroki tego rozwiązania są w nim od „Schemat `ShellContext` v1” do „Menu konta”. Dni — harmonogram `docs/architecture/plans/overview.md`, wariant zalecany.
+Kroki, zależności i kryteria ukończenia prowadzi plan wykonawczy `design` (poza repozytorium) (kroki od „Repozytorium `nexus-design/kod` z szablonu” do „Menu konta”, **98 osd**); kroki tego rozwiązania są w nim od „Schemat `ShellContext` v1” do „Menu konta”. Dni — harmonogram plan wykonawczy `overview` (poza repozytorium), wariant zalecany.
 
 | Etap | Kroki planu | Zakres | Osd | Dni |
 |---|---|---|---|---|
@@ -462,7 +462,7 @@ Ustalenia tego rozwiązania są naniesione w plikach składników (2026-10-04):
 | oferta Premium | `{home}/premium?from=shell` i `{home}/premium?from=<extension_id>` (rozstrzygnięcie „`links.premium`”) | `docs/architecture/design.md`, `docs/architecture/ecosystem-structure.md`, `docs/architecture/home.md` |
 | zgłoszenia wsparcia | przeglądarka → `POST /api/home/v1/support/tickets` (BFF) → moduł `support` w `nexus-platform` (`docs/adr/0015-support-and-operations.md`, decyzja „Zgłoszenie z Nexus Home przechodzi przez BFF”); powłoka korzysta tylko z `links.support` | `docs/adr/0015-support-and-operations.md`, `docs/architecture/home.md` |
 | `ExtensionSlot` | trzy tryby (rozstrzygnięcie „ExtensionSlot ma trzy tryby”) | `docs/architecture/design.md`, rozdział „Komponent slotu punktów rozszerzeń” |
-| nakład `design` | 98 osd (z krokami od „Schemat `ShellContext` v1” do „Menu konta”); krok „Preferencja `single_key_shortcuts` w `shared_preferences`” w planie `home` | `docs/architecture/plans/design.md`, `docs/architecture/plans/overview.md` |
+| nakład `design` | 98 osd (z krokami od „Schemat `ShellContext` v1” do „Menu konta”); krok „Preferencja `single_key_shortcuts` w `shared_preferences`” w planie `home` | plan wykonawczy `design` (poza repozytorium), plan wykonawczy `overview` (poza repozytorium) |
 
 ## 12. Ryzyka
 

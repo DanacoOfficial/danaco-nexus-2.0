@@ -1,0 +1,24 @@
+#!/usr/bin/env bash
+# Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+# Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+# https://github.com/DanacoOfficial | support@danaco-group.pl
+#
+# Budowa elementu ai: usługi i biblioteki Pythona (services/ai-*, packages/ai-*), interfejsy TypeScript i migracje baz.
+# Użycie: deploy/steps/build-ai ŹRÓDŁO WYJŚCIE
+# Krok działa z konta wydającego (nie root) z korzenia drzewa ŹRÓDŁO; zmienną DANACO_COMMIT ustawia danaco-release.
+set -euo pipefail
+
+source="${1:?brak katalogu źródła}"
+output="${2:?brak katalogu wyjścia}"
+cd "${source}"
+# shellcheck source=deploy/steps/lib.sh
+. deploy/steps/lib.sh
+require_tools uv python3 pnpm
+# shellcheck disable=SC2046
+python_artifact "${output}" $(python_package_names services/ai-* packages/ai-*)
+pnpm install --frozen-lockfile
+for directory in packages/ai-builder-ui packages/ai-workspace-ui packages/ai-media-timeline; do
+  web_dist "${output}" "${directory}" "$(basename "${directory}")"
+done
+copy_paths "${output}" databases/migrations/ai
+finish_build "${output}" ai

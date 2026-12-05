@@ -14,7 +14,7 @@
 | Stan kodu (odczyt) | Nexus AI `main` `1166b63a`; biblioteki w wydaniu `aplikacja/wersje/20261002-170212-526c3a68/.venv`: `pywebpush` 2.5.0, `py_vapid` 1.9.4, `httpx` 0.28.1, `h2` 4.4.1, `pyjwt` 2.15.0, `cryptography` 50.0.1, `redis` 7.4.1, `sse_starlette` 3.4.11, `jinja2` |
 | Data | 2026-10-04 |
 | Hierarchia przy sprzeczności | `docs/architecture/product-vision.md` → rozstrzygnięcia wiążące (`docs/architecture/overview.md`, rozdział „Rozstrzygnięcia wiążące (2026-10-04)”) → `docs/architecture/overview.md` → ten dokument → `docs/architecture/home.md` |
-| Nakład | **36 osobodni**, liczony raz jako temat przekrojowy (`docs/architecture/plans/overview.md`, rozdział „Tematy przekrojowe (liczone raz, poza sumami składników)”: „nie wliczone do 63 osd `home`”); kroki od „Schemat `notifications`” do „Obciążenie, kontrole `doctor`, runbook, wydanie” |
+| Nakład | **36 osobodni**, liczony raz jako temat przekrojowy (plan wykonawczy `overview` (poza repozytorium), rozdział „Tematy przekrojowe (liczone raz, poza sumami składników)”: „nie wliczone do 63 osd `home`”); kroki od „Schemat `notifications`” do „Obciążenie, kontrole `doctor`, runbook, wydanie” |
 
 ## Spis treści
 
@@ -545,7 +545,7 @@ Kolejne zdarzenie z tym samym `group_key` w ciągu 60 s od ostatniej zmiany niep
 
 ## 13. Kroki wdrożenia
 
-Zapis kroków jak w `docs/architecture/plans/overview.md`, załącznik „Oznaczenia kroków” (`<składnik>.<nn>`, `platforma.E<nn>`/`W<nn>`, `platnosci.P<nn>`/`U<nn>`, `r04.R<nn>`, `r09.<nn>`). Wydanie razem z `nexus-home` przez jego przedsionek do produkcji wewnętrznej, potem budowa główna.
+Zapis kroków jak w plan wykonawczy `overview` (poza repozytorium), załącznik „Oznaczenia kroków” (`<składnik>.<nn>`, `platforma.E<nn>`/`W<nn>`, `platnosci.P<nn>`/`U<nn>`, `r04.R<nn>`, `r09.<nn>`). Wydanie razem z `nexus-home` przez jego przedsionek do produkcji wewnętrznej, potem budowa główna.
 
 | Nr | Krok | Kryterium ukończenia (maszynowe) | Zależności | Osd |
 |---|---|---|---|---|
@@ -562,7 +562,7 @@ Zapis kroków jak w `docs/architecture/plans/overview.md`, załącznik „Oznacz
 | `r07.11` | Wygaszenie kanałów dotychczasowych | `rg -n "PushSubscription/set" nexus-mail/apps/web` → 0 i brak `apps/web/public/sw.js` (krok „Webmail w powłoce Nexus Home” planu `mail`); trasy `/api/push/*` monolitu odpowiadają `410 wersja-wycofana` z `successor` = `/api/home/v1/notifications/devices`; kanał `nexus:run-finished` bez subskrybentów (`PUBSUB NUMSUB` = 0); `rg -n "powiadomienia\." nexus-billing` bez wywołań wysyłki | krok „Pełny katalog źródeł”, krok „Webmail w powłoce Nexus Home” planu `mail`, okno przełączenia migracji: tożsamość, płatności i profil Home (`migracja.18` — przeniesienie urządzeń i klucza VAPID, rozdział „Migracja z obecnych mechanizmów”) | 1 |
 | `r07.12` | Obciążenie, kontrole `doctor`, runbook, wydanie | `k6`: 1000 zdarzeń/s przez 5 min → p95 od `time` koperty do zapisu dostawy < 2 s, `nexus_home_notifier_lag_seconds` wraca do 0 w ≤ 30 s; kontrole `notifier-dzierzawa`, `notifier-opoznienie`, `notifier-martwe`, `notifier-email` zielone na przedsionku ekosystemu; wpis jednostek i portów 9202/9203 oraz portów przedsionków w `skladniki.json` (test `testy/test_rejestr.py`); wydanie w wersji `nexus-home` przez kroki „Przedsionek repozytorium” → „Promocja do produkcji wewnętrznej” → „Budowa główna” → „Przedsionek ekosystemu `test.danaco-nexus.pl`” planu `platforma` | krok „Wygaszenie kanałów dotychczasowych”, kroki „`doctor/`” i „Obserwowalność (wpięcie)” planu `platforma` oraz krok „Wydanie” planu `home` | 2 |
 
-**Suma: 36 osobodni.** Ścieżka krytyczna tematu: „Schemat `notifications`” → „Konsument szyny z dzierżawą” → „Reguły” → „Kanał A, API `/api/home/v1/notifications/*`, SSE przez BFF” → „Pełny katalog źródeł” → „Wygaszenie kanałów dotychczasowych” → „Obciążenie, kontrole `doctor`, runbook, wydanie” (21 osd); kroki od „Web Push i service worker Nexus Home” do „Centrum powiadomień w interfejsie Nexus Home” i krok „Kontrakt `notification-previews`” równolegle po krokach „Reguły” i „Kanał A, API `/api/home/v1/notifications/*`, SSE przez BFF”. Okno w harmonogramie całości: dni 29,5–130 (`docs/architecture/plans/overview.md`, wariant zalecany; krok „FCM i APNs” po klientach natywnych — kroku „`nexus-mobile`” (iOS)), jedno stanowisko. Krok „FCM i APNs” może zostać zakończony później niż reszta (blokada zewnętrzna) — wydanie Free nie czeka na kanał natywny.
+**Suma: 36 osobodni.** Ścieżka krytyczna tematu: „Schemat `notifications`” → „Konsument szyny z dzierżawą” → „Reguły” → „Kanał A, API `/api/home/v1/notifications/*`, SSE przez BFF” → „Pełny katalog źródeł” → „Wygaszenie kanałów dotychczasowych” → „Obciążenie, kontrole `doctor`, runbook, wydanie” (21 osd); kroki od „Web Push i service worker Nexus Home” do „Centrum powiadomień w interfejsie Nexus Home” i krok „Kontrakt `notification-previews`” równolegle po krokach „Reguły” i „Kanał A, API `/api/home/v1/notifications/*`, SSE przez BFF”. Okno w harmonogramie całości: dni 29,5–130 (plan wykonawczy `overview` (poza repozytorium), wariant zalecany; krok „FCM i APNs” po klientach natywnych — kroku „`nexus-mobile`” (iOS)), jedno stanowisko. Krok „FCM i APNs” może zostać zakończony później niż reszta (blokada zewnętrzna) — wydanie Free nie czeka na kanał natywny.
 
 ---
 
@@ -625,7 +625,7 @@ Ustalenia tego rozwiązania są naniesione w plikach składników (2026-10-04):
 
 | Sprawa | Wersja obowiązująca | Pliki |
 |---|---|---|
-| trasy centrum powiadomień | `/api/home/v1/notifications/*` (w tym `unread-count`, `stream`) | `docs/architecture/one.md`, `docs/architecture/plans/one.md`, `docs/architecture/ecosystem-structure.md`, `docs/adr/0009-mobile-and-desktop-clients.md` |
+| trasy centrum powiadomień | `/api/home/v1/notifications/*` (w tym `unread-count`, `stream`) | `docs/architecture/one.md`, plan wykonawczy `one` (poza repozytorium), `docs/architecture/ecosystem-structure.md`, `docs/adr/0009-mobile-and-desktop-clients.md` |
 | podgląd powiadomienia | `GET /api/<id>/v1/internal/notification-previews/{object_id}?user_id=&kind=`, klient `nexus-home-service`, zakres `nexus.<id>.internal`, `x-nexus-clients: [nexus-home-service]` | `docs/architecture/mail.md`, `docs/architecture/calendar.md`, `docs/architecture/wallet.md`, `docs/architecture/chat.md`, `docs/architecture/cloud.md` |
 | zdarzenia bez treści | `cloud.file.quarantined` bez ścieżki; `agent.run.completed` bez tytułu (z `incognito`); `workspace.invitation.sent` z `invitee_sub` bez adresu i odsyłacza (sprawa „Zaproszenia do przestrzeni Workspace dla adresów bez konta Nexus”) | `docs/architecture/cloud.md`, `docs/architecture/agent-nexus.md`, `docs/architecture/workspace.md`, `docs/architecture/memory.md` |
 | eksport konta usług Premium | `identity.account.export_requested` → `PUT /api/identity/v1/internal/exports/{export_id}/parts/{skladnik}` (rozstrzygnięcie wiążące „Eksport danych”) | `docs/architecture/memory.md`, `docs/architecture/agents.md` |
@@ -648,4 +648,4 @@ Ustalenia tego rozwiązania są naniesione w plikach składników (2026-10-04):
 
 ---
 
-*Temat: powiadomienia. Wykonawca: składnik `home` (`nexus-home`). Nakład 36 osd liczony raz w `docs/architecture/plans/overview.md`, rozdział „Tematy przekrojowe (liczone raz, poza sumami składników)”.*
+*Temat: powiadomienia. Wykonawca: składnik `home` (`nexus-home`). Nakład 36 osd liczony raz w plan wykonawczy `overview` (poza repozytorium), rozdział „Tematy przekrojowe (liczone raz, poza sumami składników)”.*

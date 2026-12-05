@@ -9,4 +9,4 @@ Katalog zawiera wyłącznie ten opis; kod aplikacji nie został jeszcze założo
 
 ## Dokumentacja
 - Architektura: `docs/architecture/password.md`
-- Plan wykonawczy: `docs/architecture/plans/password.md`
+- Plan wykonawczy: plan wykonawczy `password` (poza repozytorium)

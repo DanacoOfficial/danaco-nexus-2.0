@@ -10,8 +10,8 @@
 | Temat | Nexus Memory: projekty, dokumenty, rozmowy, preferencje; osadzenia w Qdrant, sesje Agent SDK i migawki; uprawnienia agenta do danych aplikacji (zakresy, zgody, dziennik dostępu); kontekst z aplikacji do agenta; usuwanie i eksport; brak pamięci w Free |
 | Warstwa | Nexus Premium |
 | Składnik główny | `memory` → repozytorium `nexus-memory` (`DanacoGroup`), składnik budowy głównej |
-| Rodzaj dokumentu | rozwiązanie konkretne, gotowe do wdrożenia; rozwija `docs/architecture/memory.md`, rozdział „Migracja kodu” i `docs/architecture/plans/memory.md` |
-| Podstawa | `docs/architecture/product-vision.md`; `docs/architecture/overview.md` (w tym rozdział „Rozstrzygnięcia wiążące 2026-10-04”); `docs/architecture/ecosystem-structure.md`; `docs/architecture/plans/overview.md`; `docs/architecture/memory.md`, `docs/architecture/plans/memory.md`; `docs/architecture/agent-nexus.md` (rozdziały „Start przebiegu — kolejność wywołań”, „Zasady wspólne”, „Jedna postać `context_refs`” i „Punkty rozszerzeń w aplikacjach Free”); `docs/architecture/identity.md` (rozdział „Oświadczenia i zakresy — mechanika wydawania”, wymiana tokenu); `docs/architecture/platform.md` (rejestr składników, Qdrant); (migracja z Nexusa 1.0 – poza planem 2.0; decyzja właściciela „Termin przechowania danych AI klientów Nexus AI bez Premium”) |
+| Rodzaj dokumentu | rozwiązanie konkretne, gotowe do wdrożenia; rozwija `docs/architecture/memory.md`, rozdział „Migracja kodu” i plan wykonawczy `memory` (poza repozytorium) |
+| Podstawa | `docs/architecture/product-vision.md`; `docs/architecture/overview.md` (w tym rozdział „Rozstrzygnięcia wiążące 2026-10-04”); `docs/architecture/ecosystem-structure.md`; plan wykonawczy `overview` (poza repozytorium); `docs/architecture/memory.md`, plan wykonawczy `memory` (poza repozytorium); `docs/architecture/agent-nexus.md` (rozdziały „Start przebiegu — kolejność wywołań”, „Zasady wspólne”, „Jedna postać `context_refs`” i „Punkty rozszerzeń w aplikacjach Free”); `docs/architecture/identity.md` (rozdział „Oświadczenia i zakresy — mechanika wydawania”, wymiana tokenu); `docs/architecture/platform.md` (rejestr składników, Qdrant); (migracja z Nexusa 1.0 – poza planem 2.0; decyzja właściciela „Termin przechowania danych AI klientów Nexus AI bez Premium”) |
 | Stan faktyczny sprawdzony w kodzie | Nexus AI `main` `1166b63a`: `backend/nexus/knowledge.py` (195 w.), `tools/knowledge.py`, `research/store.py`, `models/research.py`, `api/modules/research.py`, `incognito.py`, `usuwanie_konta.py`, `config.py`, `backend/pyproject.toml`; serwer: `<katalog usług>/qdrant/qdrant --version` = **1.19.1** |
 | Data | 2026-10-04 |
 
@@ -682,7 +682,7 @@ Obserwowalność i część wspólna rozstrzygnięcia „Bezpieczeństwo i RODO 
 
 ## 13. Kroki wdrożenia
 
-Nakład i numeracja kroków jak w `docs/architecture/plans/memory.md` (92 osd); kryteria uzupełnione o decyzje tego rozwiązania. Zależności według planu głównego (decyzje „Nexus Memory wydawana w dwóch częściach”, „Zależności wzajemne w planach rozstrzygnięte dostawca przed odbiorcą” i „Krok API v1 rozmów i przebiegów startuje na atrapie `/grants/check`”).
+Nakład i numeracja kroków jak w plan wykonawczy `memory` (poza repozytorium) (92 osd); kryteria uzupełnione o decyzje tego rozwiązania. Zależności według planu głównego (decyzje „Nexus Memory wydawana w dwóch częściach”, „Zależności wzajemne w planach rozstrzygnięte dostawca przed odbiorcą” i „Krok API v1 rozmów i przebiegów startuje na atrapie `/grants/check`”).
 
 | Krok | Zakres | Zależności | Kryterium ukończenia (maszynowe) | Osobodni |
 |---|---|---|---|---|
@@ -740,13 +740,13 @@ Warunek produkcji publicznej Premium (poza krokami): umowy powierzenia, IOD i DP
 | 2 | Okres przechowania po utracie Premium | 60 / 90 / 180 dni | 90 dni (wspólna oś rozstrzygnięcia „Bezpieczeństwo i RODO ekosystemu Nexus”) | dokumenty prawne, krok „Cykl życia Premium” |
 | 3 | Limity pamięci Premium | propozycja: 50 000 elementów, 2 GB tekstu, 5 GB migawek, 100 000 elementów w przestrzeni | przyjąć jako wartości startowe w `tiers.yaml` | `nexus-billing`, krok „API `projects`, `items`, `sources`” |
 | 4 | Umowy powierzenia, IOD, DPIA Agent + Memory | — | warunek produkcji publicznej Premium | sprzedaż Premium (decyzja planu głównego „Umowy powierzenia (Anthropic, Google, Stripe, dostawca serwera), IOD, DPIA Agent + Memory”) |
-| 5 | Pakiet Qdrant ≥ 1.11 w sprawach właściciela (`docs/architecture/overview.md`, rozdział „Sprawy do decyzji właściciela”, sprawa „Pakiety systemowe”; `docs/architecture/plans/overview.md`, decyzja „Pakiety systemowe: obserwowalność, `libseccomp`, Qdrant ≥ 1.11”) | — | sprawa zamknięta dla Qdranta: na serwerze działa 1.19.1; zostaje wpis sumy SHA-256 w `serwer/programy.lock.json` | nic |
+| 5 | Pakiet Qdrant ≥ 1.11 w sprawach właściciela (`docs/architecture/overview.md`, rozdział „Sprawy do decyzji właściciela”, sprawa „Pakiety systemowe”; plan wykonawczy `overview` (poza repozytorium), decyzja „Pakiety systemowe: obserwowalność, `libseccomp`, Qdrant ≥ 1.11”) | — | sprawa zamknięta dla Qdranta: na serwerze działa 1.19.1; zostaje wpis sumy SHA-256 w `serwer/programy.lock.json` | nic |
 
 ---
 
 ## 16. Stan ujednolicenia plików składnika `memory`
 
-Pliki `docs/architecture/memory.md` i `docs/architecture/plans/memory.md` przyjęły ustalenia tego dokumentu (2026-10-04):
+Pliki `docs/architecture/memory.md` i plan wykonawczy `memory` (poza repozytorium) przyjęły ustalenia tego dokumentu (2026-10-04):
 
 | Sprawa | Wersja obowiązująca |
 |---|---|

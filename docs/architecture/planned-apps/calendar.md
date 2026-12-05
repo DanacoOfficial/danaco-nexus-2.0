@@ -9,4 +9,4 @@ Katalog zawiera wyłącznie ten opis; kod aplikacji nie został jeszcze założo
 
 ## Dokumentacja
 - Architektura: `docs/architecture/calendar.md`
-- Plan wykonawczy: `docs/architecture/plans/calendar.md`
+- Plan wykonawczy: plan wykonawczy `calendar` (poza repozytorium)

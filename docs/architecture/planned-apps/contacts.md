@@ -9,4 +9,4 @@ Katalog zawiera wyłącznie ten opis; kod aplikacji nie został jeszcze założo
 
 ## Dokumentacja
 - Architektura: `docs/architecture/contacts.md`
-- Plan wykonawczy: `docs/architecture/plans/contacts.md`
+- Plan wykonawczy: plan wykonawczy `contacts` (poza repozytorium)

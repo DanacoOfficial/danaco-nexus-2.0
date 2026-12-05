@@ -10,7 +10,7 @@
 | Dokument | `docs/architecture/ecosystem-structure.md` — struktura ekosystemu z perspektywy użytkownika i oferty |
 | Zlecenie | `docs/architecture/product-vision.md` (właściciel, 2026-10-03) |
 | Podstawa | rozstrzygnięcia wiążące (`docs/architecture/overview.md`, rozdział „Rozstrzygnięcia wiążące (2026-10-04)”), pliki `architektura-<id>.md` i `plan-wykonawczy-<id>.md` 26 składników, rozwiązania `docs/adr/0001-single-sign-on-and-identity.md`–`docs/adr/0015-support-and-operations.md` |
-| Pliki powiązane | `docs/architecture/overview.md` (architektura całości), `docs/architecture/plans/overview.md` (harmonogram całości) |
+| Pliki powiązane | `docs/architecture/overview.md` (architektura całości), plan wykonawczy `overview` (poza repozytorium) (harmonogram całości) |
 | Data | 2026-10-04 |
 | Hierarchia przy sprzeczności | `docs/architecture/product-vision.md` → rozstrzygnięcia wiążące → `docs/architecture/overview.md` → pliki składników → ten dokument |
 
@@ -494,7 +494,7 @@ Nazwy wycofane (nie używać w interfejsie i dokumentach): Nexus AI jako nazwa c
 | Nexus Password | `password.danaco-nexus.pl` | **niedopuszczalne** — sejf odszyfrowywany w przeglądarce wymaga osobnego pochodzenia; Password dostaje poddomenę w każdym wariancie |
 | Nexus Cloud | `cloud.danaco-nexus.pl` (istnieje) | interfejs pod ścieżką, WebDAV i linki `/s/<token>` zostają na `cloud.danaco-nexus.pl` |
 
-Termin decyzji: najpóźniej dzień 30 harmonogramu (`docs/architecture/plans/overview.md`, decyzja „Adresy aplikacji”; konfiguracja przedsionka ekosystemu, mapa 301, `redirect_uris`). Po wydaniu publicznym zmiana wymaga ponownej instalacji PWA, nowych adresów powrotu i drugiej rundy przekierowań.
+Termin decyzji: najpóźniej dzień 30 harmonogramu (plan wykonawczy `overview` (poza repozytorium), decyzja „Adresy aplikacji”; konfiguracja przedsionka ekosystemu, mapa 301, `redirect_uris`). Po wydaniu publicznym zmiana wymaga ponownej instalacji PWA, nowych adresów powrotu i drugiej rundy przekierowań.
 
 ### 12.3 Adresy specjalne
 
@@ -601,7 +601,7 @@ Sprawy rozbieżne między plikami zostały ujednolicone 2026-10-04; obowiązuje 
 
 ## 15. Kolejność udostępniania aplikacji i zależności
 
-### 15.1 Kolejność udostępniania (harmonogram `docs/architecture/plans/overview.md`, wariant zalecany)
+### 15.1 Kolejność udostępniania (harmonogram plan wykonawczy `overview` (poza repozytorium), wariant zalecany)
 
 | Etap | Co użytkownik dostaje | Składniki | Dzień roboczy | Kryterium przejścia |
 |---|---|---|---|---|
@@ -612,7 +612,7 @@ Sprawy rozbieżne między plikami zostały ujednolicone 2026-10-04; obowiązuje 
 | 4 | 10 aplikacji Free dla testerów | wszystkie aplikacje Free | 146,5 | E2E „konto Free przechodzi przez 10 aplikacji” na `test` |
 | 5 | Nexus Premium i nowa witryna dla testerów; przełączenie `danaco-nexus.pl` — etap przełączenia na polecenie właściciela | 9 usług Premium; aktywacja działań (`status: active`) | 150,5 | każde działanie `active` ma dostawcę; konto Free nie wywołuje usług Premium |
 
-Ścieżki krytyczne (`docs/architecture/plans/overview.md` rozdz. 5): fundament — łańcuch `nexus-platform` → `nexus-billing` → uprawnienia → Nexus Home do okna przełączenia „tożsamość, płatności, profil Home” (dzień 103); aplikacje Free — Nexus One → Nexus Password (dzień 148, przy 6-tygodniowym audycie kryptograficznym 160,5); Premium — `nexus-agent` → Memory → Nexus AI do okna przełączenia „chmura, AI, strony, witryna” (dzień 155,5); Nexus One na Androidzie — dzień 160. Nakład 10 aplikacji: 738 osd (732,5 bez kroków warunkowych „Indeks historii dla Nexus Search za zgodą” (One), „Dokumenty dla Nexus Search” (Wallet)).
+Ścieżki krytyczne (plan wykonawczy `overview` (poza repozytorium) rozdz. 5): fundament — łańcuch `nexus-platform` → `nexus-billing` → uprawnienia → Nexus Home do okna przełączenia „tożsamość, płatności, profil Home” (dzień 103); aplikacje Free — Nexus One → Nexus Password (dzień 148, przy 6-tygodniowym audycie kryptograficznym 160,5); Premium — `nexus-agent` → Memory → Nexus AI do okna przełączenia „chmura, AI, strony, witryna” (dzień 155,5); Nexus One na Androidzie — dzień 160. Nakład 10 aplikacji: 738 osd (732,5 bez kroków warunkowych „Indeks historii dla Nexus Search za zgodą” (One), „Dokumenty dla Nexus Search” (Wallet)).
 
 ### 15.2 Zależności aplikacji widoczne dla użytkownika
 
@@ -629,9 +629,9 @@ Sprawy rozbieżne między plikami zostały ujednolicone 2026-10-04; obowiązuje 
 
 ## 16. Decyzje właściciela dotyczące struktury i oferty
 
-Pełna lista: `docs/architecture/plans/overview.md`, rozdział „Decyzje właściciela” i `docs/architecture/overview.md`, rozdział „Sprawy do decyzji właściciela”. Tu sprawy, które zmieniają to, co widzi użytkownik.
+Pełna lista: plan wykonawczy `overview` (poza repozytorium), rozdział „Decyzje właściciela” i `docs/architecture/overview.md`, rozdział „Sprawy do decyzji właściciela”. Tu sprawy, które zmieniają to, co widzi użytkownik.
 
-| Nr | Sprawa | Warianty | Rekomendacja | Blokuje | Decyzja w `docs/architecture/plans/overview.md` |
+| Nr | Sprawa | Warianty | Rekomendacja | Blokuje | Decyzja w plan wykonawczy `overview` (poza repozytorium) |
 |---|---|---|---|---|---|
 | D1 | adresy aplikacji (rozstrzygnięcie 18) | poddomeny / ścieżki | poddomeny | przedsionek ekosystemu, mapa 301, `redirect_uris`; najpóźniej dzień 30 | decyzja 2 „Adresy aplikacji” |
 | D2 | cena i parametry Premium | **rozstrzygnięte 04.10.2026:** `docs/architecture/overview.md`, załącznik „Oferta, ceny i limity planów (decyzja właściciela 04.10.2026)” | jak rozdz. 4.2 | `cennik.json`, strony cennika, Wallet | decyzja 13 „Cennik i plany” |

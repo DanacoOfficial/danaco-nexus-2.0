@@ -10,7 +10,7 @@
 | Temat | Oferta planów (decyzja właściciela 04.10.2026), kredyty, lejek od rejestracji Free do Premium, `cennik.json` jako jedyne źródło cen, strony cennika, mierniki konwersji |
 | Warstwa | fundament (`platnosci`, `witryna`, `home`) i aplikacje Free (punkty styku) |
 | Zlecenie | `docs/architecture/product-vision.md` (właściciel, 2026-10-03) |
-| Podstawa | `docs/architecture/overview.md`, rozdział „Rozstrzygnięcia wiążące (2026-10-04)”, `docs/architecture/overview.md`, `docs/architecture/ecosystem-structure.md`, `docs/architecture/plans/overview.md`, `docs/architecture/billing.md` (części „Płatności, kredyty i rozliczenia” i „Model uprawnień Free/Premium”), `docs/architecture/home.md`, `docs/architecture/website.md`, `docs/architecture/wallet.md` |
+| Podstawa | `docs/architecture/overview.md`, rozdział „Rozstrzygnięcia wiążące (2026-10-04)”, `docs/architecture/overview.md`, `docs/architecture/ecosystem-structure.md`, plan wykonawczy `overview` (poza repozytorium), `docs/architecture/billing.md` (części „Płatności, kredyty i rozliczenia” i „Model uprawnień Free/Premium”), `docs/architecture/home.md`, `docs/architecture/website.md`, `docs/architecture/wallet.md` |
 | Stan kodu sprawdzony | `nexus-ai/backend/nexus/platnosci/plany.py`, `nexus-ai/backend/nexus/lejek/*`, `nexus-ai/docs/lejek/*`, `danaco-nexus-pl/src/dane/cennik.json` (odczyt 2026-10-04) |
 | Data | 2026-10-04 |
 | Hierarchia przy sprzeczności | `docs/architecture/product-vision.md` → rozstrzygnięcia wiążące → `docs/architecture/overview.md` → ten dokument → pliki składników |
@@ -234,7 +234,7 @@ flowchart LR
   api --> wallet["Nexus Wallet /plan"]
 ```
 
-Warunek budowy głównej `website-cennik-zgodny`: `inputs.cennik.version` w manifeście artefaktu witryny = wersja `billing` w `components.lock.json` i `wersjaKatalogu` obu plików równa. Zmiana ceny = PR do `nexus-billing` → promocja → automatyczna przebudowa witryny → jeden PR zamka z obiema wersjami (`docs/architecture/plans/website.md` ryzyko 107).
+Warunek budowy głównej `website-cennik-zgodny`: `inputs.cennik.version` w manifeście artefaktu witryny = wersja `billing` w `components.lock.json` i `wersjaKatalogu` obu plików równa. Zmiana ceny = PR do `nexus-billing` → promocja → automatyczna przebudowa witryny → jeden PR zamka z obiema wersjami (plan wykonawczy `website` (poza repozytorium) ryzyko 107).
 
 ---
 
@@ -466,7 +466,7 @@ Bez nowych zależności: Python 3.12, FastAPI, SQLAlchemy i Alembic w `nexus-bil
 
 ## 10. Kroki wdrożenia
 
-Klucze kroków mają postać `r14.<nn>`; kroki składników według załącznika „Oznaczenia kroków” `docs/architecture/plans/overview.md`.
+Klucze kroków mają postać `r14.<nn>`; kroki składników według załącznika „Oznaczenia kroków” plan wykonawczy `overview` (poza repozytorium).
 
 | Nr | Krok | Kryterium ukończenia (maszynowe) | Zależność | Osd |
 |---|---|---|---|---|
@@ -484,7 +484,7 @@ Klucze kroków mają postać `r14.<nn>`; kroki składników według załącznika
 | `r14.12` | Wiadomości do klientów | szablon z rozdziału „Obecne konta (bez mapowania planów)” w zestawie komunikatów migracji; test renderowania; LanguageTool bez błędów; test słownikowy: brak „kredyt”; wysyłka ≥ 14 dni przed oknem przełączenia migracji: tożsamość, płatności i profil Home | krok „Mapa planów dla migracji”, `migracja.15`, krok „Pełny katalog źródeł” rozstrzygnięcia „Powiadomienia w ekosystemie Nexus” | 1 |
 | | **Razem** | | | **24** |
 
-Nakład jest liczony raz, w temacie „Cennik i lejek” (`docs/architecture/plans/overview.md`, rozdział „Tematy przekrojowe (liczone raz, poza sumami składników)”). Zaślepki w aplikacjach liczą się w planach aplikacji, komponent slotu w `design`, rezerwacje kredytów i Checkout w `platnosci`. Krok „Wpis decyzji właściciela o ofercie” musi zakończyć się przed krokiem „Katalog” planu `platnosci` (katalog `nexus-billing`; harmonogram `docs/architecture/plans/overview.md`: dzień 30).
+Nakład jest liczony raz, w temacie „Cennik i lejek” (plan wykonawczy `overview` (poza repozytorium), rozdział „Tematy przekrojowe (liczone raz, poza sumami składników)”). Zaślepki w aplikacjach liczą się w planach aplikacji, komponent slotu w `design`, rezerwacje kredytów i Checkout w `platnosci`. Krok „Wpis decyzji właściciela o ofercie” musi zakończyć się przed krokiem „Katalog” planu `platnosci` (katalog `nexus-billing`; harmonogram plan wykonawczy `overview` (poza repozytorium): dzień 30).
 
 ### 10.1 `mapy/plany.json`
 
@@ -554,7 +554,7 @@ Ustalenia tego opracowania (oferta z decyzji właściciela 04.10.2026) są nanie
 | dane zdarzeń lejka | `extension_id`, `kind`, `surface`, `session_id` (`docs/architecture/overview.md`, podrozdział „Punkty rozszerzeń Premium”) | `docs/architecture/billing.md`, część „Model uprawnień Free/Premium”, rozdział „Punkty rozszerzeń Premium w aplikacjach Free”, `docs/architecture/home.md` |
 | przekroczenie limitu | baner z propozycją wyższego planu w każdym planie | `docs/architecture/billing.md`, część „Model uprawnień Free/Premium”, rozdział „Odpowiedzi 402 i pokrewne”, `docs/architecture/design.md`, `docs/architecture/ecosystem-structure.md` |
 | kody planów | `free`, `standard`, `premium`, `professional`, `business`, `ultra`, `internal_unlimited` | `docs/architecture/billing.md`, część „Model uprawnień Free/Premium”, rozdział „Reguła zgodności katalogu”, `docs/architecture/identity.md` |
-| zapis otwarcia kasy | zapis wewnętrzny `checkout_opened` w `nexus-billing` (bez zdarzenia na szynie) | `docs/architecture/plans/wallet.md`, `docs/architecture/billing.md` |
+| zapis otwarcia kasy | zapis wewnętrzny `checkout_opened` w `nexus-billing` (bez zdarzenia na szynie) | plan wykonawczy `wallet` (poza repozytorium), `docs/architecture/billing.md` |
 | ceny na witrynie | netto z dopiskiem „+ 23% VAT”; kwota z VAT przed zakupem | `docs/architecture/website.md` |
 | organizacje | Business, jedna na domenę, bez miejsc | `docs/architecture/identity.md`, `docs/architecture/workspace.md`, `docs/architecture/billing.md`, część „Model uprawnień Free/Premium”, rozdział „Organizacje Business” |
 
@@ -570,7 +570,7 @@ Ofertę rozstrzygnął właściciel 04.10.2026 (`docs/architecture/overview.md`,
 | r14-D5 | Limity Premium | — | **rozstrzygnięte 04.10.2026:** miejsce 1 / 2 / 4 / 2 GB, pokazywane w ofercie | — |
 | r14-D6 | Zakres pracy w okresie próbnym | — | **nie dotyczy:** okresu próbnego nie ma | — |
 | r14-D7 | Wezwanie do wyższego planu przy limicie | — | **rozstrzygnięte 04.10.2026:** tak, w każdym planie i przy każdym limicie | — |
-| r14-D8 | Okres przechowania danych po utracie planu (`docs/architecture/ecosystem-structure.md`, ustalenie „okres przechowania danych Premium po utracie planu” i decyzja „okres przechowania danych Premium po utracie planu” z rozdziału „Decyzje właściciela dotyczące struktury i oferty”; `docs/architecture/plans/overview.md`, decyzja „Mapowanie planów obecnych klientów i retencje”) | 90 / 180 dni | 90 dni | regulamin, komunikaty z kroku „Wiadomości do klientów” |
+| r14-D8 | Okres przechowania danych po utracie planu (`docs/architecture/ecosystem-structure.md`, ustalenie „okres przechowania danych Premium po utracie planu” i decyzja „okres przechowania danych Premium po utracie planu” z rozdziału „Decyzje właściciela dotyczące struktury i oferty”; plan wykonawczy `overview` (poza repozytorium), decyzja „Mapowanie planów obecnych klientów i retencje”) | 90 / 180 dni | 90 dni | regulamin, komunikaty z kroku „Wiadomości do klientów” |
 | r14-D9 | Pomiar odrzuceń zaślepek | brak / rodzaj `dismissed` w `data_version` 2 | brak w pierwszym wydaniu; wrócić po 8 tygodniach | kontrakt zdarzeń |
 | r14-D10 | Przechowanie odcisku karty | — | **nie dotyczy:** bez okresu próbnego odcisk karty nie jest zapisywany | — |
 

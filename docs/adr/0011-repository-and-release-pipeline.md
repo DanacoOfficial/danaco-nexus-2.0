@@ -10,7 +10,7 @@
 | Temat | Repozytoria wewnętrzne aplikacji `nexus-<aplikacja>/kod` i repozytorium `repozytorium danaco-nexus-2.0` (`docs/architecture/overview.md`, rozstrzygnięcia wiążące „Układ projektu i repozytoriów Nexus 2.0” i „Wydanie całej aplikacji”); kontrola jakości, artefakt wersjonowany, przedsionek repozytorium, produkcja wewnętrzna (rejestr artefaktów), budowa główna z przypiętych wersji, przedsionek ekosystemu, produkcja publiczna, cofnięcie; wydania z `main` po zielonej kontroli jakości na serwerze (scalanie lokalne); środowiska i sekrety |
 | Warstwa | fundament (`platforma`, część W) |
 | Składnik właściciel | `platforma` (potok w `repozytorium/wydania`, pakiet Pythona `nexus_wydania`, polecenie `nexus-wydania`) |
-| Podstawa | `docs/architecture/product-vision.md`; `docs/architecture/overview.md`, rozdział „Rozstrzygnięcia wiążące (2026-10-04)”; `docs/architecture/overview.md`, rozdziały „Pojęcia potoku”, „Wspólne usługi platformy i topologia” i „Układ repozytoriów i budowy”; `docs/architecture/platform.md`, część „Potok repozytoriów i wydań, budowa główna” i część „Usługi serwera, środowiska, izolacja, panel operatora” (rozdziały od „Konwencje (wiążące dla 26 składników)” do „Potok i runnery: konta, jednostki, rejestr, klaster testowy”); `docs/architecture/plans/platform.md`, część „Potok repozytoriów i wydań” (kroki od „Naprawy audytu 06” do „Szybka pętla i standard kodu w szkielecie”); `docs/architecture/plans/overview.md`, rozdziały od „Etapy wykonania” do „Potok repozytoriów”; `docs/architecture/ecosystem-structure.md` |
+| Podstawa | `docs/architecture/product-vision.md`; `docs/architecture/overview.md`, rozdział „Rozstrzygnięcia wiążące (2026-10-04)”; `docs/architecture/overview.md`, rozdziały „Pojęcia potoku”, „Wspólne usługi platformy i topologia” i „Układ repozytoriów i budowy”; `docs/architecture/platform.md`, część „Potok repozytoriów i wydań, budowa główna” i część „Usługi serwera, środowiska, izolacja, panel operatora” (rozdziały od „Konwencje (wiążące dla 26 składników)” do „Potok i runnery: konta, jednostki, rejestr, klaster testowy”); plan wykonawczy `platform` (poza repozytorium), część „Potok repozytoriów i wydań” (kroki od „Naprawy audytu 06” do „Szybka pętla i standard kodu w szkielecie”); plan wykonawczy `overview` (poza repozytorium), rozdziały od „Etapy wykonania” do „Potok repozytoriów”; `docs/architecture/ecosystem-structure.md` |
 | Stan faktyczny sprawdzony | 2026-10-04, odczyt: `deploy/wydania` w kodzie Nexusa AI 1.0 (17 plików, 2402 wiersze skryptów `.sh`), przepływy GitHub Actions `ci.yml` i `main-z-pr.yml`; `gh api users/DanacoGroup` → `User`; repozytoria `DanacoGroup`: `danaco-nexus`, `nexus-one`, `danaco-nexus-witryna` (prywatne) i 7 innych spoza Nexusa; runnery w `danaco-nexus`: 0; przepływ `release-linux.yml` w `nexus-one-1` w. 28 `[self-hosted, linux, x64, nexus-build]`; serwer danaco-nexus: 32 rdzenie |
 | Data | 2026-10-04 |
 
@@ -354,7 +354,7 @@ Zamek ekosystemu w `materialy/potok/wydania/ecosystem/` (poza gitem), zmieniany 
 
 `start_order`: `platform` 5, `identity` 10, `billing` 20, `design` 30, aplikacje Free i usługi Premium 50, `home` 80, `website` 85, przejściowy `danaco-nexus` 90; cofnięcie w odwrotnej kolejności.
 
-Kolejność wejścia składników do zamka (`docs/architecture/plans/overview.md`, rozdział „Kolejność zależności”): `danaco-nexus` (przejściowo) → `identity` → `billing` → `design` → `home` → `website` → `mail`, `cloud`, `one` → `chat`, `calendar`, `contacts`, `wallet`, `photos`, `password` → `search` → `agent`, `memory`, `builder`, `agents`, `video`, `audio`, `studio`, `ai`, `workspace`.
+Kolejność wejścia składników do zamka (plan wykonawczy `overview` (poza repozytorium), rozdział „Kolejność zależności”): `danaco-nexus` (przejściowo) → `identity` → `billing` → `design` → `home` → `website` → `mail`, `cloud`, `one` → `chat`, `calendar`, `contacts`, `wallet`, `photos`, `password` → `search` → `agent`, `memory`, `builder`, `agents`, `video`, `audio`, `studio`, `ai`, `workspace`.
 
 ### 10.2 `nexus-wydania ekosystem sprawdz` (aktualizacja zamka i promocja do `wewnetrzna`)
 
@@ -535,7 +535,7 @@ Retencja: zostaje każda wersja wskazana przez dowiązanie środowiska, kanał s
 
 ## 14. Stan ujednolicenia plików
 
-Ustalenia tego rozwiązania są naniesione w `docs/architecture/platform.md` i `docs/architecture/plans/platform.md` (2026-10-04):
+Ustalenia tego rozwiązania są naniesione w `docs/architecture/platform.md` i plan wykonawczy `platform` (poza repozytorium) (2026-10-04):
 
 | Nr | Sprawa | Wersja obowiązująca |
 |---|---|---|
@@ -567,7 +567,7 @@ Ustalenia tego rozwiązania są naniesione w `docs/architecture/platform.md` i `
 | aplikacje Free nowe (`photos`, `password`, `wallet`, `chat`, `search`) | szablon od pierwszego commita; `extensions/premium.json` | profil `free`; `nexus-password` — wydanie publiczne dopiero po raporcie zewnętrznego audytu kryptograficznego (warunek w `nexus-release.toml [publication] requires_report`, sprawdzany w `ekosystem promuj`) |
 | `nexus-agent` | `extensions.json`; pakiety `@nexus/agent-*`, `@nexus/sse-client` (zakazane w Free automatycznie) | testy piaskownicy bwrap w kontroli jakości na koncie `nexus-ci` wymagają nieuprzywilejowanych przestrzeni nazw użytkownika dla tego konta (wymaganie do części „Usługi serwera, środowiska, panel operatora”, kontrola w kroku „Runnery własne GitHuba”); `NEXUS_WYMAGAJ_PIASKOWNICY=1` w kontroli jakości na `main` |
 | `nexus-video`, `nexus-audio` | `nexus-video` publikuje `nexus-media-core` (Python `nexus_media`, npm `@nexus/media-timeline`); oba manifesty z `media_schema_head` / `media_schema_required` | reguła z rozdziału „`nexus-wydania ekosystem sprawdz` (aktualizacja zamka i promocja do `wewnetrzna`)” (pozycja „zgodność `nexus-media-core`”) |
-| pozostałe Premium (`ai`, `memory`, `workspace`, `builder`, `studio`, `agents`) | `extensions.json`, `layer = "premium"` | `memory`: Qdrant przedsionków osobny; porty z `docs/architecture/plans/overview.md`, rozdział „Porty usług Premium” |
+| pozostałe Premium (`ai`, `memory`, `workspace`, `builder`, `studio`, `agents`) | `extensions.json`, `layer = "premium"` | `memory`: Qdrant przedsionków osobny; porty z plan wykonawczy `overview` (poza repozytorium), rozdział „Porty usług Premium” |
 | `danaco-nexus` (monolit) | `nexus-wydania artefakt zbuduj` w trybie cienia, potem jedyny potok | `transitional: true`, `smoke.legacy_health = "/api/health"`; wychodzi z zamka po wygaszeniu monolitu (poza planem 2.0) |
 
 ---
@@ -587,7 +587,7 @@ Ustalenia tego rozwiązania są naniesione w `docs/architecture/platform.md` i `
 
 ## 17. Kroki wdrożenia, kryteria i nakład
 
-Nakład potoku jest liczony raz, w składniku `platforma` (`docs/architecture/plans/platform.md`, część „Potok repozytoriów i wydań”, kroki od „Naprawy audytu 06” do „Szybka pętla i standard kodu w szkielecie” = 82,5 osd, w tym 0,5 osd za regułę `nexus-media-core` (krok „Rejestr aplikacji i rozszerzeń w budowie głównej”), 2,5 osd za model wdrożeń Vercel (krok „Model wdrożeń Vercel”) i 1,5 osd za szybką pętlę i standard kodu (krok „Szybka pętla i standard kodu w szkielecie”) z pozycją „zgodność `nexus-media-core`” w kroku „Rejestr aplikacji i rozszerzeń w budowie głównej”; ujednolicenia z pozycji od „blokady kanałów” do „środowiska” mieszczą się w kroku „Szkielet repozytorium”). Kroki części „Usługi serwera, środowiska, panel operatora” (konta i runnery, rejestr pakietów, środowiska) — `docs/architecture/plans/platform.md`, ta część. Dni — harmonogram `docs/architecture/plans/overview.md`, wariant zalecany.
+Nakład potoku jest liczony raz, w składniku `platforma` (plan wykonawczy `platform` (poza repozytorium), część „Potok repozytoriów i wydań”, kroki od „Naprawy audytu 06” do „Szybka pętla i standard kodu w szkielecie” = 82,5 osd, w tym 0,5 osd za regułę `nexus-media-core` (krok „Rejestr aplikacji i rozszerzeń w budowie głównej”), 2,5 osd za model wdrożeń Vercel (krok „Model wdrożeń Vercel”) i 1,5 osd za szybką pętlę i standard kodu (krok „Szybka pętla i standard kodu w szkielecie”) z pozycją „zgodność `nexus-media-core`” w kroku „Rejestr aplikacji i rozszerzeń w budowie głównej”; ujednolicenia z pozycji od „blokady kanałów” do „środowiska” mieszczą się w kroku „Szkielet repozytorium”). Kroki części „Usługi serwera, środowiska, panel operatora” (konta i runnery, rejestr pakietów, środowiska) — plan wykonawczy `platform` (poza repozytorium), ta część. Dni — harmonogram plan wykonawczy `overview` (poza repozytorium), wariant zalecany.
 
 | Krok | Zakres | Zależy od | Kryterium ukończenia (maszynowe) | Osd | Dzień (wariant zalecany) |
 |---|---|---|---|---|---|
@@ -614,7 +614,7 @@ Nakład potoku jest liczony raz, w składniku `platforma` (`docs/architecture/pl
 | `platforma.W20` | model wdrożeń Vercel: podgląd PR, `cofnij --do`, `wersje`, retencja 90 dni / 20 wersji, ochrona podglądów hasłem, rekordy wieloznaczne przez API OVH (`docs/architecture/overview.md`, rozdziały „Model wdrożeń (zgodność z Vercel)” i „Dostęp do podglądów (`test` i przedsionki)”) | kroki „Przedsionek repozytorium” i „Promocja do produkcji wewnętrznej” | gałąź kroku z interfejsem → adres podglądu w raporcie kontroli jakości; adres bez ciasteczka → 302 na `/_dostep`; `cofnij --do` bez budowy < 2 s | 2,5 | 50–52,5 |
 | | **Razem** | | | **82,5** | pasmo 0–61,5 |
 
-Kolejność krytyczna: `platforma.W07` → `W08` → `W09` → `W10` → `W11` → `W12`; przed nimi naprawy audytu `platforma.E01`–`E09` i część E (`E12`, `E10`, `E11`, `E16`, `E29`, `E33`, `E32`; `E31` usunięty) — `docs/architecture/plans/overview.md`, rozdział „Do testerów z płatnościami live” (okno przełączenia migracji: tożsamość, płatności i profil Home, w dniu 103). Repozytoria składników zakładane z szablonu od `platforma.W06` (dzień 17), pakiety wspólne po `platforma.W18`, wydania do produkcji wewnętrznej po `platforma.W09`.
+Kolejność krytyczna: `platforma.W07` → `W08` → `W09` → `W10` → `W11` → `W12`; przed nimi naprawy audytu `platforma.E01`–`E09` i część E (`E12`, `E10`, `E11`, `E16`, `E29`, `E33`, `E32`; `E31` usunięty) — plan wykonawczy `overview` (poza repozytorium), rozdział „Do testerów z płatnościami live” (okno przełączenia migracji: tożsamość, płatności i profil Home, w dniu 103). Repozytoria składników zakładane z szablonu od `platforma.W06` (dzień 17), pakiety wspólne po `platforma.W18`, wydania do produkcji wewnętrznej po `platforma.W09`.
 
 ---
 

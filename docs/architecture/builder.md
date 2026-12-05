@@ -7,7 +7,7 @@
 
 | Pole | Wartość |
 |---|---|
-| Dokument | `docs/architecture/builder.md` (para: `docs/architecture/plans/builder.md`) |
+| Dokument | `docs/architecture/builder.md` (para: plan wykonawczy `builder` (poza repozytorium)) |
 | Składnik | `builder` — Nexus Builder, usługa Nexus Premium |
 | Repozytorium | `nexus-ai/kod`, moduł `packages/builder` (repozytorium wewnętrzne aplikacji `nexus-ai`; w `repozytorium danaco-nexus-2.0` jako `nexus-ai/` przez git subtree) |
 | Pozycja w tabeli składników | `n = 21` (rozdział „Identyfikatory składników” w `docs/architecture/overview.md`); wartości — rozdział „Kontrakty wspólne, wartości składnika i oznaczenia” |
@@ -31,7 +31,7 @@ Plik stosuje rozstrzygnięcia wiążące i kontrakty wspólne z `docs/architectu
 | Sekrety | `<katalog sekretów>/` (pliki 0600), do procesu przez `LoadCredential` |
 | Inne zasoby | instancje aplikacji klientów `danaco-nexus-builder-instance@<id>` (bez portu publicznego, stan zbiorczo z procesu roboczego) |
 
-Architektura i plan są parą (`docs/architecture/plans/builder.md`). Kroki planu mają identyfikatory `builder.01` …; kroki innych planów zapisuje się `<składnik>.<numer>`, kroki rozwiązań przekrojowych — krok „Schematy: envelope.schema.json, registry.schema.json, forbidden-fields.json”, krok „Warunek wejścia: naprawy audytu 06 dotyczące kontroli cyklicznej i powiadomień w obecnym układzie”, krok „Kontrola 7 z migawką reguł i regułami własnymi” … (rozdział „Oznaczenia kroków planów” w `docs/architecture/overview.md`).
+Architektura i plan są parą (plan wykonawczy `builder` (poza repozytorium)). Kroki planu mają identyfikatory `builder.01` …; kroki innych planów zapisuje się `<składnik>.<numer>`, kroki rozwiązań przekrojowych — krok „Schematy: envelope.schema.json, registry.schema.json, forbidden-fields.json”, krok „Warunek wejścia: naprawy audytu 06 dotyczące kontroli cyklicznej i powiadomień w obecnym układzie”, krok „Kontrola 7 z migawką reguł i regułami własnymi” … (rozdział „Oznaczenia kroków planów” w `docs/architecture/overview.md`).
 
 ### 0.1 Porty i procesy składnika
 

@@ -9,4 +9,4 @@ Katalog zawiera wyłącznie ten opis; kod aplikacji nie został jeszcze założo
 
 ## Dokumentacja
 - Architektura: `docs/architecture/search.md`
-- Plan wykonawczy: `docs/architecture/plans/search.md`
+- Plan wykonawczy: plan wykonawczy `search` (poza repozytorium)
