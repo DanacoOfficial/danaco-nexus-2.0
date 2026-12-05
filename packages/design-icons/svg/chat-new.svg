@@ -1,15 +1,4 @@
 <!-- Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved. -->
 <!-- Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl -->
 <!-- https://github.com/DanacoOfficial | support@danaco-group.pl -->
-<!-- -->
-<!-- Module:           packages/design-icons/svg/chat-new.svg -->
-<!-- Responsibility:   Configures chat-new.svg. -->
-<!-- Dependencies:     none -->
-<!-- Author:           Danaco Official -->
-<!-- Version:          1.0.0, 2026-12-05 -->
-<!-- License:          see the LICENSE file or https://www.danaco-group.pl -->
 <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H9.5L5.6 20.2A1 1 0 0 1 4 19.4z"/><path d="M12 7.5v6M9 10.5h6"/></svg>
-
-<!-- Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved. -->
-<!-- Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl -->
-<!-- Support: support@danaco-group.pl -->

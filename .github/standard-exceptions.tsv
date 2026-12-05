@@ -373,3 +373,8 @@ host.paths	packages/agent-domain/src/nexus_agent/engine/run_files.py	moduł agen
 host.paths	packages/agent-domain/src/nexus_agent/engine/modes/code.md	moduł agent z tagu archive/nexus-ai-agent-module: ścieżki programów i konfiguracji serwera w piaskownicy bwrap i narzędziach; przeniesienie wartości do zmiennych środowiska (.env.example) jest zadaniem następnego etapu
 host.paths	packages/agent-domain/src/nexus_agent/config.py	moduł agent z tagu archive/nexus-ai-agent-module: ścieżki programów i konfiguracji serwera w piaskownicy bwrap i narzędziach; przeniesienie wartości do zmiennych środowiska (.env.example) jest zadaniem następnego etapu
 headers.required	packages/billing-client-ts/src/generated/schema.ts	plik generowany przez scripts/schema-source.ts; test spec.test.ts porównuje go bajt w bajt z wynikiem generatora
+headers.required	packages/design-icons/svg/**	plik generowany albo porównywany z wynikiem generatora lub testem treści; nagłówek zmienia wynik testu
+headers.required	packages/design-icons/src/generated/**	plik generowany albo porównywany z wynikiem generatora lub testem treści; nagłówek zmienia wynik testu
+headers.required	packages/design-shell/src/theme-boot.js	plik generowany albo porównywany z wynikiem generatora lub testem treści; nagłówek zmienia wynik testu
+headers.required	**/*.svg	plik generowany albo porównywany z wynikiem generatora lub testem treści; nagłówek zmienia wynik testu
+headers.required	**/*.css	plik generowany albo porównywany z wynikiem generatora lub testem treści; nagłówek zmienia wynik testu

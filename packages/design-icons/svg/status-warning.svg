@@ -1,15 +1,4 @@
 <!-- Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved. -->
 <!-- Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl -->
 <!-- https://github.com/DanacoOfficial | support@danaco-group.pl -->
-<!-- -->
-<!-- Module:           packages/design-icons/svg/status-warning.svg -->
-<!-- Responsibility:   Configures status-warning.svg. -->
-<!-- Dependencies:     none -->
-<!-- Author:           Danaco Official -->
-<!-- Version:          1.0.0, 2026-12-05 -->
-<!-- License:          see the LICENSE file or https://www.danaco-group.pl -->
 <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10.3 4 2.9 17a2 2 0 0 0 1.7 3h14.8a2 2 0 0 0 1.7-3L13.7 4a2 2 0 0 0-3.4 0zM12 9.5v4"/><circle cx="12" cy="16.8" r="1.25" fill="currentColor" stroke="none"/></svg>
-
-<!-- Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved. -->
-<!-- Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl -->
-<!-- Support: support@danaco-group.pl -->
