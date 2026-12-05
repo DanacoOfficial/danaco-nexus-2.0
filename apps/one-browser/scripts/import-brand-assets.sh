@@ -2,12 +2,19 @@
 # Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
 # Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
 # https://github.com/DanacoOfficial | support@danaco-group.pl
+#
+# Module:           apps/one-browser/scripts/import-brand-assets.sh
+# Responsibility:   Implements import-brand-assets.
+# Dependencies:     none
+# Author:           Danaco Official
+# Version:          1.0.0, 2026-12-05
+# License:          see the LICENSE file or https://www.danaco-group.pl
 # Przenosi assety marki z @nexus/brand (ADR-0019, znak z ADR-0046) do overrides/ nakładki: ikony produktu Chromium
 # (chrome/app/theme/chromium) w rozmiarach i formatach oczekiwanych przez drzewo przypiętej wersji.
-# Źródło: katalog assets z pakietu marki repozytorium nexus-design (zmienna NEXUS_BRAND_ASSETS).
+# Źródło: katalog assets z pakietu marki repozytorium nexus-design (zmienna DANACO_NEXUS_2_BRAND_ASSETS).
 set -euo pipefail
 repo_dir="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
-brand="${NEXUS_BRAND_ASSETS:?Ustaw NEXUS_BRAND_ASSETS na katalog assets z pakietu marki nexus-design}"
+brand="${DANACO_NEXUS_2_BRAND_ASSETS:?Ustaw DANACO_NEXUS_2_BRAND_ASSETS na katalog assets z pakietu marki nexus-design}"
 theme="${repo_dir}/overrides/src/chrome/app/theme/chromium"
 theme100="${repo_dir}/overrides/src/chrome/app/theme/default_100_percent/chromium"
 theme200="${repo_dir}/overrides/src/chrome/app/theme/default_200_percent/chromium"
@@ -33,7 +40,7 @@ rsvg-convert -w 600 -h 600 "${brand}/logo/symbol.svg" -o "${theme}/win/tiles/Log
 rsvg-convert -w 176 -h 176 "${brand}/logo/symbol.svg" -o "${theme}/win/tiles/SmallLogo.png"
 # Strona nowej karty (ADR-0047): sygnet i Figtree znaku słownego w WOFF2 (format obsługiwany przez źródła WebUI).
 newtab="${repo_dir}/src/browser/resources/newtab"
-fonttools="${NEXUS_FONTTOOLS_PYTHON:-python3}"
+fonttools="${DANACO_NEXUS_2_FONTTOOLS_PYTHON:-python3}"
 cp -- "${brand}/logo/symbol.svg" "${newtab}/nexus_symbol.svg"
 cp -- "${brand}/logo/symbol.svg" "${repo_dir}/src/browser/resources/assistant/nexus_symbol.svg"
 # Skrót wbudowany „Nexus” (ADR-0047): znak macierzysty Danaco Nexus (kopia wzorca w @nexus/brand).
@@ -44,3 +51,7 @@ for weight in bold medium; do
     "${fonts}/Figtree-${weight^}.ttf"
 done
 echo "Assety marki przeniesione do ${repo_dir}/overrides/src/chrome/app/theme i ${newtab}"
+
+# Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+# Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+# Support: support@danaco-group.pl

@@ -2,6 +2,13 @@
 # Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
 # Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
 # https://github.com/DanacoOfficial | support@danaco-group.pl
+#
+# Module:           apps/one-browser/scripts/update-translations.py
+# Responsibility:   Implements update-translations.
+# Dependencies:     none
+# Author:           Danaco Official
+# Version:          1.0.0, 2026-12-05
+# License:          see the LICENSE file or https://www.danaco-group.pl
 """Nexus One: generuje pliki .xtb z tłumaczeń utrzymywanych w JSON (NF-8).
 
 Tłumacze edytują `nexus/app/translations/nexus_strings_<język>.json` ({nazwa komunikatu: tekst}). Plik .xtb
@@ -87,3 +94,7 @@ if __name__ == '__main__':
     if len(sys.argv) != 2:
         raise SystemExit('Użycie: update-translations.py <katalog src Chromium>')
     main(sys.argv[1])
+
+# Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+# Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+# Support: support@danaco-group.pl

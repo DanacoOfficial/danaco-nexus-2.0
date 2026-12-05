@@ -1,10 +1,17 @@
 # Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
 # Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
 # https://github.com/DanacoOfficial | support@danaco-group.pl
+#
+# Module:           tools/release-pipeline/src/nexus_releases/seal/seal.py
+# Responsibility:   Implements seal.
+# Dependencies:     none
+# Author:           Danaco Official
+# Version:          1.0.0, 2026-12-05
+# License:          see the LICENSE file or https://www.danaco-group.pl
 """Nakładka utwardzająca `nexus-releases-seal`: utwardza wersję rejestru wydań po przyjęciu.
 
 Uruchamia ją administrator środowiska (uprawnienia wyższe niż konto potoku) dla konta wskazanego zmienną
-`NEXUS_RELEASES_PIPELINE_ACCOUNT`; katalog rejestru wskazuje `NEXUS_RELEASES_DIR`. Plik jest samodzielny
+`DANACO_NEXUS_2_RELEASES_PIPELINE_ACCOUNT`; katalog rejestru wskazuje `DANACO_NEXUS_2_RELEASES_DIR`. Plik jest samodzielny
 (tylko biblioteka standardowa), więc można go zainstalować poza repozytorium, które nie jest zaufane
 dla uprzywilejowanego konta. Jedna operacja: katalog `<wersja>.tmp` składnika
 (albo wersji ekosystemu) dostaje dowiązania twarde do niezmienionych plików poprzedniej wersji,
@@ -26,8 +33,8 @@ import stat
 import sys
 from pathlib import Path
 
-RELEASES = Path(os.environ.get("NEXUS_RELEASES_DIR", ""))
-PIPELINE_ACCOUNT = os.environ.get("NEXUS_RELEASES_PIPELINE_ACCOUNT", "")
+RELEASES = Path(os.environ.get("DANACO_NEXUS_2_RELEASES_DIR", ""))
+PIPELINE_ACCOUNT = os.environ.get("DANACO_NEXUS_2_RELEASES_PIPELINE_ACCOUNT", "")
 COMPONENT = re.compile(r"[a-z][a-z0-9-]*")
 VERSION = re.compile(r"[0-9]{8}-[0-9]{6}-[0-9a-f]{8}")
 WRITE_BITS = stat.S_IWUSR | stat.S_IWGRP | stat.S_IWOTH
@@ -210,3 +217,7 @@ def main(argv: list[str]) -> int:
 
 if __name__ == "__main__":
     sys.exit(main(sys.argv[1:]))
+
+# Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+# Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+# Support: support@danaco-group.pl

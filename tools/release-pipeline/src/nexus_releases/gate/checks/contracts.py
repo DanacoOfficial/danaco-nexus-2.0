@@ -1,6 +1,13 @@
 # Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
 # Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
 # https://github.com/DanacoOfficial | support@danaco-group.pl
+#
+# Module:           tools/release-pipeline/src/nexus_releases/gate/checks/contracts.py
+# Responsibility:   Implements contracts.
+# Dependencies:     none
+# Author:           Danaco Official
+# Version:          1.0.0, 2026-12-05
+# License:          see the LICENSE file or https://www.danaco-group.pl
 """Kontrole „Schematy kontraktów” oraz „Schematy rejestru aplikacji i rozszerzeń”: schematy kontraktów (OpenAPI, zdarzenia) oraz rejestru aplikacji i rozszerzeń."""
 
 from __future__ import annotations
@@ -88,3 +95,7 @@ def contract_schemas(context: Context) -> Outcome:
     notes = _openapi_notes(context) + _event_notes(context)
     version = tool_version("oasdiff", context.directory, "--version")
     return Outcome.from_notes("oasdiff, jsonschema", notes, version)
+
+# Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+# Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+# Support: support@danaco-group.pl

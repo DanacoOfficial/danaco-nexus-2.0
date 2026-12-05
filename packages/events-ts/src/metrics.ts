@@ -1,6 +1,13 @@
 // Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
 // Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
 // https://github.com/DanacoOfficial | support@danaco-group.pl
+//
+// Module:           packages/events-ts/src/metrics.ts
+// Responsibility:   Implements metrics.
+// Dependencies:     none
+// Author:           Danaco Official
+// Version:          1.0.0, 2026-12-05
+// License:          see the LICENSE file or https://www.danaco-group.pl
 /** Metryki biblioteki w formacie tekstowym Prometheusa (`/metrics` wystawia szkielet usługi). */
 type Labels = readonly string[];
 
@@ -98,3 +105,7 @@ export class Metrics {
     return `${this.series.flatMap((s) => s.render()).join("\n")}\n`;
   }
 }
+
+// Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+// Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+// Support: support@danaco-group.pl

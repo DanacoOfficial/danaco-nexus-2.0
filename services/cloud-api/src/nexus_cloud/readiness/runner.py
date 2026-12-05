@@ -1,6 +1,13 @@
 # Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
 # Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
 # https://github.com/DanacoOfficial | support@danaco-group.pl
+#
+# Module:           services/cloud-api/src/nexus_cloud/readiness/runner.py
+# Responsibility:   Implements runner.
+# Dependencies:     none
+# Author:           Danaco Official
+# Version:          1.0.0, 2026-12-05
+# License:          see the LICENSE file or https://www.danaco-group.pl
 """Wykonanie kontroli gotowości: każda z limitem czasu, a awaria zamienia się w `ok=false`."""
 
 import asyncio
@@ -52,3 +59,7 @@ async def run_checks(runtime: Runtime, kind: Kind) -> list[Check]:
     if kind is Kind.HEAVY:
         selected += [(n, f, HEAVY_CHECK_TIMEOUT_SECONDS) for n, f in HEAVY_CHECKS]
     return list(await asyncio.gather(*(_run_one(runtime, *entry) for entry in selected)))
+
+# Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+# Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+# Support: support@danaco-group.pl

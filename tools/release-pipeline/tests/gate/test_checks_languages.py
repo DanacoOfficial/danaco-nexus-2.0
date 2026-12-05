@@ -1,6 +1,13 @@
 # Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
 # Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
 # https://github.com/DanacoOfficial | support@danaco-group.pl
+#
+# Module:           tools/release-pipeline/tests/gate/test_checks_languages.py
+# Responsibility:   Implements test_checks_languages.
+# Dependencies:     none
+# Author:           Danaco Official
+# Version:          1.0.0, 2026-12-05
+# License:          see the LICENSE file or https://www.danaco-group.pl
 """Kontrole „Lint Pythona”, „Typy Pythona”, „Martwy kod Pythona”, „Lint i typy TypeScript”, „Go” i „Rust”: lint, typy i martwy kod Pythona, TypeScript, Go i Rust."""
 
 from __future__ import annotations
@@ -129,3 +136,7 @@ def test_rust_clippy_and_fmt(create_repository, run_checks) -> None:
     report = run_checks(create_repository(files, ["rust"]), 13)
     assert check_result(report, 13) == "red"
     assert "fmt" in check_notes(report, 13)
+
+# Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+# Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+# Support: support@danaco-group.pl

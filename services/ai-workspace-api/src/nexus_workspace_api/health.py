@@ -1,6 +1,13 @@
 # Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
 # Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
 # https://github.com/DanacoOfficial | support@danaco-group.pl
+#
+# Module:           services/ai-workspace-api/src/nexus_workspace_api/health.py
+# Responsibility:   Implements health.
+# Dependencies:     none
+# Author:           Danaco Official
+# Version:          1.0.0, 2026-12-05
+# License:          see the LICENSE file or https://www.danaco-group.pl
 """Punkty zdrowia na porcie HTTP procesu: `/health/live` i `/health/ready` (GET i HEAD)."""
 
 from __future__ import annotations
@@ -50,3 +57,7 @@ def build_health_router(readiness: Readiness) -> APIRouter:
         )
 
     return router
+
+# Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+# Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+# Support: support@danaco-group.pl

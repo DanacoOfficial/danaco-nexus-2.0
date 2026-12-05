@@ -1,6 +1,13 @@
 # Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
 # Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
 # https://github.com/DanacoOfficial | support@danaco-group.pl
+#
+# Module:           services/account-panel-api/tests/test_problems.py
+# Responsibility:   Implements test_problems.
+# Dependencies:     none
+# Author:           Danaco Official
+# Version:          1.0.0, 2026-12-05
+# License:          see the LICENSE file or https://www.danaco-group.pl
 import httpx
 from fastapi import FastAPI
 from home_api.config import Environment, Settings
@@ -83,3 +90,7 @@ async def test_validation_error_lists_fields(settings: Settings) -> None:
         response = await client.get("/number", params={"value": "x"})
     assert response.status_code == 422
     assert response.json()["errors"][0]["field"] == "query.value"
+
+# Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+# Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+# Support: support@danaco-group.pl

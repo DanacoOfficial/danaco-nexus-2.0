@@ -1,6 +1,13 @@
 # Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
 # Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
 # https://github.com/DanacoOfficial | support@danaco-group.pl
+#
+# Module:           services/billing-api/tests/unit/test_catalog_facts.py
+# Responsibility:   Implements test_catalog_facts.
+# Dependencies:     none
+# Author:           Danaco Official
+# Version:          1.0.0, 2026-12-05
+# License:          see the LICENSE file or https://www.danaco-group.pl
 """`python -m nexus_billing.catalog.facts`: lista faktów, `--check` i zapis `docs/architecture/billing/pricing-facts.md`."""
 
 from __future__ import annotations
@@ -75,3 +82,7 @@ def test_facts_come_from_tiers_and_work_scope_multipliers() -> None:
 @pytest.mark.parametrize(("net", "gross"), [(850, 1046), (8900, 10947), (0, 0), (24900, 30627)])
 def test_gross_price_rounds_half_up(net: int, gross: int) -> None:
     assert gross_minor(net, 23) == gross
+
+# Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+# Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+# Support: support@danaco-group.pl

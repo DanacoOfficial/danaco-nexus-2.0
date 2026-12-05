@@ -1,6 +1,13 @@
 // Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
 // Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
 // https://github.com/DanacoOfficial | support@danaco-group.pl
+//
+// Module:           packages/app-contract-ts/test/guard.test.ts
+// Responsibility:   Implements guard.test.
+// Dependencies:     none
+// Author:           Danaco Official
+// Version:          1.0.0, 2026-12-05
+// License:          see the LICENSE file or https://www.danaco-group.pl
 import { createServer, type Server } from "node:http";
 import type { AddressInfo } from "node:net";
 import { fileURLToPath } from "node:url";
@@ -41,7 +48,7 @@ function activate(mode: string): EgressGuard {
   const guard = activateEgressGuard({
     targetsFile: TARGETS_FILE,
     undici,
-    environment: { NEXUS_PREMIUM_EGRESS_GUARD: mode },
+    environment: { DANACO_NEXUS_2_PREMIUM_EGRESS_GUARD: mode },
   });
   if (guard === undefined) {
     throw new Error("strażnik nieaktywny");
@@ -134,7 +141,7 @@ describe("aktywacja", () => {
 
   it("brak pliku celów przerywa start", () => {
     expect(() =>
-      activateEgressGuard({ targetsFile: "/nie/ma", undici, environment: { NEXUS_PREMIUM_EGRESS_GUARD: "fail" } }),
+      activateEgressGuard({ targetsFile: "/nie/ma", undici, environment: { DANACO_NEXUS_2_PREMIUM_EGRESS_GUARD: "fail" } }),
     ).toThrow(/ENOENT/);
   });
 
@@ -148,3 +155,7 @@ describe("aktywacja", () => {
     expect(text).toContain(`${VIOLATIONS_METRIC}{target="ai"} 1`);
   });
 });
+
+// Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+// Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+// Support: support@danaco-group.pl

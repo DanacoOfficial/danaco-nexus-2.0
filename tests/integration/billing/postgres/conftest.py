@@ -1,6 +1,13 @@
 # Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
 # Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
 # https://github.com/DanacoOfficial | support@danaco-group.pl
+#
+# Module:           tests/integration/billing/postgres/conftest.py
+# Responsibility:   Implements conftest.
+# Dependencies:     none
+# Author:           Danaco Official
+# Version:          1.0.0, 2026-12-05
+# License:          see the LICENSE file or https://www.danaco-group.pl
 """Fixtury testów aplikacji na PostgreSQL: silnik roli aplikacji i czysta tabela idempotencji."""
 
 from collections.abc import AsyncIterator
@@ -42,3 +49,7 @@ async def engine(database_url: URL, migrated: Cluster) -> AsyncIterator[AsyncEng
     engine = create_async_engine(database_url)
     yield engine
     await engine.dispose()
+
+# Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+# Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+# Support: support@danaco-group.pl

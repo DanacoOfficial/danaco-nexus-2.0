@@ -1,6 +1,13 @@
 # Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
 # Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
 # https://github.com/DanacoOfficial | support@danaco-group.pl
+#
+# Module:           tools/release-pipeline/src/nexus_releases/repository/template.py
+# Responsibility:   Implements template.
+# Dependencies:     none
+# Author:           Danaco Official
+# Version:          1.0.0, 2026-12-05
+# License:          see the LICENSE file or https://www.danaco-group.pl
 """Szkielet repozytorium: pliki szablonu `repository-template/files` i ich renderowanie."""
 
 from __future__ import annotations
@@ -90,3 +97,7 @@ def _value(values: dict[str, str], key: str, file: str) -> str:
     if key not in values:
         raise UsageError(f"Szablon {file}: nieznana zmienna {{%{key}%}}.")
     return values[key]
+
+# Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+# Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+# Support: support@danaco-group.pl

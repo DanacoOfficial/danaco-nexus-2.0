@@ -1,6 +1,13 @@
 // Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
 // Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
 // https://github.com/DanacoOfficial | support@danaco-group.pl
+//
+// Module:           packages/design-shell/src/core/visibility.ts
+// Responsibility:   Implements visibility.
+// Dependencies:     none
+// Author:           Danaco Official
+// Version:          1.0.0, 2026-12-05
+// License:          see the LICENSE file or https://www.danaco-group.pl
 import type { ExtensionDeclaration, ShellContext, ShellExtension } from "./types.ts";
 
 /** Identyfikator elementu powłoki z punktem Agenta; nie jest punktem rozszerzenia aplikacji. */
@@ -49,3 +56,7 @@ export function slotMode(
   if (isExtensionVisible(point, context)) return "active";
   return declaration?.free_behavior === "teaser" ? "teaser" : "hidden";
 }
+
+// Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+// Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+// Support: support@danaco-group.pl

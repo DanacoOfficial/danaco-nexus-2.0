@@ -1,6 +1,13 @@
 # Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
 # Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
 # https://github.com/DanacoOfficial | support@danaco-group.pl
+#
+# Module:           packages/events-python/src/nexus_events/contract_check.py
+# Responsibility:   Implements contract_check.
+# Dependencies:     none
+# Author:           Danaco Official
+# Version:          1.0.0, 2026-12-05
+# License:          see the LICENSE file or https://www.danaco-group.pl
 """Kontrola `nexus-contract check-events`: deklaracja i kod składnika kontra rejestr typów zdarzeń."""
 
 import json
@@ -184,3 +191,7 @@ def check_registry(contracts: EventContracts) -> list[str]:
     for event_type in sorted(contracts.types):
         problems += check_data_schema(contracts, event_type)
     return problems
+
+# Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+# Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+# Support: support@danaco-group.pl

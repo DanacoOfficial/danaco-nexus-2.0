@@ -1,6 +1,13 @@
 # Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
 # Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
 # https://github.com/DanacoOfficial | support@danaco-group.pl
+#
+# Module:           packages/api-contracts-python/src/nexus_api_contracts/problems.py
+# Responsibility:   Implements problems.
+# Dependencies:     none
+# Author:           Danaco Official
+# Version:          1.0.0, 2026-12-05
+# License:          see the LICENSE file or https://www.danaco-group.pl
 """Błędy RFC 9457 `application/problem+json` według katalogu `contracts/problems.json`."""
 
 from collections.abc import Mapping
@@ -99,3 +106,7 @@ def check_document(document: Mapping[str, Any]) -> list[str]:
     if not document.get("request_id"):
         issues.append("pusty request_id")
     return issues
+
+# Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+# Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+# Support: support@danaco-group.pl

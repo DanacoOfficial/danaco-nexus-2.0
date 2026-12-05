@@ -1,6 +1,13 @@
 # Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
 # Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
 # https://github.com/DanacoOfficial | support@danaco-group.pl
+#
+# Module:           tools/release-pipeline/tests/test_prune.py
+# Responsibility:   Implements test_prune.
+# Dependencies:     none
+# Author:           Danaco Official
+# Version:          1.0.0, 2026-12-05
+# License:          see the LICENSE file or https://www.danaco-group.pl
 """Sprzątanie rejestru: ochrona wersji wskazanych i usuwanie przez kosz."""
 
 from __future__ import annotations
@@ -96,7 +103,7 @@ def test_lockfile_without_component_and_corrupted(tmp_path: Path) -> None:
 def test_pruning_waits_for_channel_lock(
     store: Store, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    monkeypatch.setenv("NEXUS_RELEASES_WAIT_S", "0.2")
+    monkeypatch.setenv("DANACO_NEXUS_2_RELEASES_WAIT_S", "0.2")
     prepare_channels(store)
     lock = Lock(store.lock_path("internal"), wait_s=0)
     with lock, pytest.raises(LockBusy):
@@ -151,3 +158,7 @@ def test_failed_removal_is_release_error(
     with pytest.raises(ReleaseError, match="brak uprawnien"):
         remove_version(store.wersje / VERSIONS[0])
     assert (store.wersje / VERSIONS[0]).is_dir()
+
+# Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+# Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+# Support: support@danaco-group.pl

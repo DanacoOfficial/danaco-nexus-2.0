@@ -1,6 +1,13 @@
 # Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
 # Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
 # https://github.com/DanacoOfficial | support@danaco-group.pl
+#
+# Module:           tools/release-pipeline/tests/gate/test_check_dependencies.py
+# Responsibility:   Implements test_check_dependencies.
+# Dependencies:     none
+# Author:           Danaco Official
+# Version:          1.0.0, 2026-12-05
+# License:          see the LICENSE file or https://www.danaco-group.pl
 """Kontrola „Blokady zależności aktualne”: blokady zależności aktualne."""
 
 from __future__ import annotations
@@ -71,3 +78,7 @@ def test_go_mod_verify(create_repository, run_checks) -> None:
     assert check_result(report, 4) == "green", check_notes(report, 4)
     files["go.mod"] = "to nie jest go.mod\n"
     assert check_result(run_checks(create_repository(files, ["go"]), 4), 4) == "red"
+
+# Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+# Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+# Support: support@danaco-group.pl

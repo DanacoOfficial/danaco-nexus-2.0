@@ -1,6 +1,13 @@
 # Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
 # Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
 # https://github.com/DanacoOfficial | support@danaco-group.pl
+#
+# Module:           services/chat-api/tests/api/test_errors.py
+# Responsibility:   Implements test_errors.
+# Dependencies:     none
+# Author:           Danaco Official
+# Version:          1.0.0, 2026-12-05
+# License:          see the LICENSE file or https://www.danaco-group.pl
 """Błędy `application/problem+json` i identyfikator żądania w odpowiedziach."""
 
 import httpx
@@ -98,3 +105,7 @@ async def test_valid_request_id_from_client_is_kept(client: httpx.AsyncClient) -
     sent = "3f0c1d52-8d0e-4c0e-9c52-0d6c9e3f7a11"
     response = await client.get("/api/chat/v1/identifier", headers={"X-Request-Id": sent})
     assert response.headers["x-request-id"] == sent
+
+# Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+# Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+# Support: support@danaco-group.pl

@@ -1,6 +1,13 @@
 // Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
 // Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
 // https://github.com/DanacoOfficial | support@danaco-group.pl
+//
+// Module:           apps/one-browser/src/browser/resources/newtab/newtab_customize.css.ts
+// Responsibility:   Implements newtab_customize.css.
+// Dependencies:     none
+// Author:           Danaco Official
+// Version:          1.0.0, 2026-12-05
+// License:          see the LICENSE file or https://www.danaco-group.pl
 // Nexus One — style panelu „Dostosuj” strony nowej karty (ADR-0047); ciąg dalszy arkusza z newtab_app.css.ts,
 // ładowany po nim.
 
@@ -47,3 +54,7 @@ export function getCustomizeCss() {
     }
   `;
 }
+
+// Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+// Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+// Support: support@danaco-group.pl

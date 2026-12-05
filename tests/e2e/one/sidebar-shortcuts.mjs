@@ -1,3 +1,14 @@
+// Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+// Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+// https://github.com/DanacoOfficial | support@danaco-group.pl
+//
+// Module:           tests/e2e/one/sidebar-shortcuts.mjs
+// Responsibility:   Implements sidebar-shortcuts.
+// Dependencies:     none
+// Author:           Danaco Official
+// Version:          1.0.0, 2026-12-05
+// License:          see the LICENSE file or https://www.danaco-group.pl
+
 // Nexus One — test skrótów paneli bocznych (wymaganie PRD „Sidebar z modułami”, ADR-0038): Alt+Shift+S przełącza panel Nexus, Alt+Shift+K panel
 // asystenta. Skróty przeglądarki reagują wyłącznie na zdarzenia systemowe (zdarzenia z DevTools ich nie wyzwalają),
 // dlatego przeglądarka działa z oknem na serwerze Xvfb, a klawisze wysyła xdotool. Zrzuty ekranu po każdym kroku
@@ -86,3 +97,7 @@ await new Harness('shortcuts').run(async (harness) => {
     server.close();
   }
 });
+
+// Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+// Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+// Support: support@danaco-group.pl

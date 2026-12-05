@@ -1,6 +1,13 @@
 <!-- Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved. -->
 <!-- Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl -->
 <!-- https://github.com/DanacoOfficial | support@danaco-group.pl -->
+<!-- -->
+<!-- Module:           docs/adr/one/0042-danaco-nexus-integration.md -->
+<!-- Responsibility:   Documents 0042-danaco-nexus-integration.md. -->
+<!-- Dependencies:     none -->
+<!-- Author:           Danaco Official -->
+<!-- Version:          1.0.0, 2026-12-05 -->
+<!-- License:          see the LICENSE file or https://www.danaco-group.pl -->
 # ADR-0042: Nexus One jako część Danaco Nexus — jedno konto, chmura Nextcloud, agent Nexusa
 
 - Status: przyjęta
@@ -43,3 +50,7 @@ Kontrakt z Nexusem 2.0: `dokumentacja/architektura-one.md` (dokument linii 1 `in
 - Łatki przeglądarki 0002/0003 (logowanie), 0005 (asystent), 0011 i wymaganie PRD „Zapis pobrań do chmury, kopia zapasowa profilu” (chmura) wymagają przełączenia na API
   Nexusa; E2E przechodzą na przedsionek tożsamości Nexusa.
 - Postęp zależy od wdrożenia dostawcy OIDC w Nexusie.
+
+<!-- Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved. -->
+<!-- Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl -->
+<!-- Support: support@danaco-group.pl -->

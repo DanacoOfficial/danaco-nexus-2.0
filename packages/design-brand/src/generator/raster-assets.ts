@@ -1,6 +1,13 @@
 // Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
 // Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
 // https://github.com/DanacoOfficial | support@danaco-group.pl
+//
+// Module:           packages/design-brand/src/generator/raster-assets.ts
+// Responsibility:   Implements raster-assets.
+// Dependencies:     none
+// Author:           Danaco Official
+// Version:          1.0.0, 2026-12-05
+// License:          see the LICENSE file or https://www.danaco-group.pl
 import type { Mark } from "../marks/types.js";
 import { encodeIcns, ICNS_TYPES } from "../raster/icns.js";
 import type { IcnsType } from "../raster/icns.js";
@@ -88,3 +95,7 @@ function webAndMobileAssets(mark: Mark): Asset[] {
 export function rasterAssets(mark: Mark): Asset[] {
   return [...desktopAssets(mark), ...webAndMobileAssets(mark)];
 }
+
+// Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+// Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+// Support: support@danaco-group.pl

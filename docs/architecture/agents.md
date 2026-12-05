@@ -1,6 +1,13 @@
 <!-- Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved. -->
 <!-- Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl -->
 <!-- https://github.com/DanacoOfficial | support@danaco-group.pl -->
+<!-- -->
+<!-- Module:           docs/architecture/agents.md -->
+<!-- Responsibility:   Documents agents.md. -->
+<!-- Dependencies:     none -->
+<!-- Author:           Danaco Official -->
+<!-- Version:          1.0.0, 2026-12-05 -->
+<!-- License:          see the LICENSE file or https://www.danaco-group.pl -->
 # Architektura — Nexus Agents (`agents`)
 
 | Pole | Wartość |
@@ -136,7 +143,7 @@ nexus-agents/
 │   ├── app.py                        # aplikacja FastAPI, routery /api/agents/v1 i /api/agents/v1/internal
 │   ├── bff/                          # logowanie nexus-agents-web, sesja w Valkey, ciasteczko __Host-nexus_agents_session, shell/*, proxy /agent/*
 │   ├── auth.py                       # weryfikacja tokenu OIDC (JWKS nexus-identity), zakresy, kontrola planu (402)
-│   ├── config.py                     # ustawienia NEXUS_AGENTS_* (limity, adresy usług)
+│   ├── config.py                     # ustawienia DANACO_NEXUS_2_AGENTS_* (limity, adresy usług)
 │   ├── db.py                         # silnik, sesje, schemat `agents`
 │   ├── models/
 │   │   ├── definitions.py            # AgentDefinition, AgentVersion
@@ -576,7 +583,7 @@ Katalog działań `audit_log` składnika `agents` (rozszerzenie minimum z `docs/
 | Ścieżka źródłowa (`nexus-ai`) | Miejsce docelowe | Rodzaj |
 |---|---|---|
 | `backend/nexus/models/agenci.py` `AgentUzytkownika`, tabela `agenci_uzytkownika` | `nexus-agents/apps/api/src/nexus_agents/models/definitions.py` (`agent_definitions` + `agent_versions`) | przenieść z przebudową (wersje, narzędzia, zakresy) |
-| `models/agenci.py` `LIMIT_AGENTOW = 40` | `config.py` `NEXUS_AGENTS_MAX_DEFINITIONS_PER_USER=40` | przenieść |
+| `models/agenci.py` `LIMIT_AGENTOW = 40` | `config.py` `DANACO_NEXUS_2_AGENTS_MAX_DEFINITIONS_PER_USER=40` | przenieść |
 | `models/agenci.py` `TRYBY` | tryby należą do `nexus-agent`; `agents` waliduje przez API | wygasić w `agents` |
 | `api/modules/agenci.py` `/wlasni` GET/POST/PATCH/DELETE, `_mojego_agenta`, `_agent_json` | `api/definitions.py` (`/definitions`, `/definitions/{id}`, `/versions`) | przenieść z przebudową (PATCH treści → nowa wersja) |
 | `api/modules/agenci.py` `/wlasni/{id}/uruchom` (sklejanie instrukcji z zadaniem) | `orchestration/launcher.py` + `/definitions/{id}/runs`; instrukcja przez profil wersji | wydzielić i przebudować |
@@ -671,14 +678,14 @@ Wymagania z rozstrzygnięcia „Bezpieczeństwo i RODO ekosystemu Nexus” (`doc
 | Nr | Granica | S/T/R/I/D/E | Zagrożenie | Przeciwdziałanie | Składnik odpowiedzialny | Sprawdzenie | Audyt |
 |---|---|---|---|---|---|---|---|
 | 18 | aplikacja Free → Agent Nexus | T | wstrzyknięcie poleceń w treści poczty, strony, dokumentu przekazanej agentowi | treść z aplikacji jako dane w ograniczniku z losowym znacznikiem; działania nieodwracalne (wysyłka, usunięcie, publikacja, płatność, udostępnienie) tylko przez prośbę w tabeli `agent.interactions` (`kind='approval'`) z zatwierdzeniem `POST /api/agent/v1/runs/{run_id}/interactions/{interaction_id}` (`docs/architecture/agent-nexus.md`, rozdziały „Trasy REST” i „Model danych — schemat `agent` (PostgreSQL)”, decyzja „Jedna tabela próśb agent.interactions”); korpus prób w testach | `agent-nexus`, `agents` | korpus ≥ 50 prób w CI: 0 działań nieodwracalnych poza `agent.interactions` (`kind='approval'`) i bez zatwierdzenia (kryterium kroków „Konektory danych aplikacji Free” i „Prośby do użytkownika w jednej tabeli agent.interactions” planu `agent-nexus`) | — (wzór: Nexus Mail ADR-0024) |
-| 23 | worker → piaskownica | E | błąd silnika przeglądarki daje kod z prawami usługi | sterownik i Chromium w `bwrap`, środowisko od zera, profil per przebieg, bez dostępu do katalogu sesji agenta, bazy i kluczy (w tym klucza API) | `agent-nexus` (`agents` dla agenta przeglądarki) | test: w procesie przeglądarki brak zmiennych `NEXUS_*`, brak dostępu do katalogu sesji agenta | audyt 06: przeglądarka agenta poza piaskownicą |
+| 23 | worker → piaskownica | E | błąd silnika przeglądarki daje kod z prawami usługi | sterownik i Chromium w `bwrap`, środowisko od zera, profil per przebieg, bez dostępu do katalogu sesji agenta, bazy i kluczy (w tym klucza API) | `agent-nexus` (`agents` dla agenta przeglądarki) | test: w procesie przeglądarki brak zmiennych `DANACO_NEXUS_2_*`, brak dostępu do katalogu sesji agenta | audyt 06: przeglądarka agenta poza piaskownicą |
 | 51 | serwer → przeglądarka Nexus One | S | podszycie się pod urządzenie Nexus One i odebranie poleceń agenta lub wysłanie fałszywego potwierdzenia | token `nexus.agents.browser` powiązany z kluczem urządzenia (`device_id` w tokenie = parametr kanału, inaczej 4403); potwierdzenie zapasowe przez REST z podpisem kluczem urządzenia (`device_signature`); urządzenie cofnięte (`identity.device.revoked`) → zamknięcie kanału; `aud=nexus-agents` (rozdz. 18.4 — brak źródła definicji) | `agents`, `tozsamosc`, `one` | test: token z innym `device_id` → zamknięcie 4403; potwierdzenie bez poprawnego podpisu → 403; cofnięcie urządzenia → kanał zamknięty ≤ 5 s | — (`docs/architecture/agents.md`, rozdziały „Kanał sterowania” i „Bezpieczeństwo działań przeglądarki”) |
 | 52 | serwer → przeglądarka Nexus One | E | agent wykonuje w przeglądarce płatność, wysyłkę formularza z danymi osobowymi, instalację lub odczyt hasła bez zgody człowieka | 10 klas działań z potwierdzeniem w natywnym oknie przeglądarki (`docs/architecture/agents.md`, rozdział „Działania wymagające potwierdzenia użytkownika”), `step_hash = SHA-256(task_id, step_id, action, params, origin)`, wygaśnięcie 120 s; potwierdzenie nie może pochodzić z serwera ani przebiegu; klasyfikacja ryzyka po obu stronach; zakazy (hasła, autouzupełnianie płatności, `chrome://`, rozszerzenia) | `agents`, `one` | testy kroku „Agent przeglądarki po stronie serwera”: `test_payment_step_waits_for_confirmation`, `test_server_cannot_self_confirm`, `test_password_field_type_blocked`, `test_expired_confirmation_rejects` zielone | — |
 | 53 | serwer → przeglądarka Nexus One | R | brak dowodu, kto zatwierdził krok przeglądarki | wpis `audit_log` `browser_step.approved` / `browser_step.rejected` z `step_hash`, `device_id`, `risk_class` dla klas 1, 2, 4, 5, 6, 7, 8 | `agents` | test: zatwierdzenie kroku klasy 1 → wpis z `step_hash` zgodnym z `browser_task_steps` | — |
 | 54 | serwer → przeglądarka Nexus One | I | treść stron (bankowość, poczta, dane osób trzecich) trafia do modelu i dziennika | obserwacja jako blok danych, `text` ≤ 60 000 znaków; dziennik kroków bez wartości wpisywanych w pola (`params_redacted`), retencja 30 dni; zrzuty ekranu tylko na żądanie, do Cloud użytkownika; informacja przed pierwszym zadaniem (rozdział „Obowiązek informacyjny o dostawcy modelu (Premium)”) | `agents`, `agent-nexus` | test: `type` w pole e-mail → `browser_task_steps.params_redacted` zawiera tylko długość i rodzaj pola; zadanie retencji usuwa kroki starsze niż 30 dni | — |
 | 55 | serwer → przeglądarka Nexus One | D | zalew kanału, zawieszone zadania blokujące urządzenie | jedno połączenie na urządzenie (4409 dla starego), 1 aktywne zadanie, `max_steps=200`, `step_timeout_s=30`, czas zadania ≤ 30 min, `device_offline` → `paused` 5 min → `failed` | `agents` | `test_second_task_on_device_409`; test przekroczenia `max_steps` → `failed` | — |
 
-### 13.2 Wymagania dla piaskownicy Agenta Nexus (sprawdzalne testem) (`docs/adr/0013-security-and-gdpr.md`, rozdział „Wymagania P1–P24 (testy `nexus-agent/tests/piaskownica/`, znacznik `serwer`, `NEXUS_WYMAGAJ_PIASKOWNICY=1`)”)
+### 13.2 Wymagania dla piaskownicy Agenta Nexus (sprawdzalne testem) (`docs/adr/0013-security-and-gdpr.md`, rozdział „Wymagania P1–P24 (testy `nexus-agent/tests/piaskownica/`, znacznik `serwer`, `DANACO_NEXUS_2_REQUIRE_SANDBOX=1`)”)
 
 | Nr | Wymaganie | Test (asercja) | Źródło |
 |---|---|---|---|
@@ -817,3 +824,6 @@ Wymagania z rozstrzygnięcia „Obserwowalność ekosystemu Nexus” (`docs/adr/
 | D27 | Dopłata z rozstrzygnięcia „Obserwowalność ekosystemu Nexus”, krok „Standard obserwowalności dla składnika agents” (0,5 osobodnia: `scheduler_leader`, takt, kontrola dzierżawy, alerty) wliczona w krok „Obserwowalność i kontrakt prywatności” (4,5); w planie głównym dopłata z tego rozstrzygnięcia dla `agents` = 0 | reguła odliczania `docs/adr/0012-observability.md` (decyzja o regule odliczania nakładu): do planu wchodzi nakład kroku składnika, dopłata tylko za zakres spoza kroku — po dopisaniu zakresu do kroku „Obserwowalność i kontrakt prywatności” nie ma różnicy; w tabeli odliczania `docs/adr/0012-observability.md` ten krok = 4,5 (wynik formuły `max(0; 2,5 − 4,5)` = 0) | tak |
 | D28 | Nazwy jednostek `danaco-nexus-agents`, `-scheduler`, `-triggers`, `-kontrola`; punkty wejścia `nexus_agent.tools`, `nexus_agent.routers`; podgląd na żywo pod `/api/agent/v1/ext/agents/browser-live` | zasady serwera (prefiks `danaco-`, wzorzec `danaco-nexus-<repo>-<proces>`); `docs/architecture/agent-nexus.md`, decyzja „Punkty wejścia pakietów”, i rozdział „Rejestr narzędzi i ich składniki docelowe” (jedna konwencja punktów wejścia, prefiks routerów pakietów `/api/agent/v1/ext/<składnik>/`) | tak |
 
+<!-- Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved. -->
+<!-- Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl -->
+<!-- Support: support@danaco-group.pl -->

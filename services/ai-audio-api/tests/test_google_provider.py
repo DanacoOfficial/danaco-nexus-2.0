@@ -1,6 +1,13 @@
 # Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
 # Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
 # https://github.com/DanacoOfficial | support@danaco-group.pl
+#
+# Module:           services/ai-audio-api/tests/test_google_provider.py
+# Responsibility:   Implements test_google_provider.
+# Dependencies:     none
+# Author:           Danaco Official
+# Version:          1.0.0, 2026-12-05
+# License:          see the LICENSE file or https://www.danaco-group.pl
 import base64
 import json
 from pathlib import Path
@@ -117,3 +124,7 @@ def test_unreadable_recording_is_rejected(tmp_path: Path) -> None:
     speech = _speech(tmp_path, httpx.MockTransport(lambda r: httpx.Response(500)), ffmpeg=ffmpeg)
     with pytest.raises(ValueError, match="odczytać nagrania"):
         speech.transcribe(tmp_path / "a.webm")
+
+# Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+# Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+# Support: support@danaco-group.pl

@@ -1,6 +1,13 @@
 # Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
 # Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
 # https://github.com/DanacoOfficial | support@danaco-group.pl
+#
+# Module:           tests/integration/platform/sandbox_cluster.py
+# Responsibility:   Implements sandbox_cluster.
+# Dependencies:     none
+# Author:           Danaco Official
+# Version:          1.0.0, 2026-12-05
+# License:          see the LICENSE file or https://www.danaco-group.pl
 """Prawdziwy klaster PostgreSQL 18 na gnieździe w katalogu tymczasowym, do testów integracyjnych.
 
 Klaster używa wyrenderowanych plików `pg_hba.conf` i `pg_ident.conf`, w których konta systemowe
@@ -101,3 +108,7 @@ def sandbox_cluster(cluster: Cluster, port: int = SANDBOX_PORT) -> Iterator[Conn
             _run_command(str(BIN / "pg_ctl"), "-D", str(data_dir), "-m", "immediate", "stop")
     finally:
         shutil.rmtree(root, ignore_errors=True)
+
+# Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+# Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+# Support: support@danaco-group.pl

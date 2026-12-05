@@ -1,6 +1,13 @@
 # Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
 # Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
 # https://github.com/DanacoOfficial | support@danaco-group.pl
+#
+# Module:           packages/events-python/src/nexus_events/outbox.py
+# Responsibility:   Implements outbox.
+# Dependencies:     none
+# Author:           Danaco Official
+# Version:          1.0.0, 2026-12-05
+# License:          see the LICENSE file or https://www.danaco-group.pl
 """Zapis zdarzenia w transakcji składnika (`event_outbox`) i budzenie przekaźnika."""
 
 from collections.abc import Mapping
@@ -37,3 +44,7 @@ class Outbox:
         await session.execute(
             sa.text("SELECT pg_notify(:channel, '')"), {"channel": OUTBOX_CHANNEL}
         )
+
+# Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+# Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+# Support: support@danaco-group.pl

@@ -1,3 +1,14 @@
+// Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+// Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+// https://github.com/DanacoOfficial | support@danaco-group.pl
+//
+// Module:           tests/e2e/one/workspaces.mjs
+// Responsibility:   Implements workspaces.
+// Dependencies:     none
+// Author:           Danaco Official
+// Version:          1.0.0, 2026-12-05
+// License:          see the LICENSE file or https://www.danaco-group.pl
+
 // Nexus One — test strony Workspaces (wymaganie PRD „Workspaces”, ADR-0033): karty bieżącego okna zapisane jako workspace pojawiają
 // się na liście z liczbą kart i stanem „otwarty”, a usunięcie zdejmuje workspace z listy.
 //
@@ -52,3 +63,7 @@ await new Harness('workspaces').run(async (harness) => {
     pages.server.close();
   }
 });
+
+// Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+// Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+// Support: support@danaco-group.pl

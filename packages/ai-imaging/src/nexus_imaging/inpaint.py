@@ -1,6 +1,13 @@
 # Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
 # Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
 # https://github.com/DanacoOfficial | support@danaco-group.pl
+#
+# Module:           packages/ai-imaging/src/nexus_imaging/inpaint.py
+# Responsibility:   Implements inpaint.
+# Dependencies:     none
+# Author:           Danaco Official
+# Version:          1.0.0, 2026-12-05
+# License:          see the LICENSE file or https://www.danaco-group.pl
 """Gumka: usuwanie obszaru maski i odtwarzanie go z otoczenia (cv2.inpaint)."""
 
 from __future__ import annotations
@@ -49,3 +56,7 @@ def erase_with_mask(
         result = result.convert("RGBA")
         result.putalpha(alpha)
     return result
+
+# Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+# Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+# Support: support@danaco-group.pl

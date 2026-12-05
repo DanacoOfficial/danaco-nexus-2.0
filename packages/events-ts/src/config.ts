@@ -1,14 +1,21 @@
 // Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
 // Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
 // https://github.com/DanacoOfficial | support@danaco-group.pl
+//
+// Module:           packages/events-ts/src/config.ts
+// Responsibility:   Implements config.
+// Dependencies:     none
+// Author:           Danaco Official
+// Version:          1.0.0, 2026-12-05
+// License:          see the LICENSE file or https://www.danaco-group.pl
 import { readFileSync } from "node:fs";
 import { hostname } from "node:os";
 import { keyPrefix } from "./streams.js";
 
-export const ENVIRONMENT_VARIABLE = "NEXUS_ENVIRONMENT";
-export const SOCKET_VARIABLE = "NEXUS_EVENTS_VALKEY_SOCKET";
-export const USERNAME_VARIABLE = "NEXUS_EVENTS_VALKEY_USER";
-export const PASSWORD_FILE_VARIABLE = "NEXUS_EVENTS_VALKEY_PASSWORD_FILE";
+export const ENVIRONMENT_VARIABLE = "DANACO_NEXUS_2_ENVIRONMENT";
+export const SOCKET_VARIABLE = "DANACO_NEXUS_2_EVENTS_VALKEY_SOCKET";
+export const USERNAME_VARIABLE = "DANACO_NEXUS_2_EVENTS_VALKEY_USER";
+export const PASSWORD_FILE_VARIABLE = "DANACO_NEXUS_2_EVENTS_VALKEY_PASSWORD_FILE";
 
 export class SettingsError extends Error {}
 
@@ -52,3 +59,7 @@ export function settingsFromEnvironment(env: NodeJS.ProcessEnv = process.env): E
 export function consumerName(): string {
   return `${hostname()}-${process.pid}`;
 }
+
+// Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+// Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+// Support: support@danaco-group.pl

@@ -1,6 +1,13 @@
 <!-- Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved. -->
 <!-- Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl -->
 <!-- https://github.com/DanacoOfficial | support@danaco-group.pl -->
+<!-- -->
+<!-- Module:           docs/adr/0001-single-sign-on-and-identity.md -->
+<!-- Responsibility:   Documents 0001-single-sign-on-and-identity.md. -->
+<!-- Dependencies:     none -->
+<!-- Author:           Danaco Official -->
+<!-- Version:          1.0.0, 2026-12-05 -->
+<!-- License:          see the LICENSE file or https://www.danaco-group.pl -->
 # Jednolite logowanie i tożsamość
 
 > Nexus 2.0 startuje bez migracji danych z Nexusa 1.0 (decyzja właściciela 07.10.2026; `docs/adr/0010-start-without-data-migration.md`): klienci zakładają konta w 2.0 na pustych danych. Opisy trzech okien przełączenia migracji (tożsamość, płatności i profil Home; poczta, kalendarze i MX `nexus.mail.pl`; chmura, AI, strony i witryna), kroków migracji, skryptów i tras importu oraz wartości `method=migration` w tym dokumencie są materiałem informacyjnym, nie wchodzą do planu budowy i nie są zależnością żadnego kroku.
@@ -97,7 +104,7 @@ Dane produkcyjne do przeniesienia (migracja z Nexusa 1.0 — poza planem 2.0): 2
 | Nr | Decyzja | Uzasadnienie | Odrzucone warianty |
 |---|---|---|---|
 | 1 | `nexus-identity` w Pythonie 3.12 / FastAPI / SQLAlchemy 2 / Alembic / PostgreSQL 18 / Valkey, na kodzie Nexus AI | kod jest produkcyjny dla Nexus One (ADR-0050); ten sam stos co pozostałe backendy Pythona; zmiana stosu zrywa ciągłość | `nexus-mail-accounts` (NestJS + `oidc-provider`) jako baza — wymagałby przeniesienia Nexus One na nowego dostawcę i nowe skróty tokenów |
-| 2 | Wystawca `danaco-nexus.pl`, trasy `/.well-known/*` i `/oauth/*` bez zmian | wbudowane w Nexus One (`NEXUS_ISSUER`, `nexus-sync/config.ts`); zmiana wystawcy wylogowałaby przeglądarki | `accounts.danaco-nexus.pl` (ADR-0008 Nexus Mail) — tylko jako przyszła migracja z podwójnym JWKS (sprawa „Docelowy wystawca”) |
+| 2 | Wystawca `danaco-nexus.pl`, trasy `/.well-known/*` i `/oauth/*` bez zmian | wbudowane w Nexus One (`DANACO_NEXUS_2_ISSUER`, `nexus-sync/config.ts`); zmiana wystawcy wylogowałaby przeglądarki | `accounts.danaco-nexus.pl` (ADR-0008 Nexus Mail) — tylko jako przyszła migracja z podwójnym JWKS (sprawa „Docelowy wystawca”) |
 | 3 | OAuth 2.1: wyłącznie kod + PKCE S256; bez implicit i hasła; `iss` w odpowiedzi (RFC 9207); `resource` (RFC 8707); revoke (RFC 7009); introspect (RFC 7662, tylko usługi); metadane (RFC 8414); aplikacje natywne (RFC 8252); `private_key_jwt` (RFC 7523); wymiana tokenu (RFC 8693, tylko warstwa 3) | wymóg tematu; spójne z kodem dzisiejszym | — |
 | 4 | Rotacja kluczy ES256: klucz `next` w JWKS ≥ 24 h przed pierwszym podpisem; `retired` w JWKS 24 h po wycofaniu; rotacja planowa co 90 dni | Stalwart pobiera JWKS dla nieznanego `kid` dopiero po ≥ 300 s; 24 h pokrywa pamięć JWKS wszystkich serwerów zasobów i 15 min życia tokenu | podpis nowym kluczem od razu (dzisiejsze `oidc/klucze.py`) |
 | 5 | Ekrany `/zaloguj*` buduje `nexus-home`, podaje Caddy na hoście wystawcy; `nexus-identity` nie ma interfejsu, tylko API interakcji i ciasteczko `__Host-nexus_id` | jeden system interfejsu konta; to samo pochodzenie dla ciasteczka i API; zgodne z `docs/architecture/home.md` 2.8 | ekrany w `nexus-identity` (`/logowanie…`, wersja 2) |
@@ -423,10 +430,10 @@ Przejście między aplikacjami: BFF drugiej aplikacji wykonuje `/oauth/authorize
 
 | Funkcja | Zachowanie | Specyfikacja (testy przenoszone 1:1) |
 |---|---|---|
-| TOTP (RFC 6238) | sekret szyfrowany AES-GCM kluczem z pliku 0600 (`NEXUS_IDENTITY_DATA_KEY_FILE`, dane powiązane `tabela:kolumna:id`); ochrona przed ponownym użyciem kroku (`last_used_step`); potwierdzenie kodem wydaje 10 kodów zapasowych; wyłączenie kończy pozostałe sesje | `nexus-account/test/mfa-and-me.test.ts:46-165`; `nexus-mail-accounts/test/integration/services.test.ts:190,257` |
+| TOTP (RFC 6238) | sekret szyfrowany AES-GCM kluczem z pliku 0600 (`DANACO_NEXUS_2_IDENTITY_DATA_KEY_FILE`, dane powiązane `tabela:kolumna:id`); ochrona przed ponownym użyciem kroku (`last_used_step`); potwierdzenie kodem wydaje 10 kodów zapasowych; wyłączenie kończy pozostałe sesje | `nexus-account/test/mfa-and-me.test.ts:46-165`; `nexus-mail-accounts/test/integration/services.test.ts:190,257` |
 | Kody zapasowe | 10, Argon2id, jednorazowe; regeneracja unieważnia stare | jw. |
 | Wymuszenie MFA | organizacja z `mfa_required`; klient `nexus-platform-operator` → krok `enroll_mfa` w interakcji | `organizations-sso.test.ts` |
-| Passkeys (WebAuthn L3) | RP ID `danaco-nexus.pl`, origin = host wystawcy (`NEXUS_IDENTITY_WEBAUTHN_ORIGINS`); logowanie bez hasła z poświadczeniami odkrywalnymi i `userVerification=required`; drugi składnik; odrzucenie cofniętego licznika; wyzwanie jednorazowe 5 min | `nexus-account/test/passkeys.test.ts:53-210`; `nexus-mail-accounts/test/integration/passkeys.test.ts:37-174` |
+| Passkeys (WebAuthn L3) | RP ID `danaco-nexus.pl`, origin = host wystawcy (`DANACO_NEXUS_2_IDENTITY_WEBAUTHN_ORIGINS`); logowanie bez hasła z poświadczeniami odkrywalnymi i `userVerification=required`; drugi składnik; odrzucenie cofniętego licznika; wyzwanie jednorazowe 5 min | `nexus-account/test/passkeys.test.ts:53-210`; `nexus-mail-accounts/test/integration/passkeys.test.ts:37-174` |
 | Google, Apple | OIDC z `state`, `nonce`, PKCE; Apple `form_post`, `client_secret` jako JWT ES256 (rotacja co 5 mies.), plik domeny Apple; adres przekaźnika `privaterelay.appleid.com` nie łączy się z istniejącym kontem po adresie | `nexus-account/test/oauth.test.ts`, `oauth-idp.ts` |
 | Microsoft | punkt `common`, walidacja wystawcy z `tid`; identyfikator = `tid:oid` | jw. |
 | GitHub | OAuth 2 + API adresów (tylko główny potwierdzony adres) | jw. |
@@ -673,7 +680,7 @@ Nakład pracy w innych składnikach (rozdział „Wpływ na aplikacje i usługi�
 | Ryzyko | Skutek | Środek zaradczy |
 |---|---|---|
 | Okno przełączenia tożsamości, płatności i profilu Home przerwie logowanie Nexus One | wylogowane przeglądarki | wystawca, ścieżki, klucze i skróty refresh bez zmian; Chromium ponawia przy 503; próby A i B z pomiarem; cofnięcie P1 |
-| Stalwart nie przyjmie domeny `accounts.nexus.invalid` albo zmiany nazwy konta (`docs/architecture/mail.md`, decyzja „Konto Stalwarta dla każdego konta Nexus Home”, NIEZNANE) | Calendar/Contacts bez skrzynki nie działają | wariant zapasowy z `docs/architecture/mail.md`: domena `accounts.danaco-nexus.pl` bez MX albo alias; identity wylicza `nexus_mail_account` z jednej funkcji — zmiana jednej linii konfiguracji `NEXUS_IDENTITY_MAIL_TECHNICAL_DOMAIN` |
+| Stalwart nie przyjmie domeny `accounts.nexus.invalid` albo zmiany nazwy konta (`docs/architecture/mail.md`, decyzja „Konto Stalwarta dla każdego konta Nexus Home”, NIEZNANE) | Calendar/Contacts bez skrzynki nie działają | wariant zapasowy z `docs/architecture/mail.md`: domena `accounts.danaco-nexus.pl` bez MX albo alias; identity wylicza `nexus_mail_account` z jednej funkcji — zmiana jednej linii konfiguracji `DANACO_NEXUS_2_IDENTITY_MAIL_TECHNICAL_DOMAIN` |
 | Semantyka `requireScopes` Stalwarta | odrzucone tokeny | decyzja „Zakres aplikacji w tokenie użytkownika obejmuje zakresy wąskie” pokrywa oba warianty; test `test_stalwart_oidc.py` w kroku „Kontrakty SSO po stronie identity” |
 | Zmiana znaczenia `nexus_plan` | Nexus One pokazuje zły plan albo odrzuca konto | `nexus_tier` od kroku „Oświadczenia planu”; zmiana `nexus_plan` dopiero po wydaniu Nexus One czytającej `nexus_tier` |
 | Cofnięcie rodzin natywnych przy zmianie hasła | użytkownik musi zalogować się ponownie w Nexus One i aplikacjach | zamierzone (audyt 06); komunikat na ekranie zmiany hasła z listą urządzeń, które wymagają ponownego logowania |
@@ -700,3 +707,7 @@ Nakład pracy w innych składnikach (rozdział „Wpływ na aplikacje i usługi�
 | S12 | Wartości `home.devices` (Free 5, Premium 10) | zgodnie z `docs/architecture/billing.md`, sprawa „Liczba urządzeń Free / Premium” | krok „Rejestr klientów i serwerów zasobów w bazie” (wartości w `tiers.yaml`) |
 | — | Adresy aplikacji: poddomeny czy ścieżki (rozstrzygnięcie wiążące „Poddomeny czy ścieżki dla aplikacji”) | poddomeny; wpływ na to rozwiązanie: wyłącznie `redirect_uris` w `clients.json` i lista pochodzeń CORS/CSRF | rejestr klientów (krok „Rejestr klientów i serwerów zasobów w bazie”); decyzja D2 najpóźniej w dniu 30 (brak źródła definicji D2) |
 | — | Archiwizacja repozytoriów `nexus-mail-accounts` i kont `nexus-account` na GitHubie | po spełnieniu W1–W6 | krok „Wygaszenie `nexus-mail-accounts` i funkcji kont `nexus-account`” |
+
+<!-- Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved. -->
+<!-- Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl -->
+<!-- Support: support@danaco-group.pl -->

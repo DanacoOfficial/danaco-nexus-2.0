@@ -1,6 +1,13 @@
 <!-- Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved. -->
 <!-- Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl -->
 <!-- https://github.com/DanacoOfficial | support@danaco-group.pl -->
+<!-- -->
+<!-- Module:           docs/adr/one/0039-linux-packages.md -->
+<!-- Responsibility:   Documents 0039-linux-packages.md. -->
+<!-- Dependencies:     none -->
+<!-- Author:           Danaco Official -->
+<!-- Version:          1.0.0, 2026-12-05 -->
+<!-- License:          see the LICENSE file or https://www.danaco-group.pl -->
 # ADR-0039: Pakiety instalacyjne Nexus One dla Linuksa
 
 - Status: przyjęta
@@ -33,3 +40,7 @@ instalatorami pierwszej instalacji i pakietami dla dystrybucji zarządzanych prz
   nie jest opublikowana.
 - Repozytorium apt/yum z podpisanymi metadanymi to osobny etap F12. Wymaga klucza podpisu repozytorium od
   właściciela (jak w blokadach „Podpis Authenticode” i „Podpis i notaryzacja macOS” dla innych platform).
+
+<!-- Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved. -->
+<!-- Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl -->
+<!-- Support: support@danaco-group.pl -->

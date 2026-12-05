@@ -1,6 +1,13 @@
 # Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
 # Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
 # https://github.com/DanacoOfficial | support@danaco-group.pl
+#
+# Module:           services/chat-api/tests/unit/test_server.py
+# Responsibility:   Implements test_server.
+# Dependencies:     none
+# Author:           Danaco Official
+# Version:          1.0.0, 2026-12-05
+# License:          see the LICENSE file or https://www.danaco-group.pl
 """Uruchomienie procesu: dwa nasłuchy na pętli zwrotnej, zatrzymanie sygnałem, błędy konfiguracji."""
 
 import asyncio
@@ -50,7 +57,7 @@ async def test_serve_exposes_both_ports_and_stops_on_sigterm() -> None:
 def test_main_exits_with_message_on_invalid_settings(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
-    monkeypatch.delenv("NEXUS_ENVIRONMENT", raising=False)
+    monkeypatch.delenv("DANACO_NEXUS_2_ENVIRONMENT", raising=False)
     with pytest.raises(SystemExit) as raised:
         server.main()
     assert "konfiguracja usługi niepoprawna" in str(raised.value)
@@ -61,8 +68,8 @@ def test_main_starts_service_with_loaded_settings(
 ) -> None:
     secret = tmp_path / "database-url"
     secret.write_text("postgresql+psycopg://chat@127.0.0.1:1/nexus_chat", encoding="utf-8")
-    monkeypatch.setenv("NEXUS_ENVIRONMENT", "test")
-    monkeypatch.setenv("NEXUS_CHAT_DATABASE_URL_FILE", str(secret))
+    monkeypatch.setenv("DANACO_NEXUS_2_ENVIRONMENT", "test")
+    monkeypatch.setenv("DANACO_NEXUS_2_CHAT_DATABASE_URL_FILE", str(secret))
     started: list[Runtime] = []
 
     async def fake_serve(runtime: Runtime) -> None:
@@ -72,3 +79,7 @@ def test_main_starts_service_with_loaded_settings(
     monkeypatch.setattr(server, "serve", fake_serve)
     server.main()
     assert started[0].settings.environment == "test"
+
+# Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+# Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+# Support: support@danaco-group.pl

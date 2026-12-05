@@ -1,6 +1,13 @@
 // Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
 // Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
 // https://github.com/DanacoOfficial | support@danaco-group.pl
+//
+// Module:           packages/app-contract-ts/test/slot-spec.test.ts
+// Responsibility:   Implements slot-spec.test.
+// Dependencies:     none
+// Author:           Danaco Official
+// Version:          1.0.0, 2026-12-05
+// License:          see the LICENSE file or https://www.danaco-group.pl
 import { describe, expect, it } from "vitest";
 import { actionUrl, findVisibleExtension, premiumOfferUrl, resolveSlotMode, serviceOrigins } from "../src/testing/index.js";
 import { exampleDeclarations, exampleScenarios } from "./slot-scenarios.js";
@@ -38,3 +45,7 @@ describe("specyfikacja trybu slotu", () => {
     expect(offer.searchParams.getAll("from")).toEqual([declaration.id]);
   });
 });
+
+// Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+// Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+// Support: support@danaco-group.pl

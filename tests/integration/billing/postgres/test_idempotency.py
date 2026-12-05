@@ -1,6 +1,13 @@
 # Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
 # Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
 # https://github.com/DanacoOfficial | support@danaco-group.pl
+#
+# Module:           tests/integration/billing/postgres/test_idempotency.py
+# Responsibility:   Implements test_idempotency.
+# Dependencies:     none
+# Author:           Danaco Official
+# Version:          1.0.0, 2026-12-05
+# License:          see the LICENSE file or https://www.danaco-group.pl
 """Idempotency-Key (overview.md, załącznik „Konwencje API”, rozdział „Idempotencja (`Idempotency-Key`)”) na tabeli `idempotency_requests`."""
 
 import asyncio
@@ -151,3 +158,7 @@ async def test_purge_removes_only_expired_records(
         )
     await http.post("/api/billing/v1/things", json={"fresh": 1}, headers=key_header())
     assert await purge_expired(engine) == 1
+
+# Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+# Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+# Support: support@danaco-group.pl

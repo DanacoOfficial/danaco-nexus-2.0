@@ -1,6 +1,13 @@
 # Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
 # Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
 # https://github.com/DanacoOfficial | support@danaco-group.pl
+#
+# Module:           tests/integration/platform/test_database_sql.py
+# Responsibility:   Implements test_database_sql.
+# Dependencies:     none
+# Author:           Danaco Official
+# Version:          1.0.0, 2026-12-05
+# License:          see the LICENSE file or https://www.danaco-group.pl
 """Zakładanie baz i ról składnika na prawdziwym klastrze próbnym: odmowy `pg_hba` i prawa DML/DDL."""
 
 from __future__ import annotations
@@ -112,3 +119,7 @@ def test_disallowed_name_is_rejected(admin: Connection) -> None:
     invalid = replace(HOME_TEST, app_role='x"; DROP DATABASE postgres; --')
     with pytest.raises(BladBlokady, match="niedozwolona nazwa"):
         create_component_database(admin, invalid)
+
+# Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+# Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+# Support: support@danaco-group.pl

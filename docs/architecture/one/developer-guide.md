@@ -1,6 +1,13 @@
 <!-- Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved. -->
 <!-- Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl -->
 <!-- https://github.com/DanacoOfficial | support@danaco-group.pl -->
+<!-- -->
+<!-- Module:           docs/architecture/one/developer-guide.md -->
+<!-- Responsibility:   Documents developer-guide.md. -->
+<!-- Dependencies:     none -->
+<!-- Author:           Danaco Official -->
+<!-- Version:          1.0.0, 2026-12-05 -->
+<!-- License:          see the LICENSE file or https://www.danaco-group.pl -->
 # Nexus One — przewodnik dewelopera
 
 Dokument opisuje pracę z kodem repozytorium `nexus-one/kod` (Nexus 2.0). Decyzje stoją w `docs/adr/one/`, blokady zewnętrzne
@@ -75,12 +82,12 @@ Nowy napis: wpis w `nexus/app/nexus_strings.grd` (angielski), tłumaczenie w
 ### Budowa
 
 ```bash
-NEXUS_JOBS=24 apps/one-browser/scripts/build.sh linux_x64_dev chrome
+DANACO_NEXUS_2_JOBS=24 apps/one-browser/scripts/build.sh linux_x64_dev chrome
 ```
 
 Na serwerze produkcyjnym budowa idzie w tle: `nohup nice -n 19 ionice -c3 … > logs/<nazwa>.log 2>&1 &`.
 Warianty są w `nexus/build/args/`. Budowy oficjalne wymagają klucza CUP (blokada „Klucz CUP serwera aktualizacji”), który potok wydań przekazuje
-zmienną `NEXUS_GN_ARGS`.
+zmienną `DANACO_NEXUS_2_GN_ARGS`.
 
 ### Testy E2E
 
@@ -108,3 +115,7 @@ go vet ./... && go test -coverpkg=./services/one-update-server/internal/... ./se
 - Conventional Commits. Commit po każdej zamkniętej kontroli.
 - W kodzie produkcyjnym nie ma atrap ani `TODO`. Test doubles są tylko w testach.
 - Identyfikatory w kodzie po angielsku, dokumentacja po polsku.
+
+<!-- Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved. -->
+<!-- Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl -->
+<!-- Support: support@danaco-group.pl -->

@@ -1,6 +1,13 @@
 # Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
 # Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
 # https://github.com/DanacoOfficial | support@danaco-group.pl
+#
+# Module:           packages/events-python/tests/test_bus_registry_envelope.py
+# Responsibility:   Implements test_bus_registry_envelope.
+# Dependencies:     none
+# Author:           Danaco Official
+# Version:          1.0.0, 2026-12-05
+# License:          see the LICENSE file or https://www.danaco-group.pl
 import json
 
 import pytest
@@ -61,3 +68,7 @@ def test_strumienie_grupy_wynikaja_z_listy_konsumentow() -> None:
     assert "photos.ingest" in registry.groups_of_component("photos")
     with pytest.raises(RegistryViolationError):
         registry.group_owner("nie.ma")
+
+# Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+# Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+# Support: support@danaco-group.pl

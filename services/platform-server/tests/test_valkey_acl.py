@@ -1,6 +1,13 @@
 # Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
 # Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
 # https://github.com/DanacoOfficial | support@danaco-group.pl
+#
+# Module:           services/platform-server/tests/test_valkey_acl.py
+# Responsibility:   Implements test_valkey_acl.
+# Dependencies:     none
+# Author:           Danaco Official
+# Version:          1.0.0, 2026-12-05
+# License:          see the LICENSE file or https://www.danaco-group.pl
 """Generator `users.acl`: użytkownicy z rejestru, prefiksy, skróty haseł i kontrola `valkey acl`."""
 
 from __future__ import annotations
@@ -119,3 +126,7 @@ def _zamien(tekst: str, stare: str, nowe: str) -> str:
 def test_kontrola_wykrywa_odstepstwa(zmiana, oczekiwany: str) -> None:
     problemy = kontrola_pliku(zmiana(_acl("produkcja")), REJESTR, "produkcja")
     assert any(oczekiwany in p for p in problemy), problemy
+
+# Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+# Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+# Support: support@danaco-group.pl

@@ -1,6 +1,13 @@
 # Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
 # Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
 # https://github.com/DanacoOfficial | support@danaco-group.pl
+#
+# Module:           tools/release-pipeline/src/nexus_releases/release_integrity.py
+# Responsibility:   Implements release_integrity.
+# Dependencies:     none
+# Author:           Danaco Official
+# Version:          1.0.0, 2026-12-05
+# License:          see the LICENSE file or https://www.danaco-group.pl
 """Kontrola cykliczna integralności: pliki każdej wersji wskazanej kanałem zgodne z manifestem.
 
 Wersja powstaje w przyjęciu z manifestem sum SHA-256 każdego pliku i nie ma prawa zapisu.
@@ -112,3 +119,7 @@ def check_registry(registry: Path, locks: Path) -> list[VersionCheck]:
         results += check_store(store, f"apps/{identifier}")
     results += check_store(ecosystem_store(registry, locks), ECOSYSTEM_SCOPE)
     return results
+
+# Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+# Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+# Support: support@danaco-group.pl

@@ -1,3 +1,14 @@
+// Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+// Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+// https://github.com/DanacoOfficial | support@danaco-group.pl
+//
+// Module:           tools/home-site-checks/tests/release-check.test.mjs
+// Responsibility:   Implements release-check.test.
+// Dependencies:     none
+// Author:           Danaco Official
+// Version:          1.0.0, 2026-12-05
+// License:          see the LICENSE file or https://www.danaco-group.pl
+
 import assert from "node:assert/strict";
 import { afterEach, describe, it } from "node:test";
 import { spawnSync } from "node:child_process";
@@ -18,7 +29,7 @@ const noise = (bytes) => randomBytes(bytes).toString("base64");
 function runRelease(workspace) {
   return spawnSync("node", [join(repository, "tools/home-site-checks/release-check.mjs"), "--dist", workspace.dist, "--only", "weight"], {
     encoding: "utf8",
-    env: { ...process.env, NEXUS_WEBSITE_ROOT: repository },
+    env: { ...process.env, DANACO_NEXUS_2_WEBSITE_ROOT: repository },
   });
 }
 
@@ -50,3 +61,7 @@ describe("progi Lighthouse", () => {
   it("odrzuca CLS i TBT powyżej progu na telefonie", () => assert.equal(lighthouseErrors("/", "mobile", { ...perfect, cls: 0.05, tbt: 400 }).length, 2));
   it("liczy medianę przebiegów", () => assert.equal(medianOf([{ ...perfect, lcp: 3000 }, perfect, perfect]).lcp, 900));
 });
+
+// Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+// Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+// Support: support@danaco-group.pl

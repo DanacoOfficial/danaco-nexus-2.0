@@ -1,6 +1,13 @@
 # Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
 # Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
 # https://github.com/DanacoOfficial | support@danaco-group.pl
+#
+# Module:           packages/api-contracts-python/tests/test_contract_suite.py
+# Responsibility:   Implements test_contract_suite.
+# Dependencies:     none
+# Author:           Danaco Official
+# Version:          1.0.0, 2026-12-05
+# License:          see the LICENSE file or https://www.danaco-group.pl
 import json
 import time
 
@@ -117,3 +124,7 @@ def test_suite_reports_leaked_exception_text_and_wrong_status():
     issues = suite.contract_violations(leaking)
     assert any("zamiast 401" in issue for issue in issues)
     assert any("treść wyjątku" in issue for issue in suite.server_error_violations(leaking))
+
+# Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+# Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+# Support: support@danaco-group.pl

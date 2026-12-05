@@ -1,6 +1,13 @@
 // Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
 // Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
 // https://github.com/DanacoOfficial | support@danaco-group.pl
+//
+// Module:           packages/design-shell/src/element/shell-search.ts
+// Responsibility:   Implements shell-search.
+// Dependencies:     none
+// Author:           Danaco Official
+// Version:          1.0.0, 2026-12-05
+// License:          see the LICENSE file or https://www.danaco-group.pl
 import { html, nothing, type TemplateResult } from "lit";
 import { pl } from "../core/index.ts";
 
@@ -89,3 +96,7 @@ export function renderSearch(state: SearchState, callbacks: SearchCallbacks): Te
       ${renderClose(state, callbacks)}
     </form>`;
 }
+
+// Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+// Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+// Support: support@danaco-group.pl

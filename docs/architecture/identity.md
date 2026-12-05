@@ -1,6 +1,13 @@
 <!-- Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved. -->
 <!-- Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl -->
 <!-- https://github.com/DanacoOfficial | support@danaco-group.pl -->
+<!-- -->
+<!-- Module:           docs/architecture/identity.md -->
+<!-- Responsibility:   Documents identity.md. -->
+<!-- Dependencies:     none -->
+<!-- Author:           Danaco Official -->
+<!-- Version:          1.0.0, 2026-12-05 -->
+<!-- License:          see the LICENSE file or https://www.danaco-group.pl -->
 # Architektura — tożsamość (`tozsamosc`, repozytorium `nexus-identity`)
 
 > Nexus 2.0 startuje bez migracji danych z Nexusa 1.0 (decyzja właściciela 07.10.2026; `docs/adr/0010-start-without-data-migration.md`): klienci zakładają konta w 2.0 na pustych danych. Opisy trzech okien przełączenia migracji (tożsamość, płatności i profil Home; poczta, kalendarze i MX `nexus.mail.pl`; chmura, AI, strony i witryna), kroków planu migracji, skryptów i tras importu oraz wartości `method=migration` w tym dokumencie są materiałem informacyjnym, nie wchodzą do planu budowy i nie są zależnością żadnego kroku.
@@ -83,7 +90,7 @@ Składnik nie wywołuje modeli AI (zasada „Free bez AI”, rozdział „Reguł
 | Ścieżka | kod Nexusa AI 1.0: `backend/nexus/{oidc,api/auth.py,api/oidc.py,portal/konta.py}` | `nexus-mail-accounts/src` (stan z 03.10.2026; repozytorium usunięty później w Nexusie 1.0) | `nexus-one-1/nexus-account/service/src` (linia 1, usunięta 06.10.2026) |
 | Stos | Python, FastAPI, SQLAlchemy, PostgreSQL 5433 (`nexus`), Valkey | NestJS + `oidc-provider` (`src/oidc/provider.factory.ts`), Kysely, PostgreSQL, Valkey | NestJS 12 (Fastify), Drizzle, PostgreSQL, Redis |
 | Stan wdrożenia | produkcja `danaco-nexus.pl` (commit `1166b63a`), dostawca OIDC działa dla Nexus One (`docs/architektura/NEXUS-ONE-OIDC.md`); na produkcji 2 konta portalu, 0 wierszy w tabelach `oidc_*` (inwentarz migracja z Nexusa 1.0 – poza planem 2.0 rozdz. 2.3.1) | wyłącznie stos deweloperski Nexus Mail, `127.0.0.1:<port>` (README) | jako dostawca kont **niewdrożony** (ADR-0042: konta prowadzi Nexus); na produkcji działa tylko **tryb serwera Sync** (`src/nexus-sync/*`, `sync-main.ts`) weryfikujący tokeny Nexusa przez JWKS |
-| Wystawca | `wystawca(settings)` = `NEXUS_OIDC_WYSTAWCA` albo `NEXUS_PUBLIC_URL` (`oidc/tokeny.py:37-39`), produkcja `danaco-nexus.pl` | `${PUBLIC_URL}/oidc`; ADR-0008: `https://accounts.danaco-nexus.pl` | własny (`tokens/jwks.controller.ts`, `/.well-known/nexus-configuration`) |
+| Wystawca | `wystawca(settings)` = `DANACO_NEXUS_2_OIDC_WYSTAWCA` albo `DANACO_NEXUS_2_PUBLIC_URL` (`oidc/tokeny.py:37-39`), produkcja `danaco-nexus.pl` | `${PUBLIC_URL}/oidc`; ADR-0008: `https://accounts.danaco-nexus.pl` | własny (`tokens/jwks.controller.ts`, `/.well-known/nexus-configuration`) |
 | Logowanie hasłem | tak: administrator (`api/auth.py` `/api/auth/login`, login `settings.admin_username`), klienci portalu (`api/modules/portal.py` `/api/portal/konto/logowanie`), Argon2 | tak, Argon2id, blokada po `LOGIN_MAX_FAILURES`, jednakowa odpowiedź dla nieznanego konta | tak, Argon2id, sprawdzanie wycieków k-anonimowo, blokada 15 min po 10 próbach (`test/auth-flow.test.ts:126`) |
 | Sesje przeglądarkowe | dwie: `nexus_session` (tabela `sessions`, `db.py:122`) i `nexus_portal` (`portal_sessions`, `models/portal.py:88`), bezczynność 7 dni (`portal/konta.py:49`) | sesje `oidc-provider` (`oidc_payloads`), urządzenia = sesje (`devices.session_uid`) | `sessions` + ciasteczka `__Host-` z CSRF |
 | Klucze urządzeń | `device_tokens` (`nxd_…`, `db.py:139`): Android, Desktop, rozszerzenie, „inne”; `sesja_hash` wiąże klucz z oknem aplikacji; na produkcji 3 aktywne, wszystkie `desktop` właściciela instalacji (migracja z Nexusa 1.0 — poza planem 2.0) | brak | `devices` (nazwa, platforma, wersja klienta) |
@@ -167,7 +174,7 @@ Repozytorium `nexus-home/kod/konta`. Stos: Python 3.12 (jak produkcja Nexus AI, 
 nexus-identity/
 ├── apps/api/src/nexus_identity/
 │   ├── app.py                 # fabryka FastAPI: router publiczny (port 9210) i wewnętrzny (port 9211)
-│   ├── config.py              # ustawienia (zmienne NEXUS_IDENTITY_*), walidacja przy starcie
+│   ├── config.py              # ustawienia (zmienne DANACO_NEXUS_2_IDENTITY_*), walidacja przy starcie
 │   ├── db.py, models/         # SQLAlchemy: konta, poświadczenia, sesje, urządzenia, klienci, zdarzenia
 │   ├── accounts/              # rejestracja, konta próbne, adres, stany konta, projekcja preferencji z Nexus Home
 │   ├── login/                 # hasło (Argon2), licznik prób (Valkey), wyzwanie MFA, sesja __Host-nexus_id
@@ -211,7 +218,7 @@ Usługi systemd (`docs/architecture/overview.md`, załącznik „Konwencja środ
 
 ### Trasy OIDC/OAuth (bez prefiksu `/api`, port publiczny 9210)
 
-Ścieżki zostają pod `/oauth/…` jak dziś — Nexus One ma je w konfiguracji (`NEXUS_TOKEN_URL` domyślnie `<NEXUS_ISSUER>/oauth/…`, `nexus-sync/config.ts`; ADR-0050 pkt 1). Decyzja „Trasy OAuth pod `/oauth/…`”. Caddy kieruje do identity: `/.well-known/openid-configuration`, `/.well-known/oauth-authorization-server`, `/.well-known/jwks.json`, `/.well-known/apple-developer-domain-association.txt`, `/oauth/*`, `/api/identity/v1/*` (wpis `identity` w `nexus-platform/uslugi/skladniki.json`, render z rozdziału „Caddy: jedno źródło konfiguracji” w `docs/architecture/platform.md`, część E). Na tym samym hoście `/zaloguj*` kieruje do plików `nexus-home`.
+Ścieżki zostają pod `/oauth/…` jak dziś — Nexus One ma je w konfiguracji (`DANACO_NEXUS_2_TOKEN_URL` domyślnie `<DANACO_NEXUS_2_ISSUER>/oauth/…`, `nexus-sync/config.ts`; ADR-0050 pkt 1). Decyzja „Trasy OAuth pod `/oauth/…`”. Caddy kieruje do identity: `/.well-known/openid-configuration`, `/.well-known/oauth-authorization-server`, `/.well-known/jwks.json`, `/.well-known/apple-developer-domain-association.txt`, `/oauth/*`, `/api/identity/v1/*` (wpis `identity` w `nexus-platform/uslugi/skladniki.json`, render z rozdziału „Caddy: jedno źródło konfiguracji” w `docs/architecture/platform.md`, część E). Na tym samym hoście `/zaloguj*` kieruje do plików `nexus-home`.
 
 | Metoda | Ścieżka | Opis | Stan |
 |---|---|---|---|
@@ -471,7 +478,7 @@ Zdarzenia przyjmowane przez identity: `billing.entitlements.changed` (migawka, r
 
 | Element | Mechanika |
 |---|---|
-| Wystawca `iss` | `wystawca(settings)` jak dziś (`oidc/tokeny.py:37-39`): `NEXUS_IDENTITY_ISSUER` (przemianowane z `NEXUS_OIDC_WYSTAWCA`), produkcja `danaco-nexus.pl`, przedsionek `https://test.danaco-nexus.pl`. Zmiana wystawcy tylko z okresem podwójnego JWKS (sprawa „Docelowy wystawca”) |
+| Wystawca `iss` | `wystawca(settings)` jak dziś (`oidc/tokeny.py:37-39`): `DANACO_NEXUS_2_IDENTITY_ISSUER` (przemianowane z `DANACO_NEXUS_2_OIDC_WYSTAWCA`), produkcja `danaco-nexus.pl`, przedsionek `https://test.danaco-nexus.pl`. Zmiana wystawcy tylko z okresem podwójnego JWKS (sprawa „Docelowy wystawca”) |
 | Podpis | ES256, nagłówek `kid`, `typ` `at+jwt` (access), `JWT` (ID) |
 | `sub` | tokeny użytkownika: UUID konta = `accounts.id` = dzisiejsze `portal_users.id` (administrator: `00000000-0000-0000-0000-0000000000a1`, dowolna wersja UUID przyjmowana); tokeny usług: `sub` = `client_id` (`docs/architecture/overview.md`, załącznik „Uwierzytelnianie między usługami”) |
 | Access token użytkownika | `iss`, `sub`, `aud` (serwery zasobów z zakresów lub z `resource`), `client_id`, `scope`, `sid` (rodzina), `jti`, `iat`, `exp` (15 min), `auth_time`, `acr` (`urn:nexus:acr:pwd` / `urn:nexus:acr:mfa`), `amr`, `nexus_plan`, `nexus_active`, `nexus_tier`, `nexus_org`, `nexus_ent_v`; dla `aud` `nexus-mail` dodatkowo `nexus_mail_account` (adres skrzynki albo `u<sub bez myślników>@accounts.nexus.invalid`) i — gdy konto ma skrzynkę — `nexus_mailbox` (decyzja „oświadczenie `nexus_mail_account`”, załącznik „Tokeny użytkownika i oświadczenia planu” w `docs/architecture/overview.md`) |
@@ -528,7 +535,7 @@ Trasy innych składników, które woła klient `nexus-identity-service`:
 
 ## Model danych (baza `nexus_identity`)
 
-Nazwy tabel po angielsku (decyzja „Nazwy tabel nowej bazy po angielsku”); odwzorowanie z tabel Nexus AI — (migracja z Nexusa 1.0 – poza planem 2.0) rozdz. 2.4.2. Wszystkie znaczniki czasu `timestamptz` UTC. W bazie wyłącznie skróty tokenów, kluczy i kodów (SHA-256); hasła i kody zapasowe — Argon2id (skróty przenoszone bajtowo w formacie PHC); sekrety TOTP i ustawienia SSO — szyfrowane kluczem z pliku 0600 (`NEXUS_IDENTITY_DATA_KEY_FILE`, AES-GCM z danymi powiązanymi `tabela:kolumna:id`, wzorzec `nexus-mail-accounts/src/crypto/secret-box.ts`).
+Nazwy tabel po angielsku (decyzja „Nazwy tabel nowej bazy po angielsku”); odwzorowanie z tabel Nexus AI — (migracja z Nexusa 1.0 – poza planem 2.0) rozdz. 2.4.2. Wszystkie znaczniki czasu `timestamptz` UTC. W bazie wyłącznie skróty tokenów, kluczy i kodów (SHA-256); hasła i kody zapasowe — Argon2id (skróty przenoszone bajtowo w formacie PHC); sekrety TOTP i ustawienia SSO — szyfrowane kluczem z pliku 0600 (`DANACO_NEXUS_2_IDENTITY_DATA_KEY_FILE`, AES-GCM z danymi powiązanymi `tabela:kolumna:id`, wzorzec `nexus-mail-accounts/src/crypto/secret-box.ts`).
 
 | Tabela | Klucz główny | Klucze obce / unikalne | Kolumny |
 |---|---|---|---|
@@ -583,7 +590,7 @@ Rola migracji: `nexus_identity_migrator` (konwencja `nexus_<id>_migrator`, zał�
 | Refresh — klienci natywni i Nexus One | 30 dni przesuwne, rotacja przy każdym użyciu | `oidc/serwis.py:27` |
 | Refresh — klienci BFF (`*-web`) | 24 h przesuwne, nie dłużej niż sesja przeglądarkowa `__Host-nexus_id`, z którą rodzina jest związana (`token_families.browser_session_id`) | decyzja „Refresh tokeny klientów BFF 24 h przesuwne, związane z sesją `__Host-nexus_id`” |
 | Refresh — `nexus-platform-operator` | 8 h bezwzględnie | panel operatora: krótsze okno po kradzieży sesji |
-| Sesja przeglądarkowa identity | 30 dni bezwzględnie, 7 dni bezczynności | `portal/konta.py:46-49` (`NEXUS_PORTAL_SESSION_DAYS`, `BEZCZYNNOSC`) |
+| Sesja przeglądarkowa identity | 30 dni bezwzględnie, 7 dni bezczynności | `portal/konta.py:46-49` (`DANACO_NEXUS_2_PORTAL_SESSION_DAYS`, `BEZCZYNNOSC`) |
 | Świeże uwierzytelnienie | 600 s od `auth_time` | `docs/architecture/overview.md`, załącznik „Adresy, format, opis” |
 | Wyzwanie MFA | 5 min, unieważnione po 5 błędach | `nexus-account/test/mfa-and-me.test.ts:95` |
 | Interakcja `/authorize` | 15 min | ADR-0050 pkt 2 (czas próby po stronie przeglądarki) |
@@ -646,7 +653,7 @@ Implementacje po stronie aplikacji należą do planów `nexus-cloud`, `nexus-mai
 
 | Element | Kontrakt (stan dziś utrzymany) |
 |---|---|
-| Weryfikacja | `jwtVerify` z JWKS `{issuer}/.well-known/jwks.json`, `issuer` = `NEXUS_ISSUER`, `audience` = `nexus-one-sync` (w okresie przejściowym także `nexus-one`, `docs/architecture/overview.md`, załącznik „Tokeny użytkownika i oświadczenia planu”), `algorithms` = [`ES256`], zakres `nexus.sync` albo `nexus.one.sync` (`nexus-sync/nexus-token.guard.ts:56-69`) |
+| Weryfikacja | `jwtVerify` z JWKS `{issuer}/.well-known/jwks.json`, `issuer` = `DANACO_NEXUS_2_ISSUER`, `audience` = `nexus-one-sync` (w okresie przejściowym także `nexus-one`, `docs/architecture/overview.md`, załącznik „Tokeny użytkownika i oświadczenia planu”), `algorithms` = [`ES256`], zakres `nexus.sync` albo `nexus.one.sync` (`nexus-sync/nexus-token.guard.ts:56-69`) |
 | Warstwa Gaia | serwer Sync przekazuje do identity `POST /oauth/token` (`grant_type`, `refresh_token`, `client_id`), `GET /oauth/userinfo`, `POST /oauth/revoke` (`gaia-bridge.controller.ts`); identity przy niedostępności → serwer Sync odpowiada Chromium 503 `temporarily_unavailable` (ADR-0050 pkt 5) — to umożliwia okno przełączenia migracji (tożsamość, płatności, profil Home) bez wylogowania przeglądarek |
 | Ścieżki i klienci | bez zmian: `/oauth/*`, `nexus-one-desktop`, `nexus-one-android` |
 | Oświadczenia czytane przez przeglądarkę | `sub`, `email`, `name`, `nexus_plan`, `nexus_active` (`oidc_tokens.cc:137`); zmiana wartości `nexus_plan` na `free`/`premium` wymaga wydania przeglądarki czytającej `nexus_tier` do wyświetlania planu (decyzja „`nexus_plan` zmienia wartości na `free`/`premium`”, krok „Migracja oświadczeń bez zrywania Nexus One”, styk z `nexus-one`) |
@@ -716,7 +723,7 @@ Implementacje po stronie aplikacji należą do planów `nexus-cloud`, `nexus-mai
 | Konto bez rekordu, zablokowane, usuwane | weryfikacja tokenu i sesji zawsze przez `konto_aktywne` → `401 konto-nieaktywne` z `reason` ∈ {`deleted`, `disabled`, `pending_deletion`} (audyt 06 błąd 7; załącznik „Katalog typów błędów (RFC 9457)” w `docs/architecture/overview.md`) |
 | MFA wymuszone | organizacja z `mfa_required` i klient `nexus-platform-operator` → rejestracja TOTP w trakcie logowania; łączenie konta zewnętrznego z istniejącym kontem wymaga MFA konta, jeśli je ma |
 | Operator | zakres `nexus.platform` tylko z `amr` `mfa`/`hwk` i wpisem `operator_roles` (rozdział „Oświadczenia i zakresy — mechanika wydawania”); trasy `/api/identity/v1/internal/admin/*` wyłącznie tokenem `nexus-platform-service` z `nexus.identity.internal` i nagłówkiem `X-Nexus-Operator`; każda operacja w `security_events` z `operator_sub` i `reason` |
-| Passkeys | weryfikacja origin (lista `NEXUS_IDENTITY_WEBAUTHN_ORIGINS` = host wystawcy, na którym działa `/zaloguj`), RP ID `danaco-nexus.pl`, wymagane `userVerification=required` dla logowania bez hasła, odrzucenie cofniętego licznika (gdy `sign_count` > 0), wyzwanie jednorazowe 5 min |
+| Passkeys | weryfikacja origin (lista `DANACO_NEXUS_2_IDENTITY_WEBAUTHN_ORIGINS` = host wystawcy, na którym działa `/zaloguj`), RP ID `danaco-nexus.pl`, wymagane `userVerification=required` dla logowania bez hasła, odrzucenie cofniętego licznika (gdy `sign_count` > 0), wyzwanie jednorazowe 5 min |
 | Dostawcy zewnętrzni | tylko HTTPS w produkcji; `state`, `nonce`, PKCE; łączenie z istniejącym kontem tylko przy potwierdzonym adresie u dostawcy; Apple i Microsoft włączane wyłącznie z kompletem konfiguracji (`oauth.test.ts:219`) |
 | Klienci usług | `private_key_jwt` z `jti` jednorazowym (`client_assertion_jti`), `exp` asercji ≤ 5 min; zakresy `nexus.<id>.internal` nigdy w tokenach użytkownika; token przedsionka odrzucany przez produkcję (inny wystawca i klucze); klient spoza `x-nexus-clients` trasy → `403 brak-uprawnien` |
 | Wymiana tokenu | wyłącznie dla klientów warstwy 3 z listy `x-nexus-clients` (rozdział „Zakresy wewnętrzne obsługiwane przez identity”), konta Premium i zakresu ze zgodą; `aud` wyłącznie aplikacji Free; każda wymiana w `security_events` |
@@ -868,3 +875,7 @@ sequenceDiagram
 | `docs/architecture/overview.md` (kontrakty wspólne) | zdarzenia `identity.*` zgodne z załącznikiem „Katalog zdarzeń fundamentu”; rejestr klientów (rozdział „Rejestr klientów OIDC (25 repozytoriów)”, 55 wpisów; 51 po kroku „Wygaszenie” w `docs/adr/0009-mobile-and-desktop-clients.md`); trasy wewnętrzne identity (rozdział „Zakresy wewnętrzne obsługiwane przez identity”); procedury usunięcia i eksportu (rozdział „Usunięcie konta — jedna procedura”, załącznik „Usunięcie konta i eksport danych”); odstępstwa: decyzja „Trasy OAuth pod `/oauth/…`” i decyzja „Błędy `/oauth/*` w formacie RFC 6749 §5.2, a nie RFC 9457” | konwencje załączników „Adresy, format, opis”, „Katalog typów błędów (RFC 9457)”, „Tokeny użytkownika i oświadczenia planu”, „Uwierzytelnianie między usługami”, „Koperta zdarzeń i publikacja” oraz „Konwencja środowisk” w `docs/architecture/overview.md` bez zmian w trakcie wykonania; każda zmiana kontraktu przez kontrolę zgodności (`oasdiff`, schematy zdarzeń) |
 | Aplikacje Free (`docs/architecture/mail.md`, `docs/architecture/one.md`, `docs/architecture/cloud.md` i pozostałe) | kontrakty załącznika „Usunięcie konta i eksport danych”, rejestr klientów (`-web` BFF, `-service`), zdarzenia, pakiet `nexus-identity-client`, kontrakt potwierdzenia usunięcia (`receipts`) i części eksportu (`parts`), tokeny wymienione z `act.sub` | katalog OIDC Stalwarta, `user_oidc` w Nextcloud, odbiorcy `identity.account.deleted` potwierdzający `receipts/{skladnik}` (także dla nieznanego konta), trasa usuwania w serwerze Sync (sprawa „Docelowy serwer Sync produkcji dla usuwania danych”), `PUT /api/identity/v1/internal/accounts/{sub}/mailbox` z `nexus-mail`, transport szyny (`docs/adr/0004-shared-data-and-sync.md`) |
 | Usługi Premium (`docs/architecture/agent-nexus.md`, `docs/architecture/agents.md`, `docs/architecture/memory.md`, `docs/architecture/ai.md` i pozostałe; `docs/adr/0005-agent-memory-across-apps.md`, `docs/adr/0009-mobile-and-desktop-clients.md`, `docs/adr/0013-security-and-gdpr.md`) | kontrakt `stop-runs` (rozdział „Kontrakt zatrzymania przebiegów `nexus-agent` i `nexus-agents`”), klienci natywni, wymiana tokenu (krok „Wymiana tokenu RFC 8693”), sprawdzanie kluczy `nxd_` przez introspekcję | `POST /api/agent/v1/internal/accounts/{sub}/stop-runs` i `POST /api/agents/v1/internal/accounts/{sub}/stop-runs` (`409 konflikt` z `conflict=runs_in_progress` i `running_runs`), odbiorcy usunięcia i eksportu na trasach `receipts` i `parts`, `POST /api/memory/v1/internal/grants/authorize` dla wymiany tokenu, wydania klientów rozwiązania „Aplikacje mobilne i desktop: jeden stos klientów ekosystemu Nexus” (warunek wygaszenia kluczy `nxd_`), procedura RODO całości (rozwiązanie „Bezpieczeństwo i RODO ekosystemu Nexus”) korzystająca z rozdziału „Usunięcie konta — jedna procedura” |
+
+<!-- Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved. -->
+<!-- Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl -->
+<!-- Support: support@danaco-group.pl -->

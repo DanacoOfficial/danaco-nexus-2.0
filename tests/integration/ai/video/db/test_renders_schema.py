@@ -1,6 +1,13 @@
 # Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
 # Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
 # https://github.com/DanacoOfficial | support@danaco-group.pl
+#
+# Module:           tests/integration/ai/video/db/test_renders_schema.py
+# Responsibility:   Implements test_renders_schema.
+# Dependencies:     none
+# Author:           Danaco Official
+# Version:          1.0.0, 2026-12-05
+# License:          see the LICENSE file or https://www.danaco-group.pl
 """Tabele renders i render_tasks: indeksy, ograniczenia CHECK, klucze obce i kaskady."""
 
 from __future__ import annotations
@@ -146,3 +153,7 @@ def test_deleting_render_removes_tasks(insert: Insert, migrated: Engine) -> None
     with migrated.begin() as connection:
         connection.execute(text("DELETE FROM media.renders WHERE id = :i"), {"i": render_id})
         assert connection.execute(text("SELECT count(*) FROM media.render_tasks")).scalar_one() == 0
+
+# Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+# Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+# Support: support@danaco-group.pl

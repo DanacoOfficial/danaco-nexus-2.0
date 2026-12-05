@@ -1,6 +1,13 @@
 # Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
 # Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
 # https://github.com/DanacoOfficial | support@danaco-group.pl
+#
+# Module:           tests/integration/platform/test_database_check.py
+# Responsibility:   Implements test_database_check.
+# Dependencies:     none
+# Author:           Danaco Official
+# Version:          1.0.0, 2026-12-05
+# License:          see the LICENSE file or https://www.danaco-group.pl
 """Kontrola `rola bazy` na klastrze próbnym: stan zgodny daje listę pustą, odchylenia są nazwane."""
 
 from __future__ import annotations
@@ -52,3 +59,7 @@ def test_detects_privileged_role_and_role_outside_registry(admin: Connection) ->
 def test_detects_database_outside_registry(admin: Connection) -> None:
     run_sql(admin, "CREATE DATABASE nexus_obca")
     assert check_cluster(admin, REGISTRY, CLUSTER) == ["baza poza rejestrem: nexus_obca"]
+
+# Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+# Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+# Support: support@danaco-group.pl

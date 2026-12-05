@@ -1,11 +1,8 @@
-# Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
-# Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
-# https://github.com/DanacoOfficial | support@danaco-group.pl
 # phase: expand
 """Polityki RLS na tabelach z identyfikatorem konta.
 
 Druga linia izolacji w bazie: pozycja „Druga linia w bazie: RLS na tabelach z `sub`”
-w pliku dokumentacja/solutions/0013-security-and-gdpr.md.
+w pliku dokumentacja/solutions/13-r13.md.
 
 Rola aplikacji ustawia na początku transakcji `SET LOCAL app.sub = '<uuid>'`; bez tego ustawienia
 zapytanie nie widzi żadnych wierszy. Zadania systemowe używają roli z BYPASSRLS.

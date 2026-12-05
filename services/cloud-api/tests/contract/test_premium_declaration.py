@@ -1,6 +1,13 @@
 # Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
 # Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
 # https://github.com/DanacoOfficial | support@danaco-group.pl
+#
+# Module:           services/cloud-api/tests/contract/test_premium_declaration.py
+# Responsibility:   Implements test_premium_declaration.
+# Dependencies:     none
+# Author:           Danaco Official
+# Version:          1.0.0, 2026-12-05
+# License:          see the LICENSE file or https://www.danaco-group.pl
 import json
 from pathlib import Path
 from typing import Any
@@ -31,3 +38,7 @@ def test_every_extension_is_cloud_scoped_and_unique() -> None:
             "viewed": "cloud.premium_extension.viewed",
             "activated": "cloud.premium_extension.activated",
         }
+
+# Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+# Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+# Support: support@danaco-group.pl

@@ -1,6 +1,13 @@
 // Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
 // Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
 // https://github.com/DanacoOfficial | support@danaco-group.pl
+//
+// Module:           services/one-sync-server/tests/token-bridge.test.ts
+// Responsibility:   Implements token-bridge.test.
+// Dependencies:     none
+// Author:           Danaco Official
+// Version:          1.0.0, 2026-12-05
+// License:          see the LICENSE file or https://www.danaco-group.pl
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { startTestApp, type TestApp } from './app.js';
 
@@ -75,7 +82,7 @@ describe('warstwa zgodności tokenów Chromium', () => {
 
   it('zgłasza niedostępność Nexusa jako błąd przejściowy', async () => {
     const offline = await testApp.startVariant({
-      NEXUS_TOKEN_URL: 'http://127.0.0.1:1/oauth/token',
+      DANACO_NEXUS_2_TOKEN_URL: 'http://127.0.0.1:1/oauth/token',
     });
     const response = await offline.inject({
       method: 'POST',
@@ -137,3 +144,7 @@ describe('warstwa zgodności tokenów Chromium', () => {
     ).toBe(401);
   });
 });
+
+// Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+// Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+// Support: support@danaco-group.pl

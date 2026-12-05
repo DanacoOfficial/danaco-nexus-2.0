@@ -1,6 +1,13 @@
 # Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
 # Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
 # https://github.com/DanacoOfficial | support@danaco-group.pl
+#
+# Module:           packages/ai-media-core/src/nexus_media/ffmpeg/loudness.py
+# Responsibility:   Implements loudness.
+# Dependencies:     none
+# Author:           Danaco Official
+# Version:          1.0.0, 2026-12-05
+# License:          see the LICENSE file or https://www.danaco-group.pl
 """Normalizacja głośności `loudnorm` w dwóch przebiegach (pomiar, potem korekta liniowa)."""
 
 import json
@@ -64,3 +71,7 @@ def normalize_filter(target: LoudnessTarget, measurement: LoudnessMeasurement) -
         f":measured_LRA={measurement.input_lra}:measured_thresh={measurement.input_thresh}"
         f":offset={measurement.target_offset}:linear=true,aresample={AUDIO_SAMPLE_RATE}"
     )
+
+# Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+# Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+# Support: support@danaco-group.pl

@@ -1,6 +1,13 @@
 # Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
 # Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
 # https://github.com/DanacoOfficial | support@danaco-group.pl
+#
+# Module:           services/chat-api/tests/unit/test_readiness.py
+# Responsibility:   Implements test_readiness.
+# Dependencies:     none
+# Author:           Danaco Official
+# Version:          1.0.0, 2026-12-05
+# License:          see the LICENSE file or https://www.danaco-group.pl
 """Raport gotowości: status zbiorczy i odporność kontroli na awarie oraz przekroczenie czasu."""
 
 import asyncio
@@ -46,3 +53,7 @@ async def test_check_exceeding_time_limit_is_unreachable(monkeypatch: pytest.Mon
     monkeypatch.setattr(readiness, "CHECK_TIMEOUT_SECONDS", 0.01)
     check = await readiness._run_one(answering_runtime(), "database", hanging)
     assert check == Check("database", False, details="unreachable")
+
+# Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+# Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+# Support: support@danaco-group.pl

@@ -1,6 +1,13 @@
 # Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
 # Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
 # https://github.com/DanacoOfficial | support@danaco-group.pl
+#
+# Module:           tests/contract/test_app_registry.py
+# Responsibility:   Implements test_app_registry.
+# Dependencies:     none
+# Author:           Danaco Official
+# Version:          1.0.0, 2026-12-05
+# License:          see the LICENSE file or https://www.danaco-group.pl
 import copy
 
 import pytest
@@ -152,3 +159,7 @@ def test_sekcja_native_z_embed_wymaga_obszarow_i_wersji_powloki():
     assert not WALIDATOR_MANIFESTU.is_valid(
         manifest_z(native={"embed": True, "requires": {"auth": 0}, "min_shell_version": "1.2.0"})
     )
+
+# Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+# Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+# Support: support@danaco-group.pl

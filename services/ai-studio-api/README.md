@@ -1,10 +1,17 @@
 <!-- Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved. -->
 <!-- Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl -->
 <!-- https://github.com/DanacoOfficial | support@danaco-group.pl -->
+<!-- -->
+<!-- Module:           services/ai-studio-api/README.md -->
+<!-- Responsibility:   Documents README.md. -->
+<!-- Dependencies:     none -->
+<!-- Author:           Danaco Official -->
+<!-- Version:          1.0.0, 2026-12-05 -->
+<!-- License:          see the LICENSE file or https://www.danaco-group.pl -->
 # services/ai-studio-api
 
 ## Cel
-Proces API modułu studio (`studio-api`): uruchamia aplikację z `packages/studio/api` na porcie z `NEXUS_STUDIO_HTTP_PORT` (domyślnie 9420).
+Proces API modułu studio (`studio-api`): uruchamia aplikację z `packages/studio/api` na porcie z `DANACO_NEXUS_2_STUDIO_HTTP_PORT` (domyślnie 9420).
 
 ## Kto korzysta
 Jednostka systemd modułu studio, potok wydań `nexus-releases`.
@@ -18,3 +25,7 @@ Jednostka systemd modułu studio, potok wydań `nexus-releases`.
 
 ## Sprzątanie
 Zawartość zarządzana przez git.
+
+<!-- Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved. -->
+<!-- Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl -->
+<!-- Support: support@danaco-group.pl -->

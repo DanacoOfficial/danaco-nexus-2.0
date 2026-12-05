@@ -1,6 +1,13 @@
 # Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
 # Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
 # https://github.com/DanacoOfficial | support@danaco-group.pl
+#
+# Module:           tests/integration/accounts/test_processes.py
+# Responsibility:   Implements test_processes.
+# Dependencies:     none
+# Author:           Danaco Official
+# Version:          1.0.0, 2026-12-05
+# License:          see the LICENSE file or https://www.danaco-group.pl
 """Procesy uruchomione jak w produkcji: zdrowie, metryki, awaria zależności i zamknięcie."""
 
 import os
@@ -51,14 +58,14 @@ def started(role: str, settings: dict[str, str]) -> Iterator[Running]:
     ports = (free_port(), free_port()) if role == "api" else (None, None)
     environment = {
         "PATH": os.environ["PATH"],
-        "NEXUS_IDENTITY_ENVIRONMENT": "test",
-        "NEXUS_IDENTITY_HEALTH_REFRESH_SECONDS": "0.3",
-        "NEXUS_IDENTITY_LOG_LEVEL": "WARNING",
+        "DANACO_NEXUS_2_IDENTITY_ENVIRONMENT": "test",
+        "DANACO_NEXUS_2_IDENTITY_HEALTH_REFRESH_SECONDS": "0.3",
+        "DANACO_NEXUS_2_IDENTITY_LOG_LEVEL": "WARNING",
         **settings,
     }
     if ports[0] is not None and ports[1] is not None:
-        environment["NEXUS_IDENTITY_HTTP_PORT"] = str(ports[0])
-        environment["NEXUS_IDENTITY_INTERNAL_PORT"] = str(ports[1])
+        environment["DANACO_NEXUS_2_IDENTITY_HTTP_PORT"] = str(ports[0])
+        environment["DANACO_NEXUS_2_IDENTITY_INTERNAL_PORT"] = str(ports[1])
     process = subprocess.Popen([str(BIN / f"accounts-{role}")], env=environment)
     try:
         yield Running(ports[0], ports[1], process)
@@ -72,12 +79,12 @@ def started(role: str, settings: dict[str, str]) -> Iterator[Running]:
 def common(
     cluster: Cluster, valkey: ValkeyServer, monkeypatch: pytest.MonkeyPatch
 ) -> Iterator[dict[str, str]]:
-    monkeypatch.setenv("NEXUS_IDENTITY_MIGRATOR_DATABASE_URL", cluster.url)
-    monkeypatch.setenv("NEXUS_IDENTITY_MIGRATIONS_PATH", str(VERSIONS))
+    monkeypatch.setenv("DANACO_NEXUS_2_IDENTITY_MIGRATOR_DATABASE_URL", cluster.url)
+    monkeypatch.setenv("DANACO_NEXUS_2_IDENTITY_MIGRATIONS_PATH", str(VERSIONS))
     migrate(["upgrade"])
     yield {
-        "NEXUS_IDENTITY_DATABASE_CONNINFO": cluster.conninfo,
-        "NEXUS_IDENTITY_VALKEY_URL": valkey.url,
+        "DANACO_NEXUS_2_IDENTITY_DATABASE_CONNINFO": cluster.conninfo,
+        "DANACO_NEXUS_2_IDENTITY_VALKEY_URL": valkey.url,
     }
     migrate(["downgrade", "base"])
 
@@ -139,4 +146,8 @@ def test_process_without_configuration_exits_with_code_78(command: str) -> None:
         timeout=30,
     )
     assert result.returncode == 78
-    assert b"NEXUS_IDENTITY_ENVIRONMENT" in result.stderr
+    assert b"DANACO_NEXUS_2_IDENTITY_ENVIRONMENT" in result.stderr
+
+# Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+# Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+# Support: support@danaco-group.pl

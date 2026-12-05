@@ -1,6 +1,13 @@
 # Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
 # Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
 # https://github.com/DanacoOfficial | support@danaco-group.pl
+#
+# Module:           tests/integration/platform/test_bus_acl_parity.py
+# Responsibility:   Implements test_bus_acl_parity.
+# Dependencies:     none
+# Author:           Danaco Official
+# Version:          1.0.0, 2026-12-05
+# License:          see the LICENSE file or https://www.danaco-group.pl
 """Reguły `nexus_events.acl` muszą być zgodne z generatorem instancji szyny z `apps/services`."""
 
 import pytest
@@ -54,3 +61,7 @@ def test_skladnik_bez_wlasnego_strumienia_nie_ma_uprawnienia_xadd_na_nim() -> No
     assert "(+xadd ~test:nexus:events:a)" not in rules
     assert "~test:nexus:events:b" in rules
     assert "~test:nexus:events:dead:a.events" in rules
+
+# Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+# Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+# Support: support@danaco-group.pl

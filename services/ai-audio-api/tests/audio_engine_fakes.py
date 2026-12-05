@@ -1,6 +1,13 @@
 # Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
 # Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
 # https://github.com/DanacoOfficial | support@danaco-group.pl
+#
+# Module:           services/ai-audio-api/tests/audio_engine_fakes.py
+# Responsibility:   Implements audio_engine_fakes.
+# Dependencies:     none
+# Author:           Danaco Official
+# Version:          1.0.0, 2026-12-05
+# License:          see the LICENSE file or https://www.danaco-group.pl
 """Atrapy modeli i pliki modeli dla testów silników."""
 
 import wave
@@ -66,3 +73,7 @@ class FakeRecognizer:
     def transcribe(self, audio: str, **options: object) -> tuple[list[FakeSegment], FakeInfo]:
         self.options.append({"audio": audio, **options})
         return [FakeSegment(f" {text} ") for text in self.texts], self.info
+
+# Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+# Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+# Support: support@danaco-group.pl

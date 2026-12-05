@@ -1,6 +1,13 @@
 // Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
 // Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
 // https://github.com/DanacoOfficial | support@danaco-group.pl
+//
+// Module:           packages/design-shell/src/core/types.ts
+// Responsibility:   Implements types.
+// Dependencies:     none
+// Author:           Danaco Official
+// Version:          1.0.0, 2026-12-05
+// License:          see the LICENSE file or https://www.danaco-group.pl
 /** Typy kontraktu powłoki: odpowiedź trasy `shell/context` aplikacji gospodarza (schemat `shell-context.schema.json`). */
 
 export type ThemePreference = "system" | "light" | "dark";
@@ -145,3 +152,7 @@ export interface ExtensionDeclaration {
   title_key?: string;
   free_behavior: "hidden" | "teaser";
 }
+
+// Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+// Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+// Support: support@danaco-group.pl

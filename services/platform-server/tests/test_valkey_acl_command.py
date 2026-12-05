@@ -1,6 +1,13 @@
 # Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
 # Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
 # https://github.com/DanacoOfficial | support@danaco-group.pl
+#
+# Module:           services/platform-server/tests/test_valkey_acl_command.py
+# Responsibility:   Implements test_valkey_acl_command.
+# Dependencies:     none
+# Author:           Danaco Official
+# Version:          1.0.0, 2026-12-05
+# License:          see the LICENSE file or https://www.danaco-group.pl
 """Polecenie `python -m server.valkey_acl` i konfiguracja instancji Valkey z plików wartości."""
 
 from __future__ import annotations
@@ -87,3 +94,7 @@ def test_sciezka_hasla_wymaga_sekretu_w_rejestrze() -> None:
         valkey_acl._sciezka_hasla(
             bez_sekretu, Path("/"), valkey_acl.UzytkownikValkey("u", "produkcja", "x")
         )
+
+# Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+# Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+# Support: support@danaco-group.pl

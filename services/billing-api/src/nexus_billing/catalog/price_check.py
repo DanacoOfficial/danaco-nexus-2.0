@@ -1,6 +1,13 @@
 # Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
 # Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
 # https://github.com/DanacoOfficial | support@danaco-group.pl
+#
+# Module:           services/billing-api/src/nexus_billing/catalog/price_check.py
+# Responsibility:   Implements price_check.
+# Dependencies:     none
+# Author:           Danaco Official
+# Version:          1.0.0, 2026-12-05
+# License:          see the LICENSE file or https://www.danaco-group.pl
 """Zgodność cen ze Stripe: plan, którego cena różni się od cennika, jest niesprzedawalny."""
 
 from __future__ import annotations
@@ -108,3 +115,7 @@ def _result(
     failing = {mismatch.plan for mismatch in mismatches}
     sellable = {plan.code: plan.code not in failing for plan in catalog.plans}
     return PriceVerification(mismatches, sellable, price_ids)
+
+# Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+# Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+# Support: support@danaco-group.pl

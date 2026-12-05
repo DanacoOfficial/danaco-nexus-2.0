@@ -1,6 +1,13 @@
 // Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
 // Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
 // https://github.com/DanacoOfficial | support@danaco-group.pl
+//
+// Module:           packages/design-shell/src/core/account.ts
+// Responsibility:   Implements account.
+// Dependencies:     none
+// Author:           Danaco Official
+// Version:          1.0.0, 2026-12-05
+// License:          see the LICENSE file or https://www.danaco-group.pl
 import { pl } from "../messages/index.ts";
 import type { AccountAction } from "./events.ts";
 import type { ThemePreference } from "./types.ts";
@@ -80,3 +87,7 @@ export function unreadLabel(count: number | null): string | null {
   if (count === null || count <= 0) return null;
   return count > MAX_COUNT ? `${String(MAX_COUNT)}+` : String(count);
 }
+
+// Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+// Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+// Support: support@danaco-group.pl

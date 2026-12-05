@@ -1,6 +1,13 @@
 # Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
 # Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
 # https://github.com/DanacoOfficial | support@danaco-group.pl
+#
+# Module:           tests/integration/ai/builder/test_schema_constraints.py
+# Responsibility:   Implements test_schema_constraints.
+# Dependencies:     none
+# Author:           Danaco Official
+# Version:          1.0.0, 2026-12-05
+# License:          see the LICENSE file or https://www.danaco-group.pl
 """Ograniczenia schematu builder: UNIQUE częściowe, CHECK, klucze obce i wyzwalacz domen."""
 
 import uuid
@@ -154,3 +161,7 @@ def test_domain_requires_exactly_one_target_matching_kind(
             "VALUES (%s, 'bez-celu.pl', 'site', 't', 'active', 'none')",
             (OWNER,),
         )
+
+# Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+# Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+# Support: support@danaco-group.pl

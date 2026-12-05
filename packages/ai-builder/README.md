@@ -1,6 +1,13 @@
 <!-- Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved. -->
 <!-- Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl -->
 <!-- https://github.com/DanacoOfficial | support@danaco-group.pl -->
+<!-- -->
+<!-- Module:           packages/ai-builder/README.md -->
+<!-- Responsibility:   Documents README.md. -->
+<!-- Dependencies:     none -->
+<!-- Author:           Danaco Official -->
+<!-- Version:          1.0.0, 2026-12-05 -->
+<!-- License:          see the LICENSE file or https://www.danaco-group.pl -->
 # ai-builder
 
 ## Cel
@@ -22,4 +29,8 @@ bash tools/run-tests.sh tests/integration/ai        # testy z bazą
 ```
 
 ## Zmienne środowiska
-Przedrostek `NEXUS_BUILDER_`: `ENVIRONMENT`, `API_HTTP_PORT`, `API_METRICS_PORT`, `BLOB_STORE_PATH`, `DATABASE_URL`, `VALKEY_URL`, `JWKS_URL`, `LOG_LEVEL`, `HEALTH_REFRESH_SECONDS`, `MIGRATOR_DATABASE_URL`, `MIGRATIONS_PATH`; wzór w `deploy/ai/builder.env.example`.
+Przedrostek `DANACO_NEXUS_2_BUILDER_`: `ENVIRONMENT`, `API_HTTP_PORT`, `API_METRICS_PORT`, `BLOB_STORE_PATH`, `DATABASE_URL`, `VALKEY_URL`, `JWKS_URL`, `LOG_LEVEL`, `HEALTH_REFRESH_SECONDS`, `MIGRATOR_DATABASE_URL`, `MIGRATIONS_PATH`; wzór w `deploy/ai/builder.env.example`.
+
+<!-- Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved. -->
+<!-- Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl -->
+<!-- Support: support@danaco-group.pl -->

@@ -1,6 +1,13 @@
 # Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
 # Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
 # https://github.com/DanacoOfficial | support@danaco-group.pl
+#
+# Module:           services/account-panel-api/tests/db/test_schema.py
+# Responsibility:   Implements test_schema.
+# Dependencies:     none
+# Author:           Danaco Official
+# Version:          1.0.0, 2026-12-05
+# License:          see the LICENSE file or https://www.danaco-group.pl
 """Migracje, role i ograniczenia modelu danych na PostgreSQL 18."""
 
 import uuid
@@ -251,3 +258,7 @@ def test_columns_match_architecture(migrated: Database) -> None:
 def test_primary_keys_match_architecture(migrated: Database) -> None:
     expected = (GOLDEN / "primary_keys.txt").read_text().strip()
     assert migrated.query(PRIMARY_KEYS_SQL) == expected
+
+# Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+# Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+# Support: support@danaco-group.pl

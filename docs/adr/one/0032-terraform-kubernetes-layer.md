@@ -1,6 +1,13 @@
 <!-- Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved. -->
 <!-- Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl -->
 <!-- https://github.com/DanacoOfficial | support@danaco-group.pl -->
+<!-- -->
+<!-- Module:           docs/adr/one/0032-terraform-kubernetes-layer.md -->
+<!-- Responsibility:   Documents 0032-terraform-kubernetes-layer.md. -->
+<!-- Dependencies:     none -->
+<!-- Author:           Danaco Official -->
+<!-- Version:          1.0.0, 2026-12-05 -->
+<!-- License:          see the LICENSE file or https://www.danaco-group.pl -->
 # ADR-0032: Terraform — warstwa wdrożenia na klaster Kubernetes
 
 - Status: przyjęta
@@ -34,3 +41,7 @@ napisany teraz byłby zgadywaniem, a jego wymiana później kosztowna.
 - Sekrety trafiają do stanu Terraform. Stan musi leżeć w zdalnym backendzie z szyfrowaniem i kontrolą dostępu.
   Tam, gdzie działa menedżer sekretów (External Secrets, Vault), zasoby `kubernetes_secret_v1` zastępuje
   jego synchronizacja, a nazwy obiektów pozostają te same.
+
+<!-- Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved. -->
+<!-- Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl -->
+<!-- Support: support@danaco-group.pl -->

@@ -1,6 +1,13 @@
 <!-- Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved. -->
 <!-- Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl -->
 <!-- https://github.com/DanacoOfficial | support@danaco-group.pl -->
+<!-- -->
+<!-- Module:           docs/adr/one/0049-nexus-agentic-ai.md -->
+<!-- Responsibility:   Documents 0049-nexus-agentic-ai.md. -->
+<!-- Dependencies:     none -->
+<!-- Author:           Danaco Official -->
+<!-- Version:          1.0.0, 2026-12-05 -->
+<!-- License:          see the LICENSE file or https://www.danaco-group.pl -->
 # ADR-0049: Nexus jako agentowa AI — także w Nexus One
 
 - Status: przyjęta
@@ -25,3 +32,7 @@ Nexus — w Danaco Nexus i w przeglądarce Nexus One — pełni rolę agentowej 
   zaznaczeniu, polecenia głosowe (po wyborze usługi mowy bez Google, ADR-0010).
 - Kontrakt z Nexusem dostaje etap narzędzi przeglądarki: agent Nexusa wywołuje narzędzia wykonywane lokalnie
   w przeglądarce użytkownika (do uzgodnienia z zespołem Nexusa po etapie „Dostawca OIDC i API Nexusa”).
+
+<!-- Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved. -->
+<!-- Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl -->
+<!-- Support: support@danaco-group.pl -->

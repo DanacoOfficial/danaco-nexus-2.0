@@ -1,6 +1,13 @@
 # Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
 # Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
 # https://github.com/DanacoOfficial | support@danaco-group.pl
+#
+# Module:           packages/ai-imaging/src/nexus_imaging/analysis.py
+# Responsibility:   Implements analysis.
+# Dependencies:     none
+# Author:           Danaco Official
+# Version:          1.0.0, 2026-12-05
+# License:          see the LICENSE file or https://www.danaco-group.pl
 """Metryki jakości obrazu przydatne do doboru korekt."""
 
 from __future__ import annotations
@@ -88,3 +95,7 @@ def assess(metrics: dict[str, Any]) -> list[str]:
     """Słowne wnioski z metryk."""
     notes = [text for rule, text in _RULES if rule(metrics)]
     return notes or ["brak wyraźnych problemów"]
+
+# Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+# Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+# Support: support@danaco-group.pl

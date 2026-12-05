@@ -1,6 +1,13 @@
 # Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
 # Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
 # https://github.com/DanacoOfficial | support@danaco-group.pl
+#
+# Module:           packages/ai-imaging/src/nexus_imaging/geometry.py
+# Responsibility:   Implements geometry.
+# Dependencies:     none
+# Author:           Danaco Official
+# Version:          1.0.0, 2026-12-05
+# License:          see the LICENSE file or https://www.danaco-group.pl
 """Operacje geometryczne: kadr, obrót, skala, proporcje, prostowanie pionów i dokumentów."""
 
 from __future__ import annotations
@@ -194,3 +201,7 @@ def warp_document(image: Bgr, quad: Array) -> Bgr:
     target = _points([[0, 0], [width - 1, 0], [width - 1, height - 1], [0, height - 1]])
     transform = cv2.getPerspectiveTransform(ordered, target)
     return cv2.warpPerspective(image, transform, (width, height), flags=cv2.INTER_CUBIC)
+
+# Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+# Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+# Support: support@danaco-group.pl

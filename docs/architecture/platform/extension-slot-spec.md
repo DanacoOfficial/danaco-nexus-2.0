@@ -1,6 +1,13 @@
 <!-- Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved. -->
 <!-- Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl -->
 <!-- https://github.com/DanacoOfficial | support@danaco-group.pl -->
+<!-- -->
+<!-- Module:           docs/architecture/platform/extension-slot-spec.md -->
+<!-- Responsibility:   Documents extension-slot-spec.md. -->
+<!-- Dependencies:     none -->
+<!-- Author:           Danaco Official -->
+<!-- Version:          1.0.0, 2026-12-05 -->
+<!-- License:          see the LICENSE file or https://www.danaco-group.pl -->
 # Specyfikacja zachowania slotu punktów rozszerzeń
 
 Dokument opisuje zachowanie komponentów `ExtensionSlot` (React) i `nx-extension-slot` (Lit) z pakietu `@nexus/design-shell`, które sprawdzają testy kontraktowe z `packages/app-contract-ts/src/testing/`. Źródła: `architektura-nexus.md`, załącznik „Punkty rozszerzeń Premium”, `architektura-design.md`, rozdział „Komponent slotu punktów rozszerzeń (`ExtensionSlot` / `nx-extension-slot`)”, `solutions/08-r08.md`, rozstrzygnięcie „`ExtensionSlot` ma trzy tryby”, `solutions/04-r04.md`, rozdział „Składniki kontraktu” (obowiązki „Wyłącznie komponent `ExtensionSlot`…” oraz „Lejek…”) i rozdział „Pięć warstw ochrony „Free bez AI”” (warstwa „Przeglądarka”). Implementację komponentów wykonuje krok „@nexus/design-shell”; ta specyfikacja i zestaw testów są od niej niezależne.
@@ -50,3 +57,7 @@ Punkt jest widoczny (tryb aktywny), gdy `context.plan = "premium"`, a `context.e
 ## Sprawdzenie
 
 Zestaw `defineSlotContract` z `@nexus/app-contract/testing` uruchamia opisane zachowania na adapterze `SlotHarness`. Adaptery dla React i Lit dostarczy galeria `nexus-design` (plan design); w tym repozytorium adapter odniesienia w `jsdom` sprawdza sam zestaw: zgodny przechodzi, a każde z naruszeń wymienionych w `packages/app-contract-ts/test/` zostaje wykryte.
+
+<!-- Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved. -->
+<!-- Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl -->
+<!-- Support: support@danaco-group.pl -->

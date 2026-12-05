@@ -1,6 +1,13 @@
 # Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
 # Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
 # https://github.com/DanacoOfficial | support@danaco-group.pl
+#
+# Module:           packages/app-contract-python/src/nexus_app_contract/catalog.py
+# Responsibility:   Implements catalog.
+# Dependencies:     none
+# Author:           Danaco Official
+# Version:          1.0.0, 2026-12-05
+# License:          see the LICENSE file or https://www.danaco-group.pl
 """Zgodność deklaracji z katalogiem punktów styku lejka (dokument „Cennik i lejek”, rozdział „Punkty styku w aplikacjach”)."""
 
 import json
@@ -67,3 +74,7 @@ def check_catalog(declarations: list[Mapping[str, Any]], catalog: Mapping[str, A
             errors.append(f"{app}: aplikacja nie ma żadnego punktu teaser")
         errors += _app_errors(app, spec, points)
     return errors
+
+# Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+# Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+# Support: support@danaco-group.pl

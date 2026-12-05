@@ -1,9 +1,16 @@
 # Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
 # Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
 # https://github.com/DanacoOfficial | support@danaco-group.pl
+#
+# Module:           services/ai-audio-api/tests/test_real_models.py
+# Responsibility:   Implements test_real_models.
+# Dependencies:     none
+# Author:           Danaco Official
+# Version:          1.0.0, 2026-12-05
+# License:          see the LICENSE file or https://www.danaco-group.pl
 """Zgodność z zainstalowanymi bibliotekami i modelami mowy; bez modeli testy są pomijane.
 
-Katalogi modeli wskazują zmienne NEXUS_AUDIO_STT_MODEL_DIR i NEXUS_AUDIO_TTS_DIR.
+Katalogi modeli wskazują zmienne DANACO_NEXUS_2_AUDIO_STT_MODEL_DIR i DANACO_NEXUS_2_AUDIO_TTS_DIR.
 """
 
 import io
@@ -50,3 +57,7 @@ def test_installed_whisper_recognizes_synthesized_speech(
     assert result.language == "pl"
     assert all(stem in text for stem in ("dzień", "dobr", "zaprasz"))
     assert engine.loaded_models()["whisper-large-v3-turbo"]
+
+# Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+# Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+# Support: support@danaco-group.pl

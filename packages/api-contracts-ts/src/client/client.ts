@@ -1,6 +1,13 @@
 // Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
 // Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
 // https://github.com/DanacoOfficial | support@danaco-group.pl
+//
+// Module:           packages/api-contracts-ts/src/client/client.ts
+// Responsibility:   Implements client.
+// Dependencies:     none
+// Author:           Danaco Official
+// Version:          1.0.0, 2026-12-05
+// License:          see the LICENSE file or https://www.danaco-group.pl
 import type { SocketConnection, StreamEvent, StreamHandle, Transport } from "./transport.js";
 
 const REQUEST_ID_HEADER = "X-Request-Id";
@@ -94,3 +101,7 @@ export function createClient({ appId, transport }: ClientOptions): ApiClient {
     socket: (path) => transport.socket(appId, checked(path)),
   };
 }
+
+// Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+// Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+// Support: support@danaco-group.pl

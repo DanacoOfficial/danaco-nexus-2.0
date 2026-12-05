@@ -1,6 +1,13 @@
 // Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
 // Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
 // https://github.com/DanacoOfficial | support@danaco-group.pl
+//
+// Module:           apps/one-browser/src/browser/ui/webui/sidebar/sidebar_model.h
+// Responsibility:   Implements sidebar_model.
+// Dependencies:     none
+// Author:           Danaco Official
+// Version:          1.0.0, 2026-12-05
+// License:          see the LICENSE file or https://www.danaco-group.pl
 // Nexus One — model danych panelu Nexus (ADR-0038, ADR-0040): funkcje bez stanu, testowane w nexus_unittests.
 
 #ifndef NEXUS_BROWSER_UI_WEBUI_SIDEBAR_SIDEBAR_MODEL_H_
@@ -42,3 +49,7 @@ nexus_sidebar::mojom::CollectionPtr ParseCollection(const std::string& id,
 }  // namespace nexus
 
 #endif  // NEXUS_BROWSER_UI_WEBUI_SIDEBAR_SIDEBAR_MODEL_H_
+
+// Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+// Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+// Support: support@danaco-group.pl

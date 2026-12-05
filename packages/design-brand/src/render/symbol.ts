@@ -1,6 +1,13 @@
 // Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
 // Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
 // https://github.com/DanacoOfficial | support@danaco-group.pl
+//
+// Module:           packages/design-brand/src/render/symbol.ts
+// Responsibility:   Implements symbol.
+// Dependencies:     none
+// Author:           Danaco Official
+// Version:          1.0.0, 2026-12-05
+// License:          see the LICENSE file or https://www.danaco-group.pl
 import { n } from "../number-text.js";
 import { GRID_SIZE, superellipsePath } from "../geometry/tile.js";
 import { GLYPH_COLOR, HIGHLIGHT_OPACITY } from "../gradients.js";
@@ -86,3 +93,7 @@ export function monoSymbolSvg(mark: Mark): string {
 export function glyphOnlySvg(mark: Mark): string {
   return `${svgOpen(mark, GRID_SIZE)}${glyphMarkup(mark.glyph, "currentColor")}</svg>\n`;
 }
+
+// Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+// Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+// Support: support@danaco-group.pl

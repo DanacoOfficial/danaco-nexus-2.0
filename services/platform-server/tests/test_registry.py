@@ -1,6 +1,13 @@
 # Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
 # Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
 # https://github.com/DanacoOfficial | support@danaco-group.pl
+#
+# Module:           services/platform-server/tests/test_registry.py
+# Responsibility:   Implements test_registry.
+# Dependencies:     none
+# Author:           Danaco Official
+# Version:          1.0.0, 2026-12-05
+# License:          see the LICENSE file or https://www.danaco-group.pl
 """Rejestr składników: 26 wpisów, konwencja środowisk z platform.md 5.1.1, porty i limity."""
 
 from __future__ import annotations
@@ -437,3 +444,7 @@ def test_porty_lokalne_poczty_w_puli_przedsionkow_i_unikalne(rejestr):
 def test_nazwy_jednostek_maja_przedrostek_nexusa_2(rejestr):
     nazwy = {nazwa for _, nazwa in nazwy_wszystkich_jednostek(rejestr)}
     assert all(n.startswith("danaco-nexus-2-") or "valkey-events" in n for n in nazwy)
+
+# Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+# Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+# Support: support@danaco-group.pl

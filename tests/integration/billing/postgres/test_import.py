@@ -1,6 +1,13 @@
 # Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
 # Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
 # https://github.com/DanacoOfficial | support@danaco-group.pl
+#
+# Module:           tests/integration/billing/postgres/test_import.py
+# Responsibility:   Implements test_import.
+# Dependencies:     none
+# Author:           Danaco Official
+# Version:          1.0.0, 2026-12-05
+# License:          see the LICENSE file or https://www.danaco-group.pl
 """Trasy importu danych Nexus AI na danych syntetycznych odwzorowujących inwentarz migracji."""
 
 import json
@@ -374,3 +381,7 @@ async def test_stripe_metadata_apply_without_stripe_client_returns_503(
         f"{PREFIX}/stripe-metadata", json={"dry_run": False, "accounts": [account]}
     )
     assert response.status_code == 503
+
+# Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+# Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+# Support: support@danaco-group.pl

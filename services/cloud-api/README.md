@@ -1,6 +1,13 @@
 <!-- Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved. -->
 <!-- Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl -->
 <!-- https://github.com/DanacoOfficial | support@danaco-group.pl -->
+<!-- -->
+<!-- Module:           services/cloud-api/README.md -->
+<!-- Responsibility:   Documents README.md. -->
+<!-- Dependencies:     none -->
+<!-- Author:           Danaco Official -->
+<!-- Version:          1.0.0, 2026-12-05 -->
+<!-- License:          see the LICENSE file or https://www.danaco-group.pl -->
 # cloud-api
 
 ## Cel
@@ -37,14 +44,14 @@ Ostatnie polecenie zapisuje `contracts/schemas/cloud/openapi.json`; test `tests/
 ## Zmienne środowiska
 | Zmienna | Znaczenie |
 |---|---|
-| `NEXUS_ISSUER` | wystawca tokenów (wymagana) |
-| `NEXUS_JWKS_URL` | adres zestawu kluczy; domyślnie `<NEXUS_ISSUER>/.well-known/jwks.json` |
-| `NEXUS_CLOUD_DATABASE_URL_FILE` | plik z adresem bazy (wymagana) |
-| `NEXUS_CLOUD_NEXTCLOUD_URL` | adres instancji Nextcloud (wymagana) |
-| `NEXUS_CLOUD_CLAMD_SOCKET` | gniazdo clamd (wymagana) |
-| `NEXUS_CLOUD_API_PORT`, `NEXUS_CLOUD_INTERNAL_PORT` | porty nasłuchu (domyślnie 9290 i 9291, tylko `127.0.0.1`) |
-| `NEXUS_CLOUD_PROBE_USER`, `NEXUS_CLOUD_PROBE_PASSWORD_FILE` | konto kontroli głębokiej (`kind=heavy`) |
-| `NEXUS_CLOUD_VERSION` | wersja zgłaszana w metrykach; domyślnie wersja pakietu |
+| `DANACO_NEXUS_2_ISSUER` | wystawca tokenów (wymagana) |
+| `DANACO_NEXUS_2_JWKS_URL` | adres zestawu kluczy; domyślnie `<DANACO_NEXUS_2_ISSUER>/.well-known/jwks.json` |
+| `DANACO_NEXUS_2_CLOUD_DATABASE_URL_FILE` | plik z adresem bazy (wymagana) |
+| `DANACO_NEXUS_2_CLOUD_NEXTCLOUD_URL` | adres instancji Nextcloud (wymagana) |
+| `DANACO_NEXUS_2_CLOUD_CLAMD_SOCKET` | gniazdo clamd (wymagana) |
+| `DANACO_NEXUS_2_CLOUD_API_PORT`, `DANACO_NEXUS_2_CLOUD_INTERNAL_PORT` | porty nasłuchu (domyślnie 9290 i 9291, tylko `127.0.0.1`) |
+| `DANACO_NEXUS_2_CLOUD_PROBE_USER`, `DANACO_NEXUS_2_CLOUD_PROBE_PASSWORD_FILE` | konto kontroli głębokiej (`kind=heavy`) |
+| `DANACO_NEXUS_2_CLOUD_VERSION` | wersja zgłaszana w metrykach; domyślnie wersja pakietu |
 | `CREDENTIALS_DIRECTORY` | katalog plików z sekretami; ścieżki względne zmiennych `*_FILE` liczy się od niego |
 | zmienne magistrali zdarzeń | nazwy definiuje pakiet `nexus-events` (`nexus_events.config`): środowisko, gniazdo Valkey, użytkownik i hasło |
 
@@ -56,3 +63,7 @@ Ostatnie polecenie zapisuje `contracts/schemas/cloud/openapi.json`; test `tests/
 | `pyproject.toml`, `ruff.toml` | pakiet `nexus-cloud-api`, konfiguracja testów, typów i reguł ruff |
 
 Kontrakty usługi leżą w `contracts/schemas/cloud/`, migracje w `databases/migrations/cloud/`.
+
+<!-- Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved. -->
+<!-- Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl -->
+<!-- Support: support@danaco-group.pl -->

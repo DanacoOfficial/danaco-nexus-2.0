@@ -1,6 +1,13 @@
 # Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
 # Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
 # https://github.com/DanacoOfficial | support@danaco-group.pl
+#
+# Module:           packages/app-contract-python/src/nexus_app_contract/extensions.py
+# Responsibility:   Implements extensions.
+# Dependencies:     none
+# Author:           Danaco Official
+# Version:          1.0.0, 2026-12-05
+# License:          see the LICENSE file or https://www.danaco-group.pl
 """Walidacja deklaracji `extensions/premium.json` według schematu (overview.md, załącznik „Punkty rozszerzeń Premium”)."""
 
 import json
@@ -116,3 +123,7 @@ def read_json_document(path: Path) -> tuple[Any, list[str]]:
 def validate_declaration_file(path: Path) -> list[str]:
     document, errors = read_json_document(path)
     return errors or validate_declaration(document)
+
+# Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+# Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+# Support: support@danaco-group.pl

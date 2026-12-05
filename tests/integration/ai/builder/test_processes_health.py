@@ -1,6 +1,13 @@
 # Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
 # Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
 # https://github.com/DanacoOfficial | support@danaco-group.pl
+#
+# Module:           tests/integration/ai/builder/test_processes_health.py
+# Responsibility:   Implements test_processes_health.
+# Dependencies:     none
+# Author:           Danaco Official
+# Version:          1.0.0, 2026-12-05
+# License:          see the LICENSE file or https://www.danaco-group.pl
 """Procesy builder uruchomione jak w produkcji: zdrowie, metryki i zamknięcie na sygnał."""
 
 import os
@@ -32,12 +39,12 @@ class Running:
 
 
 def _environment(role: str, ports: tuple[int | None, int], **settings: str) -> dict[str, str]:
-    prefix = f"NEXUS_BUILDER_{role.upper()}"
+    prefix = f"DANACO_NEXUS_2_BUILDER_{role.upper()}"
     environment = {
         "PATH": os.environ["PATH"],
-        "NEXUS_BUILDER_ENVIRONMENT": "test",
-        "NEXUS_BUILDER_HEALTH_REFRESH_SECONDS": "0.3",
-        "NEXUS_BUILDER_LOG_LEVEL": "WARNING",
+        "DANACO_NEXUS_2_BUILDER_ENVIRONMENT": "test",
+        "DANACO_NEXUS_2_BUILDER_HEALTH_REFRESH_SECONDS": "0.3",
+        "DANACO_NEXUS_2_BUILDER_LOG_LEVEL": "WARNING",
         f"{prefix}_METRICS_PORT": str(ports[1]),
         **settings,
     }
@@ -82,10 +89,10 @@ def common(
     database_url: str, valkey: ValkeyServer, jwks_url: str, blob_store: Path
 ) -> dict[str, str]:
     return {
-        "NEXUS_BUILDER_DATABASE_URL": database_url,
-        "NEXUS_BUILDER_VALKEY_URL": valkey.url,
-        "NEXUS_BUILDER_JWKS_URL": jwks_url,
-        "NEXUS_BUILDER_BLOB_STORE_PATH": str(blob_store),
+        "DANACO_NEXUS_2_BUILDER_DATABASE_URL": database_url,
+        "DANACO_NEXUS_2_BUILDER_VALKEY_URL": valkey.url,
+        "DANACO_NEXUS_2_BUILDER_JWKS_URL": jwks_url,
+        "DANACO_NEXUS_2_BUILDER_BLOB_STORE_PATH": str(blob_store),
     }
 
 
@@ -132,4 +139,8 @@ def test_process_without_configuration_exits_with_code_78() -> None:
         timeout=30,
     )
     assert result.returncode == 78
-    assert b"NEXUS_BUILDER_ENVIRONMENT" in result.stderr
+    assert b"DANACO_NEXUS_2_BUILDER_ENVIRONMENT" in result.stderr
+
+# Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+# Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+# Support: support@danaco-group.pl

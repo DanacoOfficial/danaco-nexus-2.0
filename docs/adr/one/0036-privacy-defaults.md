@@ -1,6 +1,13 @@
 <!-- Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved. -->
 <!-- Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl -->
 <!-- https://github.com/DanacoOfficial | support@danaco-group.pl -->
+<!-- -->
+<!-- Module:           docs/adr/one/0036-privacy-defaults.md -->
+<!-- Responsibility:   Documents 0036-privacy-defaults.md. -->
+<!-- Dependencies:     none -->
+<!-- Author:           Danaco Official -->
+<!-- Version:          1.0.0, 2026-12-05 -->
+<!-- License:          see the LICENSE file or https://www.danaco-group.pl -->
 # ADR-0036: Domyślne ustawienia prywatności i wyszukiwarki
 
 - Status: przyjęta
@@ -30,3 +37,7 @@ Google, a Chromium pokazuje ekran wyboru wyszukiwarki tylko w budowach Google Ch
 
 - Tryb automatyzacji (`--no-first-run`) pomija ekran wyboru, jak w Chromium. Testy E2E działają bez zmian.
 - Przy pierwszym interaktywnym uruchomieniu profil nie ma wyszukiwarki, dopóki użytkownik jej nie wybierze.
+
+<!-- Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved. -->
+<!-- Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl -->
+<!-- Support: support@danaco-group.pl -->

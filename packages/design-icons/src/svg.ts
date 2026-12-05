@@ -1,6 +1,13 @@
 // Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
 // Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
 // https://github.com/DanacoOfficial | support@danaco-group.pl
+//
+// Module:           packages/design-icons/src/svg.ts
+// Responsibility:   Implements svg.
+// Dependencies:     none
+// Author:           Danaco Official
+// Version:          1.0.0, 2026-12-05
+// License:          see the LICENSE file or https://www.danaco-group.pl
 export type IconTag = "path" | "circle" | "rect" | "line" | "polyline" | "polygon" | "ellipse";
 export type IconAttributes = Readonly<Record<string, string>>;
 export type IconNode = readonly [tag: IconTag, attributes: IconAttributes];
@@ -87,3 +94,7 @@ export function toPascalCase(name: string): string {
 export function toCamelCaseAttribute(name: string): string {
   return name.replace(/-([a-z])/g, (_, letter: string) => letter.toUpperCase());
 }
+
+// Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+// Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+// Support: support@danaco-group.pl

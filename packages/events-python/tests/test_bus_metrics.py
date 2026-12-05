@@ -1,6 +1,13 @@
 # Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
 # Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
 # https://github.com/DanacoOfficial | support@danaco-group.pl
+#
+# Module:           packages/events-python/tests/test_bus_metrics.py
+# Responsibility:   Implements test_bus_metrics.
+# Dependencies:     none
+# Author:           Danaco Official
+# Version:          1.0.0, 2026-12-05
+# License:          see the LICENSE file or https://www.danaco-group.pl
 from nexus_events.metrics import Metrics
 from prometheus_client import CollectorRegistry
 
@@ -27,3 +34,7 @@ def test_nazwy_metryk_maja_prefiks_nexus_events_i_etykiete_component() -> None:
         'nexus_events_stream_bytes{component="cloud",stream="nexus:events:cloud"} 2048.0',
     ):
         assert line in text
+
+# Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+# Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+# Support: support@danaco-group.pl

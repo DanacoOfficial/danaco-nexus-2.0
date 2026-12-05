@@ -1,6 +1,13 @@
 # Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
 # Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
 # https://github.com/DanacoOfficial | support@danaco-group.pl
+#
+# Module:           services/chat-api/tests/api/test_health.py
+# Responsibility:   Implements test_health.
+# Dependencies:     none
+# Author:           Danaco Official
+# Version:          1.0.0, 2026-12-05
+# License:          see the LICENSE file or https://www.danaco-group.pl
 """Trasy `/health/live` i `/health/ready`: 200 przy sprawnej bazie, 503 przy niedostępnej."""
 
 from collections.abc import AsyncIterator
@@ -59,3 +66,7 @@ async def test_live_stays_200_when_database_is_stopped(stopped_database: Runtime
 async def test_unknown_route_returns_404() -> None:
     response = await _get(answering_runtime(), "/docs")
     assert response.status_code == 404
+
+# Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+# Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+# Support: support@danaco-group.pl

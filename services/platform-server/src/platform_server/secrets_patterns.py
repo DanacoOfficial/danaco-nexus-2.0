@@ -1,6 +1,13 @@
 # Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
 # Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
 # https://github.com/DanacoOfficial | support@danaco-group.pl
+#
+# Module:           services/platform-server/src/platform_server/secrets_patterns.py
+# Responsibility:   Implements secrets_patterns.
+# Dependencies:     none
+# Author:           Danaco Official
+# Version:          1.0.0, 2026-12-05
+# License:          see the LICENSE file or https://www.danaco-group.pl
 """Wzorce wartości sekretów z manifestu `deploy/secrets.json` wydania składnika."""
 
 from __future__ import annotations
@@ -38,3 +45,7 @@ def check_pattern(name: str, content: str, patterns: dict[str, re.Pattern[str]])
     pattern = patterns.get(name)
     if pattern is not None and not pattern.fullmatch(content.removesuffix("\n")):
         raise SecretValueError(f"{name}: wartość niezgodna ze wzorcem z manifestu składnika")
+
+# Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+# Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+# Support: support@danaco-group.pl

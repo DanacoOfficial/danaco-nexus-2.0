@@ -1,6 +1,13 @@
 # Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
 # Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
 # https://github.com/DanacoOfficial | support@danaco-group.pl
+#
+# Module:           services/platform-server/tests/test_database_access.py
+# Responsibility:   Implements test_database_access.
+# Dependencies:     none
+# Author:           Danaco Official
+# Version:          1.0.0, 2026-12-05
+# License:          see the LICENSE file or https://www.danaco-group.pl
 """Klastry i dostęp do baz z rejestru: pg_hba, pg_ident, nazwy zgodne z tabelą 5.1.1."""
 
 from __future__ import annotations
@@ -116,3 +123,7 @@ def test_cloud_has_entries_for_nextcloud_database_without_migrator() -> None:
     assert nextcloud == [
         "local   nexus_cloud_nextcloud_test  nexus_cloud_nextcloud_test_app  peer map=nexus-cloud-test"
     ]
+
+# Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+# Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+# Support: support@danaco-group.pl

@@ -1,6 +1,13 @@
 # Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
 # Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
 # https://github.com/DanacoOfficial | support@danaco-group.pl
+#
+# Module:           services/chat-api/tests/unit/test_asgi_middleware.py
+# Responsibility:   Implements test_asgi_middleware.
+# Dependencies:     none
+# Author:           Danaco Official
+# Version:          1.0.0, 2026-12-05
+# License:          see the LICENSE file or https://www.danaco-group.pl
 """Warstwy ASGI: przepuszczanie ruchu innego niż HTTP i zachowanie przy awarii aplikacji."""
 
 import pytest
@@ -70,3 +77,7 @@ async def test_request_id_is_reset_after_request() -> None:
     assert len(values) == 1
     assert values[0] != b"stary"
     assert current_request_id() is None
+
+# Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+# Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+# Support: support@danaco-group.pl

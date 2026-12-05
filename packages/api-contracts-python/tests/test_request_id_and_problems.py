@@ -1,6 +1,13 @@
 # Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
 # Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
 # https://github.com/DanacoOfficial | support@danaco-group.pl
+#
+# Module:           packages/api-contracts-python/tests/test_request_id_and_problems.py
+# Responsibility:   Implements test_request_id_and_problems.
+# Dependencies:     none
+# Author:           Danaco Official
+# Version:          1.0.0, 2026-12-05
+# License:          see the LICENSE file or https://www.danaco-group.pl
 import pytest
 from nexus_api_contracts import problems, request_id
 
@@ -77,3 +84,7 @@ def test_check_document_reports_status_and_title_mismatch():
     document["status"] = 400
     document["title"] = "inny"
     assert len(problems.check_document(document)) == 2
+
+# Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+# Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+# Support: support@danaco-group.pl

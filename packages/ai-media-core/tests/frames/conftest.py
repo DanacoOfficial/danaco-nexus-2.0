@@ -1,6 +1,13 @@
 # Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
 # Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
 # https://github.com/DanacoOfficial | support@danaco-group.pl
+#
+# Module:           packages/ai-media-core/tests/frames/conftest.py
+# Responsibility:   Implements conftest.
+# Dependencies:     none
+# Author:           Danaco Official
+# Version:          1.0.0, 2026-12-05
+# License:          see the LICENSE file or https://www.danaco-group.pl
 import os
 import shutil
 import subprocess
@@ -56,11 +63,11 @@ def write_page(directory: Path, width: int, height: int, duration_ms: int) -> st
 
 
 def _chrome_available() -> bool:
-    chrome = os.environ.get("NEXUS_CHROME_PATH") or shutil.which("chrome")
+    chrome = os.environ.get("DANACO_NEXUS_2_CHROME_PATH") or shutil.which("chrome")
     if not chrome or not shutil.which("node"):
         return False
     result = subprocess.run(["npm", "root", "-g"], capture_output=True, text=True, check=False)
-    modules = os.environ.get("NEXUS_PLAYWRIGHT_MODULES") or result.stdout.strip()
+    modules = os.environ.get("DANACO_NEXUS_2_PLAYWRIGHT_MODULES") or result.stdout.strip()
     return (Path(modules) / "playwright").is_dir()
 
 
@@ -83,3 +90,7 @@ def page_factory(tmp_path: Path) -> Callable[..., str]:
         return write_page(tmp_path, width, height, duration_ms)
 
     return make
+
+# Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+# Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+# Support: support@danaco-group.pl

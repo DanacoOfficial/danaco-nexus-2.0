@@ -1,6 +1,13 @@
 <!-- Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved. -->
 <!-- Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl -->
 <!-- https://github.com/DanacoOfficial | support@danaco-group.pl -->
+<!-- -->
+<!-- Module:           docs/adr/one/0021-billing-and-privacy.md -->
+<!-- Responsibility:   Documents 0021-billing-and-privacy.md. -->
+<!-- Dependencies:     none -->
+<!-- Author:           Danaco Official -->
+<!-- Version:          1.0.0, 2026-12-05 -->
+<!-- License:          see the LICENSE file or https://www.danaco-group.pl -->
 # ADR-0021: Subskrypcje (Stripe) i obsługa praw RODO w Nexus Account
 
 - Status: przyjęta
@@ -39,3 +46,7 @@ Konto dostawcy płatności jest zasobem zewnętrznym (BLOCKERS.md, blokada „P�
 - Nexus nie przetwarza danych kart; zmiana dostawcy płatności dotyczy wyłącznie `BillingService`.
 - Plan w tokenie może być nieaktualny do 10 minut po zmianie subskrypcji — akceptowalne dla limitów miękkich;
   limity twarde (miejsce w Cloud) usługi sprawdzają przy zapisie.
+
+<!-- Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved. -->
+<!-- Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl -->
+<!-- Support: support@danaco-group.pl -->

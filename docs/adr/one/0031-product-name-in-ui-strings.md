@@ -1,6 +1,13 @@
 <!-- Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved. -->
 <!-- Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl -->
 <!-- https://github.com/DanacoOfficial | support@danaco-group.pl -->
+<!-- -->
+<!-- Module:           docs/adr/one/0031-product-name-in-ui-strings.md -->
+<!-- Responsibility:   Documents 0031-product-name-in-ui-strings.md. -->
+<!-- Dependencies:     none -->
+<!-- Author:           Danaco Official -->
+<!-- Version:          1.0.0, 2026-12-05 -->
+<!-- License:          see the LICENSE file or https://www.danaco-group.pl -->
 # ADR-0031: Nazwa produktu w napisach interfejsu
 
 - Status: przyjęta
@@ -42,3 +49,7 @@ Wariant „Skrypt generujący zmianę”: `scripts/rebrand-strings.py`, wywoływ
   poprawne. Dotyczy to też polskiego.
 - Budowa z `apply-patches.sh` jest powtarzalna: skrypt działa na czystym drzewie przypiętego tagu.
 - Test przeglądarkowy `test/e2e/nexus-scheme.mjs` sprawdza nazwę „Nexus One” na stronie `nexus://version`.
+
+<!-- Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved. -->
+<!-- Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl -->
+<!-- Support: support@danaco-group.pl -->

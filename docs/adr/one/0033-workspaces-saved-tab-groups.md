@@ -1,6 +1,13 @@
 <!-- Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved. -->
 <!-- Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl -->
 <!-- https://github.com/DanacoOfficial | support@danaco-group.pl -->
+<!-- -->
+<!-- Module:           docs/adr/one/0033-workspaces-saved-tab-groups.md -->
+<!-- Responsibility:   Documents 0033-workspaces-saved-tab-groups.md. -->
+<!-- Dependencies:     none -->
+<!-- Author:           Danaco Official -->
+<!-- Version:          1.0.0, 2026-12-05 -->
+<!-- License:          see the LICENSE file or https://www.danaco-group.pl -->
 # ADR-0033: Workspaces na zapisanych grupach kart Chromium
 
 - Status: przyjęta
@@ -34,3 +41,7 @@ synchronizuje typ danych `SAVED_TAB_GROUP`, który serwer Sync Nexus Account obs
   Nexus jest ich widokiem, nie osobnym magazynem.
 - Pełna „sesja” jako wiele okien w jednym workspace nie jest częścią tej decyzji. Workspace odpowiada jednej
   grupie kart. Wielookienkowe sesje odtwarza istniejący mechanizm przywracania sesji Chromium.
+
+<!-- Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved. -->
+<!-- Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl -->
+<!-- Support: support@danaco-group.pl -->

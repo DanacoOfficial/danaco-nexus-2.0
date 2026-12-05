@@ -1,6 +1,13 @@
 # Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
 # Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
 # https://github.com/DanacoOfficial | support@danaco-group.pl
+#
+# Module:           tools/release-pipeline/src/nexus_releases/gate/checks/language.py
+# Responsibility:   Implements language.
+# Dependencies:     none
+# Author:           Danaco Official
+# Version:          1.0.0, 2026-12-05
+# License:          see the LICENSE file or https://www.danaco-group.pl
 """Kontrola „Język tekstów publicznych”: język tekstów publicznych (LanguageTool)."""
 
 from __future__ import annotations
@@ -18,7 +25,7 @@ from ..result import Outcome
 from .pages import load_pages, preview_server
 
 SERVICE_URL = "http://127.0.0.1:8081"
-URL_VARIABLE = "NEXUS_RELEASES_LANGUAGETOOL_URL"
+URL_VARIABLE = "DANACO_NEXUS_2_RELEASES_LANGUAGETOOL_URL"
 LANGUAGE = "pl-PL"
 SKIPPED_TAGS = {"script", "style", "code", "pre", "noscript", "svg"}
 TIMEOUT_S = 120
@@ -88,3 +95,7 @@ def language(context: Context) -> Outcome:
     return Outcome.from_notes(
         "LanguageTool", [], warnings=errors, pages=len(urls), errors=len(errors)
     )
+
+# Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+# Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+# Support: support@danaco-group.pl

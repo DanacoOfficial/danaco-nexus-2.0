@@ -1,6 +1,13 @@
 <!-- Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved. -->
 <!-- Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl -->
 <!-- https://github.com/DanacoOfficial | support@danaco-group.pl -->
+<!-- -->
+<!-- Module:           services/platform-server/README.md -->
+<!-- Responsibility:   Documents README.md. -->
+<!-- Dependencies:     none -->
+<!-- Author:           Danaco Official -->
+<!-- Version:          1.0.0, 2026-12-05 -->
+<!-- License:          see the LICENSE file or https://www.danaco-group.pl -->
 # platform-server
 
 ## Cel
@@ -22,4 +29,8 @@ bash tools/run-tests.sh tests/integration/platform   # klastry PostgreSQL i zgod
 ```
 
 ## Zmienne środowiska
-`NEXUS_ENVIRONMENTS_DIR`, `NEXUS_SECRETS_DIR`, `NEXUS_SOCKETS_DIR`, `NEXUS_POSTGRESQL_DIR`, `NEXUS_EVENT_REGISTRY_FILE`, `NEXUS_PORT`; bez wartości domyślnych wskazujących konkretny serwer.
+`DANACO_NEXUS_2_ENVIRONMENTS_DIR`, `DANACO_NEXUS_2_SECRETS_DIR`, `DANACO_NEXUS_2_SOCKETS_DIR`, `DANACO_NEXUS_2_POSTGRESQL_DIR`, `DANACO_NEXUS_2_EVENT_REGISTRY_FILE`, `DANACO_NEXUS_2_PORT`; bez wartości domyślnych wskazujących konkretny serwer.
+
+<!-- Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved. -->
+<!-- Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl -->
+<!-- Support: support@danaco-group.pl -->

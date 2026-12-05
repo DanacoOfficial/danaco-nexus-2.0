@@ -1,6 +1,13 @@
 # Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
 # Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
 # https://github.com/DanacoOfficial | support@danaco-group.pl
+#
+# Module:           packages/ai-media-core/src/nexus_media/models/workspace.py
+# Responsibility:   Implements workspace.
+# Dependencies:     none
+# Author:           Danaco Official
+# Version:          1.0.0, 2026-12-05
+# License:          see the LICENSE file or https://www.danaco-group.pl
 """Powiązania zasobów z przestrzeniami Workspace (wyłącznie odwołania, bez kopii)."""
 
 from __future__ import annotations
@@ -32,3 +39,7 @@ class WorkspaceLink(Base):
     resource_id: Mapped[uuid.UUID] = mapped_column(primary_key=True)
     owner_user_id: Mapped[uuid.UUID] = mapped_column(nullable=False)
     attached_at: Mapped[datetime] = mapped_column(server_default=NOW, nullable=False)
+
+# Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+# Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+# Support: support@danaco-group.pl

@@ -1,6 +1,13 @@
 # Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
 # Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
 # https://github.com/DanacoOfficial | support@danaco-group.pl
+#
+# Module:           packages/events-python/src/nexus_events/config.py
+# Responsibility:   Implements config.
+# Dependencies:     none
+# Author:           Danaco Official
+# Version:          1.0.0, 2026-12-05
+# License:          see the LICENSE file or https://www.danaco-group.pl
 """Ustawienia połączenia z szyną: środowisko, gniazdo Valkey i dane konta ACL."""
 
 import os
@@ -10,10 +17,10 @@ from pathlib import Path
 
 from nexus_events.streams import key_prefix
 
-ENVIRONMENT_VARIABLE = "NEXUS_ENVIRONMENT"
-SOCKET_VARIABLE = "NEXUS_EVENTS_VALKEY_SOCKET"
-USERNAME_VARIABLE = "NEXUS_EVENTS_VALKEY_USER"
-PASSWORD_FILE_VARIABLE = "NEXUS_EVENTS_VALKEY_PASSWORD_FILE"
+ENVIRONMENT_VARIABLE = "DANACO_NEXUS_2_ENVIRONMENT"
+SOCKET_VARIABLE = "DANACO_NEXUS_2_EVENTS_VALKEY_SOCKET"
+USERNAME_VARIABLE = "DANACO_NEXUS_2_EVENTS_VALKEY_USER"
+PASSWORD_FILE_VARIABLE = "DANACO_NEXUS_2_EVENTS_VALKEY_PASSWORD_FILE"
 
 
 class SettingsError(ValueError):
@@ -51,3 +58,7 @@ class EventBusSettings:
 def consumer_name() -> str:
     """Nazwa konsumenta w grupie: `<host>-<pid>`."""
     return f"{socket.gethostname()}-{os.getpid()}"
+
+# Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+# Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+# Support: support@danaco-group.pl

@@ -1,6 +1,13 @@
 # Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
 # Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
 # https://github.com/DanacoOfficial | support@danaco-group.pl
+#
+# Module:           services/billing-api/tests/unit/test_webhook_secret_rotation.py
+# Responsibility:   Implements test_webhook_secret_rotation.
+# Dependencies:     none
+# Author:           Danaco Official
+# Version:          1.0.0, 2026-12-05
+# License:          see the LICENSE file or https://www.danaco-group.pl
 """Okres nakładania sekretów webhooka: poprzedni akceptowany, po `usun` odrzucany."""
 
 from pathlib import Path
@@ -20,12 +27,12 @@ NOW = 1_800_000_000
 
 def webhook_secrets(directory: Path) -> tuple[str, ...]:
     env = {
-        "NEXUS_BILLING_ENVIRONMENT": "test",
-        "NEXUS_BILLING_OIDC_ISSUER": "https://identity.example",
-        "NEXUS_BILLING_JWKS_URL": "https://identity.example/jwks",
-        "NEXUS_BILLING_STRIPE_API_VERSION": "2025-09-30.clover",
-        "NEXUS_BILLING_HTTP_PORT": "9237",
-        "NEXUS_BILLING_INTERNAL_PORT": "9238",
+        "DANACO_NEXUS_2_BILLING_ENVIRONMENT": "test",
+        "DANACO_NEXUS_2_BILLING_OIDC_ISSUER": "https://identity.example",
+        "DANACO_NEXUS_2_BILLING_JWKS_URL": "https://identity.example/jwks",
+        "DANACO_NEXUS_2_BILLING_STRIPE_API_VERSION": "2025-09-30.clover",
+        "DANACO_NEXUS_2_BILLING_HTTP_PORT": "9237",
+        "DANACO_NEXUS_2_BILLING_INTERNAL_PORT": "9238",
         "PGHOST": "/run/postgres",
         "PGDATABASE": "nexus_billing_test",
         "PGUSER": "nexus_billing_test_app",
@@ -62,3 +69,7 @@ def test_signature_made_with_previous_secret_is_rejected_after_usun(tmp_path: Pa
 def test_missing_previous_secret_file_does_not_stop_the_service(tmp_path: Path) -> None:
     store(tmp_path, NEW, None)
     assert webhook_secrets(tmp_path) == (NEW,)
+
+# Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+# Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+# Support: support@danaco-group.pl

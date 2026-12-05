@@ -1,3 +1,14 @@
+// Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+// Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+// https://github.com/DanacoOfficial | support@danaco-group.pl
+//
+// Module:           tests/e2e/one/nexus-oidc.mjs
+// Responsibility:   Implements nexus-oidc.
+// Dependencies:     none
+// Author:           Danaco Official
+// Version:          1.0.0, 2026-12-05
+// License:          see the LICENSE file or https://www.danaco-group.pl
+
 // Nexus One — dostawca OIDC Danaco Nexus w testach E2E (dublet testowy). Odwzorowuje zachowanie opisane w raporcie
 // etapu Nexusa „Dostawca OIDC i API Nexusa” (raport `audyt/nexus-one/e1/RAPORT-E1.md`, materiał usunięty z serwera): kod autoryzacji z PKCE S256 ważny 60 s
 // i jednorazowy, `iss` w powrocie (RFC 9207), access token ES256 `at+jwt` z odbiorcami według zakresów,
@@ -202,3 +213,7 @@ function readBody(request) {
     request.on('error', reject);
   });
 }
+
+// Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+// Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+// Support: support@danaco-group.pl

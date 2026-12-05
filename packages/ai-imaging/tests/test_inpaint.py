@@ -1,6 +1,13 @@
 # Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
 # Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
 # https://github.com/DanacoOfficial | support@danaco-group.pl
+#
+# Module:           packages/ai-imaging/tests/test_inpaint.py
+# Responsibility:   Implements test_inpaint.
+# Dependencies:     none
+# Author:           Danaco Official
+# Version:          1.0.0, 2026-12-05
+# License:          see the LICENSE file or https://www.danaco-group.pl
 """Gumka (przeniesione z test_tworczy.py i test_obrazy_gumka.py)."""
 
 import base64
@@ -72,3 +79,7 @@ def test_mask_with_too_many_pixels_is_rejected(monkeypatch: pytest.MonkeyPatch) 
     monkeypatch.setattr("nexus_imaging.limits.MAX_MASK_PIXELS", 10)
     with pytest.raises(ImageLimitError):
         decode_mask(_mask_data_url((80, 60), (1, 1, 5, 5)))
+
+# Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+# Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+# Support: support@danaco-group.pl

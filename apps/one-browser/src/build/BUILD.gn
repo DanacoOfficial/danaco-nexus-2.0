@@ -1,5 +1,5 @@
 # Nexus One — nagłówek z adresami usług Nexus i kluczem CUP (`#include "nexus/build/nexus_urls.h"`,
-# użycie: `BUILDFLAG(NEXUS_ACCOUNT_URL)` — literał napisu).
+# użycie: `BUILDFLAG(DANACO_NEXUS_2_ACCOUNT_URL)` — literał napisu).
 
 import("//build/buildflag_header.gni")
 import("//build/config/chrome_build.gni")
@@ -12,13 +12,13 @@ assert(!is_official_build || nexus_cup_public_key != "",
 buildflag_header("nexus_urls") {
   header = "nexus_urls.h"
   flags = [
-    "NEXUS_OIDC_ISSUER=\"$nexus_oidc_issuer\"",
-    "NEXUS_ACCOUNT_URL=\"$nexus_account_url\"",
-    "NEXUS_SYNC_URL=\"$nexus_sync_url\"",
-    "NEXUS_ASSISTANT_URL=\"$nexus_assistant_url\"",
-    "NEXUS_CLOUD_URL=\"$nexus_cloud_url\"",
-    "NEXUS_UPDATE_URL=\"$nexus_update_url\"",
-    "NEXUS_CUP_PUBLIC_KEY=\"$nexus_cup_public_key\"",
-    "NEXUS_CUP_KEY_VERSION=$nexus_cup_key_version",
+    "DANACO_NEXUS_2_OIDC_ISSUER=\"$nexus_oidc_issuer\"",
+    "DANACO_NEXUS_2_ACCOUNT_URL=\"$nexus_account_url\"",
+    "DANACO_NEXUS_2_SYNC_URL=\"$nexus_sync_url\"",
+    "DANACO_NEXUS_2_ASSISTANT_URL=\"$nexus_assistant_url\"",
+    "DANACO_NEXUS_2_CLOUD_URL=\"$nexus_cloud_url\"",
+    "DANACO_NEXUS_2_UPDATE_URL=\"$nexus_update_url\"",
+    "DANACO_NEXUS_2_CUP_PUBLIC_KEY=\"$nexus_cup_public_key\"",
+    "DANACO_NEXUS_2_CUP_KEY_VERSION=$nexus_cup_key_version",
   ]
 }

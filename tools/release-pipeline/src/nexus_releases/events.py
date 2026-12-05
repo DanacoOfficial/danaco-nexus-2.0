@@ -1,6 +1,13 @@
 # Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
 # Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
 # https://github.com/DanacoOfficial | support@danaco-group.pl
+#
+# Module:           tools/release-pipeline/src/nexus_releases/events.py
+# Responsibility:   Implements events.
+# Dependencies:     none
+# Author:           Danaco Official
+# Version:          1.0.0, 2026-12-05
+# License:          see the LICENSE file or https://www.danaco-group.pl
 """Dzienniki rejestru: zdarzenia `platform.release.*` w kopercie Nexusa i operacje potoku."""
 
 from __future__ import annotations
@@ -66,3 +73,7 @@ class ReleaseLog:
     def operation(self, kind: str, **details: Any) -> None:
         record = {"time": datetime.now(UTC).strftime(TIME_FORMAT), "operation": kind, **details}
         _append(self._directory / OPERATIONS_FILE, record)
+
+# Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+# Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+# Support: support@danaco-group.pl

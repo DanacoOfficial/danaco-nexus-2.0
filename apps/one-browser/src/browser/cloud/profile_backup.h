@@ -1,6 +1,13 @@
 // Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
 // Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
 // https://github.com/DanacoOfficial | support@danaco-group.pl
+//
+// Module:           apps/one-browser/src/browser/cloud/profile_backup.h
+// Responsibility:   Implements profile_backup.
+// Dependencies:     none
+// Author:           Danaco Official
+// Version:          1.0.0, 2026-12-05
+// License:          see the LICENSE file or https://www.danaco-group.pl
 // Nexus One — kopia zapasowa profilu (wymaganie PRD „Zapis pobrań do chmury, kopia zapasowa profilu”, ADR-0040): archiwum zakładek, wybranych ustawień i listy rozszerzeń
 // szyfrowane frazą synchronizacji; przywracanie zakładek (importer plików HTML) i ustawień.
 
@@ -102,3 +109,7 @@ class ProfileBackup : public importer::ImporterProgressObserver {
 }  // namespace nexus
 
 #endif  // NEXUS_BROWSER_CLOUD_PROFILE_BACKUP_H_
+
+// Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+// Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+// Support: support@danaco-group.pl

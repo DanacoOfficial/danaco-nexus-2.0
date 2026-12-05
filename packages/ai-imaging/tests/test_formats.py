@@ -1,6 +1,13 @@
 # Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
 # Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
 # https://github.com/DanacoOfficial | support@danaco-group.pl
+#
+# Module:           packages/ai-imaging/tests/test_formats.py
+# Responsibility:   Implements test_formats.
+# Dependencies:     none
+# Author:           Danaco Official
+# Version:          1.0.0, 2026-12-05
+# License:          see the LICENSE file or https://www.danaco-group.pl
 """Otwieranie, kodowanie, konwersja, miniatury i metadane."""
 
 import io
@@ -109,3 +116,7 @@ def test_has_transparency_variants(cutout: Image.Image) -> None:
     paletted = Image.new("P", (4, 4))
     paletted.info["transparency"] = 0
     assert has_transparency(paletted)
+
+# Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+# Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+# Support: support@danaco-group.pl

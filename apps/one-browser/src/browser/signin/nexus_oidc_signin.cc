@@ -82,7 +82,7 @@ GURL NexusOidcSignin::Issuer() {
       base::CommandLine::ForCurrentProcess();
   const GURL issuer(command_line->HasSwitch(kIssuerSwitch)
                         ? command_line->GetSwitchValueASCII(kIssuerSwitch)
-                        : BUILDFLAG(NEXUS_OIDC_ISSUER));
+                        : BUILDFLAG(DANACO_NEXUS_2_OIDC_ISSUER));
   return issuer;
 }
 

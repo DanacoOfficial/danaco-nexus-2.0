@@ -1,3 +1,14 @@
+// Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+// Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+// https://github.com/DanacoOfficial | support@danaco-group.pl
+//
+// Module:           apps/one-browser/src/browser/ui/color/nexus_theme_tokens.h
+// Responsibility:   Implements nexus_theme_tokens.
+// Dependencies:     none
+// Author:           Danaco Official
+// Version:          1.0.0, 2026-12-05
+// License:          see the LICENSE file or https://www.danaco-group.pl
+
 // Plik generowany z @nexus/tokens — nie edytować ręcznie.
 #ifndef NEXUS_BROWSER_UI_COLOR_NEXUS_THEME_TOKENS_H_
 #define NEXUS_BROWSER_UI_COLOR_NEXUS_THEME_TOKENS_H_
@@ -159,3 +170,7 @@ inline constexpr ThemeColors kMidnightTheme = {
 }  // namespace nexus::tokens
 
 #endif  // NEXUS_BROWSER_UI_COLOR_NEXUS_THEME_TOKENS_H_
+
+// Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+// Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+// Support: support@danaco-group.pl

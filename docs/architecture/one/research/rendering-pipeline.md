@@ -1,6 +1,13 @@
 <!-- Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved. -->
 <!-- Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl -->
 <!-- https://github.com/DanacoOfficial | support@danaco-group.pl -->
+<!-- -->
+<!-- Module:           docs/architecture/one/research/rendering-pipeline.md -->
+<!-- Responsibility:   Documents rendering-pipeline.md. -->
+<!-- Dependencies:     none -->
+<!-- Author:           Danaco Official -->
+<!-- Version:          1.0.0, 2026-12-05 -->
+<!-- License:          see the LICENSE file or https://www.danaco-group.pl -->
 # Pipeline renderowania: Blink → cc → Viz
 
 | Etap | Co się dzieje | Ścieżki |
@@ -18,3 +25,7 @@
   kompozytora bez ponownego layoutu i paint w wątku głównym; to jest źródłem wymogu z design systemu.
 - Rama Views rysuje przez `ui/compositor` do tego samego Viz — sidebar i pasek kart nie potrzebują osobnego procesu.
 - Brak zmian w Blink/cc/Viz w nakładce: każda zmiana tu kosztowałaby rebase przy każdej wersji i ryzyko regresji wydajności.
+
+<!-- Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved. -->
+<!-- Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl -->
+<!-- Support: support@danaco-group.pl -->

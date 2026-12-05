@@ -1,3 +1,14 @@
+// Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+// Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+// https://github.com/DanacoOfficial | support@danaco-group.pl
+//
+// Module:           tools/home-site-checks/form.mjs
+// Responsibility:   Implements form.
+// Dependencies:     none
+// Author:           Danaco Official
+// Version:          1.0.0, 2026-12-05
+// License:          see the LICENSE file or https://www.danaco-group.pl
+
 import { chromium } from "playwright";
 import { distDirectory, finish, readJson, root } from "./shared.mjs";
 import { serve } from "./release/serve.mjs";
@@ -151,3 +162,7 @@ try {
 
 const failed = results.filter((result) => !result.passed);
 finish("form", failed.map((result) => `${result.name}${result.detail ? ` (${result.detail})` : ""}`), `${results.length}/${results.length} warunków formularza /contact (100%)`);
+
+// Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+// Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+// Support: support@danaco-group.pl

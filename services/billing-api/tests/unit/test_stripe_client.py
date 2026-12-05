@@ -1,6 +1,13 @@
 # Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
 # Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
 # https://github.com/DanacoOfficial | support@danaco-group.pl
+#
+# Module:           services/billing-api/tests/unit/test_stripe_client.py
+# Responsibility:   Implements test_stripe_client.
+# Dependencies:     none
+# Author:           Danaco Official
+# Version:          1.0.0, 2026-12-05
+# License:          see the LICENSE file or https://www.danaco-group.pl
 """Klient Stripe na `httpx.MockTransport`: formularz, nagłówki, ponawianie, mapowanie błędów."""
 
 from __future__ import annotations
@@ -280,3 +287,7 @@ async def test_update_customer_sends_metadata_as_nested_form_fields() -> None:
     request = recorder.requests[0]
     assert request.url.path == "/v1/customers/cus_1"
     assert form(request) == {"metadata[nexus_sub]": "s-1"}
+
+# Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+# Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+# Support: support@danaco-group.pl

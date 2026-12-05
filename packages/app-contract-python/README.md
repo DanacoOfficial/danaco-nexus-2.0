@@ -1,6 +1,13 @@
 <!-- Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved. -->
 <!-- Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl -->
 <!-- https://github.com/DanacoOfficial | support@danaco-group.pl -->
+<!-- -->
+<!-- Module:           packages/app-contract-python/README.md -->
+<!-- Responsibility:   Documents README.md. -->
+<!-- Dependencies:     none -->
+<!-- Author:           Danaco Official -->
+<!-- Version:          1.0.0, 2026-12-05 -->
+<!-- License:          see the LICENSE file or https://www.danaco-group.pl -->
 # nexus-app-contract (Python)
 
 ## Cel
@@ -15,8 +22,12 @@ Repozytoria aplikacji Free i `nexus-home` (kontrola jakości), budowa główna `
 | `pyproject.toml` | opis pakietu, polecenie `nexus-contract`, dołączenie schematów z `contracts/` przy budowie | danaco-official | tak |
 | `src/nexus_app_contract/` | kod biblioteki: `extensions.py` (walidacja deklaracji), `targets.py` (generator celów), `registry.py` (składanie rejestru), `catalog.py` (katalog lejka), `cli.py` (polecenie) | danaco-official | tak |
 | `src/nexus_app_contract/events_check.py` | podpolecenie `check-events` (flagi `--declaration`, `--source`, `--no-scan`, `--contracts-dir`, `--registry-only`); logika w `nexus_events.contract_check` | danaco-official | tak |
-| `src/nexus_app_contract/premium/` | strażnik wyjścia: tryb z `NEXUS_PREMIUM_EGRESS_GUARD`, dopasowanie celów, licznik naruszeń, wpięcie w `httpx`, aktywacja | danaco-official | tak |
+| `src/nexus_app_contract/premium/` | strażnik wyjścia: tryb z `DANACO_NEXUS_2_PREMIUM_EGRESS_GUARD`, dopasowanie celów, licznik naruszeń, wpięcie w `httpx`, aktywacja | danaco-official | tak |
 | `tests/` | testy jednostkowe biblioteki, w tym strażnika na aplikacji wzorcowej FastAPI | danaco-official | tak |
 
 ## Sprzątanie
 Zawartość zarządzana przez git.
+
+<!-- Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved. -->
+<!-- Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl -->
+<!-- Support: support@danaco-group.pl -->

@@ -1,6 +1,13 @@
 # Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
 # Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
 # https://github.com/DanacoOfficial | support@danaco-group.pl
+#
+# Module:           packages/events-python/tests/test_bus_operator_commands.py
+# Responsibility:   Implements test_bus_operator_commands.
+# Dependencies:     none
+# Author:           Danaco Official
+# Version:          1.0.0, 2026-12-05
+# License:          see the LICENSE file or https://www.danaco-group.pl
 import asyncio
 import json
 import logging
@@ -206,8 +213,8 @@ def test_acl_czyta_rejestr_z_pliku(capsys: pytest.CaptureFixture[str], tmp_path:
 def test_brak_ustawien_polaczenia_daje_blad(
     monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
 ) -> None:
-    monkeypatch.delenv("NEXUS_ENVIRONMENT", raising=False)
-    monkeypatch.delenv("NEXUS_EVENTS_VALKEY_SOCKET", raising=False)
+    monkeypatch.delenv("DANACO_NEXUS_2_ENVIRONMENT", raising=False)
+    monkeypatch.delenv("DANACO_NEXUS_2_EVENTS_VALKEY_SOCKET", raising=False)
     assert main(["tail", STREAM]) == 1
     assert "--environment" in capsys.readouterr().err
 
@@ -220,10 +227,14 @@ def test_ustawienia_ze_zmiennych_srodowiska_i_pliku_hasla(
 ) -> None:
     password = tmp_path / "password"
     password.write_text("nieistotne\n", encoding="utf-8")
-    monkeypatch.setenv("NEXUS_ENVIRONMENT", "produkcja")
-    monkeypatch.setenv("NEXUS_EVENTS_VALKEY_SOCKET", valkey_instance.socket)
+    monkeypatch.setenv("DANACO_NEXUS_2_ENVIRONMENT", "produkcja")
+    monkeypatch.setenv("DANACO_NEXUS_2_EVENTS_VALKEY_SOCKET", valkey_instance.socket)
     assert main(["tail", STREAM]) == 0
     capsys.readouterr()
     args = ["tail", STREAM, "--password-file", str(password), "--user", "nieistnieje"]
     assert main(args) == 1
     assert "nexus-events:" in capsys.readouterr().err
+
+# Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+# Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+# Support: support@danaco-group.pl

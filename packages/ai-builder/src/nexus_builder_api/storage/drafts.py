@@ -1,6 +1,13 @@
 # Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
 # Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
 # https://github.com/DanacoOfficial | support@danaco-group.pl
+#
+# Module:           packages/ai-builder/src/nexus_builder_api/storage/drafts.py
+# Responsibility:   Implements drafts.
+# Dependencies:     none
+# Author:           Danaco Official
+# Version:          1.0.0, 2026-12-05
+# License:          see the LICENSE file or https://www.danaco-group.pl
 """Szkic strony jako drzewo `builder.site_files`; treść plików leży w blobach na dysku."""
 
 from __future__ import annotations
@@ -149,3 +156,7 @@ class DraftStore:
         if size - (previous[0] if previous else 0) + new_size > self.limits.max_site_bytes:
             limit = self.limits.max_site_bytes // MEGABYTE
             raise SiteError(f"Przekroczony limit rozmiaru strony ({limit} MB).")
+
+# Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+# Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+# Support: support@danaco-group.pl

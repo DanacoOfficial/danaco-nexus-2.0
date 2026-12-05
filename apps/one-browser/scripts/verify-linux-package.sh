@@ -2,6 +2,13 @@
 # Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
 # Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
 # https://github.com/DanacoOfficial | support@danaco-group.pl
+#
+# Module:           apps/one-browser/scripts/verify-linux-package.sh
+# Responsibility:   Implements verify-linux-package.
+# Dependencies:     none
+# Author:           Danaco Official
+# Version:          1.0.0, 2026-12-05
+# License:          see the LICENSE file or https://www.danaco-group.pl
 # Nexus One — test pakietu deb w czystym kontenerze Debiana (ADR-0039): instalacja przez apt z zależnościami,
 # polecenie w /usr/bin, wersja z marką Nexus One, plik .desktop i katalog instalacji.
 #
@@ -26,3 +33,7 @@ podman run --rm -v "${package}:/tmp/nexus-one.deb:ro,Z" "${image}" bash -euo pip
   dpkg -s nexus-one-stable | grep -E "^(Package|Version|Maintainer):"
   echo "PAKIET POPRAWNY"
 '
+
+# Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+# Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+# Support: support@danaco-group.pl

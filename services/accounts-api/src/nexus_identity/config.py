@@ -1,7 +1,14 @@
 # Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
 # Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
 # https://github.com/DanacoOfficial | support@danaco-group.pl
-"""Ustawienia procesu: zmienne `NEXUS_IDENTITY_*` i sekrety z katalogu poświadczeń systemd."""
+#
+# Module:           services/accounts-api/src/nexus_identity/config.py
+# Responsibility:   Implements config.
+# Dependencies:     none
+# Author:           Danaco Official
+# Version:          1.0.0, 2026-12-05
+# License:          see the LICENSE file or https://www.danaco-group.pl
+"""Ustawienia procesu: zmienne `DANACO_NEXUS_2_IDENTITY_*` i sekrety z katalogu systemd."""
 
 from __future__ import annotations
 
@@ -13,7 +20,7 @@ from pathlib import Path
 
 BIND_HOST = "127.0.0.1"
 ENVIRONMENTS = ("production", "test", "staging")
-PREFIX = "NEXUS_IDENTITY"
+PREFIX = "DANACO_NEXUS_2_IDENTITY"
 MIN_PORT = 1024
 MAX_PORT = 65535
 
@@ -84,3 +91,7 @@ class Settings:
             health_refresh_seconds=float(os.environ.get(f"{PREFIX}_HEALTH_REFRESH_SECONDS", "10")),
             version=version("accounts-api"),
         )
+
+# Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+# Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+# Support: support@danaco-group.pl

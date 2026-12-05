@@ -1,11 +1,18 @@
 # Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
 # Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
 # https://github.com/DanacoOfficial | support@danaco-group.pl
+#
+# Module:           services/platform-server/src/platform_server/secrets_manifest.py
+# Responsibility:   Implements secrets_manifest.
+# Dependencies:     none
+# Author:           Danaco Official
+# Version:          1.0.0, 2026-12-05
+# License:          see the LICENSE file or https://www.danaco-group.pl
 """Manifest nazw sekretów: które pliki leżą w katalogu `secrets/` składnika i kto je czyta.
 
 Źródłem nazw jest pole `sekrety` wpisów rejestru `components.json`; tu dochodzą tylko właściciele
-plików i okresy rotacji. Korzenie katalogów pochodzą ze zmiennych środowiska `NEXUS_ENVIRONMENTS_DIR`
-(dane środowisk), `NEXUS_SECRETS_DIR` (sekrety) i `NEXUS_SOCKETS_DIR` (gniazda uniksowe).
+plików i okresy rotacji. Korzenie katalogów pochodzą ze zmiennych środowiska `DANACO_NEXUS_2_ENVIRONMENTS_DIR`
+(dane środowisk), `DANACO_NEXUS_2_SECRETS_DIR` (sekrety) i `DANACO_NEXUS_2_SOCKETS_DIR` (gniazda uniksowe).
 """
 
 from __future__ import annotations
@@ -20,14 +27,14 @@ from typing import Any
 from .registry import SRODOWISKA
 
 # Usługi wspólne środowisk (PostgreSQL, Qdrant, Valkey): dane w <środowiska>/<staging|production>/nexus-home/data.
-KORZEN_SRODOWISK = Path(os.environ.get("NEXUS_ENVIRONMENTS_DIR", "environments"))
+KORZEN_SRODOWISK = Path(os.environ.get("DANACO_NEXUS_2_ENVIRONMENTS_DIR", "environments"))
 #: element, do którego należą usługi wspólne środowiska
 ELEMENT_USLUG_WSPOLNYCH = "nexus-home"
 ETAP_SRODOWISKA = {"production": "production", "staging": "staging", "test": "test"}
 # Sekrety leżą poza katalogiem danych: ten sam układ katalogów, inny korzeń.
-KORZEN_SEKRETOW = Path(os.environ.get("NEXUS_SECRETS_DIR", "secrets"))
+KORZEN_SEKRETOW = Path(os.environ.get("DANACO_NEXUS_2_SECRETS_DIR", "secrets"))
 #: katalog gniazd uniksowych klastrów PostgreSQL, Valkey i szyny zdarzeń
-KATALOG_GNIAZD = os.environ.get("NEXUS_SOCKETS_DIR", "sockets")
+KATALOG_GNIAZD = os.environ.get("DANACO_NEXUS_2_SOCKETS_DIR", "sockets")
 # Identyfikator środowiska w rejestrze → katalog środowiska.
 KATALOG_SRODOWISKA = {"produkcja": "production", "test": "test", "przedsionek": "staging"}
 KATALOG_SEKRETOW = "secrets"
@@ -120,3 +127,7 @@ def znajdz(
         if sekret.skladnik == skladnik and sekret.nazwa == nazwa:
             return sekret
     return None
+
+# Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+# Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+# Support: support@danaco-group.pl

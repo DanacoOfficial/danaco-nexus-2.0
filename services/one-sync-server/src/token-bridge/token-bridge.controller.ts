@@ -1,6 +1,13 @@
 // Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
 // Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
 // https://github.com/DanacoOfficial | support@danaco-group.pl
+//
+// Module:           services/one-sync-server/src/token-bridge/token-bridge.controller.ts
+// Responsibility:   Implements token-bridge.controller.
+// Dependencies:     none
+// Author:           Danaco Official
+// Version:          1.0.0, 2026-12-05
+// License:          see the LICENSE file or https://www.danaco-group.pl
 import { Body, Controller, Get, Headers, Inject, Post, Req, Res } from '@nestjs/common';
 import type { FastifyReply, FastifyRequest } from 'fastify';
 import { createHash } from 'node:crypto';
@@ -73,13 +80,13 @@ export class TokenBridgeController {
     } else {
       // Unieważniony token nie może dostać zapamiętanego wyniku połączonego odświeżenia.
       this.refreshes.delete(createHash('sha256').update(token).digest('base64url'));
-      result = await this.call(this.config.NEXUS_REVOKE_URL, request.ip, {
+      result = await this.call(this.config.DANACO_NEXUS_2_REVOKE_URL, request.ip, {
         method: 'POST',
         headers: { 'content-type': 'application/x-www-form-urlencoded' },
         body: new URLSearchParams({
           token,
           token_type_hint: 'refresh_token',
-          client_id: this.config.NEXUS_CLIENT_ID,
+          client_id: this.config.DANACO_NEXUS_2_CLIENT_ID,
         }).toString(),
       });
     }
@@ -101,7 +108,7 @@ export class TokenBridgeController {
     const result: Upstream =
       match?.[1] === undefined
         ? { status: 401, body: { error: 'invalid_token' } }
-        : await this.call(this.config.NEXUS_USERINFO_URL, request.ip, {
+        : await this.call(this.config.DANACO_NEXUS_2_USERINFO_URL, request.ip, {
             headers: { authorization: `Bearer ${match[1]}` },
           });
     await reply
@@ -118,9 +125,9 @@ export class TokenBridgeController {
     const form = new URLSearchParams({
       grant_type: 'refresh_token',
       refresh_token: refreshToken,
-      client_id: this.config.NEXUS_CLIENT_ID,
+      client_id: this.config.DANACO_NEXUS_2_CLIENT_ID,
     });
-    const started = this.call(this.config.NEXUS_TOKEN_URL, clientIp, {
+    const started = this.call(this.config.DANACO_NEXUS_2_TOKEN_URL, clientIp, {
       method: 'POST',
       headers: { 'content-type': 'application/x-www-form-urlencoded' },
       body: form.toString(),
@@ -155,3 +162,7 @@ export class TokenBridgeController {
     }
   }
 }
+
+// Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+// Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+// Support: support@danaco-group.pl

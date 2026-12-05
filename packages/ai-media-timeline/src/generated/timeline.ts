@@ -1,3 +1,14 @@
+// Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+// Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+// https://github.com/DanacoOfficial | support@danaco-group.pl
+//
+// Module:           packages/ai-media-timeline/src/generated/timeline.ts
+// Responsibility:   Implements timeline.
+// Dependencies:     none
+// Author:           Danaco Official
+// Version:          1.0.0, 2026-12-05
+// License:          see the LICENSE file or https://www.danaco-group.pl
+
 // Plik generowany poleceniem `pnpm generate` z contracts/schemas/ai/media-timeline/timeline-1.json; nie edytować ręcznie.
 
 /**
@@ -125,3 +136,7 @@ export interface AudioSettings {
   fade_in_ms?: number;
   fade_out_ms?: number;
 }
+
+// Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+// Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+// Support: support@danaco-group.pl

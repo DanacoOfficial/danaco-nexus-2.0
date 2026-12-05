@@ -1,6 +1,13 @@
 # Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
 # Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
 # https://github.com/DanacoOfficial | support@danaco-group.pl
+#
+# Module:           tools/platform-check-retired-names/tests/test_retired_names.py
+# Responsibility:   Implements test_retired_names.
+# Dependencies:     none
+# Author:           Danaco Official
+# Version:          1.0.0, 2026-12-05
+# License:          see the LICENSE file or https://www.danaco-group.pl
 import importlib.util
 from pathlib import Path
 
@@ -15,12 +22,12 @@ SPEC.loader.exec_module(check)
 PATTERNS_MISSING = not check.PATTERNS_FILE.is_file()
 
 
-@pytest.mark.skipif(PATTERNS_MISSING, reason="brak pliku wzorców (NEXUS_RETIRED_NAMES_FILE)")
+@pytest.mark.skipif(PATTERNS_MISSING, reason="brak pliku wzorców (DANACO_NEXUS_2_RETIRED_NAMES_FILE)")
 def test_patterns_file_has_six_expressions():
     assert len(check.load_patterns(check.PATTERNS_FILE)) == 6
 
 
-@pytest.mark.skipif(PATTERNS_MISSING, reason="brak pliku wzorców (NEXUS_RETIRED_NAMES_FILE)")
+@pytest.mark.skipif(PATTERNS_MISSING, reason="brak pliku wzorców (DANACO_NEXUS_2_RETIRED_NAMES_FILE)")
 def test_repository_has_no_retired_names():
     assert check.main([]) == 0
 
@@ -45,3 +52,7 @@ def test_exceptions_skip_file_and_line(tmp_path, monkeypatch):
     exceptions = [("a.md", None)]
     patterns = check.load_patterns(check.PATTERNS_FILE)
     assert not list(check.find_matches([tmp_path], patterns, set(), exceptions))
+
+# Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+# Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+# Support: support@danaco-group.pl

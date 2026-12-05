@@ -1,6 +1,13 @@
 # Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
 # Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
 # https://github.com/DanacoOfficial | support@danaco-group.pl
+#
+# Module:           packages/ai-media-core/tests/ffmpeg/conftest.py
+# Responsibility:   Implements conftest.
+# Dependencies:     none
+# Author:           Danaco Official
+# Version:          1.0.0, 2026-12-05
+# License:          see the LICENSE file or https://www.danaco-group.pl
 import json
 import os
 import shutil
@@ -18,7 +25,7 @@ from nexus_media.ffmpeg import (
 
 FONT_FILE = "/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf"
 # Opcjonalny plik własnych przejść (TSV); gdy zmienna nie jest ustawiona, działa katalog wbudowany.
-TRANSITIONS_FILE = Path(os.environ.get("NEXUS_TEST_TRANSITIONS_FILE", "transitions.tsv"))
+TRANSITIONS_FILE = Path(os.environ.get("DANACO_NEXUS_2_TEST_TRANSITIONS_FILE", "transitions.tsv"))
 
 requires_ffmpeg = pytest.mark.skipif(
     shutil.which("ffmpeg") is None or not Path(FONT_FILE).exists(),
@@ -85,3 +92,7 @@ def catalog() -> TransitionCatalog:
 @pytest.fixture
 def options(catalog: TransitionCatalog) -> MontageOptions:
     return MontageOptions(font_file=FONT_FILE, transitions=catalog)
+
+# Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+# Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+# Support: support@danaco-group.pl

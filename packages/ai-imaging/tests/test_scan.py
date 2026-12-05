@@ -1,6 +1,13 @@
 # Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
 # Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
 # https://github.com/DanacoOfficial | support@danaco-group.pl
+#
+# Module:           packages/ai-imaging/tests/test_scan.py
+# Responsibility:   Implements test_scan.
+# Dependencies:     none
+# Author:           Danaco Official
+# Version:          1.0.0, 2026-12-05
+# License:          see the LICENSE file or https://www.danaco-group.pl
 """Czyszczenie skanów dokumentów i pomocniki OCR."""
 
 import cv2
@@ -119,3 +126,7 @@ def test_clean_scan_color_without_background_normalization(document: Image.Image
     )
     result, _ = clean_scan(pil_to_bgr(document), options)
     assert np.array_equal(result, pil_to_bgr(document))
+
+# Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+# Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+# Support: support@danaco-group.pl

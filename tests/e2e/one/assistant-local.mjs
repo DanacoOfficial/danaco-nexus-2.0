@@ -1,3 +1,14 @@
+// Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+// Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+// https://github.com/DanacoOfficial | support@danaco-group.pl
+//
+// Module:           tests/e2e/one/assistant-local.mjs
+// Responsibility:   Implements assistant-local.
+// Dependencies:     none
+// Author:           Danaco Official
+// Version:          1.0.0, 2026-12-05
+// License:          see the LICENSE file or https://www.danaco-group.pl
+
 // Nexus One — test trybu lokalnego asystenta (ADR-0030): profil bez konta Nexus włącza tryb lokalny, wybiera
 // model z Ollamy na pętli zwrotnej i otrzymuje odpowiedź strumieniową NDJSON. Sprawdza, że historia rozmowy
 // wraca do modelu w drugiej wiadomości i że żadna usługa Nexus nie jest potrzebna.
@@ -86,3 +97,7 @@ await new Harness('assistant-local').run(async (harness) => {
     ollama.server.close();
   }
 });
+
+// Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+// Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+// Support: support@danaco-group.pl

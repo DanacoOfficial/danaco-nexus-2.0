@@ -1,3 +1,14 @@
+// Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+// Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+// https://github.com/DanacoOfficial | support@danaco-group.pl
+//
+// Module:           tools/home-site-checks/release-check.mjs
+// Responsibility:   Implements release-check.
+// Dependencies:     none
+// Author:           Danaco Official
+// Version:          1.0.0, 2026-12-05
+// License:          see the LICENSE file or https://www.danaco-group.pl
+
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { distDirectory, finish, option, root } from "./shared.mjs";
@@ -52,3 +63,7 @@ const checksDirectory = join(dist, "..", "checks");
 mkdirSync(checksDirectory, { recursive: true });
 writeFileSync(join(checksDirectory, "summary.json"), `${JSON.stringify({ ...summary, errors }, null, 2)}\n`);
 finish("release-check", errors, `${pages.length} stron: wszystkie progi 9.2 dotrzymane (${parts.join(", ")})`);
+
+// Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+// Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+// Support: support@danaco-group.pl

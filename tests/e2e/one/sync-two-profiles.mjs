@@ -1,3 +1,14 @@
+// Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+// Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+// https://github.com/DanacoOfficial | support@danaco-group.pl
+//
+// Module:           tests/e2e/one/sync-two-profiles.mjs
+// Responsibility:   Implements sync-two-profiles.
+// Dependencies:     none
+// Author:           Danaco Official
+// Version:          1.0.0, 2026-12-05
+// License:          see the LICENSE file or https://www.danaco-group.pl
+
 // Nexus One — test kontroli serwera Sync i współpracy z przeglądarką (wymagania PRD „Workspaces”, „Menedżer haseł i passkeys
 // zsynchronizowane E2E”, „Typy” synchronizowanych danych i „Hasła i dane wrażliwe szyfrowane po stronie klienta”) oraz logowania kontem Danaco Nexus
 // (ADR-0042, ADR-0050):
@@ -10,7 +21,7 @@
 // profilu A unieważnia jego token u dostawcy (warstwa zgodności `o/oauth2/revoke`).
 //
 // Użycie: node sync-two-profiles.mjs <ścieżka do binarki chrome> <katalog services/one-sync-server>
-// Wymaga zmiennej środowiska NEXUS_ONE_E2E_PASSWORD (hasło konta testowego).
+// Wymaga zmiennej środowiska DANACO_NEXUS_2_ONE_E2E_PASSWORD (hasło konta testowego).
 
 import {createServer} from 'node:http';
 import {randomBytes} from 'node:crypto';
@@ -66,7 +77,7 @@ await new Harness('f5').run(async (harness) => {
     await passwordsA.goto('chrome://password-manager/passwords');
     await passwordsA.evaluate(
         (username) => chrome.passwordsPrivate.addPassword({
-          url: 'https://konto.nexus-one.test/', username, password: process.env.NEXUS_ONE_E2E_PASSWORD, note: '', useAccountStore: false,
+          url: 'https://konto.nexus-one.test/', username, password: process.env.DANACO_NEXUS_2_ONE_E2E_PASSWORD, note: '', useAccountStore: false,
         }), username);
     console.log('[A] zapisano hasło');
 
@@ -196,3 +207,7 @@ await new Harness('f5').run(async (harness) => {
     throw error;
   }
 });
+
+// Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+// Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+// Support: support@danaco-group.pl

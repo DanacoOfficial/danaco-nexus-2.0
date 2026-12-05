@@ -1,6 +1,13 @@
 # Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
 # Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
 # https://github.com/DanacoOfficial | support@danaco-group.pl
+#
+# Module:           services/chat-api/tests/api/test_internal_app.py
+# Responsibility:   Implements test_internal_app.
+# Dependencies:     none
+# Author:           Danaco Official
+# Version:          1.0.0, 2026-12-05
+# License:          see the LICENSE file or https://www.danaco-group.pl
 """Aplikacja portu wewnętrznego: `/metrics` i trasy pod prefiksem `/api/chat/v1/internal`."""
 
 import httpx
@@ -38,3 +45,7 @@ async def test_internal_routes_use_internal_prefix() -> None:
     async with _client(httpx.ASGITransport(app=app)) as client:
         assert (await client.get("/api/chat/v1/internal/ping")).status_code == 200
         assert (await client.get("/ping")).status_code == 404
+
+# Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+# Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+# Support: support@danaco-group.pl

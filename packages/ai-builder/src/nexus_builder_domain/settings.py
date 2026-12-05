@@ -1,6 +1,13 @@
 # Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
 # Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
 # https://github.com/DanacoOfficial | support@danaco-group.pl
+#
+# Module:           packages/ai-builder/src/nexus_builder_domain/settings.py
+# Responsibility:   Implements settings.
+# Dependencies:     none
+# Author:           Danaco Official
+# Version:          1.0.0, 2026-12-05
+# License:          see the LICENSE file or https://www.danaco-group.pl
 """Ustawienia procesu: zmienne środowiska i sekrety z katalogu poświadczeń (`CREDENTIALS_DIRECTORY`)."""
 
 from __future__ import annotations
@@ -67,20 +74,24 @@ class Settings:
 
     @classmethod
     def from_environment(cls, role: Role) -> Settings:
-        environment = required_variable("NEXUS_BUILDER_ENVIRONMENT")
+        environment = required_variable("DANACO_NEXUS_2_BUILDER_ENVIRONMENT")
         if environment not in ENVIRONMENTS:
-            raise SettingsError(f"NEXUS_BUILDER_ENVIRONMENT spoza {', '.join(ENVIRONMENTS)}.")
-        prefix = f"NEXUS_BUILDER_{role.value.upper()}"
+            raise SettingsError(f"DANACO_NEXUS_2_BUILDER_ENVIRONMENT spoza {', '.join(ENVIRONMENTS)}.")
+        prefix = f"DANACO_NEXUS_2_BUILDER_{role.value.upper()}"
         return cls(
             role=role,
             environment=environment,
             http_port=None if role is Role.WORKER else _port(f"{prefix}_HTTP_PORT"),
             metrics_port=_port(f"{prefix}_METRICS_PORT"),
-            database_url=read_secret("NEXUS_BUILDER_DATABASE_URL", "database-url"),
-            valkey_url=read_secret("NEXUS_BUILDER_VALKEY_URL", "valkey-url"),
-            jwks_url=os.environ.get("NEXUS_BUILDER_JWKS_URL"),
-            blob_store_path=Path(required_variable("NEXUS_BUILDER_BLOB_STORE_PATH")),
-            log_level=os.environ.get("NEXUS_BUILDER_LOG_LEVEL", "INFO").upper(),
-            health_refresh_seconds=float(os.environ.get("NEXUS_BUILDER_HEALTH_REFRESH_SECONDS", "10")),
+            database_url=read_secret("DANACO_NEXUS_2_BUILDER_DATABASE_URL", "database-url"),
+            valkey_url=read_secret("DANACO_NEXUS_2_BUILDER_VALKEY_URL", "valkey-url"),
+            jwks_url=os.environ.get("DANACO_NEXUS_2_BUILDER_JWKS_URL"),
+            blob_store_path=Path(required_variable("DANACO_NEXUS_2_BUILDER_BLOB_STORE_PATH")),
+            log_level=os.environ.get("DANACO_NEXUS_2_BUILDER_LOG_LEVEL", "INFO").upper(),
+            health_refresh_seconds=float(os.environ.get("DANACO_NEXUS_2_BUILDER_HEALTH_REFRESH_SECONDS", "10")),
             version=version("nexus-ai-builder"),
         )
+
+# Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+# Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+# Support: support@danaco-group.pl

@@ -1,6 +1,13 @@
 # Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
 # Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
 # https://github.com/DanacoOfficial | support@danaco-group.pl
+#
+# Module:           services/billing-api/src/nexus_billing/migration_import/stripe_events.py
+# Responsibility:   Implements stripe_events.
+# Dependencies:     none
+# Author:           Danaco Official
+# Version:          1.0.0, 2026-12-05
+# License:          see the LICENSE file or https://www.danaco-group.pl
 """Import dziennika zdarzeń Stripe z ostatnich 90 dni: `POST …/import/stripe-events`, klucz `id`."""
 
 from __future__ import annotations
@@ -33,3 +40,7 @@ async def import_stripe_events(
         await connection.execute(_INSERT, item.model_dump())
         outcome.accepted += 1
     return outcome
+
+# Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+# Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+# Support: support@danaco-group.pl

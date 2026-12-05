@@ -1,11 +1,18 @@
 # Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
 # Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
 # https://github.com/DanacoOfficial | support@danaco-group.pl
+#
+# Module:           services/ai-audio-api/src/nexus_audio_api/engines/google_provider.py
+# Responsibility:   Implements google_provider.
+# Dependencies:     none
+# Author:           Danaco Official
+# Version:          1.0.0, 2026-12-05
+# License:          see the LICENSE file or https://www.danaco-group.pl
 """Mowa przez Google Cloud (Text-to-Speech i Speech-to-Text); domyślnie wyłączona.
 
 Dostawca przekazuje głos użytkownika poza serwer, dlatego działa tylko po jawnym
-włączeniu (`NEXUS_AUDIO_GOOGLE_ENABLED`) i wskazaniu pliku z kluczem API
-(`NEXUS_AUDIO_GOOGLE_KEY_FILE`). Nagrania są przed wysłaniem zamieniane przez FFmpeg
+włączeniu (`DANACO_NEXUS_2_AUDIO_GOOGLE_ENABLED`) i wskazaniu pliku z kluczem API
+(`DANACO_NEXUS_2_AUDIO_GOOGLE_KEY_FILE`). Nagrania są przed wysłaniem zamieniane przez FFmpeg
 na 16 kHz mono PCM.
 """
 
@@ -176,3 +183,7 @@ class GoogleSpeech:
 
     def close(self) -> None:
         self._http.close()
+
+# Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+# Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+# Support: support@danaco-group.pl

@@ -1,6 +1,13 @@
 <!-- Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved. -->
 <!-- Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl -->
 <!-- https://github.com/DanacoOfficial | support@danaco-group.pl -->
+<!-- -->
+<!-- Module:           docs/adr/one/0050-browser-signin-nexus-oidc.md -->
+<!-- Responsibility:   Documents 0050-browser-signin-nexus-oidc.md. -->
+<!-- Dependencies:     none -->
+<!-- Author:           Danaco Official -->
+<!-- Version:          1.0.0, 2026-12-05 -->
+<!-- License:          see the LICENSE file or https://www.danaco-group.pl -->
 # ADR-0050: Logowanie przeglądarki kontem Danaco Nexus (OIDC) i tokeny Chromium z rotacją
 
 - Status: przyjęta
@@ -82,3 +89,7 @@ Nexusa każde drugie równoległe odświeżenie albo pierwsze po restarcie uniew
 - Cofnięcie urządzenia w Nexusie działa po wygaśnięciu tokenu dostępu (do 15 min).
 - Test `sync-two-profiles` sprawdza odmowę zgody, logowanie dwóch profili, synchronizację i ponowne
   uruchomienie profilu z zerową liczbą ponownych użyć tokenu u dostawcy (dublet `test/e2e/nexus-oidc.mjs`).
+
+<!-- Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved. -->
+<!-- Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl -->
+<!-- Support: support@danaco-group.pl -->

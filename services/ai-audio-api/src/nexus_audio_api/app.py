@@ -1,6 +1,13 @@
 # Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
 # Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
 # https://github.com/DanacoOfficial | support@danaco-group.pl
+#
+# Module:           services/ai-audio-api/src/nexus_audio_api/app.py
+# Responsibility:   Implements app.
+# Dependencies:     none
+# Author:           Danaco Official
+# Version:          1.0.0, 2026-12-05
+# License:          see the LICENSE file or https://www.danaco-group.pl
 """Fabryka aplikacji FastAPI modułu audio."""
 
 import logging
@@ -44,3 +51,7 @@ def _warm_up(engine: VoiceEngine) -> None:
     failures = engine.warm_up()
     for model, reason in failures.items():
         logger.error("Model %s nie został wczytany: %s", model, reason)
+
+# Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+# Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+# Support: support@danaco-group.pl

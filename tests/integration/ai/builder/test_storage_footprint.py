@@ -1,6 +1,13 @@
 # Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
 # Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
 # https://github.com/DanacoOfficial | support@danaco-group.pl
+#
+# Module:           tests/integration/ai/builder/test_storage_footprint.py
+# Responsibility:   Implements test_storage_footprint.
+# Dependencies:     none
+# Author:           Danaco Official
+# Version:          1.0.0, 2026-12-05
+# License:          see the LICENSE file or https://www.danaco-group.pl
 import os
 import uuid
 from pathlib import Path
@@ -42,3 +49,7 @@ def test_fifty_versions_of_200_mb_site_take_less_than_1_1_of_unique_files(
     assert disk_usage(blob_store) < MAX_FOOTPRINT_RATIO * unique_bytes
     row = connection.execute("SELECT count(*) FROM builder.site_version_files").fetchone()
     assert row == (VERSIONS * (LARGE_FILES + 1),)
+
+# Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+# Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+# Support: support@danaco-group.pl

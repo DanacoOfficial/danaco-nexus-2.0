@@ -1,6 +1,13 @@
 # Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
 # Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
 # https://github.com/DanacoOfficial | support@danaco-group.pl
+#
+# Module:           services/accounts-api/tests/test_listeners.py
+# Responsibility:   Implements test_listeners.
+# Dependencies:     none
+# Author:           Danaco Official
+# Version:          1.0.0, 2026-12-05
+# License:          see the LICENSE file or https://www.danaco-group.pl
 """Zestaw nasłuchów procesu zależy od roli."""
 
 from dataclasses import replace
@@ -29,3 +36,7 @@ def test_api_without_ports_has_no_listener(
 ) -> None:
     settings = replace(make_settings(), http_port=None)
     assert create_listeners(settings, healthy_registry, metrics) == []
+
+# Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+# Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+# Support: support@danaco-group.pl

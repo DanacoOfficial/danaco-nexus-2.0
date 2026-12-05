@@ -1,6 +1,13 @@
 # Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
 # Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
 # https://github.com/DanacoOfficial | support@danaco-group.pl
+#
+# Module:           tools/release-pipeline/tests/release/test_events.py
+# Responsibility:   Implements test_events.
+# Dependencies:     none
+# Author:           Danaco Official
+# Version:          1.0.0, 2026-12-05
+# License:          see the LICENSE file or https://www.danaco-group.pl
 """Dziennik zdarzeń zgodny z kontraktami platformy."""
 
 from __future__ import annotations
@@ -51,3 +58,7 @@ def test_events_match_platform_contracts(tmp_path: Path) -> None:
     assert len(lines) == 2
     assert stat.S_IMODE((tmp_path / "events.jsonl").stat().st_mode) == 0o640
     assert json.loads((tmp_path / "operations.jsonl").read_text())["operation"] == "accept"
+
+# Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+# Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+# Support: support@danaco-group.pl

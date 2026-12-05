@@ -1,6 +1,13 @@
 # Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
 # Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
 # https://github.com/DanacoOfficial | support@danaco-group.pl
+#
+# Module:           tests/integration/ai/builder/test_run_in_process.py
+# Responsibility:   Implements test_run_in_process.
+# Dependencies:     none
+# Author:           Danaco Official
+# Version:          1.0.0, 2026-12-05
+# License:          see the LICENSE file or https://www.danaco-group.pl
 """Pełne `run` roli w procesie testu: usługi, nasłuch i zamknięcie sygnałem."""
 
 import os
@@ -35,13 +42,13 @@ def test_run_serves_worker_until_sigterm(
 ) -> None:
     port = free_port()
     for name, value in {
-        "NEXUS_BUILDER_ENVIRONMENT": "test",
-        "NEXUS_BUILDER_BLOB_STORE_PATH": str(tmp_path),
-        "NEXUS_BUILDER_WORKER_METRICS_PORT": str(port),
-        "NEXUS_BUILDER_DATABASE_URL": database_url,
-        "NEXUS_BUILDER_VALKEY_URL": valkey.url,
-        "NEXUS_BUILDER_HEALTH_REFRESH_SECONDS": "0.2",
-        "NEXUS_BUILDER_LOG_LEVEL": "WARNING",
+        "DANACO_NEXUS_2_BUILDER_ENVIRONMENT": "test",
+        "DANACO_NEXUS_2_BUILDER_BLOB_STORE_PATH": str(tmp_path),
+        "DANACO_NEXUS_2_BUILDER_WORKER_METRICS_PORT": str(port),
+        "DANACO_NEXUS_2_BUILDER_DATABASE_URL": database_url,
+        "DANACO_NEXUS_2_BUILDER_VALKEY_URL": valkey.url,
+        "DANACO_NEXUS_2_BUILDER_HEALTH_REFRESH_SECONDS": "0.2",
+        "DANACO_NEXUS_2_BUILDER_LOG_LEVEL": "WARNING",
     }.items():
         monkeypatch.setenv(name, value)
     seen: list[int] = []
@@ -50,3 +57,7 @@ def test_run_serves_worker_until_sigterm(
     process.run(Role.WORKER)
     prober.join(timeout=10)
     assert seen[-1] == 200
+
+# Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+# Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+# Support: support@danaco-group.pl

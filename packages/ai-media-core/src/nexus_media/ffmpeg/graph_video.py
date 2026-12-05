@@ -1,6 +1,13 @@
 # Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
 # Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
 # https://github.com/DanacoOfficial | support@danaco-group.pl
+#
+# Module:           packages/ai-media-core/src/nexus_media/ffmpeg/graph_video.py
+# Responsibility:   Implements graph_video.
+# Dependencies:     none
+# Author:           Danaco Official
+# Version:          1.0.0, 2026-12-05
+# License:          see the LICENSE file or https://www.danaco-group.pl
 """Ścieżka wideo montażu: ujęcia (zoompan, tpad/trim), twarde cięcia i przejścia `xfade`."""
 
 from collections.abc import Callable
@@ -132,3 +139,7 @@ def clip_media_key(item: Item) -> str:
     if not isinstance(source, ClipSource):
         raise MontageError(f"Element {item.id} na ścieżce wideo musi mieć źródło typu klip.")
     return source.clip_id
+
+# Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+# Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+# Support: support@danaco-group.pl

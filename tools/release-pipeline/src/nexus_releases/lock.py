@@ -1,6 +1,13 @@
 # Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
 # Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
 # https://github.com/DanacoOfficial | support@danaco-group.pl
+#
+# Module:           tools/release-pipeline/src/nexus_releases/lock.py
+# Responsibility:   Implements lock.
+# Dependencies:     none
+# Author:           Danaco Official
+# Version:          1.0.0, 2026-12-05
+# License:          see the LICENSE file or https://www.danaco-group.pl
 """Blokada kanału na cały przebieg operacji: przestawienie, próby i cofnięcie."""
 
 from __future__ import annotations
@@ -16,13 +23,13 @@ from typing import Self
 
 from .errors import LockBusy, UsageError
 
-WAIT_VARIABLE = "NEXUS_RELEASES_WAIT_S"
+WAIT_VARIABLE = "DANACO_NEXUS_2_RELEASES_WAIT_S"
 DEFAULT_WAIT_S = 900.0
 _PROBE_STEP_S = 0.05
 
 
 def wait_time(environment: Mapping[str, str] | None = None) -> float:
-    """Limit oczekiwania na blokadę w sekundach, ze zmiennej NEXUS_RELEASES_WAIT_S."""
+    """Limit oczekiwania na blokadę w sekundach, ze zmiennej DANACO_NEXUS_2_RELEASES_WAIT_S."""
     value = (os.environ if environment is None else environment).get(WAIT_VARIABLE)
     if value is None or value == "":
         return DEFAULT_WAIT_S
@@ -100,3 +107,7 @@ def under_lock(
     if not inherited.held or inherited.path != path:
         raise UsageError(f"Przekazana blokada nie trzyma {path}.")
     yield inherited
+
+# Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+# Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+# Support: support@danaco-group.pl

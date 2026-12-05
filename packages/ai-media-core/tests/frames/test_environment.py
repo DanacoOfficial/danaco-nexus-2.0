@@ -1,6 +1,13 @@
 # Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
 # Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
 # https://github.com/DanacoOfficial | support@danaco-group.pl
+#
+# Module:           packages/ai-media-core/tests/frames/test_environment.py
+# Responsibility:   Implements test_environment.
+# Dependencies:     none
+# Author:           Danaco Official
+# Version:          1.0.0, 2026-12-05
+# License:          see the LICENSE file or https://www.danaco-group.pl
 import re
 import stat
 from pathlib import Path
@@ -58,21 +65,21 @@ def test_find_program_prefers_environment_variable(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     program = make_script(tmp_path / "program", "true")
-    monkeypatch.setenv("NEXUS_TEST_PROGRAM", program)
-    assert find_program("NEXUS_TEST_PROGRAM", "program-ktorego-nie-ma") == program
+    monkeypatch.setenv("DANACO_NEXUS_2_TEST_PROGRAM", program)
+    assert find_program("DANACO_NEXUS_2_TEST_PROGRAM", "program-ktorego-nie-ma") == program
 
 
 def test_find_program_reports_missing_program(monkeypatch: pytest.MonkeyPatch) -> None:
-    monkeypatch.delenv("NEXUS_TEST_PROGRAM", raising=False)
-    with pytest.raises(RenderEnvironmentError, match="NEXUS_TEST_PROGRAM"):
-        find_program("NEXUS_TEST_PROGRAM", "program-ktorego-nie-ma")
+    monkeypatch.delenv("DANACO_NEXUS_2_TEST_PROGRAM", raising=False)
+    with pytest.raises(RenderEnvironmentError, match="DANACO_NEXUS_2_TEST_PROGRAM"):
+        find_program("DANACO_NEXUS_2_TEST_PROGRAM", "program-ktorego-nie-ma")
 
 
 def test_render_fails_on_chrome_version_mismatch(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     chrome = make_script(tmp_path / "chrome", "echo 'Google Chrome for Testing 9.9.9.9'")
-    monkeypatch.setenv("NEXUS_CHROME_PATH", chrome)
+    monkeypatch.setenv("DANACO_NEXUS_2_CHROME_PATH", chrome)
     with pytest.raises(ChromeVersionMismatch):
         render_frames(make_request(tmp_path))
 
@@ -120,3 +127,7 @@ def test_error_text_joins_page_errors() -> None:
     assert _error_text('{"errors": ["a", "b"]}\n') == "a; b"
     assert _error_text("zwykły błąd") == "zwykły błąd"
     assert _error_text("") == "Renderer zakończył się błędem."
+
+# Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+# Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+# Support: support@danaco-group.pl

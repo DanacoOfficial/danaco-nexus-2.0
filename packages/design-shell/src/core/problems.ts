@@ -1,6 +1,13 @@
 // Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
 // Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
 // https://github.com/DanacoOfficial | support@danaco-group.pl
+//
+// Module:           packages/design-shell/src/core/problems.ts
+// Responsibility:   Implements problems.
+// Dependencies:     none
+// Author:           Danaco Official
+// Version:          1.0.0, 2026-12-05
+// License:          see the LICENSE file or https://www.danaco-group.pl
 import { format, pl } from "../messages/index.ts";
 import { safeNavigationUrl } from "./urls.ts";
 import type { ProblemDetails, ShellContext } from "./types.ts";
@@ -196,3 +203,7 @@ export function isBannerDismissed(problem: Pick<BannerProps, "service" | "reason
 export function resetDismissedBanners(): void {
   dismissed.clear();
 }
+
+// Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+// Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+// Support: support@danaco-group.pl

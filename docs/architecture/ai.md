@@ -1,6 +1,13 @@
 <!-- Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved. -->
 <!-- Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl -->
 <!-- https://github.com/DanacoOfficial | support@danaco-group.pl -->
+<!-- -->
+<!-- Module:           docs/architecture/ai.md -->
+<!-- Responsibility:   Documents ai.md. -->
+<!-- Dependencies:     none -->
+<!-- Author:           Danaco Official -->
+<!-- Version:          1.0.0, 2026-12-05 -->
+<!-- License:          see the LICENSE file or https://www.danaco-group.pl -->
 # Architektura — Nexus AI (`ai`)
 
 > Nexus 2.0 startuje bez migracji danych z Nexusa 1.0 (decyzja właściciela 07.10.2026; `docs/adr/0010-start-without-data-migration.md`): klienci zakładają konta w 2.0 na pustych danych. Opisy trzech okien przełączenia migracji (tożsamość, płatności i profil Home; poczta, kalendarze i MX `nexus.mail.pl`; chmura, AI, strony i witryna), kroków `migracja.NN`, skryptów i tras importu oraz wartości `method=migration` w tym dokumencie są materiałem informacyjnym, nie wchodzą do planu budowy i nie są zależnością żadnego kroku.
@@ -139,7 +146,7 @@ nexus-ai/
 │   ├── pyproject.toml                  pakiet nexus_ai (FastAPI, Python 3.12), zależność nexus-imaging (wheel z nexus-studio)
 │   └── nexus_ai/
 │       ├── app.py                      aplikacja, montaż /api/ai/v1 i /api/ai/v1/internal
-│       ├── config.py                   ustawienia NEXUS_AI_* (adresy usług, limity, katalog pamięci podręcznej miniatur)
+│       ├── config.py                   ustawienia DANACO_NEXUS_2_AI_* (adresy usług, limity, katalog pamięci podręcznej miniatur)
 │       ├── bff/                        logowanie nexus-ai-web, sesja w Valkey, ciasteczko __Host-nexus_ai_session, shell/*, proxy /agent/* i /voice/*, /settings (wymiana tokenu RFC 8693)
 │       ├── auth.py                     weryfikacja tokenu OIDC (JWKS nexus-identity), zakres nexus.ai, 402, tokeny usług dla /internal
 │       ├── clients/                    klienci HTTP: agent.py, audio.py, memory.py, cloud.py, home.py, identity.py
@@ -210,7 +217,7 @@ Przeglądarka uwierzytelnia się sesją BFF: klient poufny `nexus-ai-web`, ciast
 | GET | `/api/ai/v1/conversations/{conversation_id}/export?format=md\|json` | `nexus.ai` + `nexus.agent` | pobranie jednej rozmowy jako Markdown albo JSON (`docs/architecture/agent-nexus.md`, rozdział „Migracja kodu”: eksport rozmowy → `ai`) | nowe (dziś `share.ts` w kliencie) |
 | POST | `/api/ai/v1/attachments` | `nexus.ai` + `nexus.cloud.write` | wysyłka pliku (strumieniowo, limit przestrzeni z `nexus-cloud`), zapis w Cloud `Nexus/AI/Załączniki/<rrrr-mm>/`; dla obrazów metadane i metryki jakości z `nexus_imaging.analysis`; `201 {attachment_id, file_ref}` | `api/files.py` `POST /api/files` |
 | GET | `/api/ai/v1/attachments/{attachment_id}` | `nexus.ai` | metadane, stan analizy, opis (gdy wykonano `describe_image`) | `api/files.py`, `conversations.file_payload` |
-| GET | `/api/ai/v1/attachments/{attachment_id}/thumbnail` | `nexus.ai` | miniatura WebP do 512 px z `nexus_imaging.formats.thumbnail`, pamięć podręczna `<NEXUS_AI_CACHE_DIR>/thumbnails/<user_id>/` | `api/files.py` `/thumbnail` |
+| GET | `/api/ai/v1/attachments/{attachment_id}/thumbnail` | `nexus.ai` | miniatura WebP do 512 px z `nexus_imaging.formats.thumbnail`, pamięć podręczna `<DANACO_NEXUS_2_AI_CACHE_DIR>/thumbnails/<user_id>/` | `api/files.py` `/thumbnail` |
 | DELETE | `/api/ai/v1/attachments/{attachment_id}` | `nexus.ai` + `nexus.cloud.write` | usunięcie załącznika (plik do kosza Cloud, miniatura usunięta); wpis `asset.deleted_permanently` w `ai.audit_log` przy usunięciu trwałym | `api/modules/pliki.py` `DELETE` |
 | POST | `/api/ai/v1/translate/text` | `nexus.ai` + `nexus.agent` | tłumaczenie tekstu (≤ 30 000 znaków, `target`, `source`, `style`, `glossary` ≤ 4000 znaków); zadanie `kind=tool` `translate_text` w `nexus-agent`, oczekiwanie na `task.completed` do 60 s, potem `202 {job_id}` | `api/modules/tlumacz.py` `/tekst` |
 | POST | `/api/ai/v1/jobs` | `nexus.ai` + `nexus.agent` | zadanie w tle: `kind` = `ocr` \| `translate_document` \| `analyze_files` \| `describe_image` \| `cutout_mask`, `attachment_ids[]`, `options`; zleca `POST /api/agent/v1/tasks`; `202 {job_id, agent_task_id, status}` | `api/modules/tlumacz.py` `/dokument`, `api/modules/wycinanie.py` `/maska`, `tworczy/zadania.py` |
@@ -374,7 +381,7 @@ Odbiór idempotentny po `id` (tabela `ai.processed_events`); publikacja przez ta
 | Element | Ustalenie dla `ai` |
 |---|---|
 | Wyzwalacz usunięcia | zdarzenie `identity.account.deleted` z szyny (grupa `ai.events`; `id`, `subject`, `data.deletion_id`, `data.organization_ids`); konto jest już zablokowane. Wcześniej `nexus-identity` zatrzymuje przebiegi i zadania konta w `nexus-agent` (`stop-runs`, krok 2), więc nowe zadania `ai.jobs` nie powstają |
-| Kolejność usuwania (dane pochodne → dane główne) | 1) anulowanie zadań `ai.jobs` w stanie `starting`/`running` (`POST /api/agent/v1/tasks/{id}/cancel`; po kroku 1 sagi zwykle już końcowe); 2) usunięcie miniatur `<NEXUS_AI_CACHE_DIR>/thumbnails/<user_id>/` i części eksportów w trakcie; 3) usunięcie wierszy `ai.attachments`, `ai.jobs`, `ai.research_reports`, `ai.privacy_operations` (poza bieżącą operacją) konta (`ai.processed_events` nie zawiera danych konta i wygasa po 7 dniach); pliki załączników i wyników w `Nexus/AI/` usuwa odbiorca `cloud` (konto Nextcloud); rozmowy — `agent-nexus` |
+| Kolejność usuwania (dane pochodne → dane główne) | 1) anulowanie zadań `ai.jobs` w stanie `starting`/`running` (`POST /api/agent/v1/tasks/{id}/cancel`; po kroku 1 sagi zwykle już końcowe); 2) usunięcie miniatur `<DANACO_NEXUS_2_AI_CACHE_DIR>/thumbnails/<user_id>/` i części eksportów w trakcie; 3) usunięcie wierszy `ai.attachments`, `ai.jobs`, `ai.research_reports`, `ai.privacy_operations` (poza bieżącą operacją) konta (`ai.processed_events` nie zawiera danych konta i wygasa po 7 dniach); pliki załączników i wyników w `Nexus/AI/` usuwa odbiorca `cloud` (konto Nextcloud); rozmowy — `agent-nexus` |
 | Potwierdzenie | `POST /api/identity/v1/internal/deletions/{sub}/receipts/ai` z `{"deletion_id","result":"deleted"}` po usunięciu danych; także dla konta, którego `nexus-ai` nie zna (brak danych = usunięte); wpis `account.purged` w `ai.audit_log` i metryka `nexus_ai_account_purges_total` |
 | Błąd | zdarzenie nie jest potwierdzane w grupie `ai.events` i wraca do ponowienia; ponowienie jest bezpieczne (idempotencja po `deletion_id` w `ai.privacy_operations`) |
 | `audit_log` | wiersze `ai.audit_log` nie są usuwane; pseudonimizację `subject_sub` wykonuje `platforma` w fazie 2 (po `identity.account.purged`) rolą `nexus_ai_maintenance` |
@@ -777,3 +784,6 @@ Wymagania z opracowania „Obserwowalność ekosystemu Nexus” (`docs/adr/0012-
 | D-r09-9 | Powłoki w osobnych repozytoriach `nexus-mobile` i `nexus-desktop` (właściciel: składnik `home`), most `@nexus/native` w `nexus-home/packages/native-bridge`, rozszerzenie w `nexus-ai/clients/extension`; potoki repozytoriów klientów wydają artefakt źródłowy z `native-manifest.json`, a binaria sklepowe powstają w etapie „klienci natywne” budowy głównej i przechodzą przedsionek ekosystemu → produkcja publiczna bez ponownej budowy | zasada zlecenia „każdy element to osobne repozytorium”; różne łańcuchy narzędzi i sekrety; binaria muszą zawierać powłokę web z budowy głównej; wariant repozytoriów jest decyzją właściciela (`docs/architecture/overview.md`, rozdział „Sprawy do decyzji właściciela”, sprawa „Repozytoria klientów natywnych”), od niej zależy miejsce wykonawcy `pc_*` (rozdział „Repozytoria klientów a zasada „każdy element to osobne repozytorium””) | tak |
 | D-r09-10 | Sekrety podpisu sklepów dostępne wyłącznie budowie głównej; przedsionki repozytoriów klientów podpisują kluczem testowym | jedno miejsce przechowywania i użycia kluczy wydania; mniejsza powierzchnia wycieku | tak |
 
+<!-- Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved. -->
+<!-- Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl -->
+<!-- Support: support@danaco-group.pl -->

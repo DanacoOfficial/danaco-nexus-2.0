@@ -1,6 +1,13 @@
 <!-- Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved. -->
 <!-- Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl -->
 <!-- https://github.com/DanacoOfficial | support@danaco-group.pl -->
+<!-- -->
+<!-- Module:           apps/one-browser/README.md -->
+<!-- Responsibility:   Documents README.md. -->
+<!-- Dependencies:     none -->
+<!-- Author:           Danaco Official -->
+<!-- Version:          1.0.0, 2026-12-05 -->
+<!-- License:          see the LICENSE file or https://www.danaco-group.pl -->
 # Nexus One Browser — nakładka na Chromium
 
 ## Cel
@@ -42,7 +49,7 @@ Katalog nie zawiera kodu Chromium. Zawiera:
 ## Wymagania
 
 - Linux x64 (Windows i macOS: wyłącznie budowa krzyżowa według ADR-0051), `git`, Python 3, `depot_tools`;
-- zmienne środowiska (wzór: `deploy/one/env.example`): `DEPOT_TOOLS_DIR` (katalog `depot_tools`), `CHROMIUM_ROOT` (katalog drzewa Chromium poza repozytorium, wymagany), `NEXUS_JOBS`, `NEXUS_SISO_CACHE`, `NEXUS_GN_ARGS`, `NEXUS_BRAND_ASSETS`, `NEXUS_TOKENS_DIST`, `NEXUS_FONTTOOLS_PYTHON`, `NEXUS_TARGET_OS`.
+- zmienne środowiska (wzór: `deploy/one/env.example`): `DEPOT_TOOLS_DIR` (katalog `depot_tools`), `CHROMIUM_ROOT` (katalog drzewa Chromium poza repozytorium, wymagany), `DANACO_NEXUS_2_JOBS`, `DANACO_NEXUS_2_SISO_CACHE`, `DANACO_NEXUS_2_GN_ARGS`, `DANACO_NEXUS_2_BRAND_ASSETS`, `DANACO_NEXUS_2_TOKENS_DIST`, `DANACO_NEXUS_2_FONTTOOLS_PYTHON`, `DANACO_NEXUS_2_TARGET_OS`.
 
 ## Szybki start
 
@@ -51,7 +58,7 @@ export PATH="$DEPOT_TOOLS_DIR:$PATH" DEPOT_TOOLS_METRICS=0
 export CHROMIUM_ROOT=/ścieżka/do/chromium         # katalog drzewa poza repozytorium
 scripts/sync.sh                                  # drzewo na przypiętym tagu
 scripts/apply-patches.sh                         # src/ + overrides/ + patches/series
-NEXUS_JOBS=24 scripts/build.sh linux_x64_dev chrome   # warianty: src/build/args/*.gn
+DANACO_NEXUS_2_JOBS=24 scripts/build.sh linux_x64_dev chrome   # warianty: src/build/args/*.gn
 ```
 
 Nowa łatka powstaje z różnicy w drzewie po nałożeniu nakładki:
@@ -76,3 +83,7 @@ Testy jednostkowe kodu `//nexus` bez przeglądarki (format kopii NXBK1, model pa
 OIDC, odbiorcy tokenów dostępu):
 `scripts/build.sh linux_x64_dev nexus:nexus_unittests`, potem
 `chromium/src/out/linux_x64_dev/nexus_unittests`.
+
+<!-- Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved. -->
+<!-- Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl -->
+<!-- Support: support@danaco-group.pl -->

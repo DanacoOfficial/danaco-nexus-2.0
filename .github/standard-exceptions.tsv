@@ -333,3 +333,45 @@ transient.name	packages/ai-builder/src/nexus_builder_api/storage/drafts.py	poję
 transient.name	packages/design-icons/svg/copy.svg	nazwa ikony z katalogu ikon systemu wyglądu (ikona „kopiuj” i „notatki”)
 transient.name	packages/design-icons/svg/notes.svg	nazwa ikony z katalogu ikon systemu wyglądu (ikona „kopiuj” i „notatki”)
 transient.name	tests/integration/ai/builder/test_storage_drafts.py	pojęcie dziedzinowe Buildera (wersje robocze stron klienta), nie plik roboczy
+migrations.applied-changed	databases/migrations/account-panel/env.py	przywrócona treść zastosowanej migracji bajt w bajt sprzed dopisania nagłówka (fce9f2bf); main ma wersję zmienioną nagłówkiem
+migrations.applied-changed	databases/migrations/account-panel/versions/20261006_0001_initial_schema.py	przywrócona treść zastosowanej migracji bajt w bajt sprzed dopisania nagłówka (fce9f2bf); main ma wersję zmienioną nagłówkiem
+migrations.applied-changed	databases/migrations/account-panel/versions/20261006_0002_notifications_schema.py	przywrócona treść zastosowanej migracji bajt w bajt sprzed dopisania nagłówka (fce9f2bf); main ma wersję zmienioną nagłówkiem
+migrations.applied-changed	databases/migrations/accounts/versions/0001_baseline.py	przywrócona treść zastosowanej migracji bajt w bajt sprzed dopisania nagłówka (fce9f2bf); main ma wersję zmienioną nagłówkiem
+migrations.applied-changed	databases/migrations/ai/builder/versions/0001_sites_and_files.py	przywrócona treść zastosowanej migracji bajt w bajt sprzed dopisania nagłówka (fce9f2bf); main ma wersję zmienioną nagłówkiem
+migrations.applied-changed	databases/migrations/ai/builder/versions/0002_builds_domains_instances.py	przywrócona treść zastosowanej migracji bajt w bajt sprzed dopisania nagłówka (fce9f2bf); main ma wersję zmienioną nagłówkiem
+migrations.applied-changed	databases/migrations/ai/builder/versions/0003_workspace_audit_events.py	przywrócona treść zastosowanej migracji bajt w bajt sprzed dopisania nagłówka (fce9f2bf); main ma wersję zmienioną nagłówkiem
+migrations.applied-changed	databases/migrations/ai/builder/versions/0004_row_level_security_and_roles.py	przywrócona treść zastosowanej migracji bajt w bajt sprzed dopisania nagłówka (fce9f2bf); main ma wersję zmienioną nagłówkiem
+migrations.applied-changed	databases/migrations/ai/studio/versions/0001_projects_assets_renders.py	przywrócona treść zastosowanej migracji bajt w bajt sprzed dopisania nagłówka (fce9f2bf); main ma wersję zmienioną nagłówkiem
+migrations.applied-changed	databases/migrations/ai/video/versions/0001_projects_timelines_clips.py	przywrócona treść zastosowanej migracji bajt w bajt sprzed dopisania nagłówka (fce9f2bf); main ma wersję zmienioną nagłówkiem
+migrations.applied-changed	databases/migrations/ai/video/versions/0002_renders_render_tasks.py	przywrócona treść zastosowanej migracji bajt w bajt sprzed dopisania nagłówka (fce9f2bf); main ma wersję zmienioną nagłówkiem
+migrations.applied-changed	databases/migrations/ai/video/versions/0003_voices_transcripts.py	przywrócona treść zastosowanej migracji bajt w bajt sprzed dopisania nagłówka (fce9f2bf); main ma wersję zmienioną nagłówkiem
+migrations.applied-changed	databases/migrations/ai/video/versions/0004_workspace_privacy_usage.py	przywrócona treść zastosowanej migracji bajt w bajt sprzed dopisania nagłówka (fce9f2bf); main ma wersję zmienioną nagłówkiem
+migrations.applied-changed	databases/migrations/ai/video/versions/0005_event_outbox.py	przywrócona treść zastosowanej migracji bajt w bajt sprzed dopisania nagłówka (fce9f2bf); main ma wersję zmienioną nagłówkiem
+migrations.applied-changed	databases/migrations/ai/video/versions/0006_row_level_security.py	przywrócona treść zastosowanej migracji bajt w bajt sprzed dopisania nagłówka (fce9f2bf); main ma wersję zmienioną nagłówkiem
+migrations.applied-changed	databases/migrations/ai/workspace/versions/0001_workspaces_members_invitations.py	przywrócona treść zastosowanej migracji bajt w bajt sprzed dopisania nagłówka (fce9f2bf); main ma wersję zmienioną nagłówkiem
+migrations.applied-changed	databases/migrations/ai/workspace/versions/0002_code_projects_sessions.py	przywrócona treść zastosowanej migracji bajt w bajt sprzed dopisania nagłówka (fce9f2bf); main ma wersję zmienioną nagłówkiem
+migrations.applied-changed	databases/migrations/ai/workspace/versions/0003_audit_events_privacy.py	przywrócona treść zastosowanej migracji bajt w bajt sprzed dopisania nagłówka (fce9f2bf); main ma wersję zmienioną nagłówkiem
+migrations.applied-changed	databases/migrations/ai/workspace/versions/0004_row_level_security_and_roles.py	przywrócona treść zastosowanej migracji bajt w bajt sprzed dopisania nagłówka (fce9f2bf); main ma wersję zmienioną nagłówkiem
+migrations.applied-changed	databases/migrations/billing/versions/0001_idempotency_requests.py	przywrócona treść zastosowanej migracji bajt w bajt sprzed dopisania nagłówka (fce9f2bf); main ma wersję zmienioną nagłówkiem
+migrations.applied-changed	databases/migrations/billing/versions/0002_credit_ledger.py	przywrócona treść zastosowanej migracji bajt w bajt sprzed dopisania nagłówka (fce9f2bf); main ma wersję zmienioną nagłówkiem
+migrations.applied-changed	databases/migrations/billing/versions/0003_plans_and_subscriptions.py	przywrócona treść zastosowanej migracji bajt w bajt sprzed dopisania nagłówka (fce9f2bf); main ma wersję zmienioną nagłówkiem
+migrations.applied-changed	databases/migrations/billing/versions/0004_stripe_events_and_invoices.py	przywrócona treść zastosowanej migracji bajt w bajt sprzed dopisania nagłówka (fce9f2bf); main ma wersję zmienioną nagłówkiem
+migrations.applied-changed	databases/migrations/billing/versions/0005_entitlements.py	przywrócona treść zastosowanej migracji bajt w bajt sprzed dopisania nagłówka (fce9f2bf); main ma wersję zmienioną nagłówkiem
+migrations.applied-changed	databases/migrations/billing/versions/0006_credits.py	przywrócona treść zastosowanej migracji bajt w bajt sprzed dopisania nagłówka (fce9f2bf); main ma wersję zmienioną nagłówkiem
+migrations.applied-changed	databases/migrations/billing/versions/0007_events_and_funnel.py	przywrócona treść zastosowanej migracji bajt w bajt sprzed dopisania nagłówka (fce9f2bf); main ma wersję zmienioną nagłówkiem
+migrations.applied-changed	databases/migrations/billing/versions/0008_import_skipped_records.py	przywrócona treść zastosowanej migracji bajt w bajt sprzed dopisania nagłówka (fce9f2bf); main ma wersję zmienioną nagłówkiem
+migrations.applied-changed	databases/migrations/billing/versions/0009_drop_credit_ledger_unpaid.py	przywrócona treść zastosowanej migracji bajt w bajt sprzed dopisania nagłówka (fce9f2bf); main ma wersję zmienioną nagłówkiem
+migrations.applied-changed	databases/migrations/cloud/versions/0001_event_bus_tables.py	przywrócona treść zastosowanej migracji bajt w bajt sprzed dopisania nagłówka (fce9f2bf); main ma wersję zmienioną nagłówkiem
+headers.required	docs/runbooks/billing/secrets.md	plik z nazwą dotyczącą poświadczeń: polityka rewizji agenta odrzuca takie nazwy, więc plik zostaje bez nagłówka producenta (decyzja Danaco Official)
+headers.required	services/platform-server/src/platform_server/secrets.py	plik z nazwą dotyczącą poświadczeń: polityka rewizji agenta odrzuca takie nazwy, więc plik zostaje bez nagłówka producenta (decyzja Danaco Official)
+headers.required	packages/billing-client-ts/src/generated/schema.ts	plik generowany przez scripts/schema-source.ts; test spec.test.ts porównuje go bajt w bajt z wynikiem generatora
+headers.required	packages/design-icons/svg/**	plik generowany albo porównywany z wynikiem generatora lub testem treści; nagłówek zmienia wynik testu
+headers.required	packages/design-icons/src/generated/**	plik generowany albo porównywany z wynikiem generatora lub testem treści; nagłówek zmienia wynik testu
+headers.required	packages/design-shell/src/theme-boot.js	plik generowany albo porównywany z wynikiem generatora lub testem treści; nagłówek zmienia wynik testu
+headers.required	**/*.svg	plik generowany albo porównywany z wynikiem generatora lub testem treści; nagłówek zmienia wynik testu
+headers.required	**/*.css	plik generowany albo porównywany z wynikiem generatora lub testem treści; nagłówek zmienia wynik testu
+headers.required	docs/architecture/billing/pricing-facts.md	plik generowany poleceniem catalog_facts; test porównuje go z wynikiem generatora
+headers.required	pnpm-lock.yaml	plik generowany przez pnpm; menedżer pakietów nie zachowuje komentarzy
+headers.required	uv.lock	plik generowany przez uv; menedżer pakietów nie zachowuje komentarzy
+host.paths	packages/agent-domain/**	moduł agent: ścieżka katalogu programów serwera w piaskownicy bwrap i narzędziach (montowana pod tą samą ścieżką); przeniesienie do zmiennej środowiska jest zadaniem następnego etapu
+host.paths	tests/integration/agent/**	moduł agent: ścieżka katalogu programów serwera w piaskownicy bwrap i narzędziach (montowana pod tą samą ścieżką); przeniesienie do zmiennej środowiska jest zadaniem następnego etapu

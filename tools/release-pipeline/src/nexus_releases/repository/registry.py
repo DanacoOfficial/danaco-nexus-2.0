@@ -1,6 +1,13 @@
 # Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
 # Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
 # https://github.com/DanacoOfficial | support@danaco-group.pl
+#
+# Module:           tools/release-pipeline/src/nexus_releases/repository/registry.py
+# Responsibility:   Implements registry.
+# Dependencies:     none
+# Author:           Danaco Official
+# Version:          1.0.0, 2026-12-05
+# License:          see the LICENSE file or https://www.danaco-group.pl
 """Rejestr repozytoriów Nexusa: `config/repositories.toml`."""
 
 from __future__ import annotations
@@ -24,7 +31,7 @@ APPLICATION_PARTS = {
     ),
     "platform": "platforma",
 }
-REGISTRY_VARIABLE = "NEXUS_RELEASES_REPOSITORIES"
+REGISTRY_VARIABLE = "DANACO_NEXUS_2_RELEASES_REPOSITORIES"
 DEFAULT_REGISTRY = binding_file(
     REGISTRY_VARIABLE,
     Path("tools") / "release-pipeline" / "config" / "repositories.toml",
@@ -110,3 +117,7 @@ def load_registry(
     if not entries:
         raise UsageError(f"{path}: rejestr nie ma żadnego repozytorium.")
     return {**entries, TRIAL.id: TRIAL} if with_trial else entries
+
+# Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+# Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+# Support: support@danaco-group.pl

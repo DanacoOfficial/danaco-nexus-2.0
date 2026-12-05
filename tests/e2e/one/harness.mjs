@@ -1,3 +1,14 @@
+// Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+// Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+// https://github.com/DanacoOfficial | support@danaco-group.pl
+//
+// Module:           tests/e2e/one/harness.mjs
+// Responsibility:   Implements harness.
+// Dependencies:     none
+// Author:           Danaco Official
+// Version:          1.0.0, 2026-12-05
+// License:          see the LICENSE file or https://www.danaco-group.pl
+
 // Nexus One — wspólne środowisko testów E2E na zbudowanej binarce: kontenery (podman), usługi Nexus z katalogów
 // `dist`, konto testowe z potwierdzonym e-mailem, instancje przeglądarki i logowanie na chrome://nexus-signin.
 // `startNexusSync` uruchamia układ docelowy (ADR-0042, ADR-0050): dostawca OIDC Danaco Nexus (dublet z
@@ -61,7 +72,7 @@ export class Harness {
     const url = `http://127.0.0.1:${port}`;
     const child = spawn('node', [entry], {
       cwd,
-      env: {...process.env, NODE_ENV: 'production', NEXUS_REGION: 'local', LOG_LEVEL: 'warn', PORT: String(port), ...env(url)},
+      env: {...process.env, NODE_ENV: 'production', DANACO_NEXUS_2_REGION: 'local', LOG_LEVEL: 'warn', PORT: String(port), ...env(url)},
       stdio: ['ignore', 'inherit', 'inherit'],
     });
     this.processes.push(child);
@@ -85,10 +96,10 @@ export class Harness {
     const secretFile = join(this.workDir, 'sync-sekret');
     writeFileSync(secretFile, randomBytes(32).toString('hex'), {mode: 0o600});
     this.syncServerUrl = await this.service('nexus-one-sync', accountService, () => ({
-      NEXUS_ONE_SYNC_DATABASE_URL: `postgres://postgres:nexus@127.0.0.1:${this.postgresPort}/nexus`,
-      NEXUS_DATA_ENCRYPTION_KEYS: `local:${randomBytes(32).toString('base64')}`,
-      NEXUS_ISSUER: this.issuer,
-      NEXUS_ONE_SYNC_SEKRET_FILE: secretFile,
+      DANACO_NEXUS_2_ONE_SYNC_DATABASE_URL: `postgres://postgres:nexus@127.0.0.1:${this.postgresPort}/nexus`,
+      DANACO_NEXUS_2_DATA_ENCRYPTION_KEYS: `local:${randomBytes(32).toString('base64')}`,
+      DANACO_NEXUS_2_ISSUER: this.issuer,
+      DANACO_NEXUS_2_ONE_SYNC_SEKRET_FILE: secretFile,
       // Krótki interwał odpytywania Sync (ADR-0041): zmiany z drugiego profilu przychodzą w ciągu kilkunastu sekund.
       SYNC_POLL_INTERVAL_SECONDS: '20',
     }), 'dist/sync-main.js');
@@ -113,7 +124,7 @@ export class Harness {
       PORTAL_ORIGIN: url,
       DATABASE_URL: `postgres://postgres:nexus@127.0.0.1:${this.postgresPort}/nexus`,
       REDIS_URL: `redis://127.0.0.1:${this.port(redis, 6379)}`,
-      NEXUS_DATA_ENCRYPTION_KEYS: `local:${randomBytes(32).toString('base64')}`,
+      DANACO_NEXUS_2_DATA_ENCRYPTION_KEYS: `local:${randomBytes(32).toString('base64')}`,
       SMTP_URL: `smtp://127.0.0.1:${this.port(mailpit, 1025)}`,
       MAIL_FROM: 'Nexus <no-reply@nexus.local>',
       WEBAUTHN_RP_ID: '127.0.0.1',
@@ -357,3 +368,7 @@ export class Harness {
     }
   }
 }
+
+// Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+// Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+// Support: support@danaco-group.pl

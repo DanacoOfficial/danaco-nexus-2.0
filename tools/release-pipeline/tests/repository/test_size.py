@@ -1,6 +1,13 @@
 # Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
 # Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
 # https://github.com/DanacoOfficial | support@danaco-group.pl
+#
+# Module:           tools/release-pipeline/tests/repository/test_size.py
+# Responsibility:   Implements test_size.
+# Dependencies:     none
+# Author:           Danaco Official
+# Version:          1.0.0, 2026-12-05
+# License:          see the LICENSE file or https://www.danaco-group.pl
 """Rozmiar kodu: limity plików, pliki zbiorcze i rozmiar zmiany."""
 
 from __future__ import annotations
@@ -125,3 +132,7 @@ def test_size_command_exit_codes(tmp_path: Path, capsys: pytest.CaptureFixture[s
     assert main(["size", "--directory", str(tmp_path), "--base", "main"]) == 1
     output = capsys.readouterr().out
     assert "ma 401 linii" in output and "rozmiar PR: 401" in output
+
+# Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+# Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+# Support: support@danaco-group.pl

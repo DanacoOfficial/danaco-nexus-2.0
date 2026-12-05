@@ -1,6 +1,13 @@
 # Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
 # Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
 # https://github.com/DanacoOfficial | support@danaco-group.pl
+#
+# Module:           services/billing-api/src/nexus_billing/app_common.py
+# Responsibility:   Implements app_common.
+# Dependencies:     none
+# Author:           Danaco Official
+# Version:          1.0.0, 2026-12-05
+# License:          see the LICENSE file or https://www.danaco-group.pl
 """Wspólny szkielet trzech aplikacji: ustawienia, silnik bazy, weryfikator tokenów, `/health/*`."""
 
 from __future__ import annotations
@@ -72,3 +79,7 @@ def _install_health(app: FastAPI, extra_heavy: tuple[Check, ...]) -> None:
             request.app.state.settings, request.app.state.engine, kind, extra_heavy
         )
         return JSONResponse(report, status_code=200 if report["status"] == "ok" else 503)
+
+# Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+# Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+# Support: support@danaco-group.pl

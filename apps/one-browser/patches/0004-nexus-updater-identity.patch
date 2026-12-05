@@ -216,11 +216,11 @@ index 95c0d48942..811a0bcd19 100644
 -const char kUpdaterJSONDefaultUrl[] =
 -    "https://update.googleapis.com/service/update2/json";
 +// Nexus One: serwer aktualizacji Nexus (nexus_update_url, ADR-0027); odpowiedzi podpisane CUP.
-+const char kUpdaterJSONDefaultUrl[] = BUILDFLAG(NEXUS_UPDATE_URL);
++const char kUpdaterJSONDefaultUrl[] = BUILDFLAG(DANACO_NEXUS_2_UPDATE_URL);
  
 -const char kUpdaterJSONFallbackUrl[] =
 -    "http://update.googleapis.com/service/update2/json";
-+const char kUpdaterJSONFallbackUrl[] = BUILDFLAG(NEXUS_UPDATE_URL);
++const char kUpdaterJSONFallbackUrl[] = BUILDFLAG(DANACO_NEXUS_2_UPDATE_URL);
  
  }  // namespace component_updater
 diff --git a/components/update_client/BUILD.gn b/components/update_client/BUILD.gn
@@ -269,9 +269,9 @@ index a1a02bde1e..d19870c139 100644
 +  // Nexus One (ADR-0027): odpowiedzi serwera Nexus weryfikowane kluczem z konfiguracji budowy. Bez klucza
 +  // (budowy deweloperskie) weryfikacja kluczem Chromium odrzuca odpowiedzi — aktualizacje są wyłączone.
 +  static const base::NoDestructor<std::optional<std::vector<uint8_t>>>
-+      nexus_key(base::Base64Decode(BUILDFLAG(NEXUS_CUP_PUBLIC_KEY)));
++      nexus_key(base::Base64Decode(BUILDFLAG(DANACO_NEXUS_2_CUP_PUBLIC_KEY)));
 +  if (nexus_key->has_value() && !(*nexus_key)->empty()) {
-+    return client_update_protocol::Cup(BUILDFLAG(NEXUS_CUP_KEY_VERSION),
++    return client_update_protocol::Cup(BUILDFLAG(DANACO_NEXUS_2_CUP_KEY_VERSION),
 +                                       base::span(**nexus_key));
 +  }
    return base::FeatureList::IsEnabled(

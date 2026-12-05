@@ -1,6 +1,13 @@
 # Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
 # Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
 # https://github.com/DanacoOfficial | support@danaco-group.pl
+#
+# Module:           tools/release-pipeline/tests/release/test_archive.py
+# Responsibility:   Implements test_archive.
+# Dependencies:     none
+# Author:           Danaco Official
+# Version:          1.0.0, 2026-12-05
+# License:          see the LICENSE file or https://www.danaco-group.pl
 """Archiwum `tar` + `zstd`: powtarzalność i odmowa ścieżek spoza katalogu."""
 
 from __future__ import annotations
@@ -41,3 +48,7 @@ def test_unpack_reports_zstd_failure(tmp_path: Path) -> None:
     broken.write_bytes(b"nie zstd")
     with pytest.raises(ReleaseError):
         unpack(broken, tmp_path / "out")
+
+# Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+# Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+# Support: support@danaco-group.pl

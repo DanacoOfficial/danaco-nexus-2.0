@@ -1,6 +1,13 @@
 # Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
 # Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
 # https://github.com/DanacoOfficial | support@danaco-group.pl
+#
+# Module:           tools/release-pipeline/src/nexus_releases/gate/checks/build.py
+# Responsibility:   Implements build.
+# Dependencies:     none
+# Author:           Danaco Official
+# Version:          1.0.0, 2026-12-05
+# License:          see the LICENSE file or https://www.danaco-group.pl
 """Kontrole „Budowa”, „Skan artefaktu” i „SBOM”: budowa, skan artefaktu (trivy) i SBOM (syft)."""
 
 from __future__ import annotations
@@ -122,3 +129,7 @@ def sbom(context: Context) -> Outcome:
     if components == 0 and _locked_package_count(context) > 0:
         notes.append("SBOM bez komponentów mimo niepustej blokady")
     return Outcome.from_notes("syft", notes, version, components=components)
+
+# Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+# Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+# Support: support@danaco-group.pl

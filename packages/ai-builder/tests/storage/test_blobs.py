@@ -1,6 +1,13 @@
 # Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
 # Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
 # https://github.com/DanacoOfficial | support@danaco-group.pl
+#
+# Module:           packages/ai-builder/tests/storage/test_blobs.py
+# Responsibility:   Implements test_blobs.
+# Dependencies:     none
+# Author:           Danaco Official
+# Version:          1.0.0, 2026-12-05
+# License:          see the LICENSE file or https://www.danaco-group.pl
 import hashlib
 import uuid
 from pathlib import Path
@@ -119,3 +126,7 @@ def test_iter_users_lists_account_directories(store: BlobStore) -> None:
     store.put(OTHER, b"a")
     (store.root / "nie-konto").mkdir()
     assert sorted(store.iter_users()) == [USER, OTHER]
+
+# Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+# Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+# Support: support@danaco-group.pl

@@ -1,6 +1,13 @@
 // Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
 // Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
 // https://github.com/DanacoOfficial | support@danaco-group.pl
+//
+// Module:           packages/design-react/src/components/dialog.tsx
+// Responsibility:   Implements dialog.
+// Dependencies:     none
+// Author:           Danaco Official
+// Version:          1.0.0, 2026-12-05
+// License:          see the LICENSE file or https://www.danaco-group.pl
 import { useId, useState, type DialogHTMLAttributes, type ReactNode, type RefObject } from "react";
 import { IconClose } from "@nexus/design-icons/react";
 import { useDialogElement } from "../hooks/use-dialog-element.ts";
@@ -238,3 +245,7 @@ export function Dialog(props: DialogProps) {
     </dialog>
   );
 }
+
+// Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+// Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+// Support: support@danaco-group.pl

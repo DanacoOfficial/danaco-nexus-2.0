@@ -1,6 +1,13 @@
 # Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
 # Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
 # https://github.com/DanacoOfficial | support@danaco-group.pl
+#
+# Module:           packages/ai-imaging/src/nexus_imaging/limits.py
+# Responsibility:   Implements limits.
+# Dependencies:     none
+# Author:           Danaco Official
+# Version:          1.0.0, 2026-12-05
+# License:          see the LICENSE file or https://www.danaco-group.pl
 """Limity rozmiaru obrazów i masek oraz ochrona przed bombą dekompresyjną."""
 
 from __future__ import annotations
@@ -46,3 +53,7 @@ def decode_mask(data_url: str) -> Image.Image:
             return mask.convert("L")
     except OSError as error:
         raise ImageOperationError("Maska nie jest obrazem.") from error
+
+# Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+# Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+# Support: support@danaco-group.pl

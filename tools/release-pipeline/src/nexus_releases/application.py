@@ -1,6 +1,13 @@
 # Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
 # Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
 # https://github.com/DanacoOfficial | support@danaco-group.pl
+#
+# Module:           tools/release-pipeline/src/nexus_releases/application.py
+# Responsibility:   Implements application.
+# Dependencies:     none
+# Author:           Danaco Official
+# Version:          1.0.0, 2026-12-05
+# License:          see the LICENSE file or https://www.danaco-group.pl
 """Aplikacja jako jednostka wydania (rozstrzygnięcie „Wydanie całej aplikacji”): deklaracja z korzenia `kod/` i jej części.
 
 Aplikacja ma jedno repozytorium wewnętrzne `<element>/kod` i jedną wersję. `nexus-release.toml`
@@ -131,3 +138,7 @@ def combine_reports(reports: list[dict[str, Any]]) -> dict[str, Any]:
         "event": first.get("event") if len({r.get("event") for r in reports}) == 1 else None,
         "checks": checks,
     }
+
+# Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+# Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+# Support: support@danaco-group.pl

@@ -1,6 +1,13 @@
 # Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
 # Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
 # https://github.com/DanacoOfficial | support@danaco-group.pl
+#
+# Module:           tests/integration/home/test_declarations.py
+# Responsibility:   Implements test_declarations.
+# Dependencies:     none
+# Author:           Danaco Official
+# Version:          1.0.0, 2026-12-05
+# License:          see the LICENSE file or https://www.danaco-group.pl
 import json
 from pathlib import Path
 from typing import Any
@@ -49,3 +56,7 @@ def test_invalid_manifest_is_rejected() -> None:
 
 def test_python_version_is_pinned_to_3_12() -> None:
     assert (REPOSITORY / ".python-version").read_text(encoding="utf-8").strip() == "3.12"
+
+# Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+# Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+# Support: support@danaco-group.pl

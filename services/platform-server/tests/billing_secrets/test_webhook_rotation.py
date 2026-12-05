@@ -1,6 +1,13 @@
 # Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
 # Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
 # https://github.com/DanacoOfficial | support@danaco-group.pl
+#
+# Module:           services/platform-server/tests/billing_secrets/test_webhook_rotation.py
+# Responsibility:   Implements test_webhook_rotation.
+# Dependencies:     none
+# Author:           Danaco Official
+# Version:          1.0.0, 2026-12-05
+# License:          see the LICENSE file or https://www.danaco-group.pl
 """Rotacja sekretu webhooka i wzorce manifestu składnika."""
 
 from __future__ import annotations
@@ -81,3 +88,7 @@ def test_niepoprawny_manifest_skladnika_dostaje_kod_2(
     monkeypatch.setattr(secrets, "czy_root", lambda: True)
     monkeypatch.setattr("sys.stdin", io.StringIO(FIRST))
     assert secrets.main(["--korzen", str(root), "zaloz", "billing", CURRENT]) == 2
+
+# Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+# Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+# Support: support@danaco-group.pl

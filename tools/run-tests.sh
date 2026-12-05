@@ -2,6 +2,13 @@
 # Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
 # Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
 # https://github.com/DanacoOfficial | support@danaco-group.pl
+#
+# Module:           tools/run-tests.sh
+# Responsibility:   Implements run-tests.
+# Dependencies:     none
+# Author:           Danaco Official
+# Version:          1.0.0, 2026-12-05
+# License:          see the LICENSE file or https://www.danaco-group.pl
 # Testy składników repozytorium; każdy składnik jest testowany niezależnie od pozostałych.
 #   tools/run-tests.sh                      wszystkie składniki i testy przekrojowe
 #   tools/run-tests.sh services/chat-api    wskazane składniki (katalogi względem korzenia)
@@ -23,7 +30,7 @@ if [ "${1:-}" = fast ]; then
   ARGUMENTY=()
 fi
 # Krótka ścieżka katalogu tymczasowego testów: gniazda PostgreSQL i Valkey mają limit długości ścieżki (107 znaków).
-BASETEMP="${NEXUS_TEST_TMPDIR:-${TMPDIR:-/tmp}/nexus-tests}"
+BASETEMP="${DANACO_NEXUS_2_TEST_TMPDIR:-${TMPDIR:-/tmp}/nexus-tests}"
 mkdir -p "${BASETEMP%/*}"
 MARKER=(--basetemp="${BASETEMP}")
 
@@ -31,7 +38,8 @@ MARKER=(--basetemp="${BASETEMP}")
 WYMAGAJACE_USLUG=(
   services/account-panel-api services/cloud-api services/one-sync-server
   packages/events-python packages/events-ts
-  tests/integration/accounts tests/integration/ai tests/integration/billing tests/integration/platform
+  tests/integration/accounts tests/integration/agent tests/integration/ai tests/integration/billing tests/integration/platform
+  tests/e2e/agent
 )
 
 if [ "${#ARGUMENTY[@]}" -gt 0 ]; then
@@ -85,3 +93,7 @@ if [ "${#BLEDY[@]}" -gt 0 ]; then
   printf ' - %s\n' "${BLEDY[@]}"
   exit 1
 fi
+
+# Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+# Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+# Support: support@danaco-group.pl

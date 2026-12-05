@@ -1,6 +1,13 @@
 # Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
 # Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
 # https://github.com/DanacoOfficial | support@danaco-group.pl
+#
+# Module:           tools/release-pipeline/tests/gate/test_check_package_versions.py
+# Responsibility:   Implements test_check_package_versions.
+# Dependencies:     none
+# Author:           Danaco Official
+# Version:          1.0.0, 2026-12-05
+# License:          see the LICENSE file or https://www.danaco-group.pl
 """Kontrola „Niezmienność wersji pakietu”: niezmienność wersji pakietu wobec rejestru."""
 
 from __future__ import annotations
@@ -49,8 +56,8 @@ def releases_dir(monkeypatch: pytest.MonkeyPatch):
     server = HTTPServer(("127.0.0.1", 0), _RegistryHandler)
     threading.Thread(target=server.serve_forever, daemon=True).start()
     url = f"http://127.0.0.1:{server.server_port}"
-    monkeypatch.setenv("NEXUS_RELEASES_NPM_REGISTRY", url + "/")
-    monkeypatch.setenv("NEXUS_RELEASES_PYTHON_INDEX", url + "/simple/")
+    monkeypatch.setenv("DANACO_NEXUS_2_RELEASES_NPM_REGISTRY", url + "/")
+    monkeypatch.setenv("DANACO_NEXUS_2_RELEASES_PYTHON_INDEX", url + "/simple/")
     _RegistryHandler.responses = {}
     yield _RegistryHandler
     server.shutdown()
@@ -124,7 +131,7 @@ def test_npm_higher_major_branch_does_not_block(
 
 @pytest.mark.parametrize(("event", "expected"), [("pr", "green"), ("push", "red")])
 def test_registry_unavailable(create_repository, run_checks, monkeypatch, event, expected) -> None:
-    monkeypatch.setenv("NEXUS_RELEASES_NPM_REGISTRY", "http://127.0.0.1:9/")
+    monkeypatch.setenv("DANACO_NEXUS_2_RELEASES_NPM_REGISTRY", "http://127.0.0.1:9/")
     report = run_checks(repo_npm(create_repository), 29, event=event)
     assert check_result(report, 29) == expected
     assert "niedostępny" in check_notes(report, 29)
@@ -166,3 +173,7 @@ def test_python_version_lower(create_repository, run_checks, releases_dir) -> No
     releases_dir.responses["/simple/nexus-probny/"] = (200, index("1.4.0", "1" * 64))
     report = run_checks(repo_python(create_repository), 29)
     assert "niższa niż opublikowana 1.4.0" in check_notes(report, 29)
+
+# Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+# Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+# Support: support@danaco-group.pl

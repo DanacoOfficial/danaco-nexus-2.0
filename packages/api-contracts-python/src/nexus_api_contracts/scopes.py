@@ -1,6 +1,13 @@
 # Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
 # Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
 # https://github.com/DanacoOfficial | support@danaco-group.pl
+#
+# Module:           packages/api-contracts-python/src/nexus_api_contracts/scopes.py
+# Responsibility:   Implements scopes.
+# Dependencies:     none
+# Author:           Danaco Official
+# Version:          1.0.0, 2026-12-05
+# License:          see the LICENSE file or https://www.danaco-group.pl
 """Zakresy tokenów (overview.md, załącznik „Tokeny użytkownika i oświadczenia planu”): zakres aplikacji, zakresy wąskie i aliasy okresu przejściowego."""
 
 from collections.abc import Iterable
@@ -30,3 +37,7 @@ def expand_scopes(granted: Iterable[str]) -> frozenset[str]:
         if scope in TRANSITIONAL_ALIASES:
             expanded.add(TRANSITIONAL_ALIASES[scope])
     return frozenset(expanded)
+
+# Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+# Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+# Support: support@danaco-group.pl

@@ -1,6 +1,13 @@
 // Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
 // Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
 // https://github.com/DanacoOfficial | support@danaco-group.pl
+//
+// Module:           packages/events-ts/test/health-monitoring.test.ts
+// Responsibility:   Implements health-monitoring.test.
+// Dependencies:     none
+// Author:           Danaco Official
+// Version:          1.0.0, 2026-12-05
+// License:          see the LICENSE file or https://www.danaco-group.pl
 import { describe, expect, it } from "vitest";
 import { connect } from "../src/connection.js";
 import { ERROR_SECONDS, WARNING_SECONDS, checkBus, levelFor } from "../src/health.js";
@@ -92,3 +99,7 @@ describe.skipIf(!servicesAvailable)("monitoring szyny", () => {
     client.disconnect();
   });
 });
+
+// Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+// Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+// Support: support@danaco-group.pl

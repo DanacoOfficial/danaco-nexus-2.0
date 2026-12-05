@@ -1,6 +1,13 @@
 // Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
 // Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
 // https://github.com/DanacoOfficial | support@danaco-group.pl
+//
+// Module:           packages/events-ts/src/envelope.ts
+// Responsibility:   Implements envelope.
+// Dependencies:     none
+// Author:           Danaco Official
+// Version:          1.0.0, 2026-12-05
+// License:          see the LICENSE file or https://www.danaco-group.pl
 import { Ajv2020 } from "ajv/dist/2020.js";
 import { buildEnvelope, type Envelope, loadJson } from "@nexus/api-contracts";
 import { defaultRegistry, type EventRegistry } from "./registry.js";
@@ -77,3 +84,7 @@ export function parseEnvelope(raw: string): Envelope {
 export function encodeForStream(envelope: Envelope | string): Record<string, string> {
   return { [ENVELOPE_FIELD]: typeof envelope === "string" ? envelope : encodeEnvelope(envelope) };
 }
+
+// Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+// Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+// Support: support@danaco-group.pl

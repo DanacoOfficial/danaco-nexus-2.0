@@ -1,6 +1,13 @@
 <!-- Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved. -->
 <!-- Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl -->
 <!-- https://github.com/DanacoOfficial | support@danaco-group.pl -->
+<!-- -->
+<!-- Module:           tools/release-pipeline/README.md -->
+<!-- Responsibility:   Documents README.md. -->
+<!-- Dependencies:     none -->
+<!-- Author:           Danaco Official -->
+<!-- Version:          1.0.0, 2026-12-05 -->
+<!-- License:          see the LICENSE file or https://www.danaco-group.pl -->
 # tools/release-pipeline
 
 ## Cel
@@ -33,26 +40,26 @@ Konfiguracja przychodzi wyłącznie ze zmiennych środowiska (wzór w `.env.exam
 
 | Zmienna | Znaczenie |
 |---|---|
-| `NEXUS_RELEASES_DIR` | katalog rejestru wydań |
-| `NEXUS_RELEASES_LOCKS_DIR` | katalog blokad rejestru |
-| `NEXUS_RELEASES_PUBLISHED_FILE` | plik z wykazem opublikowanych wersji |
-| `NEXUS_RELEASES_SOURCES_DIR` | katalog z drzewami źródłowymi aplikacji |
-| `NEXUS_RELEASES_SIGNING_KEY` | klucz podpisu wydań (ścieżka) |
-| `NEXUS_RELEASES_SIGNING_PASSWORD` | hasło klucza podpisu (wartość z magazynu sekretów środowiska) |
-| `NEXUS_RELEASES_PUBLIC_KEY` | klucz publiczny do weryfikacji podpisu; domyślnie `<rejestr>/keys/release-signing.pub` |
-| `NEXUS_RELEASES_SEAL_COMMAND` | program utwardzający przyjęte wersje |
-| `NEXUS_RELEASES_REMOVE_COMMAND` | polecenie usuwania (kosz) przy sprzątaniu |
-| `NEXUS_RELEASES_WAIT_S` | limit oczekiwania na blokadę w sekundach (domyślnie 900) |
-| `NEXUS_RELEASES_NPM_REGISTRY` | adres rejestru pakietów npm |
-| `NEXUS_RELEASES_PYTHON_INDEX` | adres indeksu pakietów Pythona |
-| `NEXUS_RELEASES_TEST_TIMEOUT_S` | limit czasu testów w kontroli jakości |
-| `NEXUS_RELEASES_FREE_LIST` | lista aplikacji bez zależności od AI |
-| `NEXUS_RELEASES_TOOL_VERSIONS` | plik z wersjami narzędzi kontroli |
-| `NEXUS_RELEASES_TEMPLATE_DIR` | katalog szablonu repozytorium (domyślnie `tools/repository-template/files`) |
-| `NEXUS_RELEASES_PIPELINE_ACCOUNT` | konto potoku, któremu nakładka `seal` przekazuje własność wersji |
-| `NEXUS_RELEASES_LANGUAGETOOL_URL` | adres usługi LanguageTool dla kontroli języka |
-| `NEXUS_RELEASES_SEMGREP_CONFIGS` | lista reguł semgrep (po przecinku) |
-| `NEXUS_RELEASES_REPOSITORIES` | plik rejestru repozytoriów |
+| `DANACO_NEXUS_2_RELEASES_DIR` | katalog rejestru wydań |
+| `DANACO_NEXUS_2_RELEASES_LOCKS_DIR` | katalog blokad rejestru |
+| `DANACO_NEXUS_2_RELEASES_PUBLISHED_FILE` | plik z wykazem opublikowanych wersji |
+| `DANACO_NEXUS_2_RELEASES_SOURCES_DIR` | katalog z drzewami źródłowymi aplikacji |
+| `DANACO_NEXUS_2_RELEASES_SIGNING_KEY` | klucz podpisu wydań (ścieżka) |
+| `DANACO_NEXUS_2_RELEASES_SIGNING_PASSWORD_FILE` | hasło klucza podpisu (wartość z magazynu sekretów środowiska) |
+| `DANACO_NEXUS_2_RELEASES_PUBLIC_KEY` | klucz publiczny do weryfikacji podpisu; domyślnie `<rejestr>/keys/release-signing.pub` |
+| `DANACO_NEXUS_2_RELEASES_SEAL_COMMAND` | program utwardzający przyjęte wersje |
+| `DANACO_NEXUS_2_RELEASES_REMOVE_COMMAND` | polecenie usuwania (kosz) przy sprzątaniu |
+| `DANACO_NEXUS_2_RELEASES_WAIT_S` | limit oczekiwania na blokadę w sekundach (domyślnie 900) |
+| `DANACO_NEXUS_2_RELEASES_NPM_REGISTRY` | adres rejestru pakietów npm |
+| `DANACO_NEXUS_2_RELEASES_PYTHON_INDEX` | adres indeksu pakietów Pythona |
+| `DANACO_NEXUS_2_RELEASES_TEST_TIMEOUT_S` | limit czasu testów w kontroli jakości |
+| `DANACO_NEXUS_2_RELEASES_FREE_LIST` | lista aplikacji bez zależności od AI |
+| `DANACO_NEXUS_2_RELEASES_TOOL_VERSIONS` | plik z wersjami narzędzi kontroli |
+| `DANACO_NEXUS_2_RELEASES_TEMPLATE_DIR` | katalog szablonu repozytorium (domyślnie `tools/repository-template/files`) |
+| `DANACO_NEXUS_2_RELEASES_PIPELINE_ACCOUNT` | konto potoku, któremu nakładka `seal` przekazuje własność wersji |
+| `DANACO_NEXUS_2_RELEASES_LANGUAGETOOL_URL` | adres usługi LanguageTool dla kontroli języka |
+| `DANACO_NEXUS_2_RELEASES_SEMGREP_CONFIGS` | lista reguł semgrep (po przecinku) |
+| `DANACO_NEXUS_2_RELEASES_REPOSITORIES` | plik rejestru repozytoriów |
 
 ## Polecenia
 - Rejestr: `nexus-releases --releases <katalog> --locks <katalog> --component <id> set|rollback|versions|prune|check`; `--all check [--json]` kontroluje wszystkie aplikacje.
@@ -63,3 +70,7 @@ Konfiguracja przychodzi wyłącznie ze zmiennych środowiska (wzór w `.env.exam
 
 ## Wersja
 Wersja nadawana przez potok to `RRRRMMDD-GGMMSS-<commit 8>` z czasu budowy w UTC; archiwum jest deterministyczne.
+
+<!-- Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved. -->
+<!-- Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl -->
+<!-- Support: support@danaco-group.pl -->

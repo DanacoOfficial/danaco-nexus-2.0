@@ -1,6 +1,13 @@
 // Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
 // Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
 // https://github.com/DanacoOfficial | support@danaco-group.pl
+//
+// Module:           packages/design-shell/src/core/dom.ts
+// Responsibility:   Implements dom.
+// Dependencies:     none
+// Author:           Danaco Official
+// Version:          1.0.0, 2026-12-05
+// License:          see the LICENSE file or https://www.danaco-group.pl
 const COMPACT_QUERY = "(max-width: 767.98px)";
 
 /** Punkt przełamania `md` (768 px): poniżej niego pasek przechodzi w układ wąski. */
@@ -85,3 +92,7 @@ export function focusMain(doc: Document, mainId: string): void {
 export function navigate(url: string): void {
   globalThis.location.assign(url);
 }
+
+// Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+// Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+// Support: support@danaco-group.pl

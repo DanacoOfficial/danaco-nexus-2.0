@@ -1,6 +1,13 @@
 // Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
 // Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
 // https://github.com/DanacoOfficial | support@danaco-group.pl
+//
+// Module:           packages/events-ts/test/streams-and-config.test.ts
+// Responsibility:   Implements streams-and-config.test.
+// Dependencies:     none
+// Author:           Danaco Official
+// Version:          1.0.0, 2026-12-05
+// License:          see the LICENSE file or https://www.danaco-group.pl
 import { mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
@@ -37,10 +44,10 @@ describe("ustawienia ze środowiska", () => {
     const passwordFile = join(directory, "valkey-password");
     writeFileSync(passwordFile, "tajne\n");
     const settings = settingsFromEnvironment({
-      NEXUS_ENVIRONMENT: "test",
-      NEXUS_EVENTS_VALKEY_SOCKET: "/run/x.sock",
-      NEXUS_EVENTS_VALKEY_USER: "nexus_cloud_test",
-      NEXUS_EVENTS_VALKEY_PASSWORD_FILE: passwordFile,
+      DANACO_NEXUS_2_ENVIRONMENT: "test",
+      DANACO_NEXUS_2_EVENTS_VALKEY_SOCKET: "/run/x.sock",
+      DANACO_NEXUS_2_EVENTS_VALKEY_USER: "nexus_cloud_test",
+      DANACO_NEXUS_2_EVENTS_VALKEY_PASSWORD_FILE: passwordFile,
     });
     expect([settings.environment, settings.valkeyUsername]).toEqual(["test", "nexus_cloud_test"]);
     expect(settings.valkeyPassword).toBe("tajne");
@@ -48,7 +55,7 @@ describe("ustawienia ze środowiska", () => {
 
   it("brak zmiennych daje czytelny błąd", () => {
     expect(() => settingsFromEnvironment({})).toThrow(SettingsError);
-    expect(() => settingsFromEnvironment({})).toThrow(/NEXUS_ENVIRONMENT/);
+    expect(() => settingsFromEnvironment({})).toThrow(/DANACO_NEXUS_2_ENVIRONMENT/);
   });
 
   it("nazwa konsumenta to host i pid", () => {
@@ -57,3 +64,7 @@ describe("ustawienia ze środowiska", () => {
     expect(name.slice(name.lastIndexOf("-") + 1)).toMatch(/^\d+$/);
   });
 });
+
+// Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+// Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+// Support: support@danaco-group.pl

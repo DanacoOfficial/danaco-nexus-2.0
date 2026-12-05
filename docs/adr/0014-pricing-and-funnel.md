@@ -1,6 +1,13 @@
 <!-- Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved. -->
 <!-- Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl -->
 <!-- https://github.com/DanacoOfficial | support@danaco-group.pl -->
+<!-- -->
+<!-- Module:           docs/adr/0014-pricing-and-funnel.md -->
+<!-- Responsibility:   Documents 0014-pricing-and-funnel.md. -->
+<!-- Dependencies:     none -->
+<!-- Author:           Danaco Official -->
+<!-- Version:          1.0.0, 2026-12-05 -->
+<!-- License:          see the LICENSE file or https://www.danaco-group.pl -->
 # Cennik i lejek
 
 > Nexus 2.0 startuje bez migracji danych z Nexusa 1.0 (decyzja właściciela 07.10.2026; `docs/adr/0010-start-without-data-migration.md`): klienci zakładają konta w 2.0 na pustych danych. Opisy trzech okien przełączenia migracji (tożsamość, płatności i profil Home; poczta, kalendarze i MX `nexus.mail.pl`; chmura, AI, strony i witryna), kroków `migracja.NN`, skryptów i tras importu oraz wartości `method=migration` w tym dokumencie są materiałem informacyjnym, nie wchodzą do planu budowy i nie są zależnością żadnego kroku.
@@ -47,7 +54,7 @@
 | Skrzynki: 1 / 10 / 10; przestrzeń 1 GB / 2 GB / 2 GB na osobę | `plany.py`, `cennik.json` |
 | Okres próbny tylko w Osobistym: 7 dni, karta, 300 kredytów, 100 MB, bez poczty, synchronizacji i wersji plików | `plany.py` w. 114–116, `cennik.json` `okresProbny` |
 | Żaden plan nie jest bezpłatny; konto bez planu ma zakres okresu próbnego | `platnosci/uprawnienia.py` |
-| Kwoty: 89 zł, 249 zł, 249 zł + 49 zł/os. (2–20), tylko miesięcznie; spoza kodu (`NEXUS_PLATNOSCI_KWOTY`), zgodność ze Stripe pilnowana ręcznie | `docs/platnosci/README.md` |
+| Kwoty: 89 zł, 249 zł, 249 zł + 49 zł/os. (2–20), tylko miesięcznie; spoza kodu (`DANACO_NEXUS_2_BILLING_AMOUNTS`), zgodność ze Stripe pilnowana ręcznie | `docs/platnosci/README.md` |
 | Witryna: `src/dane/cennik.json` („Jedyne źródło cen witryny”), kod Grupy `grupa`, zadania naraz **1 / 4 / 8** (kod egzekwuje 4 / 8 / 8) | `danaco-nexus-pl/src/dane/cennik.json` |
 | Przedłużenie dostępu: 20, 50, 100, 150, 200 zł | `platnosci/kredyty.py` |
 | Lejek: 16 zdarzeń (`wejscie_konto_probne`, `rejestracja`, `plany_obejrzane`, `kasa_otwarta`, `platnosc_udana` …), tabele `lejek_konta_testowe`, `lejek_zrodla_wejscia` (UTM + znacznik `z`), `lejek_zdarzenia`, `lejek_parametry_marzy`, pulpit Metabase, raport marży | `backend/nexus/lejek/*`, `models/lejek.py`, `deploy/lejek/`, `tools/lejek/metabase_pulpit.py` |
@@ -57,7 +64,7 @@
 
 ### 1.2 Co trzeba rozwiązać
 
-1. Dziś istnieją trzy miejsca z cenami (`plany.py`, `NEXUS_PLATNOSCI_KWOTY` + ceny Stripe, `cennik.json` witryny) i dwie rozbieżności (kod `zespol`/`grupa`, zadania naraz).
+1. Dziś istnieją trzy miejsca z cenami (`plany.py`, `DANACO_NEXUS_2_BILLING_AMOUNTS` + ceny Stripe, `cennik.json` witryny) i dwie rozbieżności (kod `zespol`/`grupa`, zadania naraz).
 2. Dzisiejsze plany są planami dostępu do AI bez wersji bezpłatnej. Nexus 2.0 ma ofertę z `docs/architecture/overview.md`, podrozdział „Oferta, ceny i limity planów (decyzja właściciela 04.10.2026)”: Free (Nexus Home + 10 aplikacji, bez AI i bez miejsca na pliki), Personal Standard (miejsce bez AI) i cztery plany z Agentem Nexus (Personal Premium, Professional, Business, Ultra AI).
 3. Lejek mierzy dziś drogę „gość z AI → zakup”. Nowa droga: rejestracja Free → używanie aplikacji → zetknięcie z punktem rozszerzenia Premium albo z limitem planu → oferta → płatność (okresu próbnego nie ma). Punkty styku leżą w aplikacjach, które nie mogą wywoływać AI.
 4. Decyzja właściciela 04.10.2026 zastępuje zasadę ze zlecenia „Premium nie jest więcej GB”: plany różnią się miejscem i zakresem pracy Agenta, a przekroczenie dowolnego limitu prowadzi do propozycji wyższego planu.
@@ -136,7 +143,7 @@ Okresu próbnego nie ma w żadnym planie (decyzja właściciela 04.10.2026); tab
 | Free i Personal Standard | saldo nie istnieje; rezerwacja → `402 wymagany-premium`; Wallet i Nexus Home nie pokazują sekcji zakresu pracy |
 | Prezentacja | liczby kredytów **nie są pokazywane**. `GET /api/billing/v1/credits` zwraca `usage_share` (0–1), `period_end`, `exhausted`, `top_up_available`; pola `balance`, `granted`, `used` tylko w trasie operatora `GET /api/billing/v1/internal/accounts/{sub}` |
 | Treść | pasek „Wykorzystany zakres pracy” w Nexus Home i Wallet; brak słowa „kredyt” |
-| Przelicznik | `NEXUS_KREDYT_1K_WEJSCIE`, `_WYJSCIE`, `_MINIMUM`, `KOSZT_NARZEDZI` → `nexus-billing/apps/api/src/nexus_billing/credits/rates.py` bez zmian wartości |
+| Przelicznik | `DANACO_NEXUS_2_CREDITS_PER_1K_INPUT`, `_WYJSCIE`, `_MINIMUM`, `KOSZT_NARZEDZI` → `nexus-billing/apps/api/src/nexus_billing/credits/rates.py` bez zmian wartości |
 | Wartości okresowe | `tiers.yaml` (`credits_per_period`: 4 000 / 20 000 / 20 000 / 80 000) → kolumna `plans.credits_per_period`; `cennik.json` ich nie zawiera |
 | Brak salda | `402 brak-kredytow` z `upgrade_url` (propozycja wyższego planu) i `top_up_url` = `{home}/billing?view=top-up`; zdarzenia `billing.credits.low` (≥ 85 %), `billing.credits.exhausted` |
 | Weryfikacja wartości | pomiar koszyka (`nexus-ai/docs/platnosci/pomiar-koszyka.md`, metoda gotowa, pomiaru brak) — kontrola kosztu planów przy wartościach z podrozdziału „Oferta, ceny i limity planów (decyzja właściciela 04.10.2026)” (krok „Wpis decyzji właściciela o ofercie”) |
@@ -149,7 +156,7 @@ Okresu próbnego nie ma w żadnym planie (decyzja właściciela 04.10.2026); tab
 
 | Wariant | Ocena |
 |---|---|
-| **A. `nexus-billing/config/catalog/cennik.json` + `cennik.schema.json`; artefakt `nexus-billing` zawiera skompilowany `dist/catalog/cennik.json`; witryna, Nexus Home i Wallet czytają ten sam katalog — wybrany** | jedno źródło dla kodu, który pobiera pieniądze, i stron, które je obiecują (`docs/architecture/billing.md`, decyzja „Ceny planów” z rejestru tego opracowania i decyzja U2 części „Model uprawnień Free/Premium”); usuwa `KATALOG` z `plany.py`, `NEXUS_PLATNOSCI_KWOTY` i ręczną kontrolę zgodności ze Stripe |
+| **A. `nexus-billing/config/catalog/cennik.json` + `cennik.schema.json`; artefakt `nexus-billing` zawiera skompilowany `dist/catalog/cennik.json`; witryna, Nexus Home i Wallet czytają ten sam katalog — wybrany** | jedno źródło dla kodu, który pobiera pieniądze, i stron, które je obiecują (`docs/architecture/billing.md`, decyzja „Ceny planów” z rejestru tego opracowania i decyzja U2 części „Model uprawnień Free/Premium”); usuwa `KATALOG` z `plany.py`, `DANACO_NEXUS_2_BILLING_AMOUNTS` i ręczną kontrolę zgodności ze Stripe |
 | B. Plik w witrynie | odrzucony: `nexus-billing` nie może zależeć od witryny; dziś skutkiem są rozbieżności z 1.1 |
 | C. Ceny tylko w Stripe, strony z API | odrzucony: witryna jest statyczna (Astro, Lighthouse 100/100) i nie zależy od API przy budowie; opisy planów nie mieszkają w Stripe |
 
@@ -246,7 +253,7 @@ Wyłącznie typy zdarzeń istniejące w katalogach składników (koperta z podro
 
 | Etap | Definicja | Sygnał | Rodzaj |
 |---|---|---|---|
-| Wejście | pierwsze wejście z witryny lub kampanii | `POST /api/billing/v1/funnel/source` (UTM + znacznik `z`; za `NEXUS_BILLING_FUNNEL_SOURCE_ENABLED`) → `funnel_entry_sources` | zapis wewnętrzny |
+| Wejście | pierwsze wejście z witryny lub kampanii | `POST /api/billing/v1/funnel/source` (UTM + znacznik `z`; za `DANACO_NEXUS_2_BILLING_FUNNEL_SOURCE_ENABLED`) → `funnel_entry_sources` | zapis wewnętrzny |
 | Rejestracja Free | konto założone | `identity.account.created` (`signup_context`: `plan`, `app`, `tier`, `source`) | szyna |
 | Potwierdzenie adresu | warunek skrzynki i `nexus_active=true` | `identity.account.email_verified` | szyna |
 | Pierwsze kroki | lista „Pierwsze kroki” w Home | `home.onboarding.completed` | szyna |
@@ -595,3 +602,7 @@ Ofertę rozstrzygnął właściciel 04.10.2026 (`docs/architecture/overview.md`,
 | 13 | `limit-planu` w Free bez wezwania do Premium (rekomendacja, decyzja „Wezwanie do wyższego planu przy limicie”) | zlecenie: Premium nie jest „więcej GB” | tak |
 | 14 | Treść Premium bez przestrzeni i skrzynek — sprawdzane walidatorem i testem HTML | zlecenie; uwaga weryfikatora r1 (5) | tak |
 | 15 | Moduł lejka w `nexus-billing/funnel`, grupa `billing.funnel`, tabela `funnel_events` z kolumnami `kind`, `extension_id`, `from_ref` | jeden konsument dla całego lejka; zasady prywatności dzisiejszego lejka bez zmian | tak |
+
+<!-- Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved. -->
+<!-- Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl -->
+<!-- Support: support@danaco-group.pl -->

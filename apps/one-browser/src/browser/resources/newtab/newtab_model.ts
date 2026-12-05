@@ -1,6 +1,13 @@
 // Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
 // Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
 // https://github.com/DanacoOfficial | support@danaco-group.pl
+//
+// Module:           apps/one-browser/src/browser/resources/newtab/newtab_model.ts
+// Responsibility:   Implements newtab_model.
+// Dependencies:     none
+// Author:           Danaco Official
+// Version:          1.0.0, 2026-12-05
+// License:          see the LICENSE file or https://www.danaco-group.pl
 // Nexus One — typy, stałe i funkcje czyste strony nowej karty (ADR-0034, ADR-0048): ustawienia z localStorage,
 // kategorie pogody i nazwy skrótów.
 
@@ -29,7 +36,7 @@ export const SHORTCUTS_KEY = 'nexus-newtab-shortcuts';
 export const MAX_TILES = 8;
 
 // Skrót wbudowany: konto i usługi Nexusa (ADR-0042).
-export const NEXUS_SHORTCUT: Shortcut = {
+export const DANACO_NEXUS_2_SHORTCUT: Shortcut = {
   title: 'Nexus',
   url: 'https://danaco-nexus.pl/',
   icon: 'danaco_nexus_symbol.svg',
@@ -93,3 +100,7 @@ export function readHidden(): Set<Section> {
     return new Set();
   }
 }
+
+// Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+// Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+// Support: support@danaco-group.pl

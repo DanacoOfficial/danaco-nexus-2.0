@@ -1,6 +1,13 @@
 // Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
 // Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
 // https://github.com/DanacoOfficial | support@danaco-group.pl
+//
+// Module:           apps/one-browser/src/browser/resources/newtab/newtab_app.ts
+// Responsibility:   Implements newtab_app.
+// Dependencies:     none
+// Author:           Danaco Official
+// Version:          1.0.0, 2026-12-05
+// License:          see the LICENSE file or https://www.danaco-group.pl
 // Nexus One — strona nowej karty (BR-2, NF-2, ADR-0034, projekt okna ADR-0047). Pierwsze wyrenderowanie nie
 // czeka na dane: znak, pole i tryby są w szablonie, kafelki i karta workspace'u dochodzą po odpowiedzi
 // przeglądarki. Pogoda z Open-Meteo dopiero po wyborze miasta (ADR-0048); elementy bez źródła danych
@@ -13,7 +20,7 @@ import {NewTabBrowserProxy} from './browser_proxy.js';
 import type {City, Tile, Weather, Workspace} from './nexus_newtab.mojom-webui.js';
 import {getCss} from './newtab_app.css.js';
 import {getHtml} from './newtab_app.html.js';
-import {CITY_KEY, GROUP_COLORS, HIDDEN_KEY, MAX_TILES, MODE_KEY, NEXUS_SHORTCUT, SHORTCUTS_KEY, readHidden, readJson, siteName, weatherKind} from './newtab_model.js';
+import {CITY_KEY, GROUP_COLORS, HIDDEN_KEY, MAX_TILES, MODE_KEY, DANACO_NEXUS_2_SHORTCUT, SHORTCUTS_KEY, readHidden, readJson, siteName, weatherKind} from './newtab_model.js';
 import type {Mode, Section, Shortcut, Starter, WeatherKind} from './newtab_model.js';
 import {getCustomizeCss} from './newtab_customize.css.js';
 
@@ -135,7 +142,7 @@ export class NexusNewtabAppElement extends NexusNewtabAppElementBase {
 
   // Skróty: wbudowany Nexus, własne skróty użytkownika, potem najczęściej odwiedzane (bez powtórzeń hostów).
   protected shortcuts_(): Shortcut[] {
-    const list: Shortcut[] = [NEXUS_SHORTCUT, ...this.customShortcuts_];
+    const list: Shortcut[] = [DANACO_NEXUS_2_SHORTCUT, ...this.customShortcuts_];
     const hosts = new Set(list.map(shortcut => new URL(shortcut.url).host));
     for (const tile of this.tiles_) {
       const host = new URL(tile.url).host;
@@ -350,3 +357,7 @@ declare global {
 }
 
 customElements.define(NexusNewtabAppElement.is, NexusNewtabAppElement);
+
+// Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+// Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+// Support: support@danaco-group.pl

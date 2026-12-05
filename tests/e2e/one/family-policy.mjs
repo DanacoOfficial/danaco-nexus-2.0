@@ -1,3 +1,14 @@
+// Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+// Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+// https://github.com/DanacoOfficial | support@danaco-group.pl
+//
+// Module:           tests/e2e/one/family-policy.mjs
+// Responsibility:   Implements family-policy.
+// Dependencies:     none
+// Author:           Danaco Official
+// Version:          1.0.0, 2026-12-05
+// License:          see the LICENSE file or https://www.danaco-group.pl
+
 // Nexus One — test profilu rodzinnego (BR-4, ADR-0037): rodzic zakłada rodzinę w Nexus Account, zaprasza
 // dziecko i ustawia tryb „tylko dozwolone strony”. Przeglądarka zalogowana kontem dziecka pobiera zasady
 // profilu: strona dozwolona się otwiera, inna jest zablokowana przez administratora.
@@ -107,3 +118,7 @@ await new Harness('family').run(async (harness) => {
     blocked.server.close();
   }
 });
+
+// Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+// Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+// Support: support@danaco-group.pl

@@ -1,6 +1,13 @@
 # Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
 # Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
 # https://github.com/DanacoOfficial | support@danaco-group.pl
+#
+# Module:           tools/release-pipeline/src/nexus_releases/gate/checks/tool_versions.py
+# Responsibility:   Implements tool_versions.
+# Dependencies:     none
+# Author:           Danaco Official
+# Version:          1.0.0, 2026-12-05
+# License:          see the LICENSE file or https://www.danaco-group.pl
 """Kontrola „Wersje narzędzi”: wersje interpretera i narzędzi wobec `tool-versions.toml`."""
 
 from __future__ import annotations
@@ -104,3 +111,7 @@ def tool_versions(context: Context) -> Outcome:
     if "node" in context.profiles:
         notes += _node(context)
     return Outcome.from_notes("tool-versions.toml", notes, violations=len(notes))
+
+# Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+# Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+# Support: support@danaco-group.pl

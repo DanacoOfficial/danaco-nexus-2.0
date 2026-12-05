@@ -1,0 +1,95 @@
+{
+  "$schema": "https://json.schemastore.org/claude-code-settings.json",
+  "attribution": false,
+  "includeGitInstructions": true,
+  "language": "polski",
+  "disableAutoMode": "disable",
+  "autoMemoryEnabled": false,
+  "disableBundledSkills": false,
+  "syncClaudeAiSkills": false,
+  "syncClaudeAiPlugins": false,
+  "disableClaudeAiConnectors": true,
+  "disableWorkflows": false,
+  "disableAgentView": true,
+  "crossSessionInbound": "refuse",
+  "enableArtifact": false,
+  "disableRemoteControl": true,
+  "fastMode": false,
+  "maxEffortLevel": "xhigh",
+  "cleanupPeriodDays": 30,
+  "promptCacheTtl": "1h",
+  "availableModels": [
+    "claude-opus-5-5",
+    "claude-sonnet-5"
+  ],
+  "allowedMcpServers": [
+    {
+      "serverName": "nexus"
+    }
+  ],
+  "permissions": {
+    "defaultMode": "acceptEdits",
+    "disableBypassPermissionsMode": "disable",
+    "allow": [
+      "mcp__nexus",
+      "ToolSearch",
+      "Agent",
+      "WebSearch",
+      "Bash(npm run *)",
+      "Bash(npm test *)",
+      "Bash(git status)",
+      "Bash(git diff *)",
+      "Bash(git log *)",
+      "Bash(git add *)",
+      "Bash(git commit *)",
+      "Bash(pytest *)",
+      "Bash(go test *)"
+    ],
+    "ask": [
+      "Bash(git push *)"
+    ],
+    "deny": [
+      "Agent(model:*)",
+      "Agent(isolation:*)",
+      "Bash(run_in_background:true)",
+      "Bash(sudo *)",
+      "Bash(git remote *)",
+      "Bash(npm publish *)",
+      "Read(./.env)",
+      "Read(./.env.*)",
+      "Read(**/secrets/**)",
+      "Bash(su *)",
+      "Bash(doas *)",
+      "Bash(pkexec *)",
+      "Bash(curl *)",
+      "Bash(wget *)",
+      "Bash(ssh *)",
+      "Bash(scp *)",
+      "Bash(sftp *)",
+      "Bash(rsync *)",
+      "Bash(nc *)",
+      "Bash(ncat *)",
+      "Bash(socat *)",
+      "Bash(telnet *)",
+      "Bash(git push *)",
+      "Bash(git fetch *)",
+      "Bash(git pull *)",
+      "Bash(systemctl *)"
+    ]
+  },
+  "bashOutputMaxChars": 60000,
+  "hooks": {
+    "PreToolUse": [
+      {
+        "matcher": "Bash",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "/usr/bin/python3 <katalog-konfiguracji>/hooks/bash_approval.py",
+            "timeout": 10
+          }
+        ]
+      }
+    ]
+  }
+}

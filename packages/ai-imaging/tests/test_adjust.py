@@ -1,6 +1,13 @@
 # Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
 # Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
 # https://github.com/DanacoOfficial | support@danaco-group.pl
+#
+# Module:           packages/ai-imaging/tests/test_adjust.py
+# Responsibility:   Implements test_adjust.
+# Dependencies:     none
+# Author:           Danaco Official
+# Version:          1.0.0, 2026-12-05
+# License:          see the LICENSE file or https://www.danaco-group.pl
 """Korekty tonalne i barwne."""
 
 import numpy as np
@@ -114,3 +121,7 @@ def test_full_pipeline_changes_image_and_keeps_shape(photo: Image.Image) -> None
 @pytest.mark.parametrize("strength", [0.0, 1.0])
 def test_local_contrast_strength_bounds(photo: Image.Image, strength: float) -> None:
     assert local_contrast(pil_to_bgr(photo), strength).dtype == np.uint8
+
+# Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+# Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+# Support: support@danaco-group.pl

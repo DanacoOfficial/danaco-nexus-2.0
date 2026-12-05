@@ -1,6 +1,13 @@
 # Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
 # Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
 # https://github.com/DanacoOfficial | support@danaco-group.pl
+#
+# Module:           services/cloud-api/tests/conftest.py
+# Responsibility:   Implements conftest.
+# Dependencies:     none
+# Author:           Danaco Official
+# Version:          1.0.0, 2026-12-05
+# License:          see the LICENSE file or https://www.danaco-group.pl
 """Fixtures usługi: prawdziwy PostgreSQL, Valkey i clamd oraz lokalni wystawcy tokenów i Nextcloud."""
 
 import subprocess
@@ -104,16 +111,16 @@ def service_environment(
     probe_file = tmp_path / "probe-password"
     probe_file.write_text(PROBE_PASSWORD, encoding="utf-8")
     return {
-        "NEXUS_ENVIRONMENT": "test",
-        "NEXUS_EVENTS_VALKEY_SOCKET": valkey.socket,
-        "NEXUS_ISSUER": tokens.ISSUER,
-        "NEXUS_JWKS_URL": f"{identity.server.url}/.well-known/jwks.json",
-        "NEXUS_CLOUD_DATABASE_URL_FILE": str(database_file),
-        "NEXUS_CLOUD_NEXTCLOUD_URL": nextcloud.server.url,
-        "NEXUS_CLOUD_CLAMD_SOCKET": daemon.socket,
-        "NEXUS_CLOUD_PROBE_USER": PROBE_USER,
-        "NEXUS_CLOUD_PROBE_PASSWORD_FILE": str(probe_file),
-        "NEXUS_CLOUD_VERSION": "0.0.0-test",
+        "DANACO_NEXUS_2_ENVIRONMENT": "test",
+        "DANACO_NEXUS_2_EVENTS_VALKEY_SOCKET": valkey.socket,
+        "DANACO_NEXUS_2_ISSUER": tokens.ISSUER,
+        "DANACO_NEXUS_2_JWKS_URL": f"{identity.server.url}/.well-known/jwks.json",
+        "DANACO_NEXUS_2_CLOUD_DATABASE_URL_FILE": str(database_file),
+        "DANACO_NEXUS_2_CLOUD_NEXTCLOUD_URL": nextcloud.server.url,
+        "DANACO_NEXUS_2_CLOUD_CLAMD_SOCKET": daemon.socket,
+        "DANACO_NEXUS_2_CLOUD_PROBE_USER": PROBE_USER,
+        "DANACO_NEXUS_2_CLOUD_PROBE_PASSWORD_FILE": str(probe_file),
+        "DANACO_NEXUS_2_CLOUD_VERSION": "0.0.0-test",
     }
 
 
@@ -169,3 +176,7 @@ def api_client(runtime: Runtime) -> Iterator[TestClient]:
 def internal_client(runtime: Runtime) -> Iterator[TestClient]:
     with serving(create_internal_app(runtime), runtime) as client:
         yield client
+
+# Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+# Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+# Support: support@danaco-group.pl

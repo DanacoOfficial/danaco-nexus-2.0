@@ -1,6 +1,13 @@
 # Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
 # Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
 # https://github.com/DanacoOfficial | support@danaco-group.pl
+#
+# Module:           tools/release-pipeline/tests/gate/test_check_osv.py
+# Responsibility:   Implements test_check_osv.
+# Dependencies:     none
+# Author:           Danaco Official
+# Version:          1.0.0, 2026-12-05
+# License:          see the LICENSE file or https://www.danaco-group.pl
 """Kontrola „Podatności zależności”: podatności zależności (osv-scanner)."""
 
 from __future__ import annotations
@@ -115,3 +122,7 @@ def test_tool_error_is_red(create_repository, run_checks, monkeypatch) -> None:
     )
     report = run_checks(create_repository({"uv.lock": EMPTY_UV_LOCK}), 5)
     assert "kodem 127" in check_notes(report, 5)
+
+# Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+# Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+# Support: support@danaco-group.pl

@@ -1,6 +1,13 @@
 # Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
 # Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
 # https://github.com/DanacoOfficial | support@danaco-group.pl
+#
+# Module:           packages/api-contracts-python/src/nexus_api_contracts/auth.py
+# Responsibility:   Implements auth.
+# Dependencies:     none
+# Author:           Danaco Official
+# Version:          1.0.0, 2026-12-05
+# License:          see the LICENSE file or https://www.danaco-group.pl
 """Uwierzytelnienie żądania w BFF aplikacji: ciasteczko sesji albo token natywny (dokument „Aplikacje mobilne i desktop: jeden stos klientów ekosystemu Nexus”, rozdział „Tryb tokenowy BFF”)."""
 
 from collections.abc import Callable, Mapping
@@ -107,3 +114,7 @@ def authenticate(request: RequestView, config: AuthConfig) -> Principal:
     if _header(request.headers, "Authorization") is not None:
         return _authenticate_token(request, config)
     return _authenticate_cookie(request, config)
+
+# Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+# Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+# Support: support@danaco-group.pl

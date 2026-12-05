@@ -1,6 +1,13 @@
 // Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
 // Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
 // https://github.com/DanacoOfficial | support@danaco-group.pl
+//
+// Module:           apps/design-gallery/tests/shell/bff.ts
+// Responsibility:   Implements bff.
+// Dependencies:     none
+// Author:           Danaco Official
+// Version:          1.0.0, 2026-12-05
+// License:          see the LICENSE file or https://www.danaco-group.pl
 import type { Page, Request, Route } from "@playwright/test";
 import { assertValidContext } from "./contracts.ts";
 import type { Json } from "./contexts.ts";
@@ -170,3 +177,7 @@ export async function installBff(page: Page, options: BffOptions): Promise<Bff> 
 }
 
 export const premiumOrigin = PREMIUM_ORIGIN;
+
+// Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+// Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+// Support: support@danaco-group.pl

@@ -1,6 +1,13 @@
 # Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
 # Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
 # https://github.com/DanacoOfficial | support@danaco-group.pl
+#
+# Module:           services/billing-api/tests/unit/test_catalog_service.py
+# Responsibility:   Implements test_catalog_service.
+# Dependencies:     none
+# Author:           Danaco Official
+# Version:          1.0.0, 2026-12-05
+# License:          see the LICENSE file or https://www.danaco-group.pl
 """Zgodność cen Stripe z cennikiem, usługa katalogu, kontrola `prices` i trasa `GET /catalog`."""
 
 from __future__ import annotations
@@ -237,3 +244,7 @@ def test_invalid_catalog_directory_is_a_configuration_error(tmp_path: Path) -> N
     broken = replace(config, catalog_directory=tmp_path)
     with pytest.raises(ConfigError):
         build_service(broken, None)
+
+# Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+# Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+# Support: support@danaco-group.pl

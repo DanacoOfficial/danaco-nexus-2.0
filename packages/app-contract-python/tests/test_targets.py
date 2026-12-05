@@ -1,6 +1,13 @@
 # Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
 # Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
 # https://github.com/DanacoOfficial | support@danaco-group.pl
+#
+# Module:           packages/app-contract-python/tests/test_targets.py
+# Responsibility:   Implements test_targets.
+# Dependencies:     none
+# Author:           Danaco Official
+# Version:          1.0.0, 2026-12-05
+# License:          see the LICENSE file or https://www.danaco-group.pl
 import copy
 import json
 
@@ -97,3 +104,7 @@ def test_rejestr_niezgodny_ze_schematem_odrzucony():
 )
 def test_lista_celow_niezgodna_ze_schematem_odrzucona(change):
     assert validate_targets({**build_targets(REGISTRY), **change})
+
+# Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+# Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+# Support: support@danaco-group.pl

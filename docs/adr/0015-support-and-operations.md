@@ -1,6 +1,13 @@
 <!-- Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved. -->
 <!-- Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl -->
 <!-- https://github.com/DanacoOfficial | support@danaco-group.pl -->
+<!-- -->
+<!-- Module:           docs/adr/0015-support-and-operations.md -->
+<!-- Responsibility:   Documents 0015-support-and-operations.md. -->
+<!-- Dependencies:     none -->
+<!-- Author:           Danaco Official -->
+<!-- Version:          1.0.0, 2026-12-05 -->
+<!-- License:          see the LICENSE file or https://www.danaco-group.pl -->
 # Wsparcie i eksploatacja
 
 > Nexus 2.0 startuje bez migracji danych z Nexusa 1.0 (decyzja właściciela 07.10.2026; `docs/adr/0010-start-without-data-migration.md`): klienci zakładają konta w 2.0 na pustych danych. Opisy trzech okien przełączenia migracji (tożsamość, płatności i profil Home; poczta, kalendarze i MX `nexus.mail.pl`; chmura, AI, strony i witryna), kroków `migracja.NN`, skryptów i tras importu oraz wartości `method=migration` w tym dokumencie są materiałem informacyjnym, nie wchodzą do planu budowy i nie są zależnością żadnego kroku.
@@ -631,3 +638,7 @@ Ustalenia tego rozwiązania są naniesione w plikach (2026-10-04):
 | 4 | dostęp do panelu operatora | bez hosta publicznego (`docs/architecture/platform.md`, rozdział „Sieć prywatna i dostępność panelu operatora”): etap 1 tunel SSH, etap 2 sieć prywatna | `docs/architecture/platform.md`, plan wykonawczy `platform` (poza repozytorium) |
 | 5 | porty Nexus One | serwer Sync 9280 / 9281, serwer aktualizacji 9282 / 9283 (`docs/architecture/one.md`, rozdział „Porty składnika”, reguła „Porty” z rozstrzygnięć wiążących) | `docs/architecture/one.md` |
 | 6 | nakład tego rozwiązania | 60,5 osd | plan wykonawczy `overview` (poza repozytorium), rozdział „Tematy przekrojowe (liczone raz, poza sumami składników)” |
+
+<!-- Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved. -->
+<!-- Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl -->
+<!-- Support: support@danaco-group.pl -->

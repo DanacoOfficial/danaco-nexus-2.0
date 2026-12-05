@@ -1,3 +1,14 @@
+// Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+// Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+// https://github.com/DanacoOfficial | support@danaco-group.pl
+//
+// Module:           apps/chat-web/eslint.rules.mjs
+// Responsibility:   Implements eslint.rules.
+// Dependencies:     none
+// Author:           Danaco Official
+// Version:          1.0.0, 2026-12-05
+// License:          see the LICENSE file or https://www.danaco-group.pl
+
 // Reguły rozmiaru i granic warstw (zał. A.13); plik zarządzany szkieletem.
 // Wtyczki react i boundaries włączają się, gdy repozytorium je zainstaluje.
 const SOURCES = ["**/*.{js,jsx,mjs,cjs,ts,tsx}"];
@@ -63,3 +74,7 @@ const boundariesConfig = boundaries && {
 };
 
 export const sizeRules = [sizeConfig, testConfig, reactConfig, boundariesConfig].filter(Boolean);
+
+// Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+// Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+// Support: support@danaco-group.pl

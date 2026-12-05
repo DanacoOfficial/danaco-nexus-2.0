@@ -1,6 +1,13 @@
 # Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
 # Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
 # https://github.com/DanacoOfficial | support@danaco-group.pl
+#
+# Module:           tools/release-pipeline/src/nexus_releases/gate/locks.py
+# Responsibility:   Implements locks.
+# Dependencies:     none
+# Author:           Danaco Official
+# Version:          1.0.0, 2026-12-05
+# License:          see the LICENSE file or https://www.danaco-group.pl
 """Odczyt plików blokad (`uv.lock`, `package-lock.json`, `pnpm-lock.yaml`)."""
 
 from __future__ import annotations
@@ -115,3 +122,7 @@ def read_lockfile(file: Path) -> list[LockedPackage]:
     if file.name == "pnpm-lock.yaml":
         return read_pnpm_lock(file)
     return []
+
+# Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+# Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+# Support: support@danaco-group.pl

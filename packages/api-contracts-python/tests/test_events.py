@@ -1,6 +1,13 @@
 # Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
 # Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
 # https://github.com/DanacoOfficial | support@danaco-group.pl
+#
+# Module:           packages/api-contracts-python/tests/test_events.py
+# Responsibility:   Implements test_events.
+# Dependencies:     none
+# Author:           Danaco Official
+# Version:          1.0.0, 2026-12-05
+# License:          see the LICENSE file or https://www.danaco-group.pl
 import copy
 
 import pytest
@@ -67,3 +74,7 @@ def test_forbidden_field_is_found_recursively_with_exceptions():
     ]
     assert events.find_forbidden_fields("identity.account.created", {"email": "x"}) == []
     assert events.find_forbidden_fields("home.profile.changed", {"email": "x"}) == ["/email"]
+
+# Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+# Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+# Support: support@danaco-group.pl

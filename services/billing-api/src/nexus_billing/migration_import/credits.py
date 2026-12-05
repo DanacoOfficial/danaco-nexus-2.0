@@ -1,6 +1,13 @@
 # Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
 # Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
 # https://github.com/DanacoOfficial | support@danaco-group.pl
+#
+# Module:           services/billing-api/src/nexus_billing/migration_import/credits.py
+# Responsibility:   Implements credits.
+# Dependencies:     none
+# Author:           Danaco Official
+# Version:          1.0.0, 2026-12-05
+# License:          see the LICENSE file or https://www.danaco-group.pl
 """Import kredytów: salda otwarcia (`credit-opening-balances`) i historia ruchów (`credit-ledger-history`)."""
 
 from __future__ import annotations
@@ -161,3 +168,7 @@ async def import_ledger_history(
         except IntegrityError as error:
             outcome.error(item.source_id, integrity_reason(error))
     return outcome
+
+# Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+# Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+# Support: support@danaco-group.pl

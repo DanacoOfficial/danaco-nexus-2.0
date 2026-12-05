@@ -1,6 +1,13 @@
 # Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
 # Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
 # https://github.com/DanacoOfficial | support@danaco-group.pl
+#
+# Module:           packages/ai-imaging/tests/test_compose.py
+# Responsibility:   Implements test_compose.
+# Dependencies:     none
+# Author:           Danaco Official
+# Version:          1.0.0, 2026-12-05
+# License:          see the LICENSE file or https://www.danaco-group.pl
 """Kompozycja tła (przeniesione z test_tworczy.py)."""
 
 import pytest
@@ -59,3 +66,7 @@ def test_parse_color_variants() -> None:
     assert parse_color("#abc") == (170, 187, 204, 255)
     assert parse_color("112233") == (17, 34, 51, 255)
     assert parse_color("#11223380") == (17, 34, 51, 128)
+
+# Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+# Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+# Support: support@danaco-group.pl

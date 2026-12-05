@@ -1,6 +1,13 @@
 # Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
 # Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
 # https://github.com/DanacoOfficial | support@danaco-group.pl
+#
+# Module:           packages/app-contract-python/src/nexus_app_contract/premium/matcher.py
+# Responsibility:   Implements matcher.
+# Dependencies:     none
+# Author:           Danaco Official
+# Version:          1.0.0, 2026-12-05
+# License:          see the LICENSE file or https://www.danaco-group.pl
 """Rozpoznawanie żądań do hostów i tras usług Premium na podstawie `premium-targets.json`."""
 
 import json
@@ -56,3 +63,7 @@ class EgressTargets:
 
 def load_targets(path: Path) -> EgressTargets:
     return EgressTargets(json.loads(path.read_text(encoding="utf-8")))
+
+# Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+# Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+# Support: support@danaco-group.pl

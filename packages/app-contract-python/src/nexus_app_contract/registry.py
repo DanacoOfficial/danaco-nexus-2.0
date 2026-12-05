@@ -1,6 +1,13 @@
 # Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
 # Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
 # https://github.com/DanacoOfficial | support@danaco-group.pl
+#
+# Module:           packages/app-contract-python/src/nexus_app_contract/registry.py
+# Responsibility:   Implements registry.
+# Dependencies:     none
+# Author:           Danaco Official
+# Version:          1.0.0, 2026-12-05
+# License:          see the LICENSE file or https://www.danaco-group.pl
 """Składanie `registry/extensions.json` z deklaracji aplikacji i rejestracji usług Premium."""
 
 import re
@@ -116,3 +123,7 @@ def build_registry(
     unregistered = sorted(set(by_id) - set(entries))
     registry = {"schema_version": 1, "extensions": registered, "unregistered": unregistered}
     return registry, errors
+
+# Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+# Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+# Support: support@danaco-group.pl

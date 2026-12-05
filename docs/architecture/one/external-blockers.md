@@ -1,6 +1,13 @@
 <!-- Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved. -->
 <!-- Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl -->
 <!-- https://github.com/DanacoOfficial | support@danaco-group.pl -->
+<!-- -->
+<!-- Module:           docs/architecture/one/external-blockers.md -->
+<!-- Responsibility:   Documents external-blockers.md. -->
+<!-- Dependencies:     none -->
+<!-- Author:           Danaco Official -->
+<!-- Version:          1.0.0, 2026-12-05 -->
+<!-- License:          see the LICENSE file or https://www.danaco-group.pl -->
 # Blokady zewnętrzne
 
 Elementy, których nie da się ukończyć w środowisku wykonawczym. Każdy wpis: co jest gotowe, czego brakuje,
@@ -8,7 +15,7 @@ jedyny brakujący krok. Stan pozycji „gotowe” aktualizowany wraz z postępem
 
 | # | Element | Brakujący zasób | Stan przygotowania | Jedyny brakujący krok |
 |---|---|---|---|---|
-| B1 | Buildy Windows x64 / ARM64 | — (budowa krzyżowa na Nexus 1.0) | przygotowane na serwerze 30.09: MSVC 14.51 + Windows SDK 10.0.28000.2270 z pakietem dla Chromium (katalog wskazany zmienną `NEXUS_MSVC_ROOT`) i maszyna testowa Windows 11; 01.10: drzewo z `target_os = ["linux", "win"]` zsynchronizowane (`NEXUS_TARGET_OS="linux win" scripts/sync.sh`), narzędzia MSVC rozpakowane, wariant `win_x64_dev`, tożsamość instalacji Danaco Group\Nexus One (łatka 0018, ADR-0051), ikony Windows; `gn gen` przechodzi | budowa `win_x64_dev` (`chrome mini_installer`, przerwana 01.10 decyzją właściciela) i test na maszynie Windows; podpis — blokada „Podpis Authenticode” |
+| B1 | Buildy Windows x64 / ARM64 | — (budowa krzyżowa na Nexus 1.0) | przygotowane na serwerze 30.09: MSVC 14.51 + Windows SDK 10.0.28000.2270 z pakietem dla Chromium (katalog wskazany zmienną `DANACO_NEXUS_2_MSVC_ROOT`) i maszyna testowa Windows 11; 01.10: drzewo z `target_os = ["linux", "win"]` zsynchronizowane (`DANACO_NEXUS_2_TARGET_OS="linux win" scripts/sync.sh`), narzędzia MSVC rozpakowane, wariant `win_x64_dev`, tożsamość instalacji Danaco Group\Nexus One (łatka 0018, ADR-0051), ikony Windows; `gn gen` przechodzi | budowa `win_x64_dev` (`chrome mini_installer`, przerwana 01.10 decyzją właściciela) i test na maszynie Windows; podpis — blokada „Podpis Authenticode” |
 | B2 | Buildy macOS x64 / arm64 | host macOS z Xcode | w przygotowaniu (F8/F12) | rejestracja self-hosted runnera macOS |
 | B3 | Podpis Authenticode | certyfikat EV Authenticode | w przygotowaniu (F12) | wgranie certyfikatu do sekretów CI |
 | B4 | Podpis i notaryzacja macOS | Apple Developer ID, konto notaryzacji | w przygotowaniu (F12) | wgranie certyfikatu i danych `notarytool` do sekretów CI |
@@ -21,3 +28,7 @@ jedyny brakujący krok. Stan pozycji „gotowe” aktualizowany wraz z postępem
 | B11 | Klucz CUP serwera aktualizacji | — | ROZWIĄZANE 2026-09-30 (ADR-0045): klucz v1 wygenerowany, publiczny w `config.gni` | walidacja automatycznych aktualizacji w kanałach Stable/Beta/Dev z rollbackiem z budową oficjalną |
 | B13 | Android w Google Play | konto Google Play Console (weryfikacja firmy) | decyzja: rdzeń + usługi, Google Play i własny APK (ADR-0043) | założenie konta Play Console |
 | B14 | Dostawca OIDC i API Nexusa | — | etap „Dostawca OIDC i API Nexusa” działa na przedsionku `test.danaco-nexus.pl` (odkrywanie, JWKS, `/oauth/*` z `revoke`, sprawdzone 01.10); przeglądarka loguje się przez OIDC (ADR-0050) | konto testowe na przedsionku (prośba do zespołu Nexusa 01.10) do testu E2E na żywo; produkcja po wydaniu etapu „Dostawca OIDC i API Nexusa” w Nexusie |
+
+<!-- Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved. -->
+<!-- Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl -->
+<!-- Support: support@danaco-group.pl -->

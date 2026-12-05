@@ -1,6 +1,13 @@
 // Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
 // Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
 // https://github.com/DanacoOfficial | support@danaco-group.pl
+//
+// Module:           apps/one-browser/src/browser/ui/webui/assistant/nexus_assistant_page_handler.h
+// Responsibility:   Implements nexus_assistant_page_handler.
+// Dependencies:     none
+// Author:           Danaco Official
+// Version:          1.0.0, 2026-12-05
+// License:          see the LICENSE file or https://www.danaco-group.pl
 // Nexus One — obsługa panelu asystenta: token konta Nexus (zakres `assistant`), API usługi asystenta i strumień
 // odpowiedzi SSE przekazywany do strony przez Mojo (ADR-0028).
 
@@ -206,3 +213,7 @@ class NexusAssistantPageHandler : public nexus_assistant::mojom::PageHandler,
 }  // namespace nexus
 
 #endif  // NEXUS_BROWSER_UI_WEBUI_ASSISTANT_NEXUS_ASSISTANT_PAGE_HANDLER_H_
+
+// Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+// Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+// Support: support@danaco-group.pl

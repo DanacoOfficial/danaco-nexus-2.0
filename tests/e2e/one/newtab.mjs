@@ -1,3 +1,14 @@
+// Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+// Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+// https://github.com/DanacoOfficial | support@danaco-group.pl
+//
+// Module:           tests/e2e/one/newtab.mjs
+// Responsibility:   Implements newtab.
+// Dependencies:     none
+// Author:           Danaco Official
+// Version:          1.0.0, 2026-12-05
+// License:          see the LICENSE file or https://www.danaco-group.pl
+
 // Nexus One — test strony nowej karty (ADR-0034, projekt okna ADR-0047): `chrome://newtab` otwiera stronę Nexus,
 // pierwsze wyrenderowanie mieści się w budżecie otwarcia nowej karty (poniżej 300 ms od startu nawigacji), strona pokazuje znak, godzinę
 // i tryby pola; „Zapytaj Nexus” otwiera panel asystenta (wyzwalacz kNewTabPage), a „Szukaj w sieci” prowadzi
@@ -101,3 +112,7 @@ await new Harness('newtab').run(async (harness) => {
   }
   console.log('WYNIK POZYTYWNY: strona nowej karty Nexus, FCP w budżecie otwarcia nowej karty, znak i godzina, „Zapytaj Nexus” otwiera panel, wyszukiwanie działa');
 });
+
+// Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+// Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+// Support: support@danaco-group.pl

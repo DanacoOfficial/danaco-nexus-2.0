@@ -1,6 +1,13 @@
 <!-- Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved. -->
 <!-- Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl -->
 <!-- https://github.com/DanacoOfficial | support@danaco-group.pl -->
+<!-- -->
+<!-- Module:           docs/architecture/memory.md -->
+<!-- Responsibility:   Documents memory.md. -->
+<!-- Dependencies:     none -->
+<!-- Author:           Danaco Official -->
+<!-- Version:          1.0.0, 2026-12-05 -->
+<!-- License:          see the LICENSE file or https://www.danaco-group.pl -->
 # Architektura — Nexus Memory (`memory`)
 
 > Nexus 2.0 startuje bez migracji danych z Nexusa 1.0 (decyzja właściciela 07.10.2026; `docs/adr/0010-start-without-data-migration.md`): klienci zakładają konta w 2.0 na pustych danych. Opisy trzech okien przełączenia migracji (tożsamość, płatności i profil Home; poczta, kalendarze i MX `nexus.mail.pl`; chmura, AI, strony i witryna), kroków `migracja.NN`, skryptów i tras importu oraz wartości `method=migration` w tym dokumencie są materiałem informacyjnym, nie wchodzą do planu budowy i nie są zależnością żadnego kroku.
@@ -157,7 +164,7 @@ nexus-memory/
 ├── migrations/                       # migracje schematu memory
 ├── apps/api/src/nexus_memory/
 │   ├── app.py                     # FastAPI, montaż /api/memory/v1, /api/memory/v1/internal, /health/live, /health/ready, /metrics (port wewnętrzny)
-│   ├── config.py                  # NEXUS_MEMORY_*: PG, Qdrant, Valkey, model osadzeń, okresy przechowania
+│   ├── config.py                  # DANACO_NEXUS_2_MEMORY_*: PG, Qdrant, Valkey, model osadzeń, okresy przechowania
 │   ├── bff/                       # logowanie nexus-memory-web, sesja w Valkey, ciasteczko __Host-nexus_memory_session, shell/*
 │   ├── auth.py                    # weryfikacja tokenu ES256 przez JWKS nexus-identity, zakresy, plan, act, run_id
 │   ├── tenancy.py                 # najemca (user/space) wyłącznie z tokenu i członkostwa; nexus_security.isolation: SET LOCAL app.sub, app.space_ids
@@ -472,7 +479,7 @@ Działania zapisywane w `audit_log` (katalog `docs/adr/0013-security-and-gdpr.md
 | `usuwanie_konta.py` — usuwanie z bazy wiedzy | konsument `identity.account.deleted` z potwierdzeniem `receipts/memory` (`nexus_memory/events.py`) | wydzielić |
 | `zaznaczenia.py` | `nexus-agent` (prośby do człowieka w przebiegu) i `nexus-studio` (wycinanie); memory nic nie przejmuje | poza memory (rejestr decyzji, decyzja „zaznaczenia.py i dopiski.py nie przechodzą do memory”) |
 | `dopiski.py` | `nexus-agent` (stan przebiegu); treść dopisków trafia do pamięci jako część rozmowy po `agent.run.completed` | poza memory (rejestr decyzji, decyzja „zaznaczenia.py i dopiski.py nie przechodzą do memory”) |
-| `config.py` — `qdrant_url`, `qdrant_collection`, `qdrant_api_key_file`, `embedding_model` | `nexus_memory/config.py` (`NEXUS_MEMORY_QDRANT_URL`, `NEXUS_MEMORY_QDRANT_API_KEY_FILE`, `NEXUS_MEMORY_EMBEDDING_MODEL`) | przenieść |
+| `config.py` — `qdrant_url`, `qdrant_collection`, `qdrant_api_key_file`, `embedding_model` | `nexus_memory/config.py` (`DANACO_NEXUS_2_MEMORY_QDRANT_URL`, `DANACO_NEXUS_2_MEMORY_QDRANT_API_KEY_FILE`, `DANACO_NEXUS_2_MEMORY_EMBEDDING_MODEL`) | przenieść |
 | `deploy/qdrant`, `qdrant.szablon`, `deploy/zapisz-klucz-qdrant.sh`, `zapisz-token-qdrant-przedsionka.sh` | `nexus-platform` | poza memory (usługa wspólna) |
 | `kontrole/kopia.py` — składnik `qdrant.snapshot` | `nexus-platform`; kopie wyłącznie w ramach automatyzacji zatwierdzonej przez właściciela | poza memory |
 | `doctor.py` — kontrole profilu CLI (wiersze 540, 604) | kontrola obecności klucza API (bez wartości), limitów wydatków i katalogu zapisów sesji → `nexus-agent`; kontrola magazynu migawek → `/health/ready` memory (`agent_session_store`) | wydzielić |
@@ -943,3 +950,6 @@ Wymagania z opracowania „Obserwowalność ekosystemu Nexus” (`docs/adr/0012-
 | D-28 | Koperta zdarzeń według `docs/architecture/overview.md`, rozdział „Zdarzenia” (`id`, `type`, `data_version`, `source`, `subject`, `time`, `request_id`, `data`); `run_id` i `org_id` w `data` | jedna koperta ekosystemu (polecenie właściciela 2026-10-04) | tak |
 | D-29 | `GET /api/memory/v1/internal/grants/check` jest krokiem 1a przyjęcia przebiegu w `nexus-agent` i filtrem wyników `nexus-search`; ostatecznym punktem kontroli pozostaje decyzja `/grants/authorize` przy wymianie (zgoda może zostać cofnięta po przyjęciu). | brak zgody wykrywany przed zużyciem kredytów i wywołaniem Agent SDK; odpowiedź z pamięci podręcznej 60 s | tak |
 
+<!-- Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved. -->
+<!-- Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl -->
+<!-- Support: support@danaco-group.pl -->

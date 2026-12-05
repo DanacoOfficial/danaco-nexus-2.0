@@ -1,6 +1,13 @@
 <!-- Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved. -->
 <!-- Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl -->
 <!-- https://github.com/DanacoOfficial | support@danaco-group.pl -->
+<!-- -->
+<!-- Module:           docs/adr/one/0010-no-google-services.md -->
+<!-- Responsibility:   Documents 0010-no-google-services.md. -->
+<!-- Dependencies:     none -->
+<!-- Author:           Danaco Official -->
+<!-- Version:          1.0.0, 2026-12-05 -->
+<!-- License:          see the LICENSE file or https://www.danaco-group.pl -->
 # ADR-0010: Usunięcie zależności od kluczy i usług Google
 
 - Status: przyjęta
@@ -23,3 +30,7 @@
 
 Wzorzec: łatki `ungoogled-chromium` dla tej samej gałęzi jako punkt odniesienia; Nexus nie kopiuje ich w całości —
 wybiera tylko te, które dotyczą usług Google, bez zmian zachowania stron.
+
+<!-- Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved. -->
+<!-- Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl -->
+<!-- Support: support@danaco-group.pl -->

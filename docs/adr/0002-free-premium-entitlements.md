@@ -1,6 +1,13 @@
 <!-- Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved. -->
 <!-- Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl -->
 <!-- https://github.com/DanacoOfficial | support@danaco-group.pl -->
+<!-- -->
+<!-- Module:           docs/adr/0002-free-premium-entitlements.md -->
+<!-- Responsibility:   Documents 0002-free-premium-entitlements.md. -->
+<!-- Dependencies:     none -->
+<!-- Author:           Danaco Official -->
+<!-- Version:          1.0.0, 2026-12-05 -->
+<!-- License:          see the LICENSE file or https://www.danaco-group.pl -->
 # Model uprawnień Free/Premium
 
 > Nexus 2.0 startuje bez migracji danych z Nexusa 1.0 (decyzja właściciela 07.10.2026; `docs/adr/0010-start-without-data-migration.md`): klienci zakładają konta w 2.0 na pustych danych. Opisy trzech okien przełączenia migracji (tożsamość, płatności i profil Home; poczta, kalendarze i MX `nexus.mail.pl`; chmura, AI, strony i witryna), kroków migracji, skryptów i tras importu oraz wartości `method=migration` w tym dokumencie są materiałem informacyjnym, nie wchodzą do planu budowy i nie są zależnością żadnego kroku.
@@ -769,3 +776,7 @@ Ustalenia naniesione w `docs/architecture/billing.md`, plan wykonawczy `billing`
 | W8 | organizacja `business` bez Premium | tak, jako ścieżka sprzedaży do firm | krok „Silnik migawki dla organizacji Business” | decyzja 41 (brak źródła definicji decyzji planu głównego) |
 | O-22 | kody i wartości planów | **rozstrzygnięte 04.10.2026:** `docs/architecture/overview.md`, załącznik „Oferta, ceny i limity planów (decyzja właściciela 04.10.2026)” | `tiers.yaml` | decyzja 13 (brak źródła definicji decyzji planu głównego) |
 | 12 | poddomeny czy ścieżki (adres Nexus Home w `upgrade_url`) | poddomeny | budowa `upgrade_url`, `redirect_uris` | decyzja 2 (brak źródła definicji decyzji planu głównego) |
+
+<!-- Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved. -->
+<!-- Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl -->
+<!-- Support: support@danaco-group.pl -->

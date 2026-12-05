@@ -1,6 +1,13 @@
 <!-- Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved. -->
 <!-- Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl -->
 <!-- https://github.com/DanacoOfficial | support@danaco-group.pl -->
+<!-- -->
+<!-- Module:           docs/adr/one/0017-typescript-toolchain.md -->
+<!-- Responsibility:   Documents 0017-typescript-toolchain.md. -->
+<!-- Dependencies:     none -->
+<!-- Author:           Danaco Official -->
+<!-- Version:          1.0.0, 2026-12-05 -->
+<!-- License:          see the LICENSE file or https://www.danaco-group.pl -->
 # ADR-0017: Narzędzia TypeScript — TypeScript 6.0, Node.js 24+, pnpm, Vitest
 
 - Status: przyjęta
@@ -23,3 +30,7 @@ TypeScript `>=4.8.4 <6.1.0`. ESLint z regułami typowanymi jest wymagany (standa
 
 Na hoście deweloperskim magazyn pnpm konta: zmienna `PNPM_CONFIG_STORE_DIR` (magazyn pnpm poza repozytorium)
 (wspólny magazyn tylko do odczytu może być wskazany tą samą zmienną).
+
+<!-- Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved. -->
+<!-- Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl -->
+<!-- Support: support@danaco-group.pl -->

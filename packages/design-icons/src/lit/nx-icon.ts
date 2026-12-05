@@ -1,6 +1,13 @@
 // Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
 // Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
 // https://github.com/DanacoOfficial | support@danaco-group.pl
+//
+// Module:           packages/design-icons/src/lit/nx-icon.ts
+// Responsibility:   Implements nx-icon.
+// Dependencies:     none
+// Author:           Danaco Official
+// Version:          1.0.0, 2026-12-05
+// License:          see the LICENSE file or https://www.danaco-group.pl
 import { css, LitElement, nothing } from "lit";
 import { iconNodes } from "../generated/icon-nodes.ts";
 import { isIconName } from "../names.ts";
@@ -71,3 +78,7 @@ export class NxIcon extends LitElement {
     return buildIcon(iconNodes[this.name], this.size, this.label);
   }
 }
+
+// Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+// Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+// Support: support@danaco-group.pl

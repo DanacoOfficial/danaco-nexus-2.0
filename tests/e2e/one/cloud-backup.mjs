@@ -1,3 +1,14 @@
+// Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+// Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+// https://github.com/DanacoOfficial | support@danaco-group.pl
+//
+// Module:           tests/e2e/one/cloud-backup.mjs
+// Responsibility:   Implements cloud-backup.
+// Dependencies:     none
+// Author:           Danaco Official
+// Version:          1.0.0, 2026-12-05
+// License:          see the LICENSE file or https://www.danaco-group.pl
+
 // Nexus One — test wymagania PRD „Zapis pobrań do chmury, kopia zapasowa profilu” (ADR-0040): pobrany plik zapisany z panelu Nexus w chmurze (`Nexus/Pobrane`), kopia
 // zapasowa profilu szyfrowana frazą synchronizacji i przywrócenie zakładek oraz ustawień z kopii.
 //
@@ -121,3 +132,7 @@ await new Harness('backup').run(async (harness) => {
     site.close();
   }
 });
+
+// Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+// Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+// Support: support@danaco-group.pl

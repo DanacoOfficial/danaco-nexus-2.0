@@ -1,6 +1,13 @@
 # Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
 # Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
 # https://github.com/DanacoOfficial | support@danaco-group.pl
+#
+# Module:           services/account-panel-api/tests/test_config_and_server.py
+# Responsibility:   Implements test_config_and_server.
+# Dependencies:     none
+# Author:           Danaco Official
+# Version:          1.0.0, 2026-12-05
+# License:          see the LICENSE file or https://www.danaco-group.pl
 import pytest
 import uvicorn
 from home_api import server
@@ -8,8 +15,8 @@ from home_api.config import Environment, get_settings
 
 
 def test_settings_read_prefixed_environment(monkeypatch: pytest.MonkeyPatch) -> None:
-    monkeypatch.setenv("NEXUS_HOME_ENVIRONMENT", "staging")
-    monkeypatch.setenv("NEXUS_HOME_HTTP_PORT", "9205")
+    monkeypatch.setenv("DANACO_NEXUS_2_HOME_ENVIRONMENT", "staging")
+    monkeypatch.setenv("DANACO_NEXUS_2_HOME_HTTP_PORT", "9205")
     get_settings.cache_clear()
     settings = get_settings()
     get_settings.cache_clear()
@@ -48,3 +55,7 @@ def test_run_executes_serve(monkeypatch: pytest.MonkeyPatch) -> None:
     monkeypatch.setattr(server, "serve", fake_serve)
     server.run()
     assert calls == ["serve"]
+
+# Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+# Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+# Support: support@danaco-group.pl

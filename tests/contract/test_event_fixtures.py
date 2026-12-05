@@ -1,6 +1,13 @@
 # Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
 # Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
 # https://github.com/DanacoOfficial | support@danaco-group.pl
+#
+# Module:           tests/contract/test_event_fixtures.py
+# Responsibility:   Implements test_event_fixtures.
+# Dependencies:     none
+# Author:           Danaco Official
+# Version:          1.0.0, 2026-12-05
+# License:          see the LICENSE file or https://www.danaco-group.pl
 import pytest
 from contracts_helpers import FIXTURY, ZDARZENIA, rejestr_schematow, wczytaj
 from jsonschema import Draft202012Validator
@@ -61,3 +68,7 @@ def test_plik_z_invalid_jest_odrzucony(plik):
 def test_koperta_z_polem_zakazanym_jest_poprawna_wg_schematu_i_odrzucana_regula_pol(plik):
     assert bledy_schematu(plik) == []
     assert bledy_pliku(plik) != []
+
+# Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+# Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+# Support: support@danaco-group.pl

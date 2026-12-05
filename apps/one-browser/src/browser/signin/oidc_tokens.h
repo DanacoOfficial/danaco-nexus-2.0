@@ -1,6 +1,13 @@
 // Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
 // Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
 // https://github.com/DanacoOfficial | support@danaco-group.pl
+//
+// Module:           apps/one-browser/src/browser/signin/oidc_tokens.h
+// Responsibility:   Implements oidc_tokens.
+// Dependencies:     none
+// Author:           Danaco Official
+// Version:          1.0.0, 2026-12-05
+// License:          see the LICENSE file or https://www.danaco-group.pl
 // Nexus One — logowanie przeglądarki kontem Danaco Nexus (OIDC, ADR-0050): PKCE, adres autoryzacji, odczyt
 // odpowiedzi wymiany kodu i `id_token`. Funkcje bez sieci i stanu — testy w nexus_unittests.
 
@@ -81,3 +88,7 @@ base::expected<CallbackParams, std::string> ParseCallback(const GURL& url,
 }  // namespace nexus::oidc
 
 #endif  // NEXUS_BROWSER_SIGNIN_OIDC_TOKENS_H_
+
+// Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+// Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+// Support: support@danaco-group.pl

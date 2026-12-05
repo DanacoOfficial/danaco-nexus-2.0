@@ -1,6 +1,13 @@
 # Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
 # Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
 # https://github.com/DanacoOfficial | support@danaco-group.pl
+#
+# Module:           pyproject.toml
+# Responsibility:   Configures pyproject.toml.
+# Dependencies:     none
+# Author:           Danaco Official
+# Version:          1.0.0, 2026-12-05
+# License:          see the LICENSE file or https://www.danaco-group.pl
 # Korzeń przestrzeni roboczej uv: jedna blokada zależności (uv.lock) dla wszystkich składników Pythona.
 # Każdy składnik ma własny pyproject.toml i testuje się niezależnie: `uv run --package <nazwa> pytest`.
 [project]
@@ -23,6 +30,8 @@ nexus-releases = { workspace = true }
 
 [tool.uv.workspace]
 members = [
+  "packages/agent-api",
+  "packages/agent-domain",
   "packages/ai-builder",
   "packages/ai-imaging",
   "packages/ai-media-core",
@@ -31,6 +40,8 @@ members = [
   "packages/events-python",
   "services/account-panel-api",
   "services/accounts-api",
+  "services/agent-worker",
+  "services/agent-tool-server",
   "services/ai-audio-api",
   "services/ai-builder-api",
   "services/ai-builder-hosting",
@@ -44,3 +55,7 @@ members = [
   "services/platform-server",
   "tools/release-pipeline",
 ]
+
+# Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+# Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+# Support: support@danaco-group.pl

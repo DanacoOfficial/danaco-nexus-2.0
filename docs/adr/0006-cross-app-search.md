@@ -1,6 +1,13 @@
 <!-- Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved. -->
 <!-- Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl -->
 <!-- https://github.com/DanacoOfficial | support@danaco-group.pl -->
+<!-- -->
+<!-- Module:           docs/adr/0006-cross-app-search.md -->
+<!-- Responsibility:   Documents 0006-cross-app-search.md. -->
+<!-- Dependencies:     none -->
+<!-- Author:           Danaco Official -->
+<!-- Version:          1.0.0, 2026-12-05 -->
+<!-- License:          see the LICENSE file or https://www.danaco-group.pl -->
 # Wyszukiwanie przekrojowe (Nexus Search)
 
 | Pole | Wartość |
@@ -56,7 +63,7 @@ Poza indeksem zawsze: Nexus Password (całość), dane finansowe Nexus Wallet, z
 |---|---|---|---|
 | Wyszukiwanie przekrojowe | nie istnieje; każde wyszukiwanie działa w jednej aplikacji, na żywo | przegląd modułów | indeks budowany od zera, bez danych do migracji |
 | Wyszukiwanie w sieci | `web_search` (`research/web.py:544`): SearXNG przy ustawionym `research_searxng_url` (`config.py:219`), inaczej POST na `https://html.duckduckgo.com/html/` (`web.py:573`) i parser `_DuckDuckGoParser` (`web.py:508`) | `nexus-ai/backend/nexus/research/web.py` | gałąź SearXNG przechodzi do `nexus-search` (dev, przedsionki); parser DuckDuckGo wygasa |
-| Konfiguracja produkcji | `NEXUS_RESEARCH_SEARXNG_URL` nieustawione w konfiguracji produkcji ani przedsionka Nexusa 1.0 — dziś działa gałąź DuckDuckGo | odczyt plan wykonawczy `search` (poza repozytorium) B.3 | produkcja nie ma dziś stabilnego dostawcy (decyzja właściciela „Dostawca wyszukiwania w sieci”) |
+| Konfiguracja produkcji | `DANACO_NEXUS_2_RESEARCH_SEARXNG_URL` nieustawione w konfiguracji produkcji ani przedsionka Nexusa 1.0 — dziś działa gałąź DuckDuckGo | odczyt plan wykonawczy `search` (poza repozytorium) B.3 | produkcja nie ma dziś stabilnego dostawcy (decyzja właściciela „Dostawca wyszukiwania w sieci”) |
 | Użycie wyszukiwania w sieci | wyłącznie narzędzie agenta (`tools/research.py:106–124`) | `nexus-ai` | dziś funkcja AI; w Nexus 2.0 staje się funkcją Free, a agent korzysta z niej przez konektor |
 | Pliki | WebDAV `SEARCH` z `d:like` po `displayname` (`cloud_service.py:53–62, 311–315`) — tylko nazwa | `nexus-ai/backend/nexus/cloud_service.py` | treść plików wymaga ekstrakcji w indeksie |
 | Ekstrakcja tekstu | `extract_file_text` (`research/store.py:316`), `_tika_text` (`tools/files.py:217`); limity `research_page_max_mb = 8`, `research_page_max_chars = 200_000` (`config.py:213–214`) | `nexus-ai` | kod przechodzi do `nexus_search/extract/` |
@@ -345,7 +352,7 @@ Nie zapisuje się: tekstu zapytań (w bazie i dziennikach), wyników wyszukiwani
    - dopasowanie: `tsv @@ websearch_to_tsquery('polish', :tekst) OR tsv_plain @@ websearch_to_tsquery('simple', unaccent(:tekst))`; fraza w cudzysłowie: `phraseto_tsquery`;
    - filtry z operatorów i parametrów (`source = ANY(:apps)`, `kind`, `updated_at`, `facets->>'…'`), z pominięciem `disabled_sources`;
    - kursor: `(rank, updated_at, id)` zakodowany base64url, bez `OFFSET`.
-4. `query/ranking.py`: `rank = ts_rank_cd(tsv, q, 32) · w_source + 0,3 · ts_rank_cd(tsv_plain, q_plain, 32) + 0,1 · exp(−wiek_dni / 180)`; wagi źródeł `w_source` w konfiguracji (`NEXUS_SEARCH_SOURCE_WEIGHTS`, domyślnie 1,0), strojone wyłącznie zestawem wzorcowym z kroku „Zestaw wzorcowy trafności po polsku” planu `search`.
+4. `query/ranking.py`: `rank = ts_rank_cd(tsv, q, 32) · w_source + 0,3 · ts_rank_cd(tsv_plain, q_plain, 32) + 0,1 · exp(−wiek_dni / 180)`; wagi źródeł `w_source` w konfiguracji (`DANACO_NEXUS_2_SEARCH_SOURCE_WEIGHTS`, domyślnie 1,0), strojone wyłącznie zestawem wzorcowym z kroku „Zestaw wzorcowy trafności po polsku” planu `search`.
 5. Fragment: `ts_headline('polish', body_text, q, 'StartSel=<mark>, StopSel=</mark>, MaxFragments=2, MaxWords=24')`; dla `metadata_only` — tylko tytuł.
 6. `query/links.py`: `url = app_base_url[source] + deep_link`, `app_base_url` z rejestru aplikacji Nexus Home (krok „Rejestr, stan aplikacji i panel startowy” planu `home`), wczytywanego przy starcie i po zmianie rejestru.
 7. `facet_counts` z tego samego zbioru dopasowań (`GROUP BY source, kind`, limit 10 000 wierszy do zliczenia; powyżej — wartość przybliżona z flagą `approximate`).
@@ -383,10 +390,10 @@ Trzy zapytania równoległe w jednej transakcji, scalone i obcięte do `limit`: 
 | Element | Rozwiązanie |
 |---|---|
 | Interfejs | `web/provider.py`: `class WebSearchProvider(Protocol): async def search(q: str, page: int, safe: str, lang: str) -> list[WebResult]`; `WebResult(title, url, snippet)` przycinane do 300/1000/500 znaków, deduplikacja adresów (logika z `research/web.py`) |
-| Dostawcy | `providers/searxng.py` (dev, przedsionki; adres `NEXUS_SEARCH_WEB_SEARXNG_URL`, na serwerze instancja `danaco-szukaj` 127.0.0.1:<port>); dostawca produkcyjny po decyzji właściciela „Dostawca wyszukiwania w sieci” jako kolejny plik w `providers/`; wybór zmienną `NEXUS_SEARCH_WEB_PROVIDER` |
+| Dostawcy | `providers/searxng.py` (dev, przedsionki; adres `DANACO_NEXUS_2_SEARCH_WEB_SEARXNG_URL`, na serwerze instancja `danaco-szukaj` 127.0.0.1:<port>); dostawca produkcyjny po decyzji właściciela „Dostawca wyszukiwania w sieci” jako kolejny plik w `providers/`; wybór zmienną `DANACO_NEXUS_2_SEARCH_WEB_PROVIDER` |
 | Limit na konto | klucz uprawnień `search.web_per_day` z `GET /api/billing/v1/entitlements/{sub}` (propozycja 200; decyzja właściciela „Limit `search.web_per_day` dla Free”); licznik `search:quota:<sub>:<dzień UTC>` (`INCR` + `EXPIRE 172800`); po przekroczeniu: odpowiedź z `fallback_url` bez połączenia z dostawcą, `search.web.limit_reached` raz na dobę |
 | Agent (Premium) | osobny licznik `search.web_agent_per_day` (propozycja do `platnosci`), żeby zapytania agenta nie zużywały limitu Free; rozpoznanie po `act` w tokenie |
-| Budżet miesięczny | `NEXUS_SEARCH_WEB_MONTHLY_BUDGET` (liczba zapytań do dostawcy); licznik `search:budget:<RRRRMM>`; po wyczerpaniu wyłącznik: wszystkie `/web` zwracają `fallback_url`, alert do operatora |
+| Budżet miesięczny | `DANACO_NEXUS_2_SEARCH_WEB_MONTHLY_BUDGET` (liczba zapytań do dostawcy); licznik `search:budget:<RRRRMM>`; po wyczerpaniu wyłącznik: wszystkie `/web` zwracają `fallback_url`, alert do operatora |
 | Rezerwa | `fallback.py`: `fallback_url` = adres wyszukiwarki wybranej przez użytkownika w ustawieniach Nexus Home (domyślnie z listy ekranu wyboru Nexus One) z zakodowanym `q` |
 | Prywatność | do dostawcy idzie wyłącznie `q`, `page`, `safe`, `lang`; bez identyfikatora użytkownika, adresu IP klienta, ciasteczek i nagłówków klienta; adresy wyników bezpośrednie (bez przekierowania zliczającego); brak zapisu wyników i zapytań |
 | Podpowiedzi z sieci | brak (decyzja „Bez zapisu zapytań po stronie serwera i bez podpowiedzi z sieci”) |
@@ -542,7 +549,7 @@ Ustalenia tego rozwiązania są naniesione w `docs/architecture/search.md`, plan
 | porty | produkcja 9360 / 9361, indeksator 9362; przedsionek składnika 9365 / 9366; `test` 9367 / 9368; `/metrics` na 9361 |
 | trasy, zakresy i błędy Memory | `/api/memory/v1/…`, `nexus.memory.internal`, `403 wymagana-zgoda` |
 | token konta po żądaniu usunięcia | `401 konto-nieaktywne` z `reason = "deleted"` (`docs/architecture/overview.md`, załącznik „Katalog typów błędów (RFC 9457)”) |
-| ekstrakcja | `NEXUS_SEARCH_EXTRACT_MAX_MB = 10`, wspólna z Memory (decyzja „Jedna ekstrakcja tekstu w ekosystemie”); w Nexus AI dziś `research_page_max_mb = 8` |
+| ekstrakcja | `DANACO_NEXUS_2_SEARCH_EXTRACT_MAX_MB = 10`, wspólna z Memory (decyzja „Jedna ekstrakcja tekstu w ekosystemie”); w Nexus AI dziś `research_page_max_mb = 8` |
 | klient indeksatora | `nexus-search-service` |
 | działania Search | `search.results.answer`, `search.results.semantic`, `search.box.ask_agent`, `search.result.summarize` (`docs/architecture/ecosystem-structure.md`, rozdział „Punkty rozszerzeń Premium w aplikacjach Free”) |
 | zdarzenia Cloud | usunięcie folderu jako `cloud.file.deleted` z `node_type = folder`; odebranie udostępnienia jako `cloud.share.deleted`; bez konsumenta `search.indexer` dla `mail.mailbox.created`, historii Nexus One i przepustek Wallet; `search.events` wśród odbiorców `memory.grant.*` |
@@ -558,3 +565,7 @@ Ustalenia tego rozwiązania są naniesione w `docs/architecture/search.md`, plan
 | O-05 | Przepustki Wallet i faktury w Search | (a) poza indeksem w etapie 1; (b) przepustki bez kodu, numeru i notatek | (a) | przed krokiem „Odwzorowania sześciu źródeł” | kroki „Dokumenty dla Nexus Search” planu `wallet` i „Odwzorowania sześciu źródeł” planu `search` | decyzja planu głównego „Historia Nexus One w Search, przepustki Wallet w Search” |
 | D-11 | Indeks w automatyzacji kopii | (a) poza kopiami (odbudowa z aplikacji); (b) w kopiach platformy | (a) — mniej kopii danych osobowych; decyzja wyłącznie właściciela (rozstrzygnięcie „Wsparcie i eksploatacja”) | przed krokiem „Przedsionek ekosystemu i produkcja publiczna” | runbook rozstrzygnięcia „Wsparcie i eksploatacja” | decyzja planu głównego „Kopie zapasowe i punkt cofnięcia” |
 | nr 18 | Adresy aplikacji: poddomeny czy ścieżki | poddomeny / ścieżki | poddomeny (`search.danaco-nexus.pl`); Search działa w obu wariantach bez reindeksacji (decyzja „`deep_link` względny wobec korzenia aplikacji”) | 30 | krok „Osadzenie w powłoce i w Nexus One” planu `search`, `redirect_uris` | decyzja planu głównego „Adresy aplikacji” |
+
+<!-- Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved. -->
+<!-- Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl -->
+<!-- Support: support@danaco-group.pl -->

@@ -1,6 +1,13 @@
 # Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
 # Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
 # https://github.com/DanacoOfficial | support@danaco-group.pl
+#
+# Module:           packages/ai-imaging/tests/test_retouch.py
+# Responsibility:   Implements test_retouch.
+# Dependencies:     none
+# Author:           Danaco Official
+# Version:          1.0.0, 2026-12-05
+# License:          see the LICENSE file or https://www.danaco-group.pl
 """Retusz portretu."""
 
 import numpy as np
@@ -36,3 +43,7 @@ def test_retouch_portrait_defaults_and_custom_options() -> None:
     off = RetouchOptions(skin_smoothing=0, brighten=0, warmth=0, sharpen=0)
     plain = retouch_portrait(patch, off)
     assert np.array_equal(plain, patch)
+
+# Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+# Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+# Support: support@danaco-group.pl

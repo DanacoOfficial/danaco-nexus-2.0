@@ -1,6 +1,13 @@
 // Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
 // Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
 // https://github.com/DanacoOfficial | support@danaco-group.pl
+//
+// Module:           packages/design-brand/src/render/lockup.ts
+// Responsibility:   Implements lockup.
+// Dependencies:     none
+// Author:           Danaco Official
+// Version:          1.0.0, 2026-12-05
+// License:          see the LICENSE file or https://www.danaco-group.pl
 import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import opentype from "opentype.js";
@@ -46,3 +53,7 @@ export function lockupSvg(mark: Mark, theme: Theme): string {
   const scale = n(SYMBOL_SIZE / 84);
   return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${n(width)} ${n(VIEWBOX_HEIGHT)}" role="img" aria-label="${mark.productName}"><title>${mark.productName}</title><g transform="translate(0 ${n(SYMBOL_TOP)}) scale(${scale})">${symbolBody(mark)}</g>${words.join("")}</svg>\n`;
 }
+
+// Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+// Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+// Support: support@danaco-group.pl

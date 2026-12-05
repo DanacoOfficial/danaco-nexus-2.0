@@ -1,3 +1,14 @@
+// Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+// Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+// https://github.com/DanacoOfficial | support@danaco-group.pl
+//
+// Module:           tests/e2e/one/a11y-webui.mjs
+// Responsibility:   Implements a11y-webui.
+// Dependencies:     none
+// Author:           Danaco Official
+// Version:          1.0.0, 2026-12-05
+// License:          see the LICENSE file or https://www.danaco-group.pl
+
 // Nexus One — audyt dostępności stron Nexus (PRD „Dostępność”: WCAG 2.2 AA, brak naruszeń axe o wadze serious/critical).
 // Strony: nowa karta, Workspaces, logowanie, panel asystenta, panel Nexus oraz jego pełne strony nexus://cloud
 // i nexus://collections — w motywie jasnym i ciemnym.
@@ -62,3 +73,7 @@ await new Harness('a11y').run(async (harness) => {
   }
   console.log('WYNIK POZYTYWNY: strony Nexus bez naruszeń axe serious/critical w obu motywach');
 });
+
+// Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+// Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+// Support: support@danaco-group.pl

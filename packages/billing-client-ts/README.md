@@ -1,6 +1,13 @@
 <!-- Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved. -->
 <!-- Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl -->
 <!-- https://github.com/DanacoOfficial | support@danaco-group.pl -->
+<!-- -->
+<!-- Module:           packages/billing-client-ts/README.md -->
+<!-- Responsibility:   Documents README.md. -->
+<!-- Dependencies:     none -->
+<!-- Author:           Danaco Official -->
+<!-- Version:          1.0.0, 2026-12-05 -->
+<!-- License:          see the LICENSE file or https://www.danaco-group.pl -->
 # @nexus/billing-client
 
 ## Cel
@@ -39,3 +46,7 @@ const session = await billing.createCheckoutSession({
 ```
 
 Specyfikacja opisuje wyłącznie trasy klienta z rozdziału „Trasy klienta”; trasy uprawnień (`entitlements/me*`) należą do części „Model uprawnień Free/Premium”, a trasy usług (`/internal/`) nie są częścią pakietu. Pełny `openapi/openapi.json` składnika powstaje w krokach „Paczka kontraktowa dla usług Premium” i „Subskrypcje: Checkout” — przy jego publikacji specyfikacja klienta ma pozostać jego podzbiorem.
+
+<!-- Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved. -->
+<!-- Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl -->
+<!-- Support: support@danaco-group.pl -->

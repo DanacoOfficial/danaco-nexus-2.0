@@ -1,6 +1,13 @@
 # Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
 # Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
 # https://github.com/DanacoOfficial | support@danaco-group.pl
+#
+# Module:           services/platform-server/src/platform_server/qdrant_tokens.py
+# Responsibility:   Implements qdrant_tokens.
+# Dependencies:     none
+# Author:           Danaco Official
+# Version:          1.0.0, 2026-12-05
+# License:          see the LICENSE file or https://www.danaco-group.pl
 """Klucz administratora i tokeny JWT Qdranta składnika `memory` (platform.md 5.1.1, 5.5).
 
 Qdrant 1.19 sprawdza token JWT podpisany kluczem administratora instancji. Token wymienia kolekcje
@@ -167,3 +174,7 @@ def issue_token(
     token = sprawdz_wartosc(COMPONENT_FILE, build_jwt(key, chosen, expires))
     zapisz_sekret(path, token, secret.wlasciciel)
     return path, chosen
+
+# Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+# Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+# Support: support@danaco-group.pl

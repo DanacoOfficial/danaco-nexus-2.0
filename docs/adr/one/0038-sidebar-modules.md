@@ -1,6 +1,13 @@
 <!-- Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved. -->
 <!-- Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl -->
 <!-- https://github.com/DanacoOfficial | support@danaco-group.pl -->
+<!-- -->
+<!-- Module:           docs/adr/one/0038-sidebar-modules.md -->
+<!-- Responsibility:   Documents 0038-sidebar-modules.md. -->
+<!-- Dependencies:     none -->
+<!-- Author:           Danaco Official -->
+<!-- Version:          1.0.0, 2026-12-05 -->
+<!-- License:          see the LICENSE file or https://www.danaco-group.pl -->
 # ADR-0038: Moduły panelu bocznego — historia, chmura, notatki, kolekcje
 
 - Status: przyjęta
@@ -66,3 +73,7 @@ Nexus Cloud udostępnia foldery, pliki z wersjami, kosz, udostępnianie, skan an
 - Użytkownik widzi pliki notatek i kolekcji w zwykłym widoku chmury (np. w portalu). Nazwy folderów są stałe
   i opisane w przewodniku użytkownika.
 - Test E2E panelu Nexus uruchamia Account i Cloud (PostgreSQL, MinIO z KMS, ClamAV) jak testy usługi Cloud.
+
+<!-- Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved. -->
+<!-- Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl -->
+<!-- Support: support@danaco-group.pl -->

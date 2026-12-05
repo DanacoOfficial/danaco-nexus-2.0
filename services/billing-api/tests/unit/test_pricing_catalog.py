@@ -1,6 +1,13 @@
 # Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
 # Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
 # https://github.com/DanacoOfficial | support@danaco-group.pl
+#
+# Module:           services/billing-api/tests/unit/test_pricing_catalog.py
+# Responsibility:   Implements test_pricing_catalog.
+# Dependencies:     none
+# Author:           Danaco Official
+# Version:          1.0.0, 2026-12-05
+# License:          see the LICENSE file or https://www.danaco-group.pl
 """Cennik `pricing.json`: schemat, reguły walidatora, plik dla witryny i polecenia `catalog`."""
 
 from __future__ import annotations
@@ -278,3 +285,7 @@ def test_built_file_may_contain_limits_but_source_may_not() -> None:
     add_limits(document)
     assert violations(document, source=False) == []
     assert violations(document, source=True)
+
+# Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+# Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+# Support: support@danaco-group.pl

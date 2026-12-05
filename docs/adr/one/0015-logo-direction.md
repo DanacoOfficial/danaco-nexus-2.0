@@ -1,6 +1,13 @@
 <!-- Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved. -->
 <!-- Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl -->
 <!-- https://github.com/DanacoOfficial | support@danaco-group.pl -->
+<!-- -->
+<!-- Module:           docs/adr/one/0015-logo-direction.md -->
+<!-- Responsibility:   Documents 0015-logo-direction.md. -->
+<!-- Dependencies:     none -->
+<!-- Author:           Danaco Official -->
+<!-- Version:          1.0.0, 2026-12-05 -->
+<!-- License:          see the LICENSE file or https://www.danaco-group.pl -->
 # ADR-0015: Wybór kierunku logo — monogram N na kafelku
 
 - Status: zastąpiona przez ADR-0019
@@ -34,3 +41,7 @@ w karcie, ikona w Docku/pasku zadań, tło jasne i ciemne).
 Monogram. Warianty finalne: `symbol-light.svg`, `symbol-dark.svg`, `symbol-mono.svg` (kafelek z wyciętym N,
 `currentColor`), `symbol-monochrome-glyph.svg` (samo N — ikony symboliczne). Wszystkie assety platform i sklepów
 generuje `pnpm --filter @nexus/brand build` z tych czterech plików.
+
+<!-- Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved. -->
+<!-- Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl -->
+<!-- Support: support@danaco-group.pl -->

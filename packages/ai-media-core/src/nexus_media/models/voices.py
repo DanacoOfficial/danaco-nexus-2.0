@@ -1,6 +1,13 @@
 # Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
 # Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
 # https://github.com/DanacoOfficial | support@danaco-group.pl
+#
+# Module:           packages/ai-media-core/src/nexus_media/models/voices.py
+# Responsibility:   Implements voices.
+# Dependencies:     none
+# Author:           Danaco Official
+# Version:          1.0.0, 2026-12-05
+# License:          see the LICENSE file or https://www.danaco-group.pl
 """Głosy lektora i zgody na klonowanie głosu."""
 
 from __future__ import annotations
@@ -64,3 +71,7 @@ class Voice(Base):
     sample_rate: Mapped[int] = mapped_column(Integer, nullable=False)
     latency_class: Mapped[str] = mapped_column(Text, nullable=False)
     active: Mapped[bool] = mapped_column(server_default=text("true"), nullable=False)
+
+# Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+# Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+# Support: support@danaco-group.pl

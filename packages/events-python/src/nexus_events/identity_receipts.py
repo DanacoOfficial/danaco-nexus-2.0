@@ -1,6 +1,13 @@
 # Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
 # Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
 # https://github.com/DanacoOfficial | support@danaco-group.pl
+#
+# Module:           packages/events-python/src/nexus_events/identity_receipts.py
+# Responsibility:   Implements identity_receipts.
+# Dependencies:     none
+# Author:           Danaco Official
+# Version:          1.0.0, 2026-12-05
+# License:          see the LICENSE file or https://www.danaco-group.pl
 """Klient HTTP tras wewnętrznych `nexus-identity` dla potwierdzeń usunięcia i części eksportu."""
 
 from collections.abc import Awaitable, Callable, Mapping
@@ -53,3 +60,7 @@ class HttpIdentityReceipts:
         )
         if response.status_code not in (200, 201):
             raise ReceiptRejectedError(f"część eksportu: HTTP {response.status_code}")
+
+# Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+# Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+# Support: support@danaco-group.pl

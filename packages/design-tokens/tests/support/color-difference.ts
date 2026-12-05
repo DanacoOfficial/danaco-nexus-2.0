@@ -1,6 +1,13 @@
 // Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
 // Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
 // https://github.com/DanacoOfficial | support@danaco-group.pl
+//
+// Module:           packages/design-tokens/tests/support/color-difference.ts
+// Responsibility:   Implements color-difference.
+// Dependencies:     none
+// Author:           Danaco Official
+// Version:          1.0.0, 2026-12-05
+// License:          see the LICENSE file or https://www.danaco-group.pl
 import { parseHexColor } from "../../src/contrast.ts";
 
 const WHITE_POINT = { x: 0.95047, y: 1, z: 1.08883 };
@@ -29,3 +36,7 @@ export function colorDifference(first: string, second: string): number {
   const [l2, a2, b2] = toLab(second);
   return Math.hypot(l1 - l2, a1 - a2, b1 - b2);
 }
+
+// Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+// Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+// Support: support@danaco-group.pl

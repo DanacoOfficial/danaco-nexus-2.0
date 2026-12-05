@@ -1,6 +1,13 @@
 # Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
 # Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
 # https://github.com/DanacoOfficial | support@danaco-group.pl
+#
+# Module:           tools/release-pipeline/src/nexus_releases/gate/checks/cleanup.py
+# Responsibility:   Implements cleanup.
+# Dependencies:     none
+# Author:           Danaco Official
+# Version:          1.0.0, 2026-12-05
+# License:          see the LICENSE file or https://www.danaco-group.pl
 """Kontrola „Sprzątanie”: po przebiegu nie zostają procesy ani katalogi tymczasowe kontroli jakości."""
 
 from __future__ import annotations
@@ -37,3 +44,7 @@ def cleanup(context: Context) -> Outcome:
     return Outcome.from_notes(
         "kontrola-jakosci", notes, processes=processes, removed=len(targets) - len(notes)
     )
+
+# Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+# Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+# Support: support@danaco-group.pl

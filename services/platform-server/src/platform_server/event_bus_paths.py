@@ -1,6 +1,13 @@
 # Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
 # Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
 # https://github.com/DanacoOfficial | support@danaco-group.pl
+#
+# Module:           services/platform-server/src/platform_server/event_bus_paths.py
+# Responsibility:   Implements event_bus_paths.
+# Dependencies:     none
+# Author:           Danaco Official
+# Version:          1.0.0, 2026-12-05
+# License:          see the LICENSE file or https://www.danaco-group.pl
 """Ścieżki instancji szyny zdarzeń: plik ACL, hasło administratora i gniazdo."""
 
 from __future__ import annotations
@@ -23,3 +30,7 @@ def admin_password_path(root: Path, instance: str) -> Path:
 
 def socket_path(instance: str) -> str:
     return f"{KATALOG_GNIAZD}/{instance}/{SOCKET_NAME}"
+
+# Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+# Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+# Support: support@danaco-group.pl

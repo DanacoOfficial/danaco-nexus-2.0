@@ -1,0 +1,36 @@
+<!-- Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved. -->
+<!-- Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl -->
+<!-- https://github.com/DanacoOfficial | support@danaco-group.pl -->
+<!-- -->
+<!-- Module:           packages/agent-api/README.md -->
+<!-- Responsibility:   Documents README.md. -->
+<!-- Dependencies:     none -->
+<!-- Author:           Danaco Official -->
+<!-- Version:          1.0.0, 2026-12-05 -->
+<!-- License:          see the LICENSE file or https://www.danaco-group.pl -->
+
+# packages/agent-api
+
+## Cel
+Pakiet `nexus-agent-api` (`nexus_agent_api`): trasy HTTP rozmów, wiadomości, przebiegów i poleceń „/” modułu agent.
+
+## Kto korzysta
+Agenci budowy Nexus 2.0, potok `nexus-platform`, właściciel.
+
+## Wykaz
+| Plik/katalog | Rola | Kto tworzy | Trwały |
+|---|---|---|---|
+| `README.md` | opis katalogu | krok `agent-nexus.01` | tak |
+| `pyproject.toml` | opis pakietu i zależności | krok `agent-nexus.01` | tak |
+| `src/nexus_agent_api/conversations.py` | lista, tworzenie, historia i usuwanie rozmów | krok `agent-nexus.01` | tak |
+| `src/nexus_agent_api/messages.py` | wysyłanie wiadomości, dopiski do trwającej pracy, start zadania | krok `agent-nexus.01` | tak |
+| `src/nexus_agent_api/turns.py` | składanie historii w tury do wyświetlenia | krok `agent-nexus.01` | tak |
+| `src/nexus_agent_api/runs.py` | przebiegi i ich strumień zdarzeń | krok `agent-nexus.01` | tak |
+| `src/nexus_agent_api/commands.py` | lista poleceń „/” dla menu | krok `agent-nexus.01` | tak |
+
+## Sprzątanie
+Zawartość zarządzana przez git i kroki planu.
+
+<!-- Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved. -->
+<!-- Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl -->
+<!-- Support: support@danaco-group.pl -->

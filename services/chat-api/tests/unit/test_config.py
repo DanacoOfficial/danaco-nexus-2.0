@@ -1,6 +1,13 @@
 # Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
 # Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
 # https://github.com/DanacoOfficial | support@danaco-group.pl
+#
+# Module:           services/chat-api/tests/unit/test_config.py
+# Responsibility:   Implements test_config.
+# Dependencies:     none
+# Author:           Danaco Official
+# Version:          1.0.0, 2026-12-05
+# License:          see the LICENSE file or https://www.danaco-group.pl
 """Ustawienia ze zmiennych środowiska: wartości domyślne, walidacja i odczyt sekretów z plików."""
 
 from pathlib import Path
@@ -14,7 +21,7 @@ from nexus_chat.config import Settings, SettingsError
 def environ(tmp_path: Path) -> dict[str, str]:
     secret = tmp_path / "database-url"
     secret.write_text("postgresql+psycopg://chat@127.0.0.1/nexus_chat\n", encoding="utf-8")
-    return {"NEXUS_ENVIRONMENT": "test", "NEXUS_CHAT_DATABASE_URL_FILE": str(secret)}
+    return {"DANACO_NEXUS_2_ENVIRONMENT": "test", "DANACO_NEXUS_2_CHAT_DATABASE_URL_FILE": str(secret)}
 
 
 def test_defaults_come_from_ports_and_package_metadata(environ: dict[str, str]) -> None:
@@ -27,9 +34,9 @@ def test_defaults_come_from_ports_and_package_metadata(environ: dict[str, str]) 
 
 def test_explicit_values_override_defaults(environ: dict[str, str]) -> None:
     environ |= {
-        "NEXUS_CHAT_API_PORT": "9400",
-        "NEXUS_CHAT_INTERNAL_PORT": "9401",
-        "NEXUS_CHAT_VERSION": "2.0.1",
+        "DANACO_NEXUS_2_CHAT_API_PORT": "9400",
+        "DANACO_NEXUS_2_CHAT_INTERNAL_PORT": "9401",
+        "DANACO_NEXUS_2_CHAT_VERSION": "2.0.1",
     }
     settings = Settings.from_environment(environ)
     assert (settings.api_port, settings.internal_port, settings.version) == (9400, 9401, "2.0.1")
@@ -46,19 +53,19 @@ def test_process_environment_is_the_default_source(
 def test_missing_variables_are_listed_by_name() -> None:
     with pytest.raises(SettingsError) as raised:
         Settings.from_environment({})
-    assert "NEXUS_ENVIRONMENT" in str(raised.value)
-    assert "NEXUS_CHAT_DATABASE_URL_FILE" in str(raised.value)
+    assert "DANACO_NEXUS_2_ENVIRONMENT" in str(raised.value)
+    assert "DANACO_NEXUS_2_CHAT_DATABASE_URL_FILE" in str(raised.value)
 
 
 @pytest.mark.parametrize("value", ["abc", "80", "70000"])
 def test_port_outside_range_is_rejected(environ: dict[str, str], value: str) -> None:
-    environ["NEXUS_CHAT_API_PORT"] = value
-    with pytest.raises(SettingsError, match="NEXUS_CHAT_API_PORT"):
+    environ["DANACO_NEXUS_2_CHAT_API_PORT"] = value
+    with pytest.raises(SettingsError, match="DANACO_NEXUS_2_CHAT_API_PORT"):
         Settings.from_environment(environ)
 
 
 def test_equal_ports_are_rejected(environ: dict[str, str]) -> None:
-    environ["NEXUS_CHAT_INTERNAL_PORT"] = "9350"
+    environ["DANACO_NEXUS_2_CHAT_INTERNAL_PORT"] = "9350"
     with pytest.raises(SettingsError, match="różne porty"):
         Settings.from_environment(environ)
 
@@ -69,8 +76,8 @@ def test_relative_secret_path_is_resolved_from_credentials_directory(
     (tmp_path / "url").write_text("postgresql+psycopg://chat@127.0.0.1/db", encoding="utf-8")
     settings = Settings.from_environment(
         {
-            "NEXUS_ENVIRONMENT": "test",
-            "NEXUS_CHAT_DATABASE_URL_FILE": "url",
+            "DANACO_NEXUS_2_ENVIRONMENT": "test",
+            "DANACO_NEXUS_2_CHAT_DATABASE_URL_FILE": "url",
             "CREDENTIALS_DIRECTORY": str(tmp_path),
         }
     )
@@ -78,7 +85,7 @@ def test_relative_secret_path_is_resolved_from_credentials_directory(
 
 
 def test_empty_secret_file_is_rejected(environ: dict[str, str]) -> None:
-    Path(environ["NEXUS_CHAT_DATABASE_URL_FILE"]).write_text("\n", encoding="utf-8")
+    Path(environ["DANACO_NEXUS_2_CHAT_DATABASE_URL_FILE"]).write_text("\n", encoding="utf-8")
     with pytest.raises(SettingsError, match="jest pusty"):
         Settings.from_environment(environ)
 
@@ -87,7 +94,11 @@ def test_unreadable_secret_error_names_variable_but_not_path(tmp_path: Path) -> 
     missing = tmp_path / "nie-ma-tego-pliku"
     with pytest.raises(SettingsError) as raised:
         Settings.from_environment(
-            {"NEXUS_ENVIRONMENT": "test", "NEXUS_CHAT_DATABASE_URL_FILE": str(missing)}
+            {"DANACO_NEXUS_2_ENVIRONMENT": "test", "DANACO_NEXUS_2_CHAT_DATABASE_URL_FILE": str(missing)}
         )
-    assert "NEXUS_CHAT_DATABASE_URL_FILE" in str(raised.value)
+    assert "DANACO_NEXUS_2_CHAT_DATABASE_URL_FILE" in str(raised.value)
     assert str(missing) not in str(raised.value)
+
+# Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+# Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+# Support: support@danaco-group.pl

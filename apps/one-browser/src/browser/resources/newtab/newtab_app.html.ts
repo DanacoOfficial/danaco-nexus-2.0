@@ -1,6 +1,13 @@
 // Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
 // Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
 // https://github.com/DanacoOfficial | support@danaco-group.pl
+//
+// Module:           apps/one-browser/src/browser/resources/newtab/newtab_app.html.ts
+// Responsibility:   Implements newtab_app.html.
+// Dependencies:     none
+// Author:           Danaco Official
+// Version:          1.0.0, 2026-12-05
+// License:          see the LICENSE file or https://www.danaco-group.pl
 // Nexus One — szablon strony nowej karty (ADR-0047; znak i napis są w nexus_newtab.html): godzina i data,
 // pole z trybami „Zapytaj Nexus” i „Szukaj w sieci”, podpowiedzi pytań, skróty z ikonami stron, karta
 // ostatniego workspace'u, „Dostosuj”.
@@ -134,3 +141,7 @@ export function getHtml(this: NexusNewtabAppElement) {
 <!--_html_template_end_-->`;
   // clang-format on
 }
+
+// Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+// Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+// Support: support@danaco-group.pl

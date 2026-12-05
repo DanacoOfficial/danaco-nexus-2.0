@@ -1,6 +1,13 @@
 <!-- Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved. -->
 <!-- Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl -->
 <!-- https://github.com/DanacoOfficial | support@danaco-group.pl -->
+<!-- -->
+<!-- Module:           docs/adr/0005-agent-memory-across-apps.md -->
+<!-- Responsibility:   Documents 0005-agent-memory-across-apps.md. -->
+<!-- Dependencies:     none -->
+<!-- Author:           Danaco Official -->
+<!-- Version:          1.0.0, 2026-12-05 -->
+<!-- License:          see the LICENSE file or https://www.danaco-group.pl -->
 # Pamięć agenta między aplikacjami (Nexus Memory)
 
 > Nexus 2.0 startuje bez migracji danych z Nexusa 1.0 (decyzja właściciela 07.10.2026; `docs/adr/0010-start-without-data-migration.md`): klienci zakładają konta w 2.0 na pustych danych. Opisy trzech okien przełączenia migracji (tożsamość, płatności i profil Home; poczta, kalendarze i MX `nexus.mail.pl`; chmura, AI, strony i witryna), kroków `migracja.NN`, skryptów i tras importu oraz wartości `method=migration` w tym dokumencie są materiałem informacyjnym, nie wchodzą do planu budowy i nie są zależnością żadnego kroku.
@@ -686,7 +693,7 @@ Nakład i numeracja kroków jak w plan wykonawczy `memory` (poza repozytorium) (
 
 | Krok | Zakres | Zależności | Kryterium ukończenia (maszynowe) | Osobodni |
 |---|---|---|---|---|
-| `memory.01` | repozytorium z szablonu `nexus-platform`, FastAPI, `NEXUS_MEMORY_*`, JWKS ES256, zakresy `nexus.memory` / `nexus.memory.internal` z `x-nexus-clients`, problem+json, `/health/*`, `/metrics` na 9391, kontrola jakości profilu `premium` | kamień „Fundament techniczny” planu głównego, plan `tozsamosc` (JWKS na przedsionku) | kontrola jakości zielona (ruff, mypy `--strict`, pytest, gitleaks, osv-scanner, Trivy, semgrep); token bez `nexus.memory` → 403 `brak-uprawnien`; token `free` → 402 `wymagany-premium`; klient spoza listy → 403 `client_not_allowed`; `/health/ready` przy zatrzymanym Qdrant → 503 z `qdrant` | 4 |
+| `memory.01` | repozytorium z szablonu `nexus-platform`, FastAPI, `DANACO_NEXUS_2_MEMORY_*`, JWKS ES256, zakresy `nexus.memory` / `nexus.memory.internal` z `x-nexus-clients`, problem+json, `/health/*`, `/metrics` na 9391, kontrola jakości profilu `premium` | kamień „Fundament techniczny” planu głównego, plan `tozsamosc` (JWKS na przedsionku) | kontrola jakości zielona (ruff, mypy `--strict`, pytest, gitleaks, osv-scanner, Trivy, semgrep); token bez `nexus.memory` → 403 `brak-uprawnien`; token `free` → 402 `wymagany-premium`; klient spoza listy → 403 `client_not_allowed`; `/health/ready` przy zatrzymanym Qdrant → 503 z `qdrant` | 4 |
 | `memory.02` | 16 tabel (rozdział „PostgreSQL — baza `nexus_memory`, schemat `memory`”), Alembic, role, RLS, partycje `access_log`, `audit_log` (rozstrzygnięcie „Bezpieczeństwo i RODO ekosystemu Nexus”), `event_outbox`, `processed_events` | krok „Repozytorium `nexus-memory`” | `alembic upgrade head` i `downgrade base` na czystej bazie; zapytanie bez `app.user_id` → 0 wierszy; rola aplikacji nie wykona `UPDATE`/`DELETE` na `access_log` i `audit_log`; łańcuch `audit_log` bez przerwy | 4 |
 | `memory.03` | warstwa wektorowa: fragmentacja z `knowledge.py`, fastembed, kolekcja środowiska z deklaracji rejestru, `tenant_query.py`, usuwanie filtrem | krok „Schemat `memory`”, plan `platforma` (Qdrant z JWT, deklaracja kolekcji) | testy fragmentacji przeniesione bez zmian wyników; `tenant_query.search()` bez najemców → `TypeError`; zapis A → punkty wyłącznie z `tenant_id=A`; usunięcie po `grant_id` → 0 punktów; token przedsionka na kolekcji produkcji → 403; `curl :6335/collections` bez klucza → 401 | 4 |
 | `memory.04` | API `projects`, `items`, `sources`; indeksowanie w procesie roboczym; ekstrakcja przez `nexus-search`; pliki z Cloud; konsument `cloud.file.deleted` | krok „Warstwa wektorowa”, plany `cloud` i `search` (ekstrakcja) | test kontraktowy OpenAPI; zapis → `memory.item.indexed` ≤ 30 s; B pyta o 100 losowych `item_id` A na każdej trasie → wyłącznie `404 nie-znaleziono`; plik usunięty w Cloud → 0 trafień ≤ 60 s | 6 |
@@ -769,3 +776,7 @@ Pliki `docs/architecture/memory.md` i plan wykonawczy `memory` (poza repozytoriu
 | Password i Wallet | wyłącznie odwołanie jawne `explicit_ref` (decyzja „Password i Wallet poza katalogiem zgód stałych i bez indeksowania” oraz taka sama decyzja w `docs/architecture/memory.md`) |
 
 Nazwy wycofane sprawdza kontrola jakości repozytorium według `docs/architecture/overview.md`, rozdział „Kontrola zgodności dokumentacji i kodu”.
+
+<!-- Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved. -->
+<!-- Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl -->
+<!-- Support: support@danaco-group.pl -->

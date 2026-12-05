@@ -1,6 +1,13 @@
 # Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
 # Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
 # https://github.com/DanacoOfficial | support@danaco-group.pl
+#
+# Module:           services/ai-audio-api/src/nexus_audio_api/engines/spoken_text.py
+# Responsibility:   Implements spoken_text.
+# Dependencies:     none
+# Author:           Danaco Official
+# Version:          1.0.0, 2026-12-05
+# License:          see the LICENSE file or https://www.danaco-group.pl
 """Czyszczenie tekstu przed syntezą mowy: bez znaczników Markdown i adresów."""
 
 import re
@@ -19,3 +26,7 @@ def spoken_text(text: str) -> str:
     text = URL.sub(URL_SPOKEN_FORM, text)
     text = text.replace("|", " ").replace("–", ", ").replace("—", ", ")
     return WHITESPACE.sub(" ", text).strip()
+
+# Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+# Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+# Support: support@danaco-group.pl

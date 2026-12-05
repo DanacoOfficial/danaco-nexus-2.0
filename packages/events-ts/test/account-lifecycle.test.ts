@@ -1,6 +1,13 @@
 // Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
 // Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
 // https://github.com/DanacoOfficial | support@danaco-group.pl
+//
+// Module:           packages/events-ts/test/account-lifecycle.test.ts
+// Responsibility:   Implements account-lifecycle.test.
+// Dependencies:     none
+// Author:           Danaco Official
+// Version:          1.0.0, 2026-12-05
+// License:          see the LICENSE file or https://www.danaco-group.pl
 import { createHash } from "node:crypto";
 import { describe, expect, it } from "vitest";
 import { onDeleted, onExportRequested, reprDigest, type Counts, type IdentityReceipts } from "../src/account-lifecycle.js";
@@ -182,3 +189,7 @@ describe("cykl życia konta bez transakcji", () => {
     await expect(handler(deletionEvent(), null)).rejects.toThrow(/transakcji/);
   });
 });
+
+// Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+// Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+// Support: support@danaco-group.pl

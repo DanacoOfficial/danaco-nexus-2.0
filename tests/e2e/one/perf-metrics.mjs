@@ -1,3 +1,14 @@
+// Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+// Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+// https://github.com/DanacoOfficial | support@danaco-group.pl
+//
+// Module:           tests/e2e/one/perf-metrics.mjs
+// Responsibility:   Implements perf-metrics.
+// Dependencies:     none
+// Author:           Danaco Official
+// Version:          1.0.0, 2026-12-05
+// License:          see the LICENSE file or https://www.danaco-group.pl
+
 // Nexus One — pomiary wydajności przeglądarki (F11, wymagania PRD „Zimny start przeglądarki”, „Otwarcie nowej karty” i „Pamięć”) na zbudowanej binarce.
 //
 //   zimny start (poniżej 2 s): od uruchomienia procesu do gotowości punktu CDP i załadowania pierwszej karty
@@ -158,3 +169,7 @@ console.log(JSON.stringify(result, null, 2));
 const failed = result.coldStartMs.median > BUDGET.coldStartMs || result.newTabMs.median > BUDGET.newTabMs;
 console.log(failed ? 'WYNIK NEGATYWNY: przekroczony budżet zimnego startu lub nowej karty' : 'WYNIK POZYTYWNY: budżety zimnego startu i nowej karty spełnione');
 process.exit(failed ? 1 : 0);
+
+// Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+// Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+// Support: support@danaco-group.pl

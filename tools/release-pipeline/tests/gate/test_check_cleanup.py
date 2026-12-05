@@ -1,6 +1,13 @@
 # Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
 # Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
 # https://github.com/DanacoOfficial | support@danaco-group.pl
+#
+# Module:           tools/release-pipeline/tests/gate/test_check_cleanup.py
+# Responsibility:   Implements test_check_cleanup.
+# Dependencies:     none
+# Author:           Danaco Official
+# Version:          1.0.0, 2026-12-05
+# License:          see the LICENSE file or https://www.danaco-group.pl
 """Kontrola „Sprzątanie”: sprzątanie po przebiegu."""
 
 from __future__ import annotations
@@ -52,3 +59,7 @@ def test_removes_new_directories_and_ends_processes(create_repository, monkeypat
     assert not (repo / ".tmp" / "klienci-1").exists()
     process.wait(timeout=5)
     assert process.returncode == -9
+
+# Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+# Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+# Support: support@danaco-group.pl

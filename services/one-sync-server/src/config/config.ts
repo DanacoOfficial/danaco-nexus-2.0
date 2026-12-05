@@ -1,6 +1,13 @@
 // Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
 // Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
 // https://github.com/DanacoOfficial | support@danaco-group.pl
+//
+// Module:           services/one-sync-server/src/config/config.ts
+// Responsibility:   Implements config.
+// Dependencies:     none
+// Author:           Danaco Official
+// Version:          1.0.0, 2026-12-05
+// License:          see the LICENSE file or https://www.danaco-group.pl
 import { readFileSync } from 'node:fs';
 import { z } from 'zod';
 
@@ -20,10 +27,10 @@ export const configSchema = z.object({
   /** Adres nasłuchu: za Caddy hosta wyłącznie pętla zwrotna. */
   HOST: z.string().default('127.0.0.1'),
   /** Baza Sync w klastrze PostgreSQL Nexusa. */
-  NEXUS_ONE_SYNC_DATABASE_URL: z.string().startsWith('postgres'),
+  DANACO_NEXUS_2_ONE_SYNC_DATABASE_URL: z.string().startsWith('postgres'),
   DATABASE_POOL_MAX: z.coerce.number().int().min(1).max(200).default(20),
   /** Klucze szyfrowania danych: `kid:base64,kid:base64`; pierwszy szyfruje, wszystkie deszyfrują (rotacja). */
-  NEXUS_DATA_ENCRYPTION_KEYS: z.string().transform((value, context) => {
+  DANACO_NEXUS_2_DATA_ENCRYPTION_KEYS: z.string().transform((value, context) => {
     const entries = value.split(',').map((entry) => entry.trim().split(':'));
     const keys: { id: string; key: Buffer }[] = [];
     for (const [id, key] of entries) {
@@ -46,35 +53,35 @@ export const configSchema = z.object({
    */
   SYNC_POLL_INTERVAL_SECONDS: z.coerce.number().int().min(15).max(86_400).default(120),
   /** Wystawca tokenów (`iss`): `https://danaco-nexus.pl` albo adres środowiska testowego. */
-  NEXUS_ISSUER: z.url(),
-  /** Klucze publiczne wystawcy; domyślnie `<NEXUS_ISSUER>/.well-known/jwks.json`. */
-  NEXUS_JWKS_URL: z.url().optional(),
-  /** Punkty tokenów i profilu OIDC dla warstwy zgodności z Chromium; domyślnie `<NEXUS_ISSUER>` + ścieżka OIDC. */
-  NEXUS_TOKEN_URL: z.url().optional(),
-  NEXUS_USERINFO_URL: z.url().optional(),
-  NEXUS_REVOKE_URL: z.url().optional(),
+  DANACO_NEXUS_2_ISSUER: z.url(),
+  /** Klucze publiczne wystawcy; domyślnie `<DANACO_NEXUS_2_ISSUER>/.well-known/jwks.json`. */
+  DANACO_NEXUS_2_JWKS_URL: z.url().optional(),
+  /** Punkty tokenów i profilu OIDC dla warstwy zgodności z Chromium; domyślnie `<DANACO_NEXUS_2_ISSUER>` + ścieżka OIDC. */
+  DANACO_NEXUS_2_TOKEN_URL: z.url().optional(),
+  DANACO_NEXUS_2_USERINFO_URL: z.url().optional(),
+  DANACO_NEXUS_2_REVOKE_URL: z.url().optional(),
   /** Identyfikator klienta publicznego przeglądarki u dostawcy OIDC Nexusa. */
-  NEXUS_CLIENT_ID: z.string().min(1).default('nexus-one-desktop'),
+  DANACO_NEXUS_2_CLIENT_ID: z.string().min(1).default('nexus-one-desktop'),
   /** Plik ze współdzielonym sekretem nagłówka `X-Nexus-One-Secret` (wywołania Nexusa, np. usunięcie konta). */
-  NEXUS_ONE_SYNC_SECRET_FILE: z.string().min(1),
+  DANACO_NEXUS_2_ONE_SYNC_SECRET_FILE: z.string().min(1),
   LOG_LEVEL: z.enum(['fatal', 'error', 'warn', 'info', 'debug', 'trace']).default('info'),
 });
 
 export type AppConfig = Omit<
   z.infer<typeof configSchema>,
-  | 'NEXUS_ONE_SYNC_DATABASE_URL'
-  | 'NEXUS_JWKS_URL'
-  | 'NEXUS_TOKEN_URL'
-  | 'NEXUS_USERINFO_URL'
-  | 'NEXUS_REVOKE_URL'
+  | 'DANACO_NEXUS_2_ONE_SYNC_DATABASE_URL'
+  | 'DANACO_NEXUS_2_JWKS_URL'
+  | 'DANACO_NEXUS_2_TOKEN_URL'
+  | 'DANACO_NEXUS_2_USERINFO_URL'
+  | 'DANACO_NEXUS_2_REVOKE_URL'
 > & {
   DATABASE_URL: string;
-  NEXUS_JWKS_URL: string;
-  NEXUS_TOKEN_URL: string;
-  NEXUS_USERINFO_URL: string;
-  NEXUS_REVOKE_URL: string;
+  DANACO_NEXUS_2_JWKS_URL: string;
+  DANACO_NEXUS_2_TOKEN_URL: string;
+  DANACO_NEXUS_2_USERINFO_URL: string;
+  DANACO_NEXUS_2_REVOKE_URL: string;
   /** Treść pliku sekretu bez końcowych białych znaków. */
-  NEXUS_ONE_SYNC_SECRET: string;
+  DANACO_NEXUS_2_ONE_SYNC_SECRET: string;
 };
 
 export class ConfigError extends Error {}
@@ -85,12 +92,12 @@ function readSecret(path: string): string {
     secret = readFileSync(path, 'utf8').trim();
   } catch {
     throw new ConfigError(
-      'Nieprawidłowa konfiguracja: nie można odczytać NEXUS_ONE_SYNC_SECRET_FILE',
+      'Nieprawidłowa konfiguracja: nie można odczytać DANACO_NEXUS_2_ONE_SYNC_SECRET_FILE',
     );
   }
   if (secret.length < MIN_SECRET_LENGTH) {
     throw new ConfigError(
-      `Nieprawidłowa konfiguracja: sekret NEXUS_ONE_SYNC_SECRET_FILE krótszy niż ${MIN_SECRET_LENGTH} znaków`,
+      `Nieprawidłowa konfiguracja: sekret DANACO_NEXUS_2_ONE_SYNC_SECRET_FILE krótszy niż ${MIN_SECRET_LENGTH} znaków`,
     );
   }
   return secret;
@@ -104,19 +111,23 @@ export function loadConfig(env: Record<string, string | undefined>): AppConfig {
       .join('; ');
     throw new ConfigError(`Nieprawidłowa konfiguracja: ${details}`);
   }
-  const { NEXUS_ONE_SYNC_DATABASE_URL, NEXUS_JWKS_URL, NEXUS_TOKEN_URL, ...rest } = result.data;
-  const { NEXUS_USERINFO_URL, NEXUS_REVOKE_URL, ...config } = rest;
+  const { DANACO_NEXUS_2_ONE_SYNC_DATABASE_URL, DANACO_NEXUS_2_JWKS_URL, DANACO_NEXUS_2_TOKEN_URL, ...rest } = result.data;
+  const { DANACO_NEXUS_2_USERINFO_URL, DANACO_NEXUS_2_REVOKE_URL, ...config } = rest;
   const endpoint = (override: string | undefined, path: string) =>
-    override ?? new URL(path, config.NEXUS_ISSUER).toString();
+    override ?? new URL(path, config.DANACO_NEXUS_2_ISSUER).toString();
   return {
     ...config,
-    DATABASE_URL: NEXUS_ONE_SYNC_DATABASE_URL,
-    NEXUS_JWKS_URL: endpoint(NEXUS_JWKS_URL, '/.well-known/jwks.json'),
-    NEXUS_TOKEN_URL: endpoint(NEXUS_TOKEN_URL, `${OIDC_PATH}/token`),
-    NEXUS_USERINFO_URL: endpoint(NEXUS_USERINFO_URL, `${OIDC_PATH}/userinfo`),
-    NEXUS_REVOKE_URL: endpoint(NEXUS_REVOKE_URL, `${OIDC_PATH}/revoke`),
-    NEXUS_ONE_SYNC_SECRET: readSecret(config.NEXUS_ONE_SYNC_SECRET_FILE),
+    DATABASE_URL: DANACO_NEXUS_2_ONE_SYNC_DATABASE_URL,
+    DANACO_NEXUS_2_JWKS_URL: endpoint(DANACO_NEXUS_2_JWKS_URL, '/.well-known/jwks.json'),
+    DANACO_NEXUS_2_TOKEN_URL: endpoint(DANACO_NEXUS_2_TOKEN_URL, `${OIDC_PATH}/token`),
+    DANACO_NEXUS_2_USERINFO_URL: endpoint(DANACO_NEXUS_2_USERINFO_URL, `${OIDC_PATH}/userinfo`),
+    DANACO_NEXUS_2_REVOKE_URL: endpoint(DANACO_NEXUS_2_REVOKE_URL, `${OIDC_PATH}/revoke`),
+    DANACO_NEXUS_2_ONE_SYNC_SECRET: readSecret(config.DANACO_NEXUS_2_ONE_SYNC_SECRET_FILE),
   };
 }
 
 export const APP_CONFIG = Symbol('APP_CONFIG');
+
+// Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+// Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+// Support: support@danaco-group.pl

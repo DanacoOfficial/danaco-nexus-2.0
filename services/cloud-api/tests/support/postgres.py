@@ -1,6 +1,13 @@
 # Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
 # Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
 # https://github.com/DanacoOfficial | support@danaco-group.pl
+#
+# Module:           services/cloud-api/tests/support/postgres.py
+# Responsibility:   Implements postgres.
+# Dependencies:     none
+# Author:           Danaco Official
+# Version:          1.0.0, 2026-12-05
+# License:          see the LICENSE file or https://www.danaco-group.pl
 """Prawdziwy klaster PostgreSQL na gnieździe uniksowym, z możliwością zatrzymania i wznowienia."""
 
 import getpass
@@ -87,3 +94,7 @@ class PostgresCluster:
         with psycopg.connect(self.dsn(name), autocommit=True) as connection:
             connection.execute("CREATE SCHEMA app")
         return name
+
+# Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+# Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+# Support: support@danaco-group.pl

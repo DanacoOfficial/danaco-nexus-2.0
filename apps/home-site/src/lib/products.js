@@ -1,6 +1,13 @@
 // Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
 // Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
 // https://github.com/DanacoOfficial | support@danaco-group.pl
+//
+// Module:           apps/home-site/src/lib/products.js
+// Responsibility:   Implements products.
+// Dependencies:     none
+// Author:           Danaco Official
+// Version:          1.0.0, 2026-12-05
+// License:          see the LICENSE file or https://www.danaco-group.pl
 import products from "../data/products.json" with { type: "json" };
 import aliases from "../data/icon-aliases.json" with { type: "json" };
 import agentTools from "../data/agent-tools.json" with { type: "json" };
@@ -35,3 +42,7 @@ export const appsInArea = (code) => freeApps.filter((entry) => entry.area === co
 
 /** Identyfikator symbolu w sprite ikon: nazwa z treści albo jej zamiennik z icon-aliases.json. */
 export const iconId = (name) => `nx-icon-${aliases[name] ?? name}`;
+
+// Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+// Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+// Support: support@danaco-group.pl

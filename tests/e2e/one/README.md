@@ -1,6 +1,13 @@
 <!-- Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved. -->
 <!-- Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl -->
 <!-- https://github.com/DanacoOfficial | support@danaco-group.pl -->
+<!-- -->
+<!-- Module:           tests/e2e/one/README.md -->
+<!-- Responsibility:   Documents README.md. -->
+<!-- Dependencies:     none -->
+<!-- Author:           Danaco Official -->
+<!-- Version:          1.0.0, 2026-12-05 -->
+<!-- License:          see the LICENSE file or https://www.danaco-group.pl -->
 # Testy E2E przeglądarki Nexus One
 
 ## Cel
@@ -19,7 +26,7 @@ Testy end-to-end zbudowanej binarki przeglądarki Nexus One (Playwright przez CD
 
 ```bash
 cd tests/e2e/one && pnpm install
-node sync-two-profiles.mjs "$NEXUS_ONE_CHROME_BINARY" services/one-sync-server
+node sync-two-profiles.mjs "$DANACO_NEXUS_2_ONE_CHROME_BINARY" services/one-sync-server
 ```
 
 ## Test kontroli F5 (dwa profile, logowanie kontem Nexus)
@@ -62,3 +69,7 @@ na API Nexusa 2.0 w kroku „Przepisanie testów E2E na przedsionek ekosystemu�
 | `perf-metrics.mjs` | NF-1..NF-3 (zimny start, FCP nowej karty, pamięć 10 kart) | liczba prób |
 
 Pakiet deb sprawdza `scripts/verify-linux-package.sh <pakiet .deb>` (instalacja w czystym kontenerze Debiana).
+
+<!-- Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved. -->
+<!-- Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl -->
+<!-- Support: support@danaco-group.pl -->

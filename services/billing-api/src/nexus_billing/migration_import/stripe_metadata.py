@@ -1,6 +1,13 @@
 # Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
 # Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
 # https://github.com/DanacoOfficial | support@danaco-group.pl
+#
+# Module:           services/billing-api/src/nexus_billing/migration_import/stripe_metadata.py
+# Responsibility:   Implements stripe_metadata.
+# Dependencies:     none
+# Author:           Danaco Official
+# Version:          1.0.0, 2026-12-05
+# License:          see the LICENSE file or https://www.danaco-group.pl
 """Zapis metadanych `nexus_sub` w obiektach Stripe: `POST …/import/stripe-metadata`."""
 
 from __future__ import annotations
@@ -97,3 +104,7 @@ def _object_ids(row: Any) -> list[str]:
 
 def _entry(row: Any, result: str, stripe_ids: list[str]) -> dict[str, Any]:
     return {"account_sub": str(row.account_sub), "stripe_ids": stripe_ids, "result": result}
+
+# Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+# Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+# Support: support@danaco-group.pl

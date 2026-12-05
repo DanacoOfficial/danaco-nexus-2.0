@@ -1,6 +1,13 @@
 # Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
 # Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
 # https://github.com/DanacoOfficial | support@danaco-group.pl
+#
+# Module:           services/platform-server/src/platform_server/database_check.py
+# Responsibility:   Implements database_check.
+# Dependencies:     none
+# Author:           Danaco Official
+# Version:          1.0.0, 2026-12-05
+# License:          see the LICENSE file or https://www.danaco-group.pl
 """Kontrola `rola bazy`: role, bazy i reguły dostępu klastra zgodne z rejestrem składników.
 
 Wykrywa superużytkownika z prawem logowania poza kontem klastra, role z uprawnieniami
@@ -101,3 +108,7 @@ def check_cluster(
         *_outside_registry(connection, roles, database_names),
         *_pg_hba_rules(connection, registry, cluster),
     ]
+
+# Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+# Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+# Support: support@danaco-group.pl

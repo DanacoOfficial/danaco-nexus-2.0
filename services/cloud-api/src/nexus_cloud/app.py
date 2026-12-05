@@ -1,6 +1,13 @@
 # Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
 # Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
 # https://github.com/DanacoOfficial | support@danaco-group.pl
+#
+# Module:           services/cloud-api/src/nexus_cloud/app.py
+# Responsibility:   Implements app.
+# Dependencies:     none
+# Author:           Danaco Official
+# Version:          1.0.0, 2026-12-05
+# License:          see the LICENSE file or https://www.danaco-group.pl
 """Aplikacje FastAPI: API na porcie 9290 (`/api/cloud/v1/*`, `/health/*`) i aplikacja
 wewnętrzna na porcie 9291 (`/api/cloud/v1/internal/*`, `/metrics`), współdzielące zasoby procesu."""
 
@@ -52,3 +59,7 @@ def create_internal_app(runtime: Runtime, routers: Sequence[APIRouter] = ()) -> 
     for router in routers:
         app.include_router(router, prefix=INTERNAL_PREFIX)
     return app
+
+# Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+# Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+# Support: support@danaco-group.pl

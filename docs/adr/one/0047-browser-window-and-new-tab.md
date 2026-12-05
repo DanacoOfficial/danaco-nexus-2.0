@@ -1,6 +1,13 @@
 <!-- Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved. -->
 <!-- Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl -->
 <!-- https://github.com/DanacoOfficial | support@danaco-group.pl -->
+<!-- -->
+<!-- Module:           docs/adr/one/0047-browser-window-and-new-tab.md -->
+<!-- Responsibility:   Documents 0047-browser-window-and-new-tab.md. -->
+<!-- Dependencies:     none -->
+<!-- Author:           Danaco Official -->
+<!-- Version:          1.0.0, 2026-12-05 -->
+<!-- License:          see the LICENSE file or https://www.danaco-group.pl -->
 # ADR-0047: Okno przeglądarki i strona nowej karty według zatwierdzonego projektu
 
 - Status: przyjęta
@@ -72,3 +79,7 @@ Element bez źródła danych nie jest wyświetlany (brak atrap).
 
 - Nowe łatki: mikser kolorów ramy, domyślne przypięcia i akcja asystenta, przełącznik Workspaces w pasku kart.
 - Strona nowej karty: nowe napisy w `nexus_strings.grd` (pl/en, ADR-0035); budżet FCP 300 ms (wymaganie PRD „Otwarcie nowej karty”) bez zmian.
+
+<!-- Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved. -->
+<!-- Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl -->
+<!-- Support: support@danaco-group.pl -->

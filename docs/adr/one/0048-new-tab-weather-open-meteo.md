@@ -1,6 +1,13 @@
 <!-- Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved. -->
 <!-- Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl -->
 <!-- https://github.com/DanacoOfficial | support@danaco-group.pl -->
+<!-- -->
+<!-- Module:           docs/adr/one/0048-new-tab-weather-open-meteo.md -->
+<!-- Responsibility:   Documents 0048-new-tab-weather-open-meteo.md. -->
+<!-- Dependencies:     none -->
+<!-- Author:           Danaco Official -->
+<!-- Version:          1.0.0, 2026-12-05 -->
+<!-- License:          see the LICENSE file or https://www.danaco-group.pl -->
 # ADR-0048: Pogoda na nowej karcie — Open-Meteo pobierane bezpośrednio przez przeglądarkę
 
 - Status: przyjęta
@@ -29,3 +36,7 @@ zewnętrznej), Open-Meteo bezpośrednio, brak pogody.
 
 - Pierwsze wyrenderowanie nowej karty nie czeka na pogodę (plakietka dochodzi po odpowiedzi).
 - Polityka prywatności produktu musi wymieniać Open-Meteo jako odbiorcę adresu IP przy włączonej pogodzie.
+
+<!-- Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved. -->
+<!-- Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl -->
+<!-- Support: support@danaco-group.pl -->

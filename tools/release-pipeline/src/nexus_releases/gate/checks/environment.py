@@ -1,6 +1,13 @@
 # Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
 # Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
 # https://github.com/DanacoOfficial | support@danaco-group.pl
+#
+# Module:           tools/release-pipeline/src/nexus_releases/gate/checks/environment.py
+# Responsibility:   Implements environment.
+# Dependencies:     none
+# Author:           Danaco Official
+# Version:          1.0.0, 2026-12-05
+# License:          see the LICENSE file or https://www.danaco-group.pl
 """Kontrola „Wzór środowiska”: każda zmienna środowiska czytana przez kod ma wpis w `*.env.example`."""
 
 from __future__ import annotations
@@ -89,3 +96,7 @@ def environment_template(context: Context) -> Outcome:
         f"{name} (czytana w {read_by_code[name]}) bez wpisu w *.env.example" for name in missing
     ]
     return Outcome.from_notes("env.example", notes, "", variables=len(read_by_code))
+
+# Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+# Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+# Support: support@danaco-group.pl

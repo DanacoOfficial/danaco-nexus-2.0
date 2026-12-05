@@ -1,6 +1,13 @@
 <!-- Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved. -->
 <!-- Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl -->
 <!-- https://github.com/DanacoOfficial | support@danaco-group.pl -->
+<!-- -->
+<!-- Module:           docs/adr/one/0001-chromium-overlay-model.md -->
+<!-- Responsibility:   Documents 0001-chromium-overlay-model.md. -->
+<!-- Dependencies:     none -->
+<!-- Author:           Danaco Official -->
+<!-- Version:          1.0.0, 2026-12-05 -->
+<!-- License:          see the LICENSE file or https://www.danaco-group.pl -->
 # ADR-0001: Nakładka na Chromium zamiast kopii drzewa
 
 - Status: przyjęta
@@ -63,3 +70,7 @@ a logika leży w `src/nexus`. Każda łatka ma nagłówek z uzasadnieniem.
 | Funkcje przeglądarki (profile, sync, rozszerzenia, updater) | wszystkie z `//chrome` | wszystkie | brak — trzeba pisać od zera |
 | Zgodność z Chrome Web Store | pełna | pełna | ograniczona |
 | Wzorce rynkowe | Brave, ungoogled-chromium, Thorium | Edge (zasoby Microsoft) | Spotify, gry |
+
+<!-- Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved. -->
+<!-- Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl -->
+<!-- Support: support@danaco-group.pl -->
