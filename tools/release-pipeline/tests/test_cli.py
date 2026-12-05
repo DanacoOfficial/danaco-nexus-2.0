@@ -41,8 +41,8 @@ def test_set_rollback_versions_and_prune(
 
     assert run(store, "--component", "identity", "versions", "--json") == 0
     rows = {row["version"]: row for row in json.loads(capsys.readouterr().out)}
-    assert rows[VERSIONS[1]]["kanaly"] == ["internal"]
-    assert rows[VERSIONS[0]]["do_cofniecia"] is True
+    assert rows[VERSIONS[1]]["channels"] == ["internal"]
+    assert rows[VERSIONS[0]]["rollback_target"] is True
 
     assert run(store, "--component", "identity", "versions") == 0
     assert f"{VERSIONS[1]}  internal" in capsys.readouterr().out
@@ -110,13 +110,13 @@ HOLDER_PROGRAM = textwrap.dedent(
     import sys, time
     from pathlib import Path
     sys.path.insert(0, sys.argv[1])
-    from nexus_releases.lock import Blokada
-    from nexus_releases.channels import przestaw_kanal
-    from nexus_releases.storage import magazyn_skladnika
-    magazyn = magazyn_skladnika(Path(sys.argv[2]), "identity", Path(sys.argv[3]))
-    with Blokada(magazyn.sciezka_blokady("internal"), 5) as blokada:
-        przestaw_kanal(magazyn, "internal", sys.argv[4], blokada=blokada)
-        print("trzymam", flush=True)
+    from nexus_releases.lock import Lock
+    from nexus_releases.channels import set_channel
+    from nexus_releases.storage import component_store
+    store = component_store(Path(sys.argv[2]), "identity", Path(sys.argv[3]))
+    with Lock(store.lock_path("internal"), 5) as lock:
+        set_channel(store, "internal", sys.argv[4], lock=lock)
+        print("holding", flush=True)
         time.sleep(4)
     """
 )
@@ -134,7 +134,7 @@ def test_parallel_set_second_run_exits_with_code_1_after_limit(
     )  # fmt: skip
     try:
         assert first.stdout is not None
-        assert first.stdout.readline().strip() == "trzymam"
+        assert first.stdout.readline().strip() == "holding"
         start = time.monotonic()
         second = subprocess.run(
             [sys.executable, "-m", "nexus_releases", "--releases", str(registry),

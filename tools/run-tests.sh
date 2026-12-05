@@ -5,7 +5,7 @@
 # Testy składników repozytorium; każdy składnik jest testowany niezależnie od pozostałych.
 #   tools/run-tests.sh                      wszystkie składniki i testy przekrojowe
 #   tools/run-tests.sh services/chat-api    wskazane składniki (katalogi względem korzenia)
-#   tools/run-tests.sh fast                 bez składników wymagających usług (PostgreSQL, Valkey, kontenery) i bez testów `slow`
+#   tools/run-tests.sh fast                 bez składników wymagających usług (PostgreSQL, Valkey, kontenery)
 # Wymaga wcześniej: `pnpm install` i `uv sync --all-packages`. Kod wyjścia: 0, gdy wszystkie składniki przeszły.
 set -u
 KORZEN="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
@@ -20,7 +20,6 @@ fi
 # Krótka ścieżka katalogu tymczasowego testów: gniazda PostgreSQL i Valkey mają limit długości ścieżki (107 znaków).
 BASETEMP="${NEXUS_TEST_TMPDIR:-${TMPDIR:-/tmp}/nexus-tests}"
 MARKER=(--basetemp="${BASETEMP}")
-[ "${TRYB}" = fast ] && MARKER+=(-m "not slow")
 
 #: Składniki, których testy uruchamiają PostgreSQL, Valkey albo kontenery; tryb `fast` ich nie obejmuje.
 WYMAGAJACE_USLUG=(

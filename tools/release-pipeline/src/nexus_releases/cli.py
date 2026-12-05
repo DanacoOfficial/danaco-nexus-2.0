@@ -75,7 +75,7 @@ def _store(arguments: argparse.Namespace) -> Store:
 def _print_versions(store: Store, as_json: bool) -> None:
     infos = version_infos(store)
     if as_json:
-        rows = [asdict(info) | {"do_cofniecia": info.rollback_targets} for info in infos]
+        rows = [asdict(info) | {"rollback_target": info.rollback_targets} for info in infos]
         print(json.dumps(rows, ensure_ascii=False, indent=2))
         return
     for info in infos:

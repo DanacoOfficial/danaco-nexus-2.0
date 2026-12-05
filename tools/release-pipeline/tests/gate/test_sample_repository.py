@@ -169,7 +169,7 @@ def test_error_ends_gate_with_proper_check(
 
 def test_nexus_platform_has_one_free_list_file() -> None:
     files = subprocess.run(
-        ["git", "ls-files"], cwd=ROOT.parent, check=True, capture_output=True, text=True
+        ["git", "ls-files"], cwd=ROOT.parents[1], check=True, capture_output=True, text=True
     ).stdout.splitlines()
     assert sum(1 for file in files if file.endswith("free-without-ai.json")) == 1
     assert not [file for file in files if "forbidden-free-deps" in file]

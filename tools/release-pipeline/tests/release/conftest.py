@@ -160,7 +160,8 @@ def key_pair(tmp_path_factory: pytest.TempPathFactory) -> tuple[Path, Path, Path
 def environment(tmp_path: Path, key_pair: tuple[Path, Path, Path]) -> Iterator[Environment]:
     key, public, password = key_pair
     root = tmp_path / "work"
-    repository = root / "repositories" / "nexus-chat"
+    sources = root / "sources"
+    repository = sources / "nexus-chat"
     repository.mkdir(parents=True)
     (repository / "nexus-release.toml").write_text(RELEASE_TOML, encoding="utf-8")
     (repository / "app.py").write_text("print('chat')\n", encoding="utf-8")
@@ -171,7 +172,7 @@ def environment(tmp_path: Path, key_pair: tuple[Path, Path, Path]) -> Iterator[E
     for name in ("work", "ready"):
         (releases / "incoming" / name).mkdir(parents=True)
     (releases / "log").mkdir()
-    checks: CheckSettings = default_checks(releases, root, None)
+    checks: CheckSettings = default_checks(releases, sources, None)
     settings = IntakeSettings(
         releases=releases,
         locks=root / "locks",

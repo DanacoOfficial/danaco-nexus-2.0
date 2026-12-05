@@ -56,7 +56,7 @@ def test_trial_is_created_with_one_commit_on_main(trial: Path) -> None:
 
 def test_manual_managed_file_change_fails_check(trial: Path, capsys) -> None:
     npmrc = trial / NPMRC
-    npmrc.write_text(npmrc.read_text("utf-8").replace("4873", "4999"), "utf-8")
+    npmrc.write_text(npmrc.read_text("utf-8").replace("npm-registry.example.test", "other-registry.example.test"), "utf-8")
     git(trial, "commit", "-aqm", "ręczna zmiana")
     capsys.readouterr()
     assert _check(trial) == 1

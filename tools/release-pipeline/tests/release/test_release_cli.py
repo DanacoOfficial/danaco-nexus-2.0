@@ -21,6 +21,9 @@ def test_accept_all_with_empty_inbox_succeeds_silently(
     (tmp_path / "releases" / "incoming" / "ready").mkdir(parents=True)
     monkeypatch.setenv("NEXUS_RELEASES_DIR", str(tmp_path / "releases"))
     monkeypatch.setenv("NEXUS_RELEASES_LOCKS_DIR", str(tmp_path / "locks"))
+    monkeypatch.setenv("NEXUS_RELEASES_SOURCES_DIR", str(tmp_path / "sources"))
+    monkeypatch.setenv("NEXUS_RELEASES_SIGNING_KEY", str(tmp_path / "signing.key"))
+    monkeypatch.setenv(environment.SIGNING_PASSWORD_VARIABLE, str(tmp_path / "signing.pass"))
     assert main(["accept", "--all"]) == 0
     assert capsys.readouterr().out == ""
 

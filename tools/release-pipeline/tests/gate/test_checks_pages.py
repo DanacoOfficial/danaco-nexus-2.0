@@ -201,8 +201,8 @@ def test_language_service_unavailable(
     assert "niedostępna" in check_notes(report, 23)
 
 
-def test_language_default_service_is_nexus_2_instance() -> None:
-    assert language_check.SERVICE_URL == "http://127.0.0.1:13010"
+def test_language_default_service_is_local_languagetool() -> None:
+    assert language_check.SERVICE_URL == "http://127.0.0.1:8081"
 
 
 def test_language_without_variable_uses_default_service(

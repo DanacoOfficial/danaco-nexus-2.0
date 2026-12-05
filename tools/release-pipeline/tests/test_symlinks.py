@@ -30,7 +30,7 @@ def test_repoint_creates_and_changes_link(tmp_path: Path) -> None:
     assert link.resolve() == (tmp_path / "a").resolve()
     repoint(link, tmp_path / "b")
     assert link.resolve() == (tmp_path / "b").resolve()
-    assert not (tmp_path / ".kanal.nowe").exists()
+    assert not (tmp_path / ".channel.new").exists()
 
 
 def test_interruption_between_symlink_and_replace_leaves_link(
@@ -49,7 +49,7 @@ def test_interruption_between_symlink_and_replace_leaves_link(
         from nexus_releases import symlinks
         # Proces ginie po utworzeniu dowiązania tymczasowego, przed rename(2).
         symlinks.os.replace = lambda *_: os._exit(9)
-        symlinks.przestaw(Path(sys.argv[2]), Path(sys.argv[3]))
+        symlinks.repoint(Path(sys.argv[2]), Path(sys.argv[3]))
         """
     )
     package_root = str(Path(__file__).resolve().parents[1] / "src")
@@ -57,25 +57,25 @@ def test_interruption_between_symlink_and_replace_leaves_link(
         [sys.executable, "-c", program, package_root, str(link), str(new)], check=False
     )
     assert result.returncode == 9
-    assert (tmp_path / ".kanal.nowe").is_symlink()
+    assert (tmp_path / ".channel.new").is_symlink()
     assert link.resolve() == old.resolve()
     # Następny przebieg sprząta pozostałość i kończy przestawienie.
     repoint(link, new)
     assert link.resolve() == new.resolve()
-    assert not (tmp_path / ".kanal.nowe").exists()
+    assert not (tmp_path / ".channel.new").exists()
 
 
 def test_failed_repoint_removes_temporary_link(tmp_path: Path) -> None:
-    (tmp_path / "cel").mkdir()
-    (tmp_path / "zajety").mkdir()
-    (tmp_path / "zajety" / "plik").write_text("x")
+    (tmp_path / "target").mkdir()
+    (tmp_path / "busy").mkdir()
+    (tmp_path / "busy" / "file").write_text("x")
     try:
-        repoint(tmp_path / "zajety", tmp_path / "cel")
+        repoint(tmp_path / "busy", tmp_path / "target")
     except OSError:
         pass
     else:
         raise AssertionError("podmiana niepustego katalogu powinna się nie udać")
-    assert not (tmp_path / ".zajety.nowe").exists()
+    assert not (tmp_path / ".busy.new").exists()
 
 
 def test_version_name_for_channel_and_environment_link(tmp_path: Path) -> None:

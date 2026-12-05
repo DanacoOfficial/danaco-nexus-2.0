@@ -1,7 +1,7 @@
 # Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
 # Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
 # https://github.com/DanacoOfficial | support@danaco-group.pl
-"""Atomowe przestawianie dowiązań i lista poprzednich wersji kanału."""
+"""Atomowa zmiana celu dowiązań i lista poprzednich wersji kanału."""
 
 from __future__ import annotations
 
@@ -15,12 +15,12 @@ _NUMER = re.compile(r"[0-9]+")
 _FILES_DIRECTORY = "files"
 
 
-def repoint(link: Path, cel: Path) -> None:
+def repoint(link: Path, target: Path) -> None:
     """Kieruje dowiązanie na cel jednym rename(2), więc nigdy nie zostaje bez wartości."""
-    temporary = link.with_name(f".{link.name}.nowe")
+    temporary = link.with_name(f".{link.name}.new")
     # Pozostałość po przerwanym przebiegu: dowiązanie docelowe pozostało wtedy bez zmian.
     temporary.unlink(missing_ok=True)
-    os.symlink(cel, temporary)
+    os.symlink(target, temporary)
     try:
         os.replace(temporary, link)
     except BaseException:
@@ -32,9 +32,9 @@ def version_name(link: Path) -> str | None:
     """Nazwa wersji, na którą wskazuje dowiązanie kanału albo środowiska; None bez dowiązania."""
     if not link.is_symlink():
         return None
-    cel = link.resolve()
+    target = link.resolve()
     # Dowiązanie środowiska wskazuje na `wersje/<wersja>/files`, kanał na `wersje/<wersja>`.
-    return cel.parent.name if cel.name == _FILES_DIRECTORY else cel.name
+    return target.parent.name if target.name == _FILES_DIRECTORY else target.name
 
 
 def without_duplicates(wersje: Iterable[str | None]) -> list[str]:

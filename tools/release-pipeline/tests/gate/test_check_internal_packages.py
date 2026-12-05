@@ -127,12 +127,12 @@ def test_python_package_from_public_index(create_repository, run_checks, publish
     [
         ('name = "nexus"', "brak `[[tool.uv.index]]"),
         ("explicit = true", "bez `explicit = true`"),
-        ("4874", "adres inny"),
+        ("python-index.example.test", "adres inny"),
         ('nexus-api-contracts = { index = "nexus" }', "bez `[tool.uv.sources]"),
     ],
 )
 def test_python_config_index(create_repository, run_checks, published, change, fragment) -> None:
-    pyproject = PYPROJECT.replace(change, "x" if change == "4874" else "")
+    pyproject = PYPROJECT.replace(change, "x" if change.endswith(".test") else "")
     report = run_checks(
         python_repo(create_repository, uv_lock(), pyproject), 28, published_jsonl=published
     )
