@@ -24,6 +24,7 @@ if [ "${1:-}" = fast ]; then
 fi
 # Krótka ścieżka katalogu tymczasowego testów: gniazda PostgreSQL i Valkey mają limit długości ścieżki (107 znaków).
 BASETEMP="${NEXUS_TEST_TMPDIR:-${TMPDIR:-/tmp}/nexus-tests}"
+mkdir -p "${BASETEMP%/*}"
 MARKER=(--basetemp="${BASETEMP}")
 
 #: Składniki, których testy uruchamiają PostgreSQL, Valkey albo kontenery; tryb `fast` ich nie obejmuje.
@@ -36,7 +37,7 @@ WYMAGAJACE_USLUG=(
 if [ "${#ARGUMENTY[@]}" -gt 0 ]; then
   SKLADNIKI=("${ARGUMENTY[@]%/}")
 else
-  mapfile -t SKLADNIKI < <(find apps services packages tools -mindepth 1 -maxdepth 1 -type d | sort)
+  mapfile -t SKLADNIKI < <(find apps services packages tools deploy -mindepth 1 -maxdepth 1 -type d | sort)
   SKLADNIKI+=(tests/contract)
   mapfile -t PRZEKROJOWE < <(find tests/integration tests/e2e -mindepth 1 -maxdepth 1 -type d 2> /dev/null | sort)
   SKLADNIKI+=("${PRZEKROJOWE[@]}")

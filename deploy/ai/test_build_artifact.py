@@ -33,7 +33,7 @@ def test_wheel_packages_reads_component_names(tmp_path: Path) -> None:
     _write_manifest(tmp_path, "packages/ai-b", "pakiet-b")
     _write_manifest(tmp_path, "services/other-c", "obcy")
 
-    assert build_artifact.wheel_packages(tmp_path) == ("proces-a", "pakiet-b")
+    assert build_artifact.wheel_packages(tmp_path) == ("pakiet-b", "proces-a")
 
 
 def test_interfaces_built_after_wheels() -> None:
