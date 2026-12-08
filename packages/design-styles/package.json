@@ -33,6 +33,6 @@
   "devDependencies": {
     "@nexus/design-tokens": "workspace:*",
     "@types/node": "26.6.4",
-    "happy-dom": "20.14.5"
+    "happy-dom": "21.0.4"
   }
 }
