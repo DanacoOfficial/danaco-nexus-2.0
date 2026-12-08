@@ -15,7 +15,6 @@ import {html} from '//resources/lit/v3_0/lit.rollup.js';
 import type {NexusSidebarAppElement} from './sidebar_app.js';
 
 export function getHtml(this: NexusSidebarAppElement) {
-  // clang-format off
   return html`<!--_html_template_start_-->
 <nav role="tablist" aria-label="${this.i18n('sections')}">
   ${this.sections_.map(section => html`
@@ -170,7 +169,6 @@ ${this.section_ === 'collections' && !this.needsAccount_ ? html`
       </ul>`}
   </section>` : ''}
 <!--_html_template_end_-->`;
-  // clang-format on
 }
 
 // Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.

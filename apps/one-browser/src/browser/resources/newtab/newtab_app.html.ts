@@ -17,7 +17,6 @@ import {html} from '//resources/lit/v3_0/lit.rollup.js';
 import type {NexusNewtabAppElement} from './newtab_app.js';
 
 export function getHtml(this: NexusNewtabAppElement) {
-  // clang-format off
   return html`<!--_html_template_start_-->
 <div class="top">
   ${this.showClock_ ? html`
@@ -139,7 +138,6 @@ export function getHtml(this: NexusNewtabAppElement) {
     </fieldset>` : ''}
 </div>
 <!--_html_template_end_-->`;
-  // clang-format on
 }
 
 // Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.

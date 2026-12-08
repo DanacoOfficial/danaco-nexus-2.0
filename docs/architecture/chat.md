@@ -64,7 +64,7 @@ Nexus Chat daje każdemu kontu Nexus Home (Free) komunikator tekstowy między ko
 | Co dostaje użytkownik Free | Zakres |
 |---|---|
 | Rozmowy 1:1 | z dowolnym kontem Nexus znalezionym po dokładnym adresie albo z Nexus Contacts; nieznajomy trafia do „próśb o rozmowę” |
-| Rozmowy grupowe | do limitu członków z API uprawnień (`chat.group_members` = 50, `docs/architecture/ecosystem-structure.md`, rozdział „Limity Free”, decyzja O-16), role: właściciel, administrator, członek |
+| Rozmowy grupowe | do limitu członków z API uprawnień (`chat.group_members` = 50, `docs/architecture/ecosystem-structure.md`, rozdział „Limity Free”), role: właściciel, administrator, członek |
 | Załączniki | przekaz z urządzenia na urządzenie: plik do 10 MB w Free (100 MB w planach płatnych) przesłany przez czat czeka na odbiorców najwyżej 7 dni i nie zajmuje miejsca w chmurze; odbiorca pobiera go wyłącznie przez czat (kontrola członkostwa) i zapisuje na urządzeniu albo — gdy ma miejsce w planie — w swoim Nexus Cloud (rozdział „Załączniki — decyzja: przekaz z urządzenia na urządzenie (decyzja właściciela 04.10.2026)”) |
 | Potwierdzenia odczytu | kursor odczytu na członka; możliwość wyłączenia (wtedy nie widzi się też cudzych) |
 | Obecność | „dostępny” i „ostatnio widziany” tylko dla osób ze wspólną rozmową; możliwość ukrycia |
@@ -100,7 +100,7 @@ Komunikacja do użytkownika (tekst w ustawieniach i w polityce prywatności, `do
 
 ## 4. Repozytorium `nexus-chat` i moduły
 
-Technologie z uzasadnieniem: Python 3.12 + FastAPI + SQLAlchemy 2 (async) + `redis` (klient Valkey) — ten sam stos co `nexus-ai/backend/pyproject.toml` i usługi fundamentu, ten sam wzorzec WebSocket co `pulpit.py`; szkielet usługi z `nexus-app-contract` (S1–S15), biblioteka szyny `nexus-events` (`docs/adr/0004-shared-data-and-sync.md`, rozdział „Biblioteka szyny”), BFF według wzorca `home-api` (moduł `auth`, `docs/architecture/home.md`); React + TypeScript + Vite dla aplikacji web `chat.danaco-nexus.pl` w powłoce `@nexus/design-shell` (stos `nexus-ai/frontend`); migracje schematu przez Alembic (nowa baza, wersjonowane migracje zamiast `create_all` z dopisywaniem kolumn w `nexus-ai/backend/nexus/db.py:305-311`).
+Technologie z uzasadnieniem: Python 3.12 + FastAPI + SQLAlchemy 2 (async) + `redis` (klient Valkey) — ten sam stos co `nexus-ai/backend/pyproject.toml` i usługi fundamentu, ten sam wzorzec WebSocket co `pulpit.py`; szkielet usługi z `nexus-app-contract` (wszystkie obowiązki szkieletu usługi), biblioteka szyny `nexus-events` (`docs/adr/0004-shared-data-and-sync.md`, rozdział „Biblioteka szyny”), BFF według wzorca `home-api` (moduł `auth`, `docs/architecture/home.md`); React + TypeScript + Vite dla aplikacji web `chat.danaco-nexus.pl` w powłoce `@nexus/design-shell` (stos `nexus-ai/frontend`); migracje schematu przez Alembic (nowa baza, wersjonowane migracje zamiast `create_all` z dopisywaniem kolumn w `nexus-ai/backend/nexus/db.py:305-311`).
 
 ```
 nexus-chat/
@@ -114,7 +114,7 @@ nexus-chat/
 │       ├── internal_app.py         port wewnętrzny +1: /api/chat/v1/internal/* (search-documents, search-acl-groups,
 │       │                           notification-previews, reports), /metrics
 │       ├── bff/                    logowanie OIDC (kod + PKCE, private_key_jwt), sesja w Valkey, ciasteczko __Host-nexus_chat_session, kontekst powłoki
-│       ├── config.py               ustawienia ze zmiennych środowiskowych i plików *_FILE (S14)
+│       ├── config.py               ustawienia ze zmiennych środowiskowych i plików *_FILE (walidacja konfiguracji przy starcie)
 │       ├── auth.py                 weryfikacja tokenów przez nexus-identity-client (JWKS), zakresy, tokeny usług
 │       ├── db.py, models.py        tabele z rozdziału „Model danych”
 │       ├── conversations.py        rozmowy, członkostwo, prośby o rozmowę
@@ -132,7 +132,7 @@ nexus-chat/
 │       ├── events/
 │       │   ├── outbox.py           event_outbox (DDL `docs/adr/0004-shared-data-and-sync.md`, rozdział „Publikacja: event_outbox”) i przekaźnik
 │       │   └── consumers.py        grupa chat.events (identity.*, billing.entitlements.changed, billing.usage.threshold_reached, cloud.file.*)
-│       ├── lifecycle.py            konsument usunięcia konta i część eksportu (załącznik „Usunięcie konta i eksport danych”, S11)
+│       ├── lifecycle.py            konsument usunięcia konta i część eksportu (załącznik „Usunięcie konta i eksport danych”)
 │       ├── premium_extensions.py   POST /premium-extension-events → chat.premium_extension.viewed/.activated
 │       ├── search_documents.py     dokumenty i grupy uprawnień dla indeksu `docs/architecture/search.md`
 │       ├── previews.py             podglądy dla centrum powiadomień (kontrakt `docs/adr/0007-notifications.md`)
@@ -142,7 +142,7 @@ nexus-chat/
 ├── packages/chat-protocol/         @nexus/chat-protocol: typy ramek i klient WebSocket ze wznowieniem (web i klienci natywni)
 ├── tests/ (unit, api, gateway, contract, e2e Playwright, load k6)
 ├── deploy/ (szablony systemd, wartości przedsionków; trasy Caddy z rejestru składników)
-├── openapi/openapi.json          opis API generowany z kodu (`docs/adr/0004-shared-data-and-sync.md` S15)
+├── openapi/openapi.json          opis API generowany z kodu (`docs/adr/0004-shared-data-and-sync.md`, obowiązek opisu API)
 └── docs/ (protokół, runbook.md według wzoru `docs/adr/0015-support-and-operations.md`)
 ```
 
@@ -428,7 +428,7 @@ Fragment deklaracji:
 | Limity Free (z API uprawnień `nexus-billing`, biblioteka `nexus-entitlements`) | `chat.group_members` (50), `chat.attachment_max_bytes` (10 MB na plik w Free, 100 MB w planach płatnych); załączniki i tekst wiadomości nie liczą się do miejsca planu (przekaz, rozdział „Załączniki — decyzja: przekaz z urządzenia na urządzenie (decyzja właściciela 04.10.2026)”) |
 | Załączniki | przekaz z terminem 7 dni (rozdział „Załączniki — decyzja: przekaz z urządzenia na urządzenie (decyzja właściciela 04.10.2026)”); pobranie wyłącznie przez `GET /attachments/{id}` z kontrolą członkostwa i nagłówkami `Content-Disposition: attachment`, `X-Content-Type-Options: nosniff`; skan antywirusowy `clamd` przy przyjęciu; przekroczenie przestrzeni — 429 `limit-planu` |
 | Valkey | użytkownik ACL `nexus_chat` na instancji ulotnej (klucze `chat:*`, kanały `chat.*`) i `nexus-chat` na instancji szyny (tylko `XADD nexus:events:chat` i grupy czatu) — krok „Valkey z ACL na środowisko”, `docs/adr/0004-shared-data-and-sync.md`, rozdział „Instancje i środowiska”; naprawa z audytu 06 |
-| Sekrety | dane dostępowe do PostgreSQL i dwóch instancji Valkey, klucz prywatny klientów `nexus-chat-web` i `nexus-chat-service` (`private_key_jwt`), klucz sesji BFF, klucz HMAC kursorów (S4); pliki przez `LoadCredential` (krok „Sekrety”) |
+| Sekrety | dane dostępowe do PostgreSQL i dwóch instancji Valkey, klucz prywatny klientów `nexus-chat-web` i `nexus-chat-service` (`private_key_jwt`), klucz sesji BFF, klucz HMAC kursorów; pliki przez `LoadCredential` (krok „Sekrety”) |
 
 ### 8.1 Usuwanie konta (załącznik „Usunięcie konta i eksport danych”)
 

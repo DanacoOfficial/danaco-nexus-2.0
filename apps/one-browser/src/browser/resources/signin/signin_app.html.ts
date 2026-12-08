@@ -15,7 +15,6 @@ import {html} from '//resources/lit/v3_0/lit.rollup.js';
 import type {NexusSigninAppElement} from './signin_app.js';
 
 export function getHtml(this: NexusSigninAppElement) {
-  // clang-format off
   return html`<!--_html_template_start_-->
 ${this.step_ === 'start' ? html`
   <form>
@@ -47,7 +46,6 @@ ${this.step_ === 'done' ? html`
     <p>${this.i18n('doneAccount', this.email_)}</p>
   </form>` : ''}
 <!--_html_template_end_-->`;
-  // clang-format on
 }
 
 // Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.

@@ -29,7 +29,7 @@ obowiązują także znak produktu.
 1. Spójność z rodziną Danaco Nexus — wspólne elementy konstrukcji, nie tylko barwy.
 2. Odrębność od znaku macierzystego widoczna w 32 px (znak produktu nie może być mylony z marką parasolową).
 3. Rozpoznawalność w 16 px, czytelność w monochromii, unikalność wobec Edge / Chrome / Brave / Arc / Opera,
-   skalowalność (kryteria zlecenia, F3 pkt 1).
+   skalowalność (kryteria zlecenia, punkt 1).
 
 ## Rozważone kierunki
 

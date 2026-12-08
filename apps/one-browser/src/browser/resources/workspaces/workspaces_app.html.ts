@@ -15,7 +15,6 @@ import {html} from '//resources/lit/v3_0/lit.rollup.js';
 import type {NexusWorkspacesAppElement} from './workspaces_app.js';
 
 export function getHtml(this: NexusWorkspacesAppElement) {
-  // clang-format off
   return html`<!--_html_template_start_-->
 <main>
   <h1>${this.i18n('title')}</h1>
@@ -50,7 +49,6 @@ export function getHtml(this: NexusWorkspacesAppElement) {
   </ul>
 </main>
 <!--_html_template_end_-->`;
-  // clang-format on
 }
 
 // Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.

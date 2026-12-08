@@ -83,7 +83,7 @@ format).
 
 - Nowy dostawca to jeden adapter i atrapa formatu przewodowego w testach.
 - Zmiana formatu API dostawcy wymaga zmiany adaptera. Testy na atrapach formatów wykrywają regresje po naszej
-  stronie, ale nie zmiany po stronie dostawcy. Test dymny z prawdziwymi kluczami trafia do F14.
+  stronie, ale nie zmiany po stronie dostawcy. Test dymny z prawdziwymi kluczami trafia do kontroli jakości wydania.
 
 <!-- Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved. -->
 <!-- Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl -->

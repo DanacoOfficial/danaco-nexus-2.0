@@ -73,7 +73,7 @@ Granice:
 
 | Co | Gdzie | Stan |
 |---|---|---|
-| Witryna Astro (etap 1) | kod witryny 1.0 (Astro 7.3.5, `package.json` `danaco-nexus-witryna` 0.1.0, zależności `astro`, `marked` 18.0.14, `sanitize-html` 2.17.7, Node ≥ 24) | wdrożona 28.09.2026 23:12 UTC (Z31) i **cofnięta 29.09.2026 00:17 UTC na polecenie właściciela**: strona główna miała ok. 1/3 treści dawnej (5060 px wobec 15 659 px). Decyzja właściciela (pamięć „Rozdział witryny tylko 1:1”): nowej witryny Astro nie wdrażać bez porównania treści i akceptacji |
+| Witryna Astro (etap 1) | kod witryny 1.0 (Astro 7.3.5, `package.json` `danaco-nexus-witryna` 0.1.0, zależności `astro`, `marked` 18.0.14, `sanitize-html` 2.17.7, Node ≥ 24) | wdrożona 28.09.2026 23:12 UTC i **cofnięta 29.09.2026 00:17 UTC na polecenie właściciela**: strona główna miała ok. 1/3 treści dawnej (5060 px wobec 15 659 px). Decyzja właściciela (pamięć „Rozdział witryny tylko 1:1”): nowej witryny Astro nie wdrażać bez porównania treści i akceptacji |
 
 Wniosek wiążący dla planu: **treścią wyjściową do porównania 1:1 jest strona aplikacji (landing + portal), nie witryna Astro**. Witryna Astro daje szkielet techniczny (budowa, wydania, kontrole jakości, SEO), a nie treść.
 
@@ -143,7 +143,7 @@ Wniosek wiążący dla planu: **treścią wyjściową do porównania 1:1 jest st
 | `narzedzia/eksport-tresci.sh` (format `wersja: 1`) | zastąpić kontraktem eksportu `wersja: 2` z centrum pomocy rozwiązania „Wsparcie i eksploatacja” | `narzedzia/pobierz-tresci.sh` |
 | `narzedzia/przenies-tresc-prawna.mjs` | przechodzi, zmiana źródła na dokumenty prawne ekosystemu (`docs/adr/0013-security-and-gdpr.md`) | `narzedzia/` |
 | Nexus AI `frontend/src/landing/` (`tresc.ts`: `HERO_MARKA`, `HERO_WARIANTY`, `WSTEPY_SEKCJI`, `KOLEJNOSC_SEKCJI`; `sekcje.tsx`, `SekcjaPolecen.tsx`, `SekcjaFunkcje.tsx`, `SekcjaNarzedzi.tsx`, `InstallSection.tsx`, `PlanyCennika.tsx`) i media `frontend/public/{kampania,film,ruch,tla,znak}` | treść i media przechodzą przez porównanie 1:1 (rozdział „Porównanie treści 1:1 i akceptacja właściciela (krok obowiązkowy)”) na `/premium`, `/premium/agent`, `/premium/ai`, `/download`; kod React jest wzorcem, nie przechodzi wprost | `src/pages/premium/**`, katalog mediów `<korzeń projektu>/build/workspace/media/witryna` |
-| Nexus AI `frontend/src/witryna/` (`mapa-witryny.ts`, `Nawigacja.tsx`, `Stopka.tsx`) | wzorzec jednej nawigacji i jednej stopki (rozstrzygnięcie R6 z `05-witryna-spojnosc`) | `src/components/Nawigacja.astro`, `Stopka.astro`, `src/dane/mapa-witryny.json` |
+| Nexus AI `frontend/src/witryna/` (`mapa-witryny.ts`, `Nawigacja.tsx`, `Stopka.tsx`) | wzorzec jednej nawigacji i jednej stopki (rozstrzygnięcie o jednej nawigacji i jednej stopce z `05-witryna-spojnosc`) | `src/components/Nawigacja.astro`, `Stopka.astro`, `src/dane/mapa-witryny.json` |
 | Nexus AI `frontend/src/portal/sprzedawca.ts` | wydzielić dane rejestrowe | `src/dane/sprzedawca.json` (KRS, NIP, REGON w stopce; adres siedziby wyłącznie `/contact` i dokumenty prawne) |
 | Nexus AI `frontend/src/portal/strony/{Glowna,Oferta,Funkcje,Narzedzia,Zastosowania,Cennik,Kontakt,Szukaj,Dokumentacja,ListaWpisow,Wpis,Prywatnosc,Regulamin,Cookies}.tsx`, `frontend/src/landing/`, `backend/nexus/portal/prerender.py`, `kanaly.py` | wygasić w aplikacji **po** przełączeniu (zadanie repozytorium `nexus-ai` po kroku „Akceptacja właściciela i przełączenie”); witryna przejmuje mapę witryny i kanał Atom | — |
 | Nexus AI `backend/nexus/portal/{tresc,repozytorium,materialy}.py`, `docs/portal/tresci-*` | wydzielić do centrum pomocy rozwiązania „Wsparcie i eksploatacja” (moduł `help` w `nexus-platform`) — źródło eksportu `wersja: 2` | poza witryną |
@@ -332,7 +332,7 @@ Liczba pozycji `strona` w eksporcie: migawka witryny (`tresci/tresci-portalu.jso
 
 ### 5.5 Nawigacja i stopka
 
-- Jedna nawigacja i jedna stopka na każdej stronie (rozstrzygnięcie R6 z `05-witryna-spojnosc/PLAN.md`), odsyłacze z `mapa-witryny.json`.
+- Jedna nawigacja i jedna stopka na każdej stronie (rozstrzygnięcie o jednej nawigacji i jednej stopce z `05-witryna-spojnosc/PLAN.md`), odsyłacze z `mapa-witryny.json`.
 - Pasek: znak Nexus, „Aplikacje”, „Premium”, „Cennik”, „Pomoc”, „Pobierz”; po prawej „Zaloguj się” i „Załóż konto”.
 - Stopka: kolumny Aplikacje (10), Premium, Konto i plany (Nexus Home, cennik, pobieranie), Pomoc (pomoc, wiedza, blog, kontakt, stan usług); wiersz prawny: `© <rok> Danaco Holding Group Sp. z o.o.`, KRS, NIP, REGON z `sprzedawca.json`, odsyłacze prawne, przełącznik motywu i „Wycisz animacje”.
 - **Stopka nie zawiera adresu siedziby** (decyzja właściciela 29.09.2026: `danaco-nexus.pl` to strona produktu, nie strona spółki). Adres siedziby występuje wyłącznie na `/contact` i w dokumentach prawnych. Kontrola maszynowa: kontrola jakości z rozdziału „Kryteria jakości jako progi maszynowe”, warunek `stopka-bez-adresu`.
@@ -539,7 +539,7 @@ Witryna daje miejsce (`/help`, `/wiedza`, `/blog`) i render; treść, redakcję 
 }
 ```
 
-Reguły: tylko opublikowane pozycje; `id` wpisów bloga bez zmian względem dzisiejszych (ciągłość Atom); `dawne_adresy` — dawne adresy pozycji (dla treści z portalu wypełnia adapter `wersja: 1` — `wersja: 2`; zmiana `slug` w rozwiązaniu „Wsparcie i eksploatacja” dopisuje poprzedni adres), źródło kolumny `poprzednie` w `adresy-witryny.json` (rozdział „Adresy nowe i jedna mapa 301 (styk z poza planem 2.0)”); `zmieniono` = zmiana treści (dzisiejsze Z14 `lastmod`); budowa odrzuca plik niezgodny ze schematem. Dostarczenie: eksport modułu `help` (`docs/adr/0015-support-and-operations.md`); `narzedzia/pobierz-tresci.sh` zapisuje go do `wejscia/tresci.json`. Przebudowa po publikacji: moduł `help` publikuje zdarzenie publikacji treści (nazwa i kształt — `docs/adr/0015-support-and-operations.md`), `nexus-platform` uruchamia budowę witryny i promocję według `docs/architecture/platform.md` część W (ścieżka szybka tylko dla zmian treści — sprawa „Przebudowa witryny po publikacji artykułu pomocy”). Wyszukiwarka `/help`: indeks statyczny po stronie przeglądarki, budowany z eksportu; narzędzie do wyboru z dziedziny `web` programów serwera w kroku „Pomoc, wiedza, blog, strony treści”.
+Reguły: tylko opublikowane pozycje; `id` wpisów bloga bez zmian względem dzisiejszych (ciągłość Atom); `dawne_adresy` — dawne adresy pozycji (dla treści z portalu wypełnia adapter `wersja: 1` — `wersja: 2`; zmiana `slug` w rozwiązaniu „Wsparcie i eksploatacja” dopisuje poprzedni adres), źródło kolumny `poprzednie` w `adresy-witryny.json` (rozdział „Adresy nowe i jedna mapa 301 (styk z poza planem 2.0)”); `zmieniono` = zmiana treści (dzisiejsze `lastmod`); budowa odrzuca plik niezgodny ze schematem. Dostarczenie: eksport modułu `help` (`docs/adr/0015-support-and-operations.md`); `narzedzia/pobierz-tresci.sh` zapisuje go do `wejscia/tresci.json`. Przebudowa po publikacji: moduł `help` publikuje zdarzenie publikacji treści (nazwa i kształt — `docs/adr/0015-support-and-operations.md`), `nexus-platform` uruchamia budowę witryny i promocję według `docs/architecture/platform.md` część W (ścieżka szybka tylko dla zmian treści — sprawa „Przebudowa witryny po publikacji artykułu pomocy”). Wyszukiwarka `/help`: indeks statyczny po stronie przeglądarki, budowany z eksportu; narzędzie do wyboru z dziedziny `web` programów serwera w kroku „Pomoc, wiedza, blog, strony treści”.
 
 ### 7.6 Pobieranie aplikacji
 
@@ -559,7 +559,7 @@ Witryna nie publikuje zdarzeń (jest statyczna). Promocję wersji ogłasza platf
 | Mapa witryny | `sitemap.xml` ze wszystkich stron mapy (bez `/404`), `lastmod` tylko przy zmianie treści; adres w `robots.txt` |
 | `robots.txt` | z decyzji D2 SEO (łatka 0006): roboty blokowane i grupy imienne; brak ścieżek aplikacji (witryna ich nie ma) |
 | Treść bez JavaScriptu | całość treści w HTML z budowy (audyt 04, 5.2 — dzisiejszy problem portalu znika z założenia) |
-| Wydajność | JS tylko jako pliki (`assetsInlineLimit: 0`, gotowe pod CSP); najwyżej dwa tła WebGL na stronę (R8 z `05-witryna-spojnosc`); media: pętle ≤ 2 MB, filmy po kliknięciu ≤ 15 MB, plakaty ≤ 150 kB (R9), poza wersjami w katalogu mediów `<korzeń projektu>/build/workspace/media/witryna` z manifestem sum |
+| Wydajność | JS tylko jako pliki (`assetsInlineLimit: 0`, gotowe pod CSP); najwyżej dwa tła WebGL na stronę (rozstrzygnięcie o tłach WebGL z `05-witryna-spojnosc`); media: pętle ≤ 2 MB, filmy po kliknięciu ≤ 15 MB, plakaty ≤ 150 kB (rozstrzygnięcie o rozmiarach mediów), poza wersjami w katalogu mediów `<korzeń projektu>/build/workspace/media/witryna` z manifestem sum |
 | Po promocji | IndexNow i zgłoszenie mapy w Search Console — operacje witryny (rozdział „Operacje SEO — właściciel: `nexus-website`”), uruchamiane przez potok po promocji publicznej |
 
 ### 8.1 Operacje SEO — właściciel: `nexus-website`
@@ -736,7 +736,7 @@ Kryterium przyjęcia wpisu (krok „Artefakt i promocja przez potok”): `nexus-
 
 ## 11. Porównanie treści 1:1 i akceptacja właściciela (krok obowiązkowy)
 
-Podstawa: decyzje właściciela z 29.09.2026 (cofnięcie Z31; „zgoda na przełączenie nie jest zgodą na mniejszą treść”). Nexus 2.0 zmienia przekaz strony (Free bez AI), więc porównanie nie żąda identyczności, tylko **pełnego rozliczenia każdej sekcji dawnej strony** i jawnej akceptacji właściciela.
+Podstawa: decyzje właściciela z 29.09.2026 (cofnięcie wdrożenia z 28.09.2026; „zgoda na przełączenie nie jest zgodą na mniejszą treść”). Nexus 2.0 zmienia przekaz strony (Free bez AI), więc porównanie nie żąda identyczności, tylko **pełnego rozliczenia każdej sekcji dawnej strony** i jawnej akceptacji właściciela.
 
 | Nr | Czynność | Wynik | Kryterium maszynowe |
 |---|---|---|---|

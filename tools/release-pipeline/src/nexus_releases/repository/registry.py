@@ -22,8 +22,7 @@ from ..gate.config import LAYERS, PROFILES, binding_file, load_toml
 
 KINDS = ("service", "web", "package", "client", "tool", "ecosystem")
 ID_PATTERN = re.compile(r"^[a-z][a-z0-9]*(-[a-z0-9]+)*$")
-#: Składniki będące częścią innej aplikacji (rozstrzygnięcie „Wydanie całej aplikacji”): wydaje się.
-#: aplikację jako całość
+#: Składniki będące częścią innej aplikacji wydają się razem z nią, ponieważ aplikację wydaje się jako całość (rozstrzygnięcie „Wydanie całej aplikacji”).
 APPLICATION_PARTS = {
     **dict.fromkeys(("identity", "billing", "website"), "nexus-home"),
     **dict.fromkeys(

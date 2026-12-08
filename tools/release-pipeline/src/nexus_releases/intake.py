@@ -99,8 +99,7 @@ def _extract(
     python = manifest["runtime"]["python"]
     if python is None:
         return
-    # Aplikacja z częściami ma tę cechę, że każda część z usługą Pythona ma własny `.venv`.
-    # (rozstrzygnięcie „Wydanie całej aplikacji”)
+    # Aplikacja z częściami ma tę cechę, że każda część z usługą Pythona ma własny `.venv` (rozstrzygnięcie „Wydanie całej aplikacji”).
     for place in (files, *sorted(d for d in files.iterdir() if d.is_dir())):
         if (place / "requirements.lock").is_file():
             settings.venv_builder(place, python)

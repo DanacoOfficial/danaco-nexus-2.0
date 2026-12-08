@@ -74,7 +74,7 @@ Serwer: 32 rdzenie, 125 GiB RAM (`/proc/meminfo` 131 492 028 kB), `/` 30 GB (51%
 | Jednostka | Konto | Nasłuch | Kod / plik konfiguracji | `MemoryMax` / `TasksMax` (odczyt 03.10) | Stan z audytu 06 |
 |---|---|---|---|---|---|
 | `danaco-nexus-api` | Nexus 1.0 (999) | `127.0.0.1:<port>` | `produkcja/biezaca` — `wersje/20261003-113837-1166b63a`, uvicorn `nexus.api.app` | 8 GiB / 142937 | brak `TasksMax` (NISKI „limity usług”) |
-| `danaco-nexus-worker` | Nexus 1.0 | — | `python -m nexus.worker` | infinity / 142937 | jednostka z 28.09 zamiast szablonu Z51, brak `After=valkey` (WYSOKI) |
+| `danaco-nexus-worker` | Nexus 1.0 | — | `python -m nexus.worker` | infinity / 142937 | jednostka z 28.09 zamiast szablonu z utwardzeniem, brak `After=valkey` (WYSOKI) |
 | `danaco-nexus-przedsionek` | Nexus 1.0 | `127.0.0.1:<port>` | `przedsionek/wersja` | 4 GiB / 142937 | to samo konto co produkcja (WYSOKI „przedsionek bez izolacji”) |
 | `danaco-nexus-worker-przedsionek` | Nexus 1.0 | — | jak wyżej | infinity / 142937 | jak wyżej + WYSOKI „workery bez limitów” |
 | `danaco-nexus-postgres` | Nexus 1.0 | gniazdo `produkcja/dane<gniazdo lokalne>` (`listen_addresses=` puste) | `<katalog PostgreSQL>/…/18/bin/postgres` | infinity / 142937 | rola Nexus 1.0 z `rolsuper=t` dla produkcji i przedsionka, brak `pg_ident.conf` (WYSOKI) |
@@ -112,7 +112,7 @@ Serwer: 32 rdzenie, 125 GiB RAM (`/proc/meminfo` 131 492 028 kB), `/` 30 GB (51%
 | `nextcloud` / `nextcloud_test` | `nextcloud` / `nextcloud_test` | hasło | f |
 | `nexus_one_sync` / `nexus_one_sync_test` | `nexus_one_sync` / `nexus_one_sync_test` | hasło | f |
 
-Ról `nexus_app` (Z29) i `nexus_test_app` (Z30) nie ma.
+Ról `nexus_app` i `nexus_test_app` nie ma.
 
 ### 3.4 Konta systemowe
 
@@ -152,7 +152,7 @@ Język: Python 3.12 (zgodnie z produkcją Nexus AI, `instalacja.sh:93` cpython-3
 | Moduł | Zawartość | Źródło istniejące |
 |---|---|---|
 | `uslugi/skladniki.json` | rejestr 26 składników: `id`, `id_kodu`, role usług (`api`, `worker`, `webhooks`, …), porty bazowe, konta na środowisko, bazy, użytkownik Valkey, token Qdranta, plik Caddy, limity, trwałe katalogi danych, sekrety (nazwy) | nowy; wartości z rozdziału „Tabela docelowa: 26 składników” |
-| `uslugi/szablony/` | szablony jednostek: `uslugi/szablony/aplikacja-api.service.szablon`, `aplikacja-worker.service.szablon`, `aplikacja-timer.{service,timer}.szablon`, `aplikacja-migracje.service.szablon`, `postgres.service.szablon`, `valkey.service.szablon`, `qdrant.service.szablon`, `languagetool.service.szablon`, `npm.service.szablon` (Verdaccio, rozdział „Usługi wspólne (w posiadaniu `platforma`)”), `powiadom@.service.szablon`, `srodowisko.target.szablon` (jeden `target` na środowisko i składnik) | `nexus-ai/deploy/systemd/szablony/*.szablon` (utwardzenie Z51, `OnFailure`, `RequiresMountsFor`) |
+| `uslugi/szablony/` | szablony jednostek: `uslugi/szablony/aplikacja-api.service.szablon`, `aplikacja-worker.service.szablon`, `aplikacja-timer.{service,timer}.szablon`, `aplikacja-migracje.service.szablon`, `postgres.service.szablon`, `valkey.service.szablon`, `qdrant.service.szablon`, `languagetool.service.szablon`, `npm.service.szablon` (Verdaccio, rozdział „Usługi wspólne (w posiadaniu `platforma`)”), `powiadom@.service.szablon`, `srodowisko.target.szablon` (jeden `target` na środowisko i składnik) | `nexus-ai/deploy/systemd/szablony/*.szablon` (utwardzenie jednostek, `OnFailure`, `RequiresMountsFor`) |
 | `uslugi/renderuj.py` | render jednostek i plików usług (`pg_hba.conf`, `pg_ident.conf`, `valkey.conf` + `users.acl`, `qdrant/config.yaml`, pliki Caddy) z rejestru i pliku wartości serwera; `--sprawdz` porównuje z zainstalowanymi (kod 1 przy różnicy) | scalenie `nexus-ai/deploy/systemd/renderuj.py` i `deploy/serwer/renderuj.py` |
 | `uslugi/zainstaluj.py` | `nexus-platform uslugi przelacz <id> --srodowisko <srod> [--wersja <w>] [--zamek <plik>]` — jedyne polecenie przestawiające dowiązanie środowiska (`docs/architecture/overview.md`, załącznik „Konwencja środowisk”; rozdział „Kto przestawia dowiązanie środowiska”): z `--wersja` weryfikacja, przestawienie `biezaca`, potem zawsze render, `install -m 0644`, `daemon-reload`, restart `target` składnika, `nexus-doctor --skladnik <id>`; z `--zamek <components.lock.json>` sprawdzenie wpisu `<id>` w zamku (środowiska `test` i `produkcja`); `nexus-platform caddy wdroz --srodowisko <srod>` (rozdział „Caddy: jedno źródło konfiguracji”); `nexus-platform uslugi migruj <id> --srodowisko <srod> --wersja <w> --faza expand\|data\|contract` — start jednostki migracji rolą `_migrator`; `nexus-platform uslugi port <id> --srodowisko <srod> --wewnetrzny` | logika `wypchnij.sh przeladuj`, `porownaj_jednostki` (łatka audytu) i `uklad.sh przestaw` (`rename(2)` dowiązania) |
 | `uslugi/caddy.py` | `nexus-platform caddy renderuj --srodowisko <srod> [--zamek <plik>] [--skladnik <id>] --wyjscie <katalog>` (render bez instalacji) i część instalacyjna wołana przez `caddy wdroz` (rozdział „Caddy: jedno źródło konfiguracji”) | `deploy/caddy/*.caddy` (treść), `wypchnij.sh` (porównanie z `<katalog konfiguracji Caddy>/witryny`) |
@@ -219,7 +219,7 @@ Dzisiejsze nazwy monolitu Nexus AI zostają do jego wygaszenia (poza planem 2.0)
 | Porty | wyłącznie `127.0.0.1`; wartości z rozdziału „Konwencja środowisk” (n — pozycja składnika w `docs/architecture/overview.md`, rozdział „Identyfikatory składników”, 0–25): `+0` HTTP podawane przez Caddy (w tym `/health/live`, `/health/ready`); `+1` port wewnętrzny: trasy `/api/<prefiks>/v1/internal/*`, `/api/identity/v1/internal/admin/*`, kolejki `/api/<prefiks>/v1/internal/queues*` i `/metrics`; `+2`, `+3` procesy dodatkowe produkcji (webhooki `billing` 9232, Stalwart, Nextcloud, Sync, aktualizacje); `+5`/`+6` przedsionek składnika, `+7`/`+8` przedsionek ekosystemu; `+4` trzeci port procesów dodatkowych (tylko `mail`, `workspace`, `builder`, `agents` — reguła 11 `docs/architecture/overview.md`), `+9` rezerwa; procesy dodatkowe przedsionków z puli 9460–9499; porty usług wspólnych w tabeli z rozdziału „Usługi wspólne (w posiadaniu `platforma`)” | rejestr portów sprawdzany kontrolą `port bez właściciela`; zakresy wolne na serwerze (odczyt `ss` 03.10) |
 | Caddy | jedno źródło: render z rejestru (rozdział „Caddy: jedno źródło konfiguracji”); jeden plik `<katalog konfiguracji Caddy>/witryny/nexus-<id kodu>.caddy` na składnik (hosty wyłączne składnika we wszystkich środowiskach + fragmenty tras dla hostów wspólnych) + `00-nexus-wspolne.caddy` + `zz-nexus-hosty-wspolne.caddy`; każdy blok `import nexus-naglowki`, `handle_errors { import nexus-naglowki }`, `reverse_proxy` tylko na port HTTP (`+0`) albo dodatkowy z rejestru (`+2`, `+3` albo port z puli przedsionków), nigdy na `+1` | audyt: nagłówki, 401 bez HSTS, trasy na wolne porty |
 | Limity | `MemoryHigh`, `MemoryMax`, `TasksMax`, `CPUWeight`, `MemorySwapMax=0`, `OOMPolicy=continue` w każdej jednostce długo działającej; wartości w rejestrze | audyt: limity usług |
-| Utwardzenie | blok Z51 z szablonu API (`CapabilityBoundingSet=`, `PrivateDevices`, `ProtectProc=invisible`, `SystemCallFilter`, `RestrictAddressFamilies`, `ProtectSystem=strict`, `ReadWritePaths` tylko katalogi składnika), `UMask=0077`; wyjątki (bwrap agenta) w rejestrze z uzasadnieniem | `api.szablon` |
+| Utwardzenie | blok utwardzenia z szablonu API (`CapabilityBoundingSet=`, `PrivateDevices`, `ProtectProc=invisible`, `SystemCallFilter`, `RestrictAddressFamilies`, `ProtectSystem=strict`, `ReadWritePaths` tylko katalogi składnika), `UMask=0077`; wyjątki (bwrap agenta) w rejestrze z uzasadnieniem | `api.szablon` |
 | Uwierzytelnianie wywołań wewnętrznych | `client_credentials` z `private_key_jwt` według `docs/architecture/overview.md`, załącznik „Uwierzytelnianie między usługami”, dla każdej trasy na porcie `+1` poza `/health/live` i `/health/ready`; klucz prywatny klienta `nexus-<id>-service` (i `nexus-<id>-<rola>-service`) w `sekrety/` składnika i środowiska | jeden sposób uwierzytelnienia (zastępuje `X-Nexus-Wewnetrzny`, HMAC Sync i `X-Nexus-Sekret`) |
 | Dzienniki | JSON w jednym wierszu na stdout — journald (`SyslogIdentifier=nexus-<id>`), pola `ts`, `poziom`, `skladnik`, `srodowisko`, `request_id`, `run_id`, `komunikat`; standard pól — `docs/adr/0012-observability.md` | dziś tekst (`logging_setup.py`) |
 
@@ -885,8 +885,8 @@ Ekosystem ma 26 **składników** (`docs/architecture/overview.md`, rozdział „
 | 9 | `one` | `nexus-one/kod` | Free | `client` + `service` (Sync, serwer aktualizacji) | go, node, chromium | `nexus-one-1` |
 | 10 | `cloud` | `nexus-cloud/kod` | Free | `service` + `web` | python, php | wydzielenie z Nexus 1.0 |
 | 11 | `photos` | `nexus-photos/kod` | Free | `service` + `web` | według architektury aplikacji | nowe |
-| 12 | `calendar` | `nexus-calendar/kod` | Free | `service` + `web` | według architektury aplikacji | Nexus Mail F8 + Nexus 1.0 |
-| 13 | `contacts` | `nexus-contacts/kod` | Free | `service` + `web` | według architektury aplikacji | Nexus Mail F8 |
+| 12 | `calendar` | `nexus-calendar/kod` | Free | `service` + `web` | według architektury aplikacji | Nexus Mail (kalendarz i kontakty) + Nexus 1.0 |
+| 13 | `contacts` | `nexus-contacts/kod` | Free | `service` + `web` | według architektury aplikacji | Nexus Mail (kalendarz i kontakty) |
 | 14 | `password` | `nexus-password/kod` | Free | `service` + `web` | według architektury aplikacji | nowe |
 | 15 | `wallet` | `nexus-wallet/kod` | Free | `web` | według architektury aplikacji | nowe |
 | 16 | `chat` | `nexus-chat/kod` | Free | `service` + `web` | według architektury aplikacji | nowe |
@@ -1177,7 +1177,7 @@ Wersja po przyjęciu (`<id>` = identyfikator aplikacji w kodzie, na przykład `i
   manifest.json.bundle      podpis manifestu (cosign sign-blob --bundle), nadany przy przyjęciu
   sbom.cdx.json
   raport-kontroli.json
-  MANIFEST.sha256           suma każdego pliku w pliki/ (wzorzec Z52; suma tego pliku = files_manifest_sha256)
+  MANIFEST.sha256           suma każdego pliku w pliki/ (wzorzec sum kontrolnych; suma tego pliku = files_manifest_sha256)
   kontrola/                 raporty kontroli składnika dołączone do wersji (np. witryna: lhci, axe,
                             porownanie/mapa-pokrycia.csv — `docs/architecture/website.md`, rozdział „Porównanie treści 1:1 i akceptacja właściciela (krok obowiązkowy)”)
   SHA256SUMS                sumy plików metadanych (wszystko poza pliki/)
@@ -1266,7 +1266,7 @@ Przykład pól `web`, `inputs`, `content_only` dla witryny (`docs/architecture/w
 | `version`, `commit` | wersja według 2.6.1; pełny SHA | 8 znaków `version` = prefiks `commit` |
 | `source.pull_request` | zawsze `null` — aplikacje nie mają PR (repozytorium wewnętrzne) | `null`; `source.ref == "refs/heads/main"`, a `commit` należy do `main` w `<element>/kod` (`git merge-base --is-ancestor`); raport kontroli jakości z `main`, nie z budowy lokalnej |
 | `source.preview` | budowa lokalna | `true` = odmowa |
-| `artifact.sha256`, `files_manifest_sha256` | suma archiwum i suma listy plików (`sha256sum` każdego pliku, wzorzec `MANIFEST.sha256` Z52) | przeliczone przez przyjęcie |
+| `artifact.sha256`, `files_manifest_sha256` | suma archiwum i suma listy plików (`sha256sum` każdego pliku, wzorzec `MANIFEST.sha256`) | przeliczone przez przyjęcie |
 | `gate` | skrót raportu kontroli jakości | `tests.full_run == true`, `executed == collected − deselected`, `failed == 0`, liczba blokad `osv.lockfiles` = liczba blokad w archiwum |
 | `contracts` | wersje kontraktów udostępnianych i zakresy wymaganych (SemVer) | składnia; zgodność sprawdza budowa główna |
 | `migrations` | migracje wnoszone przez wersję z fazą | `contract` wymaga `rollback_floor` |
@@ -1296,7 +1296,7 @@ Manifest z polem spoza schematu 1 jest odrzucany przy przyjęciu. Konfiguracja s
 | Cofnięcie | przestawienie dowiązania (sekundy) | jak wyżej + pobranie |
 | Współdzielenie plików między wersjami | dowiązania twarde do poprzedniej wersji (`rsync --link-dest`; nagrania 589 MB współdzielone) | warstwy OCI, ale bez współdzielenia z katalogiem roboczym usług |
 | Poufność | dane zostają na serwerze właściciela | kod i SBOM u zewnętrznego dostawcy (dopuszczalne, ale bez korzyści) |
-| Istniejące narzędzia | manifest Z52, utwardzenie root, kontrola cykliczna integralności, `sprzataj.sh` | Nexus Mail ma przepływ GHCR + cosign, ale dla obrazów Docker, których produkcja Nexusa nie używa |
+| Istniejące narzędzia | manifest sum kontrolnych, utwardzenie root, kontrola cykliczna integralności, `sprzataj.sh` | Nexus Mail ma przepływ GHCR + cosign, ale dla obrazów Docker, których produkcja Nexusa nie używa |
 | Dostępność przy awarii GitHuba | promocja i cofnięcie działają | promocja stoi |
 
 **Wybór: katalog na serwerze.** GitHub jest wyłącznie zdalnym repozytorium (`repozytorium danaco-nexus-2.0`), bez CI; rejestrem prawdy o wersjach jest serwer. Obrazy OCI nie są potrzebne, bo usługi nie działają w kontenerach (jednostki systemd `danaco-nexus-*`).
@@ -1607,7 +1607,7 @@ Wersja ekosystemu: `<RRRRMMDD>-<GGMMSS>-<8 znaków>`, nadawana przy budowie gł�
 | Zgodność zakresów | aktualizacja zamka, promocja do `wewnetrzna` | `nexus-wydania ekosystem sprawdz` (SemVer: każdy `requires` spełniony przez dokładnie jeden `provides`) | `unsatisfied == []` |
 | Zmiany łamiące OpenAPI | kontrola jakości składnika (kontrola 19), aktualizacja zamka | `oasdiff breaking <openapi wewnetrzna> <openapi kandydata>` | brak zmian łamiących albo podniesiona wersja główna kontraktu i wszyscy konsumenci mają nowy zakres |
 | Zgodność dostawcy z OpenAPI | przedsionek ekosystemu | `schemathesis run openapi/openapi.json --base-url https://test.danaco-nexus.pl/<ścieżka>` z tokenem konta testowego | 0 niezgodności statusu i schematu odpowiedzi |
-| Zgodność `nexus-media-core` (`docs/architecture/video.md` D-V1, D-V2) | aktualizacja zamka, promocja do `wewnetrzna` | `nexus-wydania ekosystem sprawdz` czyta `deploy/artifact.json` artefaktów `nexus-video` i `nexus-audio` z zamka (pole `compatibility.media_core`) | `nexus-video.nexus_media_core` = `nexus-audio.nexus_media_core` i `nexus-audio.media_schema_required` ≤ `nexus-video.media_schema_head`; inaczej kod 1 z nazwami obu składników |
+| Zgodność `nexus-media-core` (`docs/architecture/video.md`, decyzje „wspólna biblioteka osi czasu i renderu” oraz „jeden schemat media w dwóch bazach”) | aktualizacja zamka, promocja do `wewnetrzna` | `nexus-wydania ekosystem sprawdz` czyta `deploy/artifact.json` artefaktów `nexus-video` i `nexus-audio` z zamka (pole `compatibility.media_core`) | `nexus-video.nexus_media_core` = `nexus-audio.nexus_media_core` i `nexus-audio.media_schema_required` ≤ `nexus-video.media_schema_head`; inaczej kod 1 z nazwami obu składników |
 | Oczekiwania konsumentów | przedsionek ekosystemu | `nexus-wydania ekosystem oczekiwania` — odtwarza `contracts/oczekiwania/*.json` konsumentów (trasa, metoda, schemat fragmentu odpowiedzi) wobec dostawcy | 100% oczekiwań spełnionych |
 | Zdarzenia | przedsionek ekosystemu | wydawca publikuje przykład każdego zdarzenia z `contracts/zdarzenia/`; odbiorca waliduje JSON Schema i potwierdza idempotencję po `id` (koperta `docs/architecture/overview.md`, załącznik „Koperta zdarzeń i publikacja”) | 0 odrzuceń; powtórzone `id` nie zmienia stanu |
 

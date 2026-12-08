@@ -305,7 +305,7 @@ Uwierzytelnienie: token `nexus-search-indexer` z `nexus.photos.internal`, parame
 | Wzorzec bez przenoszenia | `backend/nexus/tools/imaging.py` (zasady funkcji czystych, skalowanie do boku); `nexus-one-1/nexus-cloud/service/src/shares/shares.service.ts` (token jako SHA-256, Argon2id, wygaśnięcie) |
 | Do wydzielenia | brak |
 | Od nowa | całe repozytorium `nexus-photos` |
-| Do wygaszenia | aplikacja `photos` Nextcloud (wyłączona w kroku „Instancja Nextcloud w nextcloud/ i jednostki w miejscu składnika”); folder `Photos` z przykładowymi plikami konta `admin` (decyzja właściciela w M2) |
+| Do wygaszenia | aplikacja `photos` Nextcloud (wyłączona w kroku „Instancja Nextcloud w nextcloud/ i jednostki w miejscu składnika”); folder `Photos` z przykładowymi plikami konta `admin` (decyzja właściciela) |
 
 ## 9. Punkty rozszerzeń Premium (`docs/architecture/overview.md`, załącznik „Punkty rozszerzeń Premium”)
 
@@ -382,7 +382,7 @@ W Free nie istnieje żaden kod rozpoznawania twarzy, obiektów ani scen, nie są
 | Izolacja kont | każde zapytanie filtrowane `user_id` z tokenu; cudzy `photo_id`, `album_id`, `share_id` — 404 | testy kontraktowe |
 | Linki publiczne | token 192-bitowy, w bazie tylko SHA-256; hasło Argon2id w nagłówku; obowiązkowa data wygaśnięcia (domyślna z konfiguracji platformy); ograniczenie prób (Valkey, 10/min na token i IP); `Referrer-Policy: no-referrer`, `X-Robots-Tag: noindex` | testy: zły token — 404, 11. próba hasła — 429 |
 | Pliki wejściowe | limit pikseli libvips (ochrona przed bombą dekompresyjną), limit czasu przetwarzania 30 s/plik, przetwarzanie w `danaco-nexus-photos-worker` z `MemoryMax=4G` (`docs/architecture/platform.md`, część „Usługi serwera, środowiska, izolacja, panel operatora”, rozdział „Usługi wspólne (w posiadaniu `platforma`)”: worker 2G/4G/1024) | test z plikiem 30000×30000 — odrzucony bez awarii |
-| Limit | klient przed paczką czyta `GET /api/cloud/v1/quota` (`available_bytes`, `state`); `POST /api/photos/v1/uploads` wywołuje `POST /api/cloud/v1/uploads` tokenem użytkownika, a Cloud odrzuca z góry 429 `limit-planu` — Photos przekazuje odpowiedź klientowi bez zmian (`docs/adr/0004-shared-data-and-sync.md` S12); Photos nie czyta licznika tokenem usługowym | test E2E |
+| Limit | klient przed paczką czyta `GET /api/cloud/v1/quota` (`available_bytes`, `state`); `POST /api/photos/v1/uploads` wywołuje `POST /api/cloud/v1/uploads` tokenem użytkownika, a Cloud odrzuca z góry 429 `limit-planu` — Photos przekazuje odpowiedź klientowi bez zmian (`docs/adr/0004-shared-data-and-sync.md`, obowiązek licznika przestrzeni); Photos nie czyta licznika tokenem usługowym | test E2E |
 | Audyt (`docs/adr/0013-security-and-gdpr.md`) | `audit_log`: `share.public_created`, `share.revoked`, `file.deleted_permanently` (przy trwałym usunięciu przez Photos) | test obecności wpisów |
 | Brak AI | kontrola jakości w CI (rozdział „Punkty rozszerzeń Premium”), punkty rozszerzeń bez wywołań sieciowych w Free | Playwright z przechwyceniem sieci (`premium-free-guard.spec.ts`) |
 
@@ -422,11 +422,11 @@ Wymagania przesyłania z telefonu dla r09 (powłoka natywna Nexus Home `r09.02`,
 
 | Nr | Decyzja | Odwracalność | Do potwierdzenia przez |
 |---|---|---|---|
-| D-P1 | Wariant C: własny interfejs i usługa `nexus-photos` nad API Cloud; aplikacja `photos` Nextclouda wyłączona (rozdział „Decyzja: Nextcloud Photos / Memories czy własny interfejs”) | odwracalna przed krokiem „Interfejs webowy Photos” | — |
-| D-P2 | Miniatury i podglądy poza kontem Nextcloud i poza licznikiem `storage.bytes` (dane pochodne, rozdział „Miniatury i podglądy — miejsce i limit”) | odwracalna | `docs/adr/0004-shared-data-and-sync.md`, rozdział „Model” |
-| D-C5 | Photos w Free udostępnia wyłącznie linkami; udostępnianie między kontami — tylko w Cloud | odwracalna | `docs/architecture/search.md` (pole `acl`) |
-| D-C7 | Część eksportu Photos bez oryginałów (są w części `cloud`) | odwracalna | `docs/adr/0004-shared-data-and-sync.md`, rozdział „Eksport (rozstrzygnięcie 5)” |
-| D-C8 | Nazwa miejsca ze współrzędnych przez lokalne dane GeoNames (bez usług zewnętrznych, bez AI) | odwracalna | — |
+| Własny interfejs Photos | Własny interfejs i usługa `nexus-photos` nad API Cloud; aplikacja `photos` Nextclouda wyłączona (rozdział „Decyzja: Nextcloud Photos / Memories czy własny interfejs”) | odwracalna przed krokiem „Interfejs webowy Photos” | — |
+| Miniatury i podglądy poza kontem Nextcloud | Miniatury i podglądy poza kontem Nextcloud i poza licznikiem `storage.bytes` (dane pochodne, rozdział „Miniatury i podglądy — miejsce i limit”) | odwracalna | `docs/adr/0004-shared-data-and-sync.md`, rozdział „Model” |
+| Udostępnianie między kontami w Cloud | Photos w Free udostępnia wyłącznie linkami; udostępnianie między kontami — tylko w Cloud | odwracalna | `docs/architecture/search.md` (pole `acl`) |
+| Eksport Photos bez oryginałów | Część eksportu Photos bez oryginałów (są w części `cloud`) | odwracalna | `docs/adr/0004-shared-data-and-sync.md`, rozdział „Eksport (rozstrzygnięcie 5)” |
+| Nazwa miejsca z danych GeoNames | Nazwa miejsca ze współrzędnych przez lokalne dane GeoNames (bez usług zewnętrznych, bez AI) | odwracalna | — |
 
 ## Załącznik A. Sprawdzone ścieżki źródłowe
 

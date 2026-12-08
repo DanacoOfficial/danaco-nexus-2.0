@@ -67,11 +67,11 @@
 |---|---|---|---|---|
 | Nexus (Android) | `nexus-ai/android` | `@capacitor/android` i `@capacitor/core` 8.5.2; `capacitor.config.json`: `appId` `pl.danaco.nexus`, `server.url` `danaco-nexus.pl`, `appendUserAgent` `NexusAndroid/1` | WebView z witryną produkcyjną; moduły Kotlin w `android/app/src/main/java/pl/danaco/nexus/`: `voice` (rozmowa w tle, VAD, kafelek), `assist` (`NexusRecognitionService`, `NexusSession`, odczyt ekranu), `overlay` (`EdgeTabService`, zrzut ekranu), `access`, `sms`, `notify`, `panel`, `api` (`NexusApi`, `Sse`), `config/DeviceKeyStore.kt` (klucz `nxd_`) | APK spoza sklepu, testy JUnit/Robolectric (`ProtocolTest`, `VadTest`, `WavTest`, `SentencesTest`, `SseParserTest`, `NexusApiTest`, `AndroidSmokeTest`) |
 | Nexus Desktop | `nexus-ai/desktop` | `electron` ^44.4.3, `electron-builder` ^26.15.3 (`--win nsis`) | okno, zasobnik, wysuwany panel (`panel.js`, `overlay.js`), pobieranie, agent komputera `src/agent/{connection,tools,paths,powershellPolicy}.js`, okno potwierdzeń `confirm.js` | tylko Windows x64; `podpisz.sh` (osslsigncode) bez certyfikatu; brak automatycznych aktualizacji |
-| Rozszerzenie | `nexus-ai/extension` | Manifest V3, `minimum_chrome_version` 116, uprawnienia `storage`, `contextMenus`, `scripting`, `clipboardWrite`, `activeTab`; esbuild, vitest, E2E Playwright | panel na stronie, streszczenia, tłumaczenie, wstawianie w pola; klucz urządzenia wklejany ręcznie | „Załaduj rozpakowane”, brak publikacji |
+| Rozszerzenie | `nexus-ai/extension` | Manifest wersji 3, `minimum_chrome_version` 116, uprawnienia `storage`, `contextMenus`, `scripting`, `clipboardWrite`, `activeTab`; esbuild, vitest, E2E Playwright | panel na stronie, streszczenia, tłumaczenie, wstawianie w pola; klucz urządzenia wklejany ręcznie | „Załaduj rozpakowane”, brak publikacji |
 | PWA | `nexus-ai/frontend` | Vite PWA, service worker, Web Push (VAPID) | instalacja z przeglądarki | produkcyjna |
 | Nexus Mail desktop | `nexus-mail/nexus-mail/apps/desktop/src-tauri` | `tauri` 2, `tauri-plugin-notification` 2, `tauri-plugin-opener` 2; `lib.rs` + `main.rs` | okno webmaila, powiadomienia, odnośniki w przeglądarce systemowej | brak paczek i podpisu |
 | Nexus Mail mobile | `nexus-mail/nexus-mail/apps/mobile` | Expo 57, React Native 0.86.3 | logowanie PKCE, skrzynka, czytnik, pisanie (JMAP) | wczesny, niewydany |
-| Nexus One | `nexus-one-1` | Chromium 154 z łatkami; serwer aktualizacji Go `nexus-infra/update-server` (`/service/update2/json` Omaha 4, `GET /health/live`, `GET /health/ready`, `GET /metrics` w `internal/server/server.go`; `catalog_cmd.go`) | przeglądarka z kontem i Sync | Linux i Windows budowane; Android (F15) nierozpoczęty |
+| Nexus One | `nexus-one-1` | Chromium 154 z łatkami; serwer aktualizacji Go `nexus-infra/update-server` (`/service/update2/json` Omaha 4, `GET /health/live`, `GET /health/ready`, `GET /metrics` w `internal/server/server.go`; `catalog_cmd.go`) | przeglądarka z kontem i Sync | Linux i Windows budowane; Android (faza Androida Nexus One) nierozpoczęty |
 
 Wniosek: dziś są trzy aplikacje Android (jedna wydana spoza sklepu), dwie desktop na dwóch stosach, zero iOS, a każda ma własne logowanie (klucze `nxd_`, PKCE Nexus Mail, OIDC Nexus One).
 
@@ -303,7 +303,7 @@ Metryki (rozstrzygnięcie wiążące „Kontrola stanu i metryki”): `nexus_hom
 | Odbiorcy | jeden refresh token; tokeny dostępu osobno na odbiorcę przez `refresh_token` + `resource=nexus-<id>` (RFC 8707), przechowywane wyłącznie w pamięci warstwy natywnej do `exp` |
 | Urządzenie | logowanie powłoki rejestruje urządzenie w `nexus-identity` (limit `home.devices`, Free 5); nazwa urządzenia z systemu, widoczna w `GET /api/home/v1/devices` |
 | Wylogowanie | `auth.logout()` — `/oauth/revoke` refresh tokenu — `DELETE /api/home/v1/notifications/devices/{id}` — wyczyszczenie magazynu kluczy i katalogu modułów Premium |
-| Klucze `nxd_` | nowa powłoka nie używa; `POST /api/home/v1/devices/keys` działa tylko do wygaszenia (krok „Wygaszenie”); po 30 dniach bez aktywnych kluczy `nxd_` trasa zostaje usunięta (krok „Wygaszenie `nexus-mail-accounts` i funkcji kont `nexus-account`” planu `tozsamosc`, warunek W7) |
+| Klucze `nxd_` | nowa powłoka nie używa; `POST /api/home/v1/devices/keys` działa tylko do wygaszenia (krok „Wygaszenie”); po 30 dniach bez aktywnych kluczy `nxd_` trasa zostaje usunięta (krok „Wygaszenie `nexus-mail-accounts` i funkcji kont `nexus-account`” planu `tozsamosc`, warunek wejścia wygaszenia) |
 
 ---
 
@@ -377,7 +377,7 @@ Publikacja wyłącznie z potoku: `update-server catalog publish --app pl.danaco.
 
 | Zasób | Do czego | Stan | Blokuje |
 |---|---|---|---|
-| Google Play Console (organizacja, weryfikacja firmy) | `pl.danaco.nexus`, Play App Signing | brak (B13 Nexus One) | krok „Karty sklepów” (Play) |
+| Google Play Console (organizacja, weryfikacja firmy) | `pl.danaco.nexus`, Play App Signing | brak (blokada zewnętrzna Nexus One: konto organizacji w Google Play) | krok „Karty sklepów” (Play) |
 | Apple Developer Program (organizacja, D-U-N-S) | App Store, Developer ID, notaryzacja, APNs | brak | krok „Powłoka iOS”, macOS w kroku „`nexus-desktop`”, krok „Karty sklepów” |
 | Runner macOS z Xcode | budowa i podpis iOS/macOS | brak; strefy serwera to `windows`, `android`, `linux` | krok „Powłoka iOS”, DMG |
 | Microsoft Partner Center | Microsoft Store | brak | krok „Karty sklepów” (Store) |
@@ -450,7 +450,7 @@ Przed krokiem „`nexus-mobile`” klucz Android z dzisiejszego miejsca budowy (
 | `agent-nexus` (`nexus-agent`) | przekaźnik `pc_*` pod `/api/agent/v1/devices/ws` przyjmuje token `azp=nexus-home-desktop` | krok „Rejestr narzędzi z pakietów składników” planu `agent-nexus` (bez zmian nakładu) + krok „Port agenta komputera” po stronie powłoki |
 | `ai` (`nexus-ai`) | rozszerzenie; usunięcie `android/` i `desktop/`; komponenty natywne AI jako wtyczki w `nexus-mobile` | kroki „`nexus-ai/clients/extension`” i „Wygaszenie” |
 | 10 aplikacji Free i 9 usług Premium z interfejsem | sekcja `native` w `app.manifest.json`; budowa `web/` z `base: './'`; wywołania API wyłącznie przez klienta `@nexus/api-contracts`; BFF z `authenticate()` z pakietu (tryb tokenowy) | krok „Sekcja `native` w `app.manifest.json`” (0,5 osd na repozytorium) |
-| `mail` (`nexus-mail`) | usunięcie `apps/desktop` i `apps/mobile` z planu (F11/F15), identyfikatory `pl.danacocore.nexusmail` niewydane — bez migracji | krok „Wygaszenie” |
+| `mail` (`nexus-mail`) | usunięcie `apps/desktop` i `apps/mobile` z planu (fazy klientów natywnych Nexus Mail i Nexus One), identyfikatory `pl.danacocore.nexusmail` niewydane — bez migracji | krok „Wygaszenie” |
 | rozstrzygnięcie „Powiadomienia w ekosystemie Nexus” (`notifier`) | adaptery FCM/APNs (krok „FCM i APNs” tego rozstrzygnięcia) — liczone w tym rozstrzygnięciu | — |
 | r13 | karty Data safety i App Privacy z rejestru czynności; polityka prywatności w witrynie | liczone w tym rozstrzygnięciu |
 
@@ -488,10 +488,10 @@ Kamienie milowe:
 
 | Kamień | Warunek | Sprawdzenie |
 |---|---|---|
-| N1 — powłoki na przedsionku | kroki „`nexus-mobile`” i „`nexus-desktop`” w kanale `dev` | E2E stref zielone |
-| N2 — Free bez AI w klientach | krok „Trasy `/api/home/v1/native/modules*`” | E2E `free-bez-ai` web, Android, desktop |
-| N3 — klienci w budowie głównej | kroki „`nexus-home` (budowa główna)” i „E2E macierzy” | raport macierzy |
-| N4 — sklepy i wygaszenie | kroki „Karty sklepów” i „Wygaszenie” | API sklepów; 0 aktywnych kluczy `nxd_` przez 30 dni |
+| Powłoki na przedsionku | kroki „`nexus-mobile`” i „`nexus-desktop`” w kanale `dev` | E2E stref zielone |
+| Free bez AI w klientach | krok „Trasy `/api/home/v1/native/modules*`” | E2E `free-bez-ai` web, Android, desktop |
+| Klienci w budowie głównej | kroki „`nexus-home` (budowa główna)” i „E2E macierzy” | raport macierzy |
+| Sklepy i wygaszenie | kroki „Karty sklepów” i „Wygaszenie” | API sklepów; 0 aktywnych kluczy `nxd_` przez 30 dni |
 
 ---
 
@@ -517,9 +517,9 @@ Kamienie milowe:
 |---|---|---|---|---|
 | Sprawa 17 | Repozytoria powłok | C: `nexus-mobile` + `nexus-desktop` (27 repozytoriów); A: `nexus-home/clients/*` | C | kroki „`nexus-mobile`”, „`nexus-desktop`”, „Port agenta komputera” i „`nexus-home` (budowa główna)” |
 | Sprawa 28 | Płatność Premium w aplikacjach sklepowych | IAP / wyłącznie witryna i Nexus Home | wyłącznie witryna i Nexus Home | krok „Karty sklepów” |
-| R09-W3 | Podpis Windows | certyfikat OV na tokenie sprzętowym / usługa podpisu w chmurze / EV | usługa podpisu w chmurze (brak tokenu USB przy runnerze na serwerze) | produkcja wewnętrzna Windows |
-| R09-W4 | iOS w pierwszym wydaniu | tak (runner macOS i konto Apple przed dniem 100) / po wydaniu Free | po wydaniu Free; Android, Windows, Linux najpierw | krok „Powłoka iOS” |
-| R09-W5 | Firefox dla rozszerzenia | w pierwszym wydaniu / później | później | — |
+| Podpis Windows | Sposób podpisu plików wykonywalnych Windows | certyfikat OV na tokenie sprzętowym / usługa podpisu w chmurze / EV | usługa podpisu w chmurze (brak tokenu USB przy runnerze na serwerze) | produkcja wewnętrzna Windows |
+| iOS w pierwszym wydaniu | Termin wydania aplikacji iOS | tak (runner macOS i konto Apple przed dniem 100) / po wydaniu Free | po wydaniu Free; Android, Windows, Linux najpierw | krok „Powłoka iOS” |
+| Firefox dla rozszerzenia | Termin wsparcia Firefoksa | w pierwszym wydaniu / później | później | — |
 | Sprawa 29 | Kolejność platform Nexus One | według planu całości | bez zmian (desktop — Android — macOS) | krok „Android (faza budowy Androida linii 1)” planu `one` |
 
 ---
@@ -547,14 +547,14 @@ Ustalenia tego rozwiązania są naniesione w plikach składników (2026-10-04):
 
 | Nr | Decyzja | Uzasadnienie | Odwracalna |
 |---|---|---|---|
-| R09-1 | Jeden kod interfejsu web + `@nexus/native` + Capacitor 8 (mobile) i Tauri 2 (desktop) | najwyższe wyniki w klasach; jeden interfejs na aplikację; działający kod Kotlin i szkielet Tauri | tak (nośnik wymienny bez zmian w modułach) |
-| R09-2 | Jedna aplikacja „Nexus” w każdym sklepie zamiast aplikacji per produkt | zasada „użytkownik nie myśli kategoriami produktów”; jeden podpis, jedne aktualizacje; Nexus One wyjątkiem jako przeglądarka | tak |
-| R09-3 | Tokeny tylko w warstwie natywnej; API przez `net.*` | spójność z zasadą „tokeny nigdy w JavaScripcie/`localStorage`”; brak CORS dla wielu hostów | tak |
-| R09-4 | Moduły = artefakty `web/` aplikacji + sekcja `native` w `app.manifest.json` | brak drugiego formatu i drugiej budowy interfejsu | tak |
-| R09-5 | Binaria budowane w potoku repozytorium klienta, budowa główna przypina i sprawdza zgodność | zgodność z `docs/architecture/platform.md`, rozdział „Klienci natywni i rozszerzenie — miejsce w potoku” (fundament nadrzędny); te same binaria od produkcji wewnętrznej do publicznej | tak |
-| R09-6 | Serwer aktualizacji zostaje w `nexus-one`, nowe trasy pod `/api/one/v1/updates/` | zgodność z dokumentami fundamentu i `docs/architecture/one.md`; zmiana mieści się w jednym module Go | tak |
-| R09-7 | Moduły Premium nigdy w paczce, pobierane po uprawnieniu z 402 po stronie serwera | „Free bez AI” sprawdzalne na binariach | tak |
-| R09-8 | Wygaszenie Electron, Expo, osobnego Tauri Nexus Mail i kluczy `nxd_` | jeden stos; tokeny OIDC zamiast kluczy | **nie** po kroku „Wygaszenie” (usunięcie klientów i katalogów; dane użytkowników bez zmian) |
+| Jeden kod interfejsu | Jeden kod interfejsu web + `@nexus/native` + Capacitor 8 (mobile) i Tauri 2 (desktop) | najwyższe wyniki w klasach; jeden interfejs na aplikację; działający kod Kotlin i szkielet Tauri | tak (nośnik wymienny bez zmian w modułach) |
+| Jedna aplikacja w sklepach | Jedna aplikacja „Nexus” w każdym sklepie zamiast aplikacji per produkt | zasada „użytkownik nie myśli kategoriami produktów”; jeden podpis, jedne aktualizacje; Nexus One wyjątkiem jako przeglądarka | tak |
+| Tokeny w warstwie natywnej | Tokeny tylko w warstwie natywnej; API przez `net.*` | spójność z zasadą „tokeny nigdy w JavaScripcie/`localStorage`”; brak CORS dla wielu hostów | tak |
+| Moduły jako artefakty web | Moduły = artefakty `web/` aplikacji + sekcja `native` w `app.manifest.json` | brak drugiego formatu i drugiej budowy interfejsu | tak |
+| Binaria w potoku klienta | Binaria budowane w potoku repozytorium klienta, budowa główna przypina i sprawdza zgodność | zgodność z `docs/architecture/platform.md`, rozdział „Klienci natywni i rozszerzenie — miejsce w potoku” (fundament nadrzędny); te same binaria od produkcji wewnętrznej do publicznej | tak |
+| Serwer aktualizacji w nexus-one | Serwer aktualizacji zostaje w `nexus-one`, nowe trasy pod `/api/one/v1/updates/` | zgodność z dokumentami fundamentu i `docs/architecture/one.md`; zmiana mieści się w jednym module Go | tak |
+| Moduły Premium poza paczką | Moduły Premium nigdy w paczce, pobierane po uprawnieniu z 402 po stronie serwera | „Free bez AI” sprawdzalne na binariach | tak |
+| Wygaszenie Electron, Expo i kluczy nxd_ | Wygaszenie Electron, Expo, osobnego Tauri Nexus Mail i kluczy `nxd_` | jeden stos; tokeny OIDC zamiast kluczy | **nie** po kroku „Wygaszenie” (usunięcie klientów i katalogów; dane użytkowników bez zmian) |
 
 <!-- Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved. -->
 <!-- Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl -->

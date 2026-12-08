@@ -47,7 +47,7 @@ Opcja C.
 ## Konsekwencje
 
 - Silnik synchronizacji, magazyn poświadczeń i obsługa błędów uwierzytelniania pozostają kodem Chromium.
-- Test dwóch profili (kontrola F5) wymaga łatek F8: zasilenia konta, adresów i strony `nexus://signin`.
+- Test dwóch profili (kontrola F5) wymaga łatek klienta: zasilenia konta, adresów i strony `nexus://signin`.
 
 <!-- Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved. -->
 <!-- Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl -->

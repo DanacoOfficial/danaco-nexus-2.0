@@ -224,7 +224,7 @@ Przebieg: wejście — `support_tickets` (`status = nowe`) — kolejka w panelu 
 | Retencja | treść zgłoszeń zamkniętych usuwana po 365 dniach (metadane zostają do statystyk); termin ostateczny ustala rozstrzygnięcie „Bezpieczeństwo i RODO ekosystemu Nexus” |
 | Usunięcie konta | decyzja „Moduł `support` jest odbiorcą usunięcia konta i częścią eksportu”: anonimizacja `name`, `email`, `user_sub`, treści wiadomości użytkownika; potwierdzenie `POST /api/identity/v1/internal/deletions/{sub}/receipts/platform` |
 
-### 5.3 Terminy odpowiedzi (rekomendacja; wartości ostateczne — decyzja właściciela „Terminy odpowiedzi i dyżur” (decyzja 39 / O-18))
+### 5.3 Terminy odpowiedzi (rekomendacja; wartości ostateczne — decyzja właściciela „Terminy odpowiedzi i dyżur” (decyzja 39))
 
 | Priorytet | Pierwsza odpowiedź Free | Pierwsza odpowiedź Premium | Cel rozwiązania |
 |---|---|---|---|
@@ -326,13 +326,13 @@ Dyżur: tabela `oncall_shifts`; z niej `nexus-platform uslugi renderuj` generuje
 
 ## 9. Kopie zapasowe
 
-Zasada wiążąca: kopie, migawki, zrzuty i odtworzenia wyłącznie w ramach automatyzacji zatwierdzonej przez właściciela. Dziś takiej automatyzacji nie ma (`kontrole/kopia.py`, ostrzeżenie `BEZ_KOPII`; sprawa „Kopie zapasowe” (O-12 / decyzja 30)).
+Zasada wiążąca: kopie, migawki, zrzuty i odtworzenia wyłącznie w ramach automatyzacji zatwierdzonej przez właściciela. Dziś takiej automatyzacji nie ma (`kontrole/kopia.py`, ostrzeżenie `BEZ_KOPII`; sprawa „Kopie zapasowe” (decyzja 30)).
 
 | Element | Ustalenie |
 |---|---|
 | Runbooki | sekcja 7 każdego runbooka: „Kopii nie ma z decyzji właściciela. Odtworzenie: odbudowa usług z repozytorium i artefaktu produkcji wewnętrznej; dane z magazynów prawdy, które przetrwały; magazyny pochodne przebudowywane ze źródeł.” Operator nie wykonuje kopii ani zrzutów doraźnie, także przed operacją nieodwracalną |
 | Po zatwierdzeniu automatyzacji | sekcja 7 dostaje polecenie odtworzenia z tej automatyzacji (wzorzec `nexus-mail-infra/backup/restore.sh`: sprawdzenie sum, zatrzymanie, przywrócenie, start do zdrowia); kontrola `doctor` `kopia zapasowa` czyta wyłącznie znacznik stanu tej automatyzacji |
-| Punkty cofnięcia w planie | tylko te, które przewiduje zatwierdzony plan (na przykład P-C1 w oknie przełączenia migracji: tożsamość, płatności i profil Home — decyzja 30 w plan wykonawczy `overview` (poza repozytorium)) |
+| Punkty cofnięcia w planie | tylko te, które przewiduje zatwierdzony plan (na przykład okno przełączenia migracji: tożsamość, płatności i profil Home — decyzja 30 w plan wykonawczy `overview` (poza repozytorium)) |
 | Magazyny odtwarzalne bez kopii | indeks `nexus-search` (`reindex --all`), miniatury Photos (`renditions/rebuild`), `address_suggestions` Contacts, `note_index` Calendar, strumienie Valkey ulotnego, strona stanu (generator) |
 | Magazyny bez kopii = trwała utrata przy awarii dysku | RocksDB Stalwarta (poczta, kalendarze, kontakty, notatki), pliki Nextcloud, `nexus_one` (sejfy haseł, Sync), `nexus_chat`, `nexus_identity`, `nexus_billing`, `nexus_platform` (zgłoszenia) — ryzyko „Brak kopii zapasowych (decyzja właściciela)” |
 
@@ -619,8 +619,8 @@ Kolejność i równoległość: kroki od „Wzór runbooka `docs/runbook.szablon
 
 | Nr | Sprawa | Warianty | Rekomendacja |
 |---|---|---|---|
-| 1 | Kopie zapasowe (O-12, decyzja 30) | brak (stan dziś) / automatyzacja zatwierdzona przez właściciela (wzorzec `nexus-mail-infra/backup`: RPO 1 h, RTO 30 min; zakres: RocksDB Stalwarta, pliki Nextcloud, bazy z magazynami prawdy) | decyzja wyłącznie właściciela; to rozwiązanie nie tworzy kopii; ryzyko „Brak kopii zapasowych (decyzja właściciela)” odnotowane |
-| 2 | Terminy odpowiedzi i dyżur (O-18, decyzja 39) | wartości z rozdziału „Terminy odpowiedzi” / łagodniejsze dla Free / bez terminów dla Free; dyżur: sam właściciel / operator `helpdesk` w godzinach roboczych i właściciel dla `krytyczny` | wartości z rozdziału „Terminy odpowiedzi”, publikacja po 30 dniach pomiaru; operator `helpdesk` w godzinach roboczych, właściciel dla `krytyczny` |
+| 1 | Kopie zapasowe (decyzja 30) | brak (stan dziś) / automatyzacja zatwierdzona przez właściciela (wzorzec `nexus-mail-infra/backup`: RPO 1 h, RTO 30 min; zakres: RocksDB Stalwarta, pliki Nextcloud, bazy z magazynami prawdy) | decyzja wyłącznie właściciela; to rozwiązanie nie tworzy kopii; ryzyko „Brak kopii zapasowych (decyzja właściciela)” odnotowane |
+| 2 | Terminy odpowiedzi i dyżur (decyzja 39) | wartości z rozdziału „Terminy odpowiedzi” / łagodniejsze dla Free / bez terminów dla Free; dyżur: sam właściciel / operator `helpdesk` w godzinach roboczych i właściciel dla `krytyczny` | wartości z rozdziału „Terminy odpowiedzi”, publikacja po 30 dniach pomiaru; operator `helpdesk` w godzinach roboczych, właściciel dla `krytyczny` |
 | 3 | Drugi punkt strony stanu | tylko Nexus 1.0 / kopia plików na serwer pomocniczy (rola serwera — sprawa „Rola serwer pomocniczy” planu głównego) / usługa zewnętrzna | etap 1 na Nexus 1.0; po decyzjach „Rola serwer pomocniczy” i „Sieć prywatna vRack i WireGuard” planu głównego kopia plików strony stanu na serwer pomocniczy przez `rsync` po SSH co minutę z DNS przełączanym ręcznie; `danaco-web` odpada (do likwidacji) |
 | 4 | Adresy aplikacji (rozstrzygnięcie wiążące „Poddomeny czy ścieżki dla aplikacji”) | poddomeny / ścieżki | nie wpływa na to rozwiązanie: formularz na hoście wystawcy `danaco-nexus.pl`, strona stanu na `status.danaco-nexus.pl` w obu wariantach |
 

@@ -36,7 +36,7 @@ Konto dostawcy płatności jest zasobem zewnętrznym (BLOCKERS.md, blokada „P�
 - **Limity planów** (`subscriptions/plans.ts`) są jednym źródłem dla Cloud, Assistant i Account; plan jest w access
   tokenie, więc zmiana obowiązuje od następnego odświeżenia tokenu (≤ 10 minut).
 - **Eksport (RODO art. 15 i 20):** archiwum JSON w gzip bez sekretów (hashe haseł, klucze, tokeny), ważne 7 dni,
-  limit 3 eksportów na dobę, powiadomienie e-mailem. Dane Sync i Cloud dołączają usługi F5 i F6.
+  limit 3 eksportów na dobę, powiadomienie e-mailem. Dane Sync i Cloud dołączają usługi synchronizacji (F5) i chmury.
 - **Usunięcie (art. 17):** 30 dni karencji, zakończenie wszystkich sesji, anulowanie po ponownym logowaniu.
   Konto bez hasła potwierdza usunięcie sesją nie starszą niż 10 minut. Trwałe usunięcie wykonuje CronJob
   `purge-deleted-accounts` (kaskada kluczy obcych); zdarzenia audytu zostają bez identyfikatora użytkownika.

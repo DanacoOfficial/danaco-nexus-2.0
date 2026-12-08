@@ -94,7 +94,7 @@ Zakres przepustek w Free:
 ## 2. Repozytorium `nexus-wallet` i moduły
 
 Repozytorium budowane od nowa z szablonu (krok „Szkielet repozytorium”) z wpiętym kontraktem aplikacji Free (krok „Wpięcie kontraktu w szablon repozytorium”):
-- backend i BFF: Python 3.12, FastAPI, SQLAlchemy 2 (async), Alembic, `httpx` — ten sam stos co `nexus-billing`; logowanie i sesja według wzorca BFF Nexus Home (moduł `auth` w `home-api`, `docs/architecture/home.md`), weryfikacja tokenów `nexus-identity-client`, odczyt `nexus-billing` klientem `nexus-billing-client` (Python, generowany z `openapi/openapi.json` — krok „Paczka kontraktowa dla usług Premium”), szkielet usługi z `nexus-app-contract` (S1–S15);
+- backend i BFF: Python 3.12, FastAPI, SQLAlchemy 2 (async), Alembic, `httpx` — ten sam stos co `nexus-billing`; logowanie i sesja według wzorca BFF Nexus Home (moduł `auth` w `home-api`, `docs/architecture/home.md`), weryfikacja tokenów `nexus-identity-client`, odczyt `nexus-billing` klientem `nexus-billing-client` (Python, generowany z `openapi/openapi.json` — krok „Paczka kontraktowa dla usług Premium”), szkielet usługi z `nexus-app-contract` (wszystkie obowiązki szkieletu usługi);
 - frontend: React + TypeScript + Vite — własne widoki tylko do odczytu (plan, faktury, metody płatności, transakcje) i przepustek; komponenty i tokeny wyłącznie z `nexus-design` (krok „@nexus/design-styles + @nexus/design-react”), osadzenie w powłoce `@nexus/design-shell` (krok „@nexus/design-shell”); ekrany zapisu płatności są wyłącznie w Nexus Home (`docs/architecture/billing.md`, decyzja „Ekrany płatności wyłącznie w nexus-home” — `packages/billing-ui` nie powstaje);
 - magazyn: PostgreSQL (baza `nexus_wallet`), Valkey środowiska (`wallet:*`, ACL `nexus_wallet`) i Valkey szyny (`docs/adr/0004-shared-data-and-sync.md`, rozdział „Instancje i środowiska”).
 
@@ -103,7 +103,7 @@ nexus-wallet/
 ├── apps/api/
 │   ├── pyproject.toml, uv.lock
 │   ├── nexus_wallet/
-│   │   ├── app.py                  # FastAPI na 9340 (API, BFF, /health/live, /health/ready); szkielet S1–S15
+│   │   ├── app.py                  # FastAPI na 9340 (API, BFF, /health/live, /health/ready); szkielet usługi
 │   │   ├── internal_app.py         # port 9341: /api/wallet/v1/internal/*, /metrics
 │   │   ├── config.py               # zmienne środowiskowe walidowane przy starcie; sekrety z $CREDENTIALS_DIRECTORY
 │   │   ├── bff/                    # logowanie OIDC (kod + PKCE, private_key_jwt), sesja w Valkey, ciasteczko __Host-nexus_wallet_session, kontekst powłoki
@@ -141,7 +141,7 @@ nexus-wallet/
 │   ├── src/premium/                # kotwice ExtensionSlot dla punktów z deklaracji
 │   └── e2e/                        # Playwright; premium-free-guard.spec.ts (warstwa 4)
 ├── extensions/premium.json         # deklaracja punktów rozszerzeń (załącznik „Punkty rozszerzeń Premium”)
-├── contracts/                      # openapi.yaml (S15), zdarzenia/*.schema.json, oczekiwania/billing.json, cloud.json
+├── contracts/                      # openapi.yaml (opis API), zdarzenia/*.schema.json, oczekiwania/billing.json, cloud.json
 ├── deploy/systemd/                 # wallet, -reminders.service/.timer, -migracje.service
 └── docs/                           # README.md, runbook.md, adr/
 ```
@@ -161,7 +161,7 @@ Wallet sam nie tworzy sesji portalu: „Zmień kartę” prowadzi do `{home}/bil
 
 ### 3.1 API REST `/api/wallet/v1/`
 
-Zasady wspólne (`docs/architecture/overview.md`, załącznik „Konwencje API”, szkielet S1–S15): JSON, błędy RFC 9457 z załącznika „Katalog typów błędów (RFC 9457)”, kursor `{items, next_cursor}` (`limit` ≤ 200), czasy RFC 3339 UTC z `Z`, identyfikatory przepustek UUIDv7. Identyfikatory faktur to identyfikatory `nexus-billing` (UUID). Kwoty `amount_minor` z polem `currency` — jak w `nexus-billing`. Przeglądarka uwierzytelnia się sesją BFF (ciasteczko `__Host-nexus_wallet_session`, nagłówek `X-Nexus-Request` i kontrola `Origin` — `docs/architecture/overview.md`, rozdział „Bezpieczeństwo i RODO”); kolumna „Zakres” podaje zakres tokenu `aud=nexus-wallet` z sesji. Wszystkie wywołania `nexus-billing` to `GET` tokenem `aud=nexus-billing` z tej samej sesji (rozdział „Sposób wywołania nexus-billing”).
+Zasady wspólne (`docs/architecture/overview.md`, załącznik „Konwencje API”, szkielet usługi): JSON, błędy RFC 9457 z załącznika „Katalog typów błędów (RFC 9457)”, kursor `{items, next_cursor}` (`limit` ≤ 200), czasy RFC 3339 UTC z `Z`, identyfikatory przepustek UUIDv7. Identyfikatory faktur to identyfikatory `nexus-billing` (UUID). Kwoty `amount_minor` z polem `currency` — jak w `nexus-billing`. Przeglądarka uwierzytelnia się sesją BFF (ciasteczko `__Host-nexus_wallet_session`, nagłówek `X-Nexus-Request` i kontrola `Origin` — `docs/architecture/overview.md`, rozdział „Bezpieczeństwo i RODO”); kolumna „Zakres” podaje zakres tokenu `aud=nexus-wallet` z sesji. Wszystkie wywołania `nexus-billing` to `GET` tokenem `aud=nexus-billing` z tej samej sesji (rozdział „Sposób wywołania nexus-billing”).
 
 | Metoda | Trasa | Opis | Zakres | Wywołanie `nexus-billing` |
 |---|---|---|---|---|
@@ -500,16 +500,16 @@ Decyzje o cenach, planach, okresach rozliczenia, `nexus_tier`, katalogu `cennik.
 
 | Nr | Decyzja | Uzasadnienie | Odwracalna |
 |---|---|---|---|
-| W-D1 | Wallet bez własnego źródła prawdy płatności; jedyne źródło — `nexus-billing` | `docs/architecture/billing.md`, część „Płatności, kredyty i rozliczenia”, rozdział „Styk z Nexus Wallet” | tak |
-| W-D2 | Zmiana karty przez Stripe Customer Portal + Checkout, nie Elements | SAQ A, gotowy kod `utworz_sesje_portalu` | tak |
-| W-D3 | Przepustki i karty lojalnościowe w Free, bez płatności zbliżeniowych i bez Apple/Google Wallet | rozdział „Decyzja: przepustki i karty lojalnościowe wchodzą do Free” | tak |
-| W-D4 | BFF Wallet przekazuje token użytkownika (`aud=nexus-billing`) do `nexus-billing`; brak poświadczeń działania w imieniu dowolnego konta | rozdział „Sposób wywołania nexus-billing” | tak |
-| W-D5 | Wallet tylko widok; operacje zapisu płatności na ekranie `{home}/billing` | `docs/architecture/billing.md`, decyzja „Ekrany płatności wyłącznie w nexus-home” | tak (sprawa „Operacje płatności z ekranów Wallet”) |
-| W-D6 | Odrzucanie numerów kart płatniczych w przepustkach | utrzymanie Wallet poza PCI DSS | tak |
-| W-D7 | PDF biletu zapisuje backend Wallet trasą usługową Cloud (`/Wallet/`, krok „Trasy usługowe dla aplikacji (port wewnętrzny)”); rezerwację wykonuje Cloud | węższy skutek kompromitacji niż `nexus.cloud.write` w przeglądarce | tak |
-| W-D8 | Przypomnienia `wallet.pass.event_upcoming` i `wallet.pass.expiring` z polem `reminder_kind`; rodzaje powiadomień `wallet.*` z katalogu `docs/adr/0007-notifications.md` | jedno brzmienie w trzech dokumentach | tak |
-| W-D9 | Konsumenci szyny w procesie API; jedna jednostka długo działająca + zegar `oneshot` | jedna jednostka na składnik w części „Usługi serwera, środowiska, izolacja, panel operatora” | tak |
-| W-D10 | Historia transakcji z `GET /api/billing/v1/transactions` (z rodzajem `refund`), bez składania w Wallet | jedno źródło; zwroty i noty korygujące zna tylko `nexus-billing` | tak |
+| Płatności tylko w nexus-billing | Wallet bez własnego źródła prawdy płatności; jedyne źródło — `nexus-billing` | `docs/architecture/billing.md`, część „Płatności, kredyty i rozliczenia”, rozdział „Styk z Nexus Wallet” | tak |
+| Zmiana karty przez Stripe Customer Portal | Zmiana karty przez Stripe Customer Portal + Checkout, nie Elements | SAQ A, gotowy kod `utworz_sesje_portalu` | tak |
+| Przepustki i karty lojalnościowe w Free | Przepustki i karty lojalnościowe w Free, bez płatności zbliżeniowych i bez Apple/Google Wallet | rozdział „Decyzja: przepustki i karty lojalnościowe wchodzą do Free” | tak |
+| Token użytkownika w BFF Wallet | BFF Wallet przekazuje token użytkownika (`aud=nexus-billing`) do `nexus-billing`; brak poświadczeń działania w imieniu dowolnego konta | rozdział „Sposób wywołania nexus-billing” | tak |
+| Wallet jako widok płatności | Wallet tylko widok; operacje zapisu płatności na ekranie `{home}/billing` | `docs/architecture/billing.md`, decyzja „Ekrany płatności wyłącznie w nexus-home” | tak (sprawa „Operacje płatności z ekranów Wallet”) |
+| Odrzucanie numerów kart płatniczych | Odrzucanie numerów kart płatniczych w przepustkach | utrzymanie Wallet poza PCI DSS | tak |
+| Zapis PDF biletu w Cloud | PDF biletu zapisuje backend Wallet trasą usługową Cloud (`/Wallet/`, krok „Trasy usługowe dla aplikacji (port wewnętrzny)”); rezerwację wykonuje Cloud | węższy skutek kompromitacji niż `nexus.cloud.write` w przeglądarce | tak |
+| Przypomnienia o przepustkach | Przypomnienia `wallet.pass.event_upcoming` i `wallet.pass.expiring` z polem `reminder_kind`; rodzaje powiadomień `wallet.*` z katalogu `docs/adr/0007-notifications.md` | jedno brzmienie w trzech dokumentach | tak |
+| Konsumenci szyny w procesie API | Konsumenci szyny w procesie API; jedna jednostka długo działająca + zegar `oneshot` | jedna jednostka na składnik w części „Usługi serwera, środowiska, izolacja, panel operatora” | tak |
+| Historia transakcji z nexus-billing | Historia transakcji z `GET /api/billing/v1/transactions` (z rodzajem `refund`), bez składania w Wallet | jedno źródło; zwroty i noty korygujące zna tylko `nexus-billing` | tak |
 
 | Nr | Sprawa | Warianty | Rekomendacja |
 |---|---|---|---|

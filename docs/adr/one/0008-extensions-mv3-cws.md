@@ -8,7 +8,7 @@
 <!-- Author:           Danaco Official -->
 <!-- Version:          1.0.0, 2026-12-05 -->
 <!-- License:          see the LICENSE file or https://www.danaco-group.pl -->
-# ADR-0008: Rozszerzenia — Manifest V3 i instalacja z Chrome Web Store
+# ADR-0008: Rozszerzenia — Manifest wersji 3 i instalacja z Chrome Web Store
 
 - Status: przyjęta
 - Data: 2026-09-29
@@ -20,7 +20,7 @@
   (`webstore_private` API i `WebstoreInstaller`), a aktualizacje rozszerzeń pobierane są z
   `https://clients2.google.com/service/update2/crx` — jedyny dozwolony kontakt z usługą Google, jawnie
   opisany w polityce prywatności i wyłączalny polityką `ExtensionInstallBlocklist`/przełącznikiem w ustawieniach.
-- Manifest V2 niedostępny (zgodnie z przypiętą wersją Chromium).
+- Manifest wersji 2 niedostępny (zgodnie z przypiętą wersją Chromium).
 - Weryfikacja: test E2E w `nexus-one-browser/nexus/test/e2e/extension_install_test.py` instaluje rozszerzenie
   z plików CRX3 (offline) i sprawdza działanie service workera MV3; test online ze sklepu uruchamiany w CI z dostępem do sieci.
 

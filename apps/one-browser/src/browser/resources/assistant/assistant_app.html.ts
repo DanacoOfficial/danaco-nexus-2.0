@@ -16,7 +16,6 @@ import {html} from '//resources/lit/v3_0/lit.rollup.js';
 import type {NexusAssistantAppElement} from './assistant_app.js';
 
 export function getHtml(this: NexusAssistantAppElement) {
-  // clang-format off
   return html`<!--_html_template_start_-->
 ${this.loading_ ? html`<p class="status" role="status">${this.i18n('loading')}</p>` : ''}
 ${!this.loading_ && !this.localMode_ && this.accountEmail_ === '' ? html`
@@ -84,7 +83,6 @@ ${!this.loading_ ? html`
     ${this.i18n('localMode')}
   </label>` : ''}
 <!--_html_template_end_-->`;
-  // clang-format on
 }
 
 // Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.

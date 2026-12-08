@@ -19,7 +19,7 @@
 |---|---|
 | Klucze API (`google_api_key`, `google_default_client_id/secret`) | puste w `args.gn`; brak ostrzeżenia o brakujących kluczach (łatka `google_api_keys_infobar_delegate`) |
 | Logowanie Gaia, Chrome Sync | zastąpione kontem Nexus i serwerem Nexus Sync (ADR-0005) |
-| Safe Browsing (Google) | domyślnie wyłączone zapytania do Google; lokalna lista blokad z serwera Nexus (format zgodny z `components/safe_browsing` V4 lokalny) — pełne zastąpienie opisane w przeglądzie bezpieczeństwa |
+| Safe Browsing (Google) | domyślnie wyłączone zapytania do Google; lokalna lista blokad z serwera Nexus (format zgodny z `components/safe_browsing` w wersji 4, lokalny) — pełne zastąpienie opisane w przeglądzie bezpieczeństwa |
 | Wyszukiwarka domyślna | wybór przy pierwszym uruchomieniu (ekran wyboru), bez wstępnie wybranego Google |
 | Podpowiedzi omniboxa, tłumaczenia, sprawdzanie pisowni online | wyłączone domyślnie; tłumaczenia przez asystenta Nexus |
 | Raportowanie awarii | Crashpad — serwer Nexus (`nexus-infra`, minidump do S3) za zgodą użytkownika |

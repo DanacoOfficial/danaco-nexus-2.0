@@ -44,7 +44,7 @@ PRD wymaga panelu bocznego z asystentem (wymagania PRD „Sidebar z modułami”
 
 ## Konsekwencje
 
-- Tryb lokalny Ollama (wymaganie PRD „Tryb lokalny (Ollama) bez wysyłania danych poza urządzenie”) jest osobną ścieżką w F9. Wymaga połączenia
+- Tryb lokalny Ollama (wymaganie PRD „Tryb lokalny (Ollama) bez wysyłania danych poza urządzenie”) jest osobną ścieżką w etapie stron `nexus://`. Wymaga połączenia
   z `localhost` z procesu przeglądarki i ustawienia w panelu.
 - Nazwa WebUI `NexusAssistant` jest dopisana do wariantów `WebUIName` w
   `tools/metrics/histograms/metadata/page/histograms.xml`. Z tej listy generowany jest `webui_name_variants.h`,

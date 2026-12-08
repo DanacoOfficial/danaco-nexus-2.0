@@ -23,8 +23,7 @@ from ..result import Outcome
 from ..run import run_command
 from .commands import tail
 
-#: (plik w repozytorium, schemat w `contracts/schemas/`, warstwy dozwolone: None = każda,.
-#: definicja w schemacie, którą waliduje plik: None = cały schemat)
+#: Każda pozycja zawiera plik w repozytorium, schemat w `contracts/schemas/`, dozwoloną warstwę (None oznacza każdą) i definicję w schemacie, którą waliduje plik (None oznacza cały schemat).
 REGISTRY_FILES = (
     ("app.manifest.json", "app-registry.schema.json", None, "manifest"),
     ("extensions/premium.json", "extensions/premium-extensions.schema.json", "non-premium", None),
