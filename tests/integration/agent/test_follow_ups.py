@@ -239,7 +239,12 @@ async def test_task_with_several_messages_receives_all_of_them(
     )
     content, meta = body("Druga część polecenia")
     response = await _attach_to_ongoing(database, conversation_id, content, meta, [])
-    assert response == {"run_id": str(run_id), "dolaczona": True}
+    assert response == {
+        "run_id": str(run_id),
+        "conversation_id": str(conversation_id),
+        "status": "queued",
+        "dolaczona": True,
+    }
     await asyncio.wait_for(AgentRunner(settings, database).execute(run_id), 30)
     from support.run_setup import calls
 

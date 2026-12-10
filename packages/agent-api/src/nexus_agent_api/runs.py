@@ -17,16 +17,19 @@ import json
 import time
 import uuid
 from collections.abc import AsyncIterator
-from typing import Any
+from typing import Any, Literal
 
 from fastapi import APIRouter, Depends, Header, HTTPException, Request, status
 from fastapi.responses import StreamingResponse
-from nexus_agent.db import Conversation, Database, Run, RunEvent
+from nexus_agent.db import Conversation, Database, Message, Run, RunEvent
 from nexus_agent.events import EventBus, channel
 from nexus_agent.execution import queue as run_queue
+from pydantic import BaseModel, Field
 from sqlalchemy import select, update
 
 from nexus_agent_api.access import current_owner, require_access
+from nexus_agent_api.conversation_support import ACTIVE_STATUSES, DEFAULT_TITLE
+from nexus_agent_api.messages import SendMessage, SiteContext, submit_message
 
 router = APIRouter(
     prefix="/runs",
@@ -38,6 +41,115 @@ FINAL_EVENTS = frozenset({"run.completed", "run.failed", "run.cancelled"})
 # Z Redisem strumień czeka na powiadomienie; baza jest i tak odczytywana co kilka sekund.
 WAIT_SECONDS = 5.0
 KEEPALIVE_SECONDS = 15.0
+
+
+class RunInput(BaseModel):
+    """Klasa opisuje wejście przebiegu: tekst, załączniki i tryb głosowy."""
+
+    text: str = Field("", max_length=100_000)
+    file_refs: list[uuid.UUID] = Field(default_factory=list, max_length=500)
+    voice: bool = False
+
+
+class StartRun(BaseModel):
+    """Klasa opisuje treść `POST /runs` zgodną z kontraktem `docs/architecture/agent-nexus.md`."""
+
+    conversation_id: uuid.UUID | None = None
+    incognito: bool = False
+    source_app: str = Field("agent", pattern=r"^[a-z][a-z0-9-]{0,39}$")
+    mode: Literal["chat", "research", "documents"] = "chat"
+    input: RunInput
+    context_refs: list[dict[str, Any]] = Field(default_factory=list, max_length=50)
+    site_context: SiteContext | None = None
+
+
+class FollowUp(BaseModel):
+    """Klasa opisuje dopisek do znanego przebiegu: tekst i załączniki."""
+
+    text: str = Field("", max_length=100_000)
+    file_refs: list[uuid.UUID] = Field(default_factory=list, max_length=500)
+
+
+def _accepted(result: dict[str, Any]) -> dict[str, Any]:
+    return {
+        "run_id": result["run_id"],
+        "conversation_id": result["conversation_id"],
+        "status": result["status"],
+        "appended": "dopisek" in result or "dolaczona" in result,
+        "replayed": bool(result.get("replayed")),
+    }
+
+
+async def _target_conversation(
+    request: Request, payload: StartRun, owner: uuid.UUID, key: str | None
+) -> uuid.UUID:
+    """Funkcja zwraca rozmowę wysyłki; bez ``conversation_id`` tworzy nową rozmowę konta.
+
+    Powtórzona wysyłka bez rozmowy z tym samym ``Idempotency-Key`` trafia do rozmowy utworzonej
+    przy pierwszej wysyłce, więc ponowienie nie tworzy drugiej rozmowy.
+    """
+    if payload.conversation_id is not None:
+        return payload.conversation_id
+    database: Database = request.app.state.database
+    async with database.session() as session:
+        if key:
+            earlier = await session.scalar(
+                select(Message.conversation_id)
+                .join(Conversation, Conversation.id == Message.conversation_id)
+                .where(Conversation.owner_id == owner, Message.idempotency_key == key)
+                .limit(1)
+            )
+            if earlier is not None:
+                return earlier
+        conversation = Conversation(
+            owner_id=owner,
+            title=DEFAULT_TITLE,
+            incognito=payload.incognito,
+            meta={"source_app": payload.source_app, "mode": payload.mode},
+        )
+        session.add(conversation)
+    return conversation.id
+
+
+@router.post("", status_code=status.HTTP_202_ACCEPTED)
+async def start_run(
+    payload: StartRun,
+    request: Request,
+    idempotency_key: str | None = Header(None, alias="Idempotency-Key", max_length=200),
+    owner: uuid.UUID = Depends(current_owner),
+) -> dict[str, Any]:
+    """Funkcja zleca przebieg w rozmowie albo dołącza wiadomość do trwającego (`appended`)."""
+    message = SendMessage(
+        text=payload.input.text,
+        file_ids=payload.input.file_refs,
+        voice=payload.input.voice,
+        site_context=payload.site_context,
+    )
+    if not message.text.strip() and not message.file_ids:
+        raise HTTPException(status.HTTP_422_UNPROCESSABLE_ENTITY, "Wiadomość jest pusta.")
+    extra: dict[str, Any] = {"source_app": payload.source_app, "mode": payload.mode}
+    if payload.context_refs:
+        extra["context_refs"] = payload.context_refs
+    conversation_id = await _target_conversation(request, payload, owner, idempotency_key)
+    result = await submit_message(request, conversation_id, message, owner, idempotency_key, extra)
+    return _accepted(result)
+
+
+@router.post("/{run_id}/messages", status_code=status.HTTP_202_ACCEPTED)
+async def follow_up_run(
+    run_id: uuid.UUID,
+    payload: FollowUp,
+    request: Request,
+    idempotency_key: str | None = Header(None, alias="Idempotency-Key", max_length=200),
+    owner: uuid.UUID = Depends(current_owner),
+) -> dict[str, Any]:
+    """Funkcja dopisuje wiadomość do trwającego przebiegu; zakończony przebieg daje 409."""
+    run = await _run(request, run_id, owner)
+    if run.status not in ACTIVE_STATUSES:
+        raise HTTPException(status.HTTP_409_CONFLICT, "Przebieg już się zakończył.")
+    message = SendMessage(text=payload.text, file_ids=payload.file_refs, voice=False)
+    result = await submit_message(request, run.conversation_id, message, owner, idempotency_key)
+    return _accepted(result)
 
 
 async def _run(request: Request, run_id: uuid.UUID, owner: uuid.UUID) -> Run:

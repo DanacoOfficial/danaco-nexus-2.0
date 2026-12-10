@@ -13,16 +13,17 @@
 
 from fastapi import APIRouter
 
-from nexus_agent_api import commands, conversations, messages, runs
+from nexus_agent_api import commands, conversations, history, runs
 
 #: Wszystkie trasy agenta leżą pod tym przedrostkiem (`docs/architecture/agent-nexus.md`, 7.1).
 API_PREFIX = "/api/agent/v1"
 
-#: Kolejność ma znaczenie: trasy wiadomości dzielą przedrostek `/conversations` z trasami rozmów.
+#: Router rozmów zawiera już trasę wysyłki wiadomości (`messages.router`), więc lista jej nie
+#: powtarza; trasa historii ma własny router pod tym samym przedrostkiem `/conversations`.
 ROUTERS: tuple[APIRouter, ...] = (
     commands.router,
     conversations.router,
-    messages.router,
+    history.router,
     runs.router,
 )
 

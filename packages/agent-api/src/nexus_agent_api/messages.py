@@ -34,6 +34,7 @@ from nexus_agent.db import (
 from nexus_agent.engine import code_sessions, follow_ups
 from pydantic import BaseModel, Field
 from sqlalchemy import func, select, update
+from sqlalchemy.exc import IntegrityError
 
 from nexus_agent_api.access import current_owner, require_access
 from nexus_agent_api.conversation_support import (
@@ -196,64 +197,143 @@ async def send_message(
     owner: uuid.UUID = Depends(current_owner),
 ) -> dict[str, Any]:
     """Zapisuje wiadomość użytkownika i zleca jej obsługę agentowi (kolejka)."""
-    database = database_of(request)
-    conversation = await owned_conversation(database, conversation_id, owner)
-    text = payload.text.strip()
-    if not text and not payload.file_ids:
-        raise HTTPException(status.HTTP_422_UNPROCESSABLE_ENTITY, "Wiadomość jest pusta.")
-    # Brak kredytów zatrzymuje zlecenie, zanim ruszy praca. Dowiedzenie się o pustym
-    # saldzie w połowie zadania byłoby gorsze niż odmowa na wejściu.
-    services = services_of(request)
+    return await submit_message(request, conversation_id, payload, owner)
+
+
+async def _replayed(
+    database: Database, conversation_id: uuid.UUID, key: str | None
+) -> dict[str, Any] | None:
+    """Funkcja zwraca wynik wysyłki z tym samym ``Idempotency-Key``; nowy klucz daje ``None``."""
+    if not key:
+        return None
+    async with database.session() as session:
+        row = (
+            await session.execute(
+                select(Message.run_id, Run.status)
+                .join(Run, Run.id == Message.run_id)
+                .where(Message.conversation_id == conversation_id, Message.idempotency_key == key)
+            )
+        ).first()
+    if row is None:
+        return None
+    return {
+        "run_id": str(row.run_id),
+        "conversation_id": str(conversation_id),
+        "status": row.status,
+        "replayed": True,
+    }
+
+
+async def _check_credits(services: AccountServices, owner: uuid.UUID) -> None:
+    """Brak kredytów zatrzymuje zlecenie, zanim ruszy praca. Dowiedzenie się o pustym saldzie
+    w połowie zadania byłoby gorsze niż odmowa na wejściu."""
     try:
         # Członek grupy pracuje na puli założyciela — to jego konto kupiło dostęp dla wszystkich.
         await services.credits.check_before_order(await services.credits.billing_account(owner))
     except InsufficientCredits as error:
         raise HTTPException(error.status, str(error)) from error
+
+
+async def submit_message(
+    request: Request,
+    conversation_id: uuid.UUID,
+    payload: SendMessage,
+    owner: uuid.UUID,
+    key: str | None = None,
+    extra_meta: dict[str, Any] | None = None,
+) -> dict[str, Any]:
+    """Funkcja zapisuje wiadomość jako dopisek do trwającego przebiegu albo nowy przebieg.
+
+    Wynik ma ``run_id``, ``conversation_id`` i ``status``; dopisek niesie dodatkowo ``dopisek``
+    albo ``dolaczona``. Powtórzenie z tym samym ``key`` zwraca pierwszy wynik z ``replayed``.
+    """
+    database = database_of(request)
+    conversation = await owned_conversation(database, conversation_id, owner)
+    replay = await _replayed(database, conversation_id, key)
+    if replay is not None:
+        return replay
+    text = payload.text.strip()
+    if not text and not payload.file_ids:
+        raise HTTPException(status.HTTP_422_UNPROCESSABLE_ENTITY, "Wiadomość jest pusta.")
+    services = services_of(request)
+    await _check_credits(services, owner)
     records = await _attached_records(database, owner, payload.file_ids)
     content, meta = _message_parts(request, payload, text, records)
+    meta.update(extra_meta or {})
+    message = _Outgoing(content, meta, key)
+    try:
+        return await _deliver(request, conversation, message, text, records)
+    except IntegrityError:
+        # Równoległa wysyłka z tym samym kluczem zapisała się pierwsza: zwracany jest jej wynik.
+        replay = await _replayed(database, conversation_id, key)
+        if replay is None:
+            raise
+        return replay
+
+
+class _Outgoing:
+    """Klasa przechowuje treść, metadane i klucz idempotencji zapisywanej wiadomości."""
+
+    def __init__(self, content: list[dict[str, Any]], meta: dict[str, Any], key: str | None):
+        self.content = content
+        self.meta = meta
+        self.key = key
+
+    def row(self, conversation_id: uuid.UUID, run_id: uuid.UUID, meta: dict[str, Any]) -> Message:
+        return Message(
+            conversation_id=conversation_id,
+            run_id=run_id,
+            role="user",
+            kind="user",
+            content=self.content,
+            meta=meta,
+            idempotency_key=self.key,
+        )
+
+
+async def _deliver(
+    request: Request,
+    conversation: Conversation,
+    message: _Outgoing,
+    text: str,
+    records: list[StoredFile],
+) -> dict[str, Any]:
+    database = database_of(request)
     # Rozmowa, w której agent pracuje, nie odmawia: wiadomość idzie do trwającej pracy.
     # Nie liczy się też do limitu „zadania naraz” — ta rozmowa swoje miejsce już zajmuje.
     # Rozmowa incognito nie przejmuje plików spoza siebie: przypięty plik z modułu Pliki zniknąłby
     # razem z nią. Pliki wysłane prosto do niej (``conversation_id`` przy wysyłce) już są jej.
     pinned = [] if conversation.incognito else records
-    attached = await _attach_to_ongoing(database, conversation_id, content, meta, records, pinned)
+    attached = await _attach_to_ongoing(
+        database, conversation.id, message.content, message.meta, records, pinned, message.key
+    )
     if attached is not None:
         await request.app.state.events.notify(uuid.UUID(attached["run_id"]))
         await request.app.state.events.notify_queue()
         return attached
-    await _check_code_session(database, conversation, owner)
-    await _check_task_limit(database, services, owner)
-    run = await _start_run(database, conversation, content, meta, pinned, text, records)
+    await _check_code_session(database, conversation, conversation.owner_id)
+    await _check_task_limit(database, services_of(request), conversation.owner_id)
+    run = await _start_run(database, conversation, message, pinned, text, records)
     await request.app.state.events.notify_queue()
-    return {"run_id": str(run.id)}
+    return {"run_id": str(run.id), "conversation_id": str(conversation.id), "status": "queued"}
 
 
 async def _start_run(
     database: Database,
     conversation: Conversation,
-    content: list[dict[str, Any]],
-    meta: dict[str, Any],
+    message: _Outgoing,
     pinned: list[StoredFile],
     text: str,
     records: list[StoredFile],
 ) -> Run:
     """Nowe zadanie z wiadomością użytkownika; domyślny tytuł rozmowy zastępuje tytuł
     z wiadomości."""
-    run = Run(conversation_id=conversation.id)
+    run = Run(conversation_id=conversation.id, status="queued")
     async with database.session() as session:
         _pin_files(session, pinned, conversation.id)
         session.add(run)
         await session.flush()
-        session.add(
-            Message(
-                conversation_id=conversation.id,
-                run_id=run.id,
-                role="user",
-                kind="user",
-                content=content,
-                meta=meta,
-            )
-        )
+        session.add(message.row(conversation.id, run.id, message.meta))
         values: dict[str, Any] = {"updated_at": utcnow()}
         if conversation.title == DEFAULT_TITLE:
             values["title"] = _title_from(text, records)
@@ -272,20 +352,11 @@ def _pin_files(session: Any, records: list[StoredFile], conversation_id: uuid.UU
 
 
 async def _add_follow_up(
-    session: Any,
-    run: Run,
-    content: list[dict[str, Any]],
-    meta: dict[str, Any],
-    records: list[StoredFile],
+    session: Any, run: Run, outgoing: _Outgoing, records: list[StoredFile]
 ) -> dict[str, Any]:
     """Wiadomość staje się dopiskiem, który agent dostaje po bieżącym kroku."""
-    message = Message(
-        conversation_id=run.conversation_id,
-        run_id=run.id,
-        role="user",
-        kind="user",
-        content=content,
-        meta=follow_ups.from_state(meta, follow_ups.EXPECTS),
+    message = outgoing.row(
+        run.conversation_id, run.id, follow_ups.from_state(outgoing.meta, follow_ups.EXPECTS)
     )
     session.add(message)
     await session.flush()
@@ -295,36 +366,35 @@ async def _add_follow_up(
             type="dopisek",
             data={
                 "id": message.id,
-                "text": meta.get("text", ""),
+                "text": outgoing.meta.get("text", ""),
                 "files": [file_payload(record) for record in records],
                 "stan": follow_ups.EXPECTS,
             },
         )
     )
-    return {"run_id": str(run.id), "dopisek": message.id}
+    return {
+        "run_id": str(run.id),
+        "conversation_id": str(run.conversation_id),
+        "status": run.status,
+        "dopisek": message.id,
+    }
 
 
-async def _add_to_queued(
-    session: Any, run: Run, content: list[dict[str, Any]], meta: dict[str, Any]
-) -> dict[str, Any]:
+async def _add_to_queued(session: Any, run: Run, outgoing: _Outgoing) -> dict[str, Any]:
     """Wiadomość dołącza do zadania z kolejki albo — gdy zadanie się zatrzymuje —
     otwiera następne."""
     target = run
     if run.status == "running":
-        target = Run(conversation_id=run.conversation_id)
+        target = Run(conversation_id=run.conversation_id, status="queued")
         session.add(target)
         await session.flush()
-    session.add(
-        Message(
-            conversation_id=run.conversation_id,
-            run_id=target.id,
-            role="user",
-            kind="user",
-            content=content,
-            meta=meta,
-        )
-    )
-    return {"run_id": str(target.id), "dolaczona": True}
+    session.add(outgoing.row(run.conversation_id, target.id, outgoing.meta))
+    return {
+        "run_id": str(target.id),
+        "conversation_id": str(run.conversation_id),
+        "status": target.status,
+        "dolaczona": True,
+    }
 
 
 async def _attach_to_ongoing(
@@ -334,6 +404,7 @@ async def _attach_to_ongoing(
     meta: dict[str, Any],
     records: list[StoredFile],
     pinned: list[StoredFile] | None = None,
+    key: str | None = None,
 ) -> dict[str, Any] | None:
     """Wiadomość do rozmowy z trwającym zadaniem; ``None``, gdy rozmowa jest wolna.
 
@@ -342,6 +413,7 @@ async def _attach_to_ongoing(
     * zadanie czeka w kolejce — wiadomość dołącza do jego treści (``dolaczona``),
     * zadanie właśnie się zatrzymuje — wiadomość otwiera następne, które ruszy zaraz po nim.
     """
+    outgoing = _Outgoing(content, meta, key)
     async with database.session() as session:
         # Blokada wiersza zadania: proces roboczy bierze ją, zamykając zadanie, więc dopisek
         # trafia albo do trwającej pracy, albo do przeniesienia — nigdy w próżnię.
@@ -356,9 +428,9 @@ async def _attach_to_ongoing(
             return None
         _pin_files(session, records if pinned is None else pinned, conversation_id)
         if run.status == "running" and not run.cancel_requested:
-            result = await _add_follow_up(session, run, content, meta, records)
+            result = await _add_follow_up(session, run, outgoing, records)
         else:
-            result = await _add_to_queued(session, run, content, meta)
+            result = await _add_to_queued(session, run, outgoing)
         await session.execute(
             update(Conversation)
             .where(Conversation.id == conversation_id)

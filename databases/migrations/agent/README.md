@@ -20,6 +20,6 @@ alembic -c databases/migrations/agent/alembic.ini downgrade base
 | Ścieżka | Rola |
 |---|---|
 | `alembic.ini` | konfiguracja; `script_location` wskazuje `packages/agent-domain/src/nexus_agent/alembic_env` |
-| `versions/` | migracje numerowane `NNNN_<opis>.py`; `0001_initial_schema.py` tworzy 12 tabel modułu |
+| `versions/` | migracje numerowane `NNNN_<opis>.py`; `0001_initial_schema.py` tworzy 12 tabel modułu; `0002_message_idempotency_key.py` dodaje `messages.idempotency_key` z indeksem unikalnym `(conversation_id, idempotency_key)` dla `Idempotency-Key` wysyłki `POST /api/agent/v1/runs` |
 
 Nowa zmiana modelu wymaga nowej migracji (`alembic revision --autogenerate`), wpisu w `databases/migration-checksums.tsv` (`python3 tests/standard/test_migration_checksums.py --write`) i zdanego `alembic check`. Test migracji: `tests/integration/agent/test_migrations.py` (wymaga `initdb`, `pg_ctl` i `psql` z PostgreSQL 18).

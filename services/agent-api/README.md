@@ -20,9 +20,12 @@ Trasy wymagają tokenu `nexus-identity` (ES256, JWKS wystawcy) z odbiorcą `nexu
 | GET | `/api/agent/v1/commands` | polecenia „/” dla menu pola wiadomości; `mode=chat` zawęża listę do trybu rozmowy |
 | GET, POST | `/api/agent/v1/conversations` | lista rozmów konta; utworzenie rozmowy (201) |
 | GET, PATCH, DELETE | `/api/agent/v1/conversations/{id}` | szczegóły z wiadomościami; zmiana tytułu; usunięcie |
+| GET | `/api/agent/v1/conversations/{id}/messages` | historia wypowiedzi (`user`, `assistant`; bez wyników narzędzi) stronami od najnowszej: `before_id`, `limit` 1–200 (domyślnie 50); odpowiedź `{items: [{id, role, run_id, text, file_refs, created_at}], next_before_id}` w kolejności chronologicznej |
 | POST | `/api/agent/v1/conversations/{id}/messages` | wysłanie wiadomości i start przebiegu (202) |
+| POST | `/api/agent/v1/runs` | wysyłka według kontraktu `nexus-ai`: `conversation_id` (bez niego powstaje nowa rozmowa konta z `incognito`, `source_app` i `mode`; ponowienie z tym samym `Idempotency-Key` trafia do tej samej rozmowy), `source_app`, `mode` (`chat`, `research`, `documents`), `input` (`text`, `file_refs` do 500, `voice`), `context_refs` do 50; odpowiedź 202 `{run_id, conversation_id, status, appended, replayed}`; w rozmowie z trwającym przebiegiem wiadomość staje się dopiskiem (`appended: true`); nagłówek `Idempotency-Key` (do 200 znaków) sprawia, że powtórzona wysyłka zwraca pierwszy przebieg (`replayed: true`) bez nowej wiadomości; `file_refs` wskazują dziś pliki agenta (`/files`), pliki Nexus Cloud dochodzą w części „wgrywanie plików” |
 | GET | `/api/agent/v1/runs/{id}` | stan przebiegu |
 | POST | `/api/agent/v1/runs/{id}/cancel` | przerwanie przebiegu |
+| POST | `/api/agent/v1/runs/{id}/messages` | dopisek do trwającego przebiegu (`text`, `file_refs`, opcjonalny `Idempotency-Key`); odpowiedź jak `POST /runs`; przebieg zakończony daje 409, cudzy 404 |
 | GET | `/api/agent/v1/runs/{id}/events` | strumień zdarzeń przebiegu (SSE) |
 | GET | `/health/live` | proces działa: `{"status": "ok"}` |
 | GET | `/health/ready` | baza odpowiada na `SELECT 1` w ciągu 2 s: 200 `{"status": "ok", "version", "checks": {"database": "ok"}}`, inaczej 503 ze stanem `unavailable` |
@@ -41,7 +44,7 @@ Bazę, Redis, katalogi danych, Qdrant i sandbox czyta `nexus_agent.config.Settin
 
 ## Testy
 ```
-cd /danaco-nexus/danaco-projects/danaco-nexus-2.0/repository/services/agent-api
+cd services/agent-api
 ../../.venv/bin/python -m pytest -q
 ```
 Testy budują aplikację z bazą SQLite i weryfikatorem tokenów z kluczem ES256 w pamięci; sprawdzają odpowiedzi 401 i 403, montowanie tras pod `/api/agent/v1`, błędy `application/problem+json`, `X-Request-Id`, trasy zdrowia i walidację konfiguracji.

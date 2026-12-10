@@ -162,7 +162,18 @@ class Message(Base):
     kind: Mapped[str] = mapped_column(String(20))
     content: Mapped[list[dict[str, Any]]] = mapped_column(JsonType)
     meta: Mapped[dict[str, Any]] = mapped_column(JsonType, default=dict)
+    #: Klucz `Idempotency-Key` wysyłki `POST /runs`; powtórzona wysyłka zwraca ten sam przebieg.
+    idempotency_key: Mapped[str | None] = mapped_column(String(200), nullable=True)
     created_at: Mapped[datetime] = mapped_column(UtcDateTime(), default=utcnow)
+
+    __table_args__ = (
+        Index(
+            "ux_messages_conversation_idempotency",
+            "conversation_id",
+            "idempotency_key",
+            unique=True,
+        ),
+    )
 
 
 class StoredFile(Base):

@@ -19,6 +19,7 @@ from fastapi import FastAPI, HTTPException, Request, status
 from nexus_agent.account_services import AccountServices
 from nexus_agent.config import Settings
 from nexus_agent.db import Database
+from nexus_agent.events import EventBus
 from nexus_agent_api import routing
 from nexus_agent_api.access import Principal
 
@@ -44,6 +45,7 @@ def build_app(settings: Settings, database: Database, services: AccountServices)
     app.state.database = database
     app.state.account_services = services
     app.state.access = HeaderAccessPolicy()
+    app.state.events = EventBus("")
     for router in routing.ROUTERS:
         app.include_router(router, prefix=routing.API_PREFIX)
     return app

@@ -139,7 +139,7 @@ def test_unmigrated_postgres_database_is_refused(sockets: str) -> None:
 
 
 def test_head_revision_comes_from_migrations_directory() -> None:
-    assert migrations_head() == "0001"
+    assert migrations_head() == "0002"
 
 
 # Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
