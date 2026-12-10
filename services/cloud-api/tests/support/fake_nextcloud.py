@@ -49,6 +49,8 @@ SHARES_PREFIX = "/ocs/v2.php/apps/files_sharing/api/v1/shares"
 DEFAULT_EXPIRE_DAYS = 7
 OCS_CORE_ISSUE = "/ocs/v2.php/core/getapppassword"
 OCS_CORE_REVOKE = "/ocs/v2.php/core/apppassword"
+#: Nextcloud wysyła ten sekret w nagłówku webhooków testowych.
+WEBHOOK_SECRET = "sekret-webhookow-testowych"  # noqa: S105 - sekret lokalnego serwera testowego
 PREVIEW_PATH = "/index.php/core/preview"
 #: Mock Nextclouda zwraca tę treść jako podgląd każdego obrazu.
 PREVIEW_PNG = b"\x89PNG\r\n\x1a\nminiatura"

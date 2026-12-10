@@ -1093,6 +1093,49 @@
         "title": "WebdavCredentials",
         "type": "object"
       },
+      "Webhook": {
+        "description": "Model opisuje webhook ``webhook_listeners``: konto, czas i zdarzenie z klasą PHP.",
+        "properties": {
+          "event": {
+            "additionalProperties": true,
+            "title": "Event",
+            "type": "object"
+          },
+          "time": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Time"
+          },
+          "user": {
+            "$ref": "#/components/schemas/WebhookUser"
+          }
+        },
+        "required": [
+          "user",
+          "event"
+        ],
+        "title": "Webhook",
+        "type": "object"
+      },
+      "WebhookUser": {
+        "properties": {
+          "uid": {
+            "title": "Uid",
+            "type": "string"
+          }
+        },
+        "required": [
+          "uid"
+        ],
+        "title": "WebhookUser",
+        "type": "object"
+      },
       "Written": {
         "description": "Model opisuje plik po zapisie.",
         "properties": {
@@ -1877,6 +1920,58 @@
           }
         },
         "summary": "Make Folder"
+      }
+    },
+    "/api/cloud/v1/internal/nextcloud-events": {
+      "post": {
+        "operationId": "receive_webhook_api_cloud_v1_internal_nextcloud_events_post",
+        "parameters": [
+          {
+            "in": "header",
+            "name": "X-Nexus-Webhook-Secret",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Nexus-Webhook-Secret"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Webhook"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Receive Webhook",
+        "x-nexus-clients": [
+          "nextcloud"
+        ]
       }
     },
     "/api/cloud/v1/internal/users/{sub}/files": {

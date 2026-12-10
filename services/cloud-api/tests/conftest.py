@@ -119,6 +119,8 @@ def service_environment(
     admin_file.write_text(fake_nextcloud.ADMIN_PASSWORD, encoding="utf-8")
     key_file = tmp_path / "account-key"
     key_file.write_text(ACCOUNT_KEY, encoding="utf-8")
+    webhook_file = tmp_path / "webhook-secret"
+    webhook_file.write_text(fake_nextcloud.WEBHOOK_SECRET, encoding="utf-8")
     return {
         "DANACO_NEXUS_2_ENVIRONMENT": "test",
         "DANACO_NEXUS_2_EVENTS_VALKEY_SOCKET": valkey.socket,
@@ -129,6 +131,7 @@ def service_environment(
         "DANACO_NEXUS_2_CLOUD_NEXTCLOUD_ADMIN_USER": fake_nextcloud.ADMIN_USER,
         "DANACO_NEXUS_2_CLOUD_NEXTCLOUD_ADMIN_PASSWORD_FILE": str(admin_file),
         "DANACO_NEXUS_2_CLOUD_ACCOUNT_KEY_FILE": str(key_file),
+        "DANACO_NEXUS_2_CLOUD_WEBHOOK_SECRET_FILE": str(webhook_file),
         "DANACO_NEXUS_2_CLOUD_CLAMD_SOCKET": daemon.socket,
         "DANACO_NEXUS_2_CLOUD_PROBE_USER": PROBE_USER,
         "DANACO_NEXUS_2_CLOUD_PROBE_PASSWORD_FILE": str(probe_file),
@@ -188,6 +191,7 @@ def api_client(runtime: Runtime) -> Iterator[TestClient]:
 def internal_client(runtime: Runtime) -> Iterator[TestClient]:
     with serving(create_internal_app(runtime), runtime) as client:
         yield client
+
 
 # Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
 # Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl

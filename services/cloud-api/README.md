@@ -107,6 +107,7 @@ Token `client_credentials` z zakresem `nexus.cloud.internal`. Plik `src/nexus_cl
 | `POST /users/{sub}/folders` | `{path}` względem korzenia klienta; 201 po założeniu, 200 dla istniejącego folderu |
 | `GET /users/{sub}/quota` | pola jak `GET /quota` |
 | `DELETE /users/{sub}/files/{file_id}?mode=trash\|permanent` | do kosza albo trwale; wpis `audit_log` (`file.trashed` albo `file.deleted_permanently`, `actor_type=system`, `actor_id` = klient) |
+| `POST /nextcloud-events` | webhooki `webhook_listeners` Nextclouda z nagłówkiem `X-Nexus-Webhook-Secret` (porównanie w czasie stałym, błędny sekret — 401); `NodeCreatedEvent` — `cloud.file.created` albo `cloud.folder.created`, `NodeWrittenEvent` — `cloud.file.updated` (`previous_etag` z tabeli `app.nextcloud_file_state`), `NodeRenamedEvent` — `cloud.file.moved`, `NodeDeletedEvent` — `cloud.file.deleted` (`trash_item_id` z kosza), `NodeRestoredEvent` — `cloud.file.restored`; `source` = `nexus-cloud/worker`; powtórzony webhook nie tworzy drugiego zdarzenia (`app.nextcloud_webhook_receipts`, migracja `0007`); konta spoza `cloud_accounts` i ścieżki spoza `/<uid>/files/` są pomijane; przyjęte zdarzenie oznacza konto do pomiaru (`pending_since`) i usuwa `cloud:quota:<sub>` z Valkey; 204 |
 
 Zapis usługowy przyjmuje dziś treść jednym żądaniem (do 100 MiB); zapis strumieniowy przez Nextcloud chunking v2 dla większych eksportów Mail pozostaje do wykonania. Udziały kont (`user-shares`), sprawdzenie dostępu (`resources/*/access`), `accounts/{sub}` i foldery źródłowe zdjęć (`photo_sources`) czekają na `nexus-identity` i Photos.
 
@@ -120,6 +121,7 @@ Zapis usługowy przyjmuje dziś treść jednym żądaniem (do 100 MiB); zapis st
 | `DANACO_NEXUS_2_CLOUD_NEXTCLOUD_PUBLIC_URL` | adres Nextclouda widziany przez urządzenia i aplikacje Nextcloud (`webdav_url`, `server_url`); domyślnie `DANACO_NEXUS_2_CLOUD_NEXTCLOUD_URL` |
 | `DANACO_NEXUS_2_CLOUD_NEXTCLOUD_ADMIN_USER`, `DANACO_NEXUS_2_CLOUD_NEXTCLOUD_ADMIN_PASSWORD_FILE` | konto administracyjne Nextcloud, którym usługa zakłada konta dysku (API provisioning OCS) (wymagane) |
 | `DANACO_NEXUS_2_CLOUD_ACCOUNT_KEY_FILE` | plik z kluczem 32 bajtów w base64 (`openssl rand -base64 32`); klucz szyfruje AES-256-GCM hasła kont Nextcloud w tabeli `app.cloud_accounts` i hasła aplikacji urządzeń w tabeli `app.device_webdav_credentials` (wymagana); zmiana klucza odcina dostęp do istniejących kont |
+| `DANACO_NEXUS_2_CLOUD_WEBHOOK_SECRET_FILE` | plik z sekretem nagłówka `X-Nexus-Webhook-Secret` webhooków `webhook_listeners` Nextclouda (opcjonalna; bez niej `POST /internal/nextcloud-events` odpowiada 404) |
 | `DANACO_NEXUS_2_CLOUD_CLAMD_SOCKET` | gniazdo clamd (wymagana) |
 | `DANACO_NEXUS_2_CLOUD_API_PORT`, `DANACO_NEXUS_2_CLOUD_INTERNAL_PORT` | porty nasłuchu (domyślnie 9290 i 9291, tylko `127.0.0.1`) |
 | `DANACO_NEXUS_2_CLOUD_PROBE_USER`, `DANACO_NEXUS_2_CLOUD_PROBE_PASSWORD_FILE` | konto kontroli głębokiej (`kind=heavy`) |

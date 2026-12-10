@@ -36,6 +36,7 @@ NEXTCLOUD_PUBLIC_URL = "DANACO_NEXUS_2_CLOUD_NEXTCLOUD_PUBLIC_URL"
 NEXTCLOUD_ADMIN_USER = "DANACO_NEXUS_2_CLOUD_NEXTCLOUD_ADMIN_USER"
 NEXTCLOUD_ADMIN_PASSWORD_FILE = "DANACO_NEXUS_2_CLOUD_NEXTCLOUD_ADMIN_PASSWORD_FILE"  # noqa: S105
 ACCOUNT_KEY_FILE = "DANACO_NEXUS_2_CLOUD_ACCOUNT_KEY_FILE"
+WEBHOOK_SECRET_FILE = "DANACO_NEXUS_2_CLOUD_WEBHOOK_SECRET_FILE"  # noqa: S105 - nazwa zmiennej
 #: Klucz szyfrowania haseł kont Nextcloud (AES-256-GCM) ma tyle bajtów.
 ACCOUNT_KEY_BYTES = 32
 CLAMD_SOCKET = "DANACO_NEXUS_2_CLOUD_CLAMD_SOCKET"
@@ -93,6 +94,7 @@ class Settings:
     nextcloud_admin: NextcloudAdmin
     account_key: bytes = field(repr=False)
     probe_account: ProbeAccount | None = None
+    webhook_secret: str | None = field(default=None, repr=False)
 
     @classmethod
     def from_environment(cls, environ: Mapping[str, str] | None = None) -> "Settings":
@@ -187,6 +189,9 @@ def _build(environ: Mapping[str, str]) -> Settings:
             environ[NEXTCLOUD_ADMIN_USER], read_secret(environ, NEXTCLOUD_ADMIN_PASSWORD_FILE)
         ),
         account_key=_account_key(environ),
+        webhook_secret=read_secret(environ, WEBHOOK_SECRET_FILE)
+        if environ.get(WEBHOOK_SECRET_FILE)
+        else None,
         probe_account=_probe_account(environ),
     )
 
