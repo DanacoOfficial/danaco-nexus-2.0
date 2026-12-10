@@ -33,5 +33,5 @@
 .motion-toggle { border: var(--border-width-thin) solid var(--line-strong); }
 .motion-toggle[aria-pressed="true"] { background: var(--accent-soft); color: var(--fg); }
 .footer__documents { display: flex; flex-wrap: wrap; gap: var(--space-1) var(--space-5); }
-.footer__documents a { color: var(--muted); text-decoration: none; }
+.footer__documents a { display: inline-flex; align-items: center; min-height: var(--control-xs); color: var(--muted); text-decoration: none; }
 .footer__documents a:hover { color: var(--fg); text-decoration: underline; text-underline-offset: .2em; }

@@ -24,7 +24,7 @@ function table(lines) {
   const [head, , ...rows] = lines;
   const header = splitRow(head).map((cell) => `<th scope="col">${inline(cell)}</th>`).join("");
   const body = rows.map((row) => `<tr>${splitRow(row).map((cell) => `<td>${inline(cell)}</td>`).join("")}</tr>`).join("");
-  return `<div class="table-scroll"><table><thead><tr>${header}</tr></thead><tbody>${body}</tbody></table></div>`;
+  return `<div class="table-scroll" tabindex="0"><table><thead><tr>${header}</tr></thead><tbody>${body}</tbody></table></div>`;
 }
 
 /** Treść dokumentu prawnego (akapity, listy punktowane, tabele) jako HTML; wejście jest zawsze zmieniane na tekst. */
