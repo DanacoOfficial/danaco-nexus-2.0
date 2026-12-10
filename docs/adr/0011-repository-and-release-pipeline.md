@@ -207,16 +207,21 @@ Zakłada je `nexus-wydania repozytorium zaloz <id>` (repozytorium lokalne, bez G
 | `*.env.example` | wzór środowiska; każda zmienna czytana przez kod ma wpis (kontrola 31) | nie |
 | `README.md` | opis repozytorium | szkielet |
 
-### 5.2 Uruchamianie kontroli jakości (zamiast przepływów GitHub Actions)
+### 5.2 Uruchamianie kontroli jakości
+
+Decyzja właściciela 10.12.2026 (sprawa D8 audytu z 10.12.2026): kontrola jakości repozytorium `danaco-nexus-2.0` (monorepo) idzie według wzoru projektu Danaco Nurt. Kod leży w jednym repozytorium bez plików `nexus-release.toml` składników, więc `nexus-releases gate` nie jest kontrolą gałęzi; narzędzie zostaje do budowy artefaktu i przyjęcia wersji.
 
 | Kiedy | Polecenie | Wynik |
 |---|---|---|
-| gałąź kroku przed scaleniem | `repozytorium/wydania/budowa/kontrola-kroku.sh <katalog części> <krok>` — `nexus-wydania kontrola` narzędziem z `main` `repozytorium/wydania` | `materialy/budowa/dzienniki/<krok>/gate.txt` i `gate.json`; kod 0/1 |
+| przed każdym wypchnięciem | hak `.githooks/pre-push`: gitleaks nowych commitów, `tools/standard/check-project-standard.py --full`, `tools/run-tests.sh fast` | odmowa wypchnięcia przy błędzie |
+| gałąź przed scaleniem do `main`, lokalnie | `tools/ci/full-check.sh --out <katalog>` na czystym drzewie czubka gałęzi: kroki `head`, `standard`, `commits`, `secrets`, `shell-scripts`, `actionlint`, `lint`, `typecheck`, `ruff`, `build`, `generated-files`, `test`, `home-site-content`, `home-site-build`, `home-site-checks`, `home-site-browser`, `audit-node`, `audit-python` | `<katalog>/<krok>.log`, `summary.txt` (PASS, FAIL, SKIP), `exit-code.txt`; scalenie tylko bez FAIL, każdy SKIP akceptuje osoba scalająca |
+| gałąź przed scaleniem do `main`, GitHub | `gh workflow run ci.yml --ref <gałąź>`: przepływ `.github/workflows/ci.yml` uruchamiany wyłącznie ręcznie (`workflow_dispatch`), raz, na czubku gałęzi; zadania Repository standard, Commit messages and sign-off, Secrets, Shell scripts, Workflow files, Lint, Typecheck, Build, Test, Test with services, Website, Dependency policy; akcje przypięte do SHA, uprawnienia `contents: read` | wynik przebiegu na GitHubie; błąd naprawia nowy commit gałęzi |
+| tematy commitów | `tools/ci/check-commits.sh origin/main..HEAD`: Conventional Commits 1.0.0, zakres = katalog składnika albo obszar repozytorium, temat do 72 znaków, `Signed-off-by` autora | kod 0/1 |
 | scalenie kroku | `repozytorium/wydania/budowa/scal-krok.sh <element> <krok>`: kontrola jakości każdej części z `parts` w `kod/nexus-release.toml`, scalenie lokalne, `wyslij-element.sh` (git subtree, wypchnięcie `repozytorium danaco-nexus-2.0`) | commit `main` repozytorium wewnętrznego |
 | wydanie aplikacji | `nexus-wydania artefakt zbuduj` z commita `main` po zielonej kontroli jakości wszystkich części — `artefakt.tar.zst`, `pakiety/`, `manifest.json`, `sbom.cdx.json`, `SHA256SUMS`; Trivy, syft; zapis do `rejestr/przyjecia/robocze/<repo>--<wersja>/`, potem `rename(2)` do `gotowe/` | przesyłka w skrzynce przyjęć |
 | budowa główna | `nexus-wydania ekosystem sprawdz` i `ekosystem zloz` po aktualizacji zamka | wersja ekosystemu `<we>.tmp` |
 
-GitHub służy wyłącznie jako zdalne repozytorium `repozytorium danaco-nexus-2.0`: bez przepływów, runnerów i sekretów GitHuba (sekrety potoku leżą na serwerze, rozdział „Sekrety”). Kontrola 15 (`actionlint`, `zizmor`) sprawdza przepływy tylko wtedy, gdy pojawią się w repozytorium.
+GitHub służy jako zdalne repozytorium `danaco-nexus-2.0` i uruchamia na runnerach GitHuba przepływ `ci.yml` na żądanie; nie ma własnych runnerów ani sekretów potoku na GitHubie (sekrety potoku leżą na serwerze, rozdział „Sekrety”). Pull request, wypchnięcie i harmonogram nie uruchamiają `ci.yml`. Kontrola 15 (`actionlint`) sprawdza przepływy w kroku `actionlint` pełnej kontroli i w zadaniu Workflow files.
 
 ---
 

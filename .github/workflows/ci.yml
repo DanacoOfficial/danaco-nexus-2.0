@@ -1,0 +1,262 @@
+# Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+# Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+# https://github.com/DanacoOfficial | support@danaco-group.pl
+#
+# Module:           .github/workflows/ci.yml
+# Responsibility:   Runs the full check of a branch, once on request before its merge into main: standard, commits, secrets, scripts, workflows, lint, types, build, tests, the website and the dependency policy.
+# Dependencies:     .github/actions/setup-workspace, tools/ci/check-commits.sh, tools/run-tests.sh, tools/standard/check-project-standard.py
+# Author:           Danaco Official
+# Version:          1.0.0, 2026-12-10
+# License:          see the LICENSE file or https://www.danaco-group.pl
+
+name: CI
+
+# Przepływ biegnie wyłącznie na żądanie (workflow_dispatch): raz, na czubku gałęzi
+# przed scaleniem do main (docs/adr/0011-repository-and-release-pipeline.md,
+# rozdział 5.2). Te same kontrole lokalnie uruchamia tools/ci/full-check.sh.
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+# Nowszy przebieg dla tej samej gałęzi przerywa starszy.
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  FORCE_COLOR: "1"
+  ASTRO_TELEMETRY_DISABLED: "1"
+
+defaults:
+  run:
+    shell: bash
+
+jobs:
+  # Standard projektu: układ katalogów, nazwy, nagłówki plików, wyjątki z uzasadnieniem.
+  standard:
+    name: Repository standard
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+        with:
+          persist-credentials: false
+      - name: Check the project standard
+        run: python3 -I tools/standard/check-project-standard.py --full
+
+  # Tematy commitów (Conventional Commits, zakresy) i Signed-off-by każdego commita spoza main.
+  commits:
+    name: Commit messages and sign-off
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Check commits of the branch
+        run: bash tools/ci/check-commits.sh "origin/main..${GITHUB_SHA}"
+
+  # Sekrety w commitach gałęzi (gitleaks) i w całym śledzonym drzewie (wzorce repozytorium).
+  secrets:
+    name: Secrets
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: gitleaks
+        run: >-
+          docker run --rm --volume "$PWD:/repo" --workdir /repo
+          ghcr.io/gitleaks/gitleaks:v8.30.1 git --no-banner --redact
+          --log-opts="origin/main..${GITHUB_SHA}" /repo
+      - name: Patterns of the repository
+        run: bash tools/secret-scan.sh --tree
+
+  # ShellCheck śledzonych skryptów powłoki.
+  shell:
+    name: Shell scripts
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+        with:
+          persist-credentials: false
+      - name: ShellCheck
+        run: git ls-files -z '*.sh' | xargs -0 --no-run-if-empty shellcheck --shell=bash
+
+  # Składnia przepływów i akcji GitHuba.
+  workflows:
+    name: Workflow files
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+        with:
+          persist-credentials: false
+      - name: actionlint
+        run: docker run --rm --volume "$PWD:/repo" --workdir /repo rhysd/actionlint:1.7.12 -color
+
+  # eslint i prettier wszystkich pakietów pnpm oraz ruff całego obszaru uv.
+  lint:
+    name: Lint
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/setup-workspace
+      - name: eslint and prettier
+        run: pnpm -r --no-bail --if-present run lint
+      - name: ruff
+        if: ${{ !cancelled() }}
+        run: uv run --frozen ruff check .
+
+  # Kontrola typów TypeScript wszystkich pakietów pnpm.
+  typecheck:
+    name: Typecheck
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/setup-workspace
+        with:
+          python: "false"
+      - name: tsc
+        run: pnpm -r --no-bail --if-present run typecheck
+
+  # Budowa wszystkich pakietów pnpm; budowa nie może zmienić plików śledzonych.
+  build:
+    name: Build
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/setup-workspace
+        with:
+          python: "false"
+      - name: Build
+        run: pnpm -r --if-present run build
+      - name: Generated files are committed
+        run: |
+          git status --porcelain
+          test -z "$(git status --porcelain)"
+
+  # Testy składników bez usług: jednostkowe, kontraktowe, standard, system wyglądu.
+  test:
+    name: Test
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/setup-workspace
+      - uses: actions/setup-go@40f1582b2485089dde7abd97c1529aa768e1baff # v5
+        with:
+          go-version-file: services/one-update-server/go.mod
+          cache-dependency-path: services/one-update-server/go.sum
+      - name: Install system programs
+        run: |
+          sudo apt-get update
+          sudo apt-get install --yes --no-install-recommends libxml2-utils ffmpeg fonts-dejavu-core
+      - name: Run tests
+        run: bash tools/run-tests.sh fast
+
+  # Testy składników z PostgreSQL 18, Valkey, clamd i kontenerami.
+  test-services:
+    name: Test with services
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/setup-workspace
+      - name: Install PostgreSQL 18, clamd and bubblewrap
+        run: |
+          sudo install -d /usr/share/postgresql-common/pgdg
+          sudo curl -fsSL -o /usr/share/postgresql-common/pgdg/apt.postgresql.org.asc https://www.postgresql.org/media/keys/ACCC4CF8.asc
+          echo "deb [signed-by=/usr/share/postgresql-common/pgdg/apt.postgresql.org.asc] https://apt.postgresql.org/pub/repos/apt $(lsb_release -cs)-pgdg main" \
+            | sudo tee /etc/apt/sources.list.d/pgdg.list
+          sudo apt-get update
+          sudo apt-get install --yes --no-install-recommends postgresql-18 clamav-daemon bubblewrap
+          sudo systemctl stop postgresql clamav-daemon clamav-freshclam || true
+          echo "/usr/lib/postgresql/18/bin" >> "$GITHUB_PATH"
+      # Ubuntu nie ma pakietu Valkey; program pochodzi z oficjalnego obrazu tej samej wersji głównej.
+      - name: Install Valkey
+        run: |
+          container=$(docker create valkey/valkey:8.1)
+          sudo docker cp "$container:/usr/local/bin/valkey-server" /usr/local/bin/valkey-server
+          docker rm "$container"
+          valkey-server --version
+      - name: Run tests
+        run: bash tools/run-tests.sh services
+
+  # Witryna: treść, obie budowy, kontrole budowy i kontrola w przeglądarce.
+  website:
+    name: Website
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    services:
+      languagetool:
+        image: erikvl87/languagetool:6.6
+        ports:
+          - 13010:8010
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/setup-workspace
+        with:
+          python: "false"
+      - name: Install Nu Html Checker, xmllint and Chromium
+        run: |
+          sudo apt-get update
+          sudo apt-get install --yes --no-install-recommends libxml2-utils
+          curl -fsSL -o "$RUNNER_TEMP/vnu.zip" https://github.com/validator/validator/releases/download/latest/vnu.linux.zip
+          unzip -q "$RUNNER_TEMP/vnu.zip" -d "$RUNNER_TEMP"
+          echo "$RUNNER_TEMP/vnu-runtime-image/bin" >> "$GITHUB_PATH"
+          pnpm --dir tools/home-site-checks exec playwright install --with-deps chromium
+      - name: Content
+        run: pnpm --dir apps/home-site run check:content
+      - name: Build production and staging
+        run: pnpm --dir apps/home-site run build:both
+      - name: Build checks
+        run: pnpm --dir apps/home-site run check:build
+      - name: Browser checks
+        run: pnpm --dir apps/home-site run check:release --only weight,browser
+
+  # Znane podatności zależności Node.js (high i critical) i Pythona.
+  dependencies:
+    name: Dependency policy
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/setup-workspace
+        with:
+          python: "false"
+          node: "false"
+      - name: pnpm audit
+        run: pnpm audit --audit-level high
+      - name: osv-scanner
+        if: ${{ !cancelled() }}
+        run: >-
+          docker run --rm --volume "$PWD:/src" --workdir /src
+          ghcr.io/google/osv-scanner:v2.6.0 scan source --lockfile uv.lock
+
+# Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+# Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+# Support: support@danaco-group.pl

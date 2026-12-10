@@ -13,6 +13,7 @@
 #   tools/run-tests.sh                      wszystkie składniki i testy przekrojowe
 #   tools/run-tests.sh services/chat-api    wskazane składniki (katalogi względem korzenia)
 #   tools/run-tests.sh fast                 bez składników wymagających usług (PostgreSQL, Valkey, kontenery)
+#   tools/run-tests.sh services             tylko składniki wymagające usług (uzupełnienie trybu fast)
 # Wymaga wcześniej: `pnpm install` i `uv sync --all-packages`. Kod wyjścia: 0, gdy wszystkie składniki przeszły.
 set -u
 KORZEN="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
@@ -41,6 +42,10 @@ WYMAGAJACE_USLUG=(
   tests/integration/accounts tests/integration/agent tests/integration/ai tests/integration/billing tests/integration/platform
   tests/e2e/agent
 )
+if [ "${TRYB}" = all ] && [ "${1:-}" = services ]; then
+  TRYB=services
+  ARGUMENTY=("${WYMAGAJACE_USLUG[@]}")
+fi
 
 if [ "${#ARGUMENTY[@]}" -gt 0 ]; then
   SKLADNIKI=("${ARGUMENTY[@]%/}")
