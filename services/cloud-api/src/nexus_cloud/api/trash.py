@@ -26,7 +26,9 @@ from typing import Annotated, Final
 from fastapi import APIRouter, Path, Query, Request, Response
 from nexus_api_contracts.problems import ProblemError
 from nexus_api_contracts.tokens import TokenClaims
+from nexus_events.envelope import build_event
 from pydantic import BaseModel
+from sqlalchemy.ext.asyncio import AsyncSession
 
 from nexus_cloud import audit
 from nexus_cloud.api.files import (
@@ -138,6 +140,26 @@ def _require_fresh_login(caller: TokenClaims) -> None:
         )
 
 
+async def publish_purged(
+    request: Request, session: AsyncSession, sub: str, items: list[TrashItem]
+) -> None:
+    """Funkcja publikuje ``cloud.file.purged`` dla elementów trwale usuniętych z kosza."""
+    runtime: Runtime = request.app.state.runtime
+    for item in items:
+        envelope = build_event(
+            "cloud.file.purged",
+            source="nexus-cloud/api",
+            subject=sub,
+            data={
+                "object_id": str(item.file_id or item.item_id),
+                "node_type": "folder" if item.is_folder else "file",
+                "trash_item_id": item.item_id,
+            },
+            request_id=audit.request_id_of(request),
+        )
+        await runtime.outbox.add(session, envelope)
+
+
 @router.delete("/trash/{item_id}", status_code=204)
 async def delete_item(request: Request, caller: Writer, item_id: ItemId) -> Response:
     client = await client_for(request, caller)
@@ -158,6 +180,7 @@ async def delete_item(request: Request, caller: Writer, item_id: ItemId) -> Resp
     runtime: Runtime = request.app.state.runtime
     async with runtime.sessions() as session, session.begin():
         await audit.record(session, entry)
+        await publish_purged(request, session, caller.sub, [found])
         await client.purge(wanted)
     return Response(status_code=204)
 
@@ -166,7 +189,8 @@ async def delete_item(request: Request, caller: Writer, item_id: ItemId) -> Resp
 async def empty(request: Request, caller: Writer) -> Response:
     _require_fresh_login(caller)
     client = await client_for(request, caller)
-    count = len(await client.trash_items())
+    items = await client.trash_items()
+    count = len(items)
     entry = audit.AuditEntry(
         action="trash.emptied",
         subject_sub=caller.sub,
@@ -178,6 +202,7 @@ async def empty(request: Request, caller: Writer) -> Response:
     runtime: Runtime = request.app.state.runtime
     async with runtime.sessions() as session, session.begin():
         await audit.record(session, entry)
+        await publish_purged(request, session, caller.sub, items)
         await client.empty_trash()
     return Response(status_code=204)
 

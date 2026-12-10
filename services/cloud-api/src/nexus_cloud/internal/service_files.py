@@ -42,6 +42,7 @@ from nexus_cloud.api.files import (
     scan_content,
 )
 from nexus_cloud.api.quota import Quota, current_usage
+from nexus_cloud.api.trash import publish_purged
 from nexus_cloud.files import paths
 from nexus_cloud.nextcloud.webdav import DavClient, Entry
 from nexus_cloud.runtime import Runtime
@@ -372,6 +373,7 @@ async def service_delete(
             ]
             if removed:
                 newest = max(removed, key=lambda item: item.deleted_at)
+                await publish_purged(request, session, str(sub), [newest])
                 await client.purge(newest.item_id)
     return Response(status_code=204)
 

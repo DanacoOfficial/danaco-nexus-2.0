@@ -128,6 +128,7 @@ class TrashItem:
     is_folder: bool
     size: int
     deleted_at: datetime
+    file_id: int = 0
 
 
 @dataclass(frozen=True)
@@ -383,6 +384,7 @@ class DavClient:
                     and resource.find(f"{DAV}collection") is not None,
                     size=int(size),
                     deleted_at=datetime.fromtimestamp(int(deleted), UTC),
+                    file_id=int(_text(prop, f"{OC}fileid") or "0"),
                 )
             )
         return sorted(items, key=lambda item: (item.deleted_at, item.item_id), reverse=True)

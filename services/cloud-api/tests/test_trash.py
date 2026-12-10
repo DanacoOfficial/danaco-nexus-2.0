@@ -170,6 +170,21 @@ def test_permanent_delete_and_empty(
         }
         expected = audit.entry_hash(bytes(row["prev_hash"]), document)
         assert bytes(row["entry_hash"]) == expected, json.dumps(document)
+    engine = sqlalchemy.create_engine(postgres_cluster.url(database_name))
+    try:
+        with engine.connect() as connection:
+            published = [
+                row.envelope
+                for row in connection.execute(
+                    sqlalchemy.text("SELECT envelope FROM app.event_outbox ORDER BY created_at")
+                )
+            ]
+    finally:
+        engine.dispose()
+    assert [envelope["type"] for envelope in published] == ["cloud.file.purged"] * 2
+    assert published[0]["data"]["trash_item_id"] == item_id
+    assert published[0]["data"]["node_type"] == "file"
+    assert published[0]["data"]["object_id"].isdigit()
 
 
 def test_trash_write_requires_write_scope(api_client: TestClient) -> None:
