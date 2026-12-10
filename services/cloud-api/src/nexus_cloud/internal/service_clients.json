@@ -1,0 +1,35 @@
+{
+ "schema_version": 1,
+ "clients": {
+  "nexus-mail-service": {
+   "roots": ["/Nexus Mail"],
+   "operations": ["write", "read", "metadata", "folders", "quota"],
+   "max_bytes": null
+  },
+  "nexus-wallet-service": {
+   "roots": ["/Wallet"],
+   "operations": ["write", "read", "metadata", "folders", "quota", "delete_trash", "delete_permanent"],
+   "max_bytes": 10485760
+  },
+  "nexus-chat-service": {
+   "roots": ["/Nexus Chat/Zapisane"],
+   "operations": ["write", "metadata", "folders", "quota", "delete_trash", "delete_permanent"],
+   "max_bytes": null
+  },
+  "nexus-home-service": {
+   "roots": ["/Udostępnione"],
+   "operations": ["write", "metadata", "folders", "quota"],
+   "max_bytes": null
+  },
+  "nexus-photos-service": {
+   "roots": ["/Zdjęcia"],
+   "operations": ["read", "metadata", "list", "folders", "quota", "delete_trash"],
+   "max_bytes": 0
+  },
+  "nexus-workspace-service": {
+   "roots": ["/Nexus/Workspace"],
+   "operations": ["metadata", "list", "folders"],
+   "max_bytes": 0
+  }
+ }
+}

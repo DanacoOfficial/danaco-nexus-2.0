@@ -86,6 +86,30 @@ Udostępnienie innemu kontu Nexus (`type = user`, tabela `share_grants`) wymaga 
 
 Zapis, kopia i start przesyłania sprawdzają wolną przestrzeń konta (`quota-available-bytes` Nextclouda) przed przyjęciem treści. Przekroczenie kwoty daje błąd `plan-limit-exceeded` (429) z `limit_name=storage.bytes`, a plik ze złośliwym oprogramowaniem daje błąd `validation-failed` (422). Skan obejmuje każdy kawałek osobno, więc sygnatura przecięta granicą dwóch kawałków nie zostanie wykryta na tym etapie. Sesje przesyłania leżą w tabeli `app.upload_sessions`; przeterminowane sesje konta są usuwane przy starcie jego nowej sesji.
 
+## Trasy usługowe (port wewnętrzny, prefiks `/api/cloud/v1/internal`)
+Token `client_credentials` z zakresem `nexus.cloud.internal`. Plik `src/nexus_cloud/internal/service_clients.json` przypisuje klientowi korzenie folderów w koncie użytkownika, operacje (`write`, `read`, `metadata`, `list`, `folders`, `quota`, `delete_trash`, `delete_permanent`) i limit pliku (`null` — limit zapisu jednym żądaniem, 100 MiB; `0` — klient bez zapisu). Plik spoza korzeni klienta daje 404, operacja spoza listy — 403, klient spoza pliku — 403.
+
+| Klient | Korzeń | Operacje |
+|---|---|---|
+| `nexus-mail-service` | `/Nexus Mail` | `write`, `read`, `metadata`, `folders`, `quota` |
+| `nexus-wallet-service` | `/Wallet` (pliki do 10 MiB) | `write`, `read`, `metadata`, `folders`, `quota`, `delete_trash`, `delete_permanent` |
+| `nexus-chat-service` | `/Nexus Chat/Zapisane` | `write`, `metadata`, `folders`, `quota`, `delete_trash`, `delete_permanent` |
+| `nexus-home-service` | `/Udostępnione` | `write`, `metadata`, `folders`, `quota` |
+| `nexus-photos-service` | `/Zdjęcia` | `read`, `metadata`, `list`, `folders`, `quota`, `delete_trash` |
+| `nexus-workspace-service` | `/Nexus/Workspace` | `metadata`, `list`, `folders` |
+
+| Trasa | Opis |
+|---|---|
+| `POST /users/{sub}/files` | zapis; nagłówki `X-Target-Path` (względem korzenia klienta), `Content-Length` (wymagany), `X-Content-Sha256` (opcjonalny), `X-Conflict: fail\|rename` (domyślnie `fail` — 409); kolejność: 413 `payload-too-large` ponad limit klienta, 429 `plan-limit-exceeded` ponad wolne miejsce (przed odczytem treści), 422 przy niezgodnym skrócie albo złośliwym oprogramowaniu; brakujące foldery powstają; 201 `{file_id, path, etag, size_bytes, sha256}` |
+| `GET /users/{sub}/files/{file_id}` | metadane `{file_id, path, type, mime, size_bytes, etag, parent_id, ancestor_ids, mtime}`; `ancestor_ids` obejmuje foldery do korzenia klienta |
+| `GET /users/{sub}/files/{file_id}/content` | treść strumieniowo, `Range` |
+| `GET /users/{sub}/files?parent_id=&cursor=&limit=` | zawartość folderu w korzeniu klienta (najwyżej 500 pozycji na stronę) |
+| `POST /users/{sub}/folders` | `{path}` względem korzenia klienta; 201 po założeniu, 200 dla istniejącego folderu |
+| `GET /users/{sub}/quota` | pola jak `GET /quota` |
+| `DELETE /users/{sub}/files/{file_id}?mode=trash\|permanent` | do kosza albo trwale; wpis `audit_log` (`file.trashed` albo `file.deleted_permanently`, `actor_type=system`, `actor_id` = klient) |
+
+Zapis usługowy przyjmuje dziś treść jednym żądaniem (do 100 MiB); zapis strumieniowy przez Nextcloud chunking v2 dla większych eksportów Mail pozostaje do wykonania. Udziały kont (`user-shares`), sprawdzenie dostępu (`resources/*/access`), `accounts/{sub}` i foldery źródłowe zdjęć (`photo_sources`) czekają na `nexus-identity` i Photos.
+
 ## Zmienne środowiska
 | Zmienna | Znaczenie |
 |---|---|

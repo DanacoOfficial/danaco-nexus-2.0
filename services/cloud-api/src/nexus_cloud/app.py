@@ -35,6 +35,7 @@ from nexus_cloud.api import (
 from nexus_cloud.errors import install_error_handlers
 from nexus_cloud.http_metrics import HttpMetricsMiddleware
 from nexus_cloud.internal import metrics as metrics_routes
+from nexus_cloud.internal import service_files
 from nexus_cloud.request_context import RequestIdMiddleware
 from nexus_cloud.runtime import Runtime
 
@@ -83,6 +84,7 @@ def create_api_app(runtime: Runtime, routers: Sequence[APIRouter] = ()) -> FastA
 def create_internal_app(runtime: Runtime, routers: Sequence[APIRouter] = ()) -> FastAPI:
     app = _new_app(runtime, "Nexus Cloud API (wewnętrzne)")
     app.include_router(metrics_routes.router)
+    app.include_router(service_files.router, prefix=INTERNAL_PREFIX)
     for router in routers:
         app.include_router(router, prefix=INTERNAL_PREFIX)
     return app

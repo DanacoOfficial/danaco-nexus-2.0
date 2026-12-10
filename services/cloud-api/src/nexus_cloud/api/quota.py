@@ -42,18 +42,18 @@ class Quota(BaseModel):
     measured_at: datetime
 
 
-@router.get("/quota")
-async def quota(request: Request, caller: Reader) -> Quota:
+async def current_usage(request: Request, sub: str) -> Quota:
+    """Funkcja zwraca stan przestrzeni konta ``sub`` z pamięci Valkey albo z nowego pomiaru."""
     runtime: Runtime = request.app.state.runtime
-    key = f"cloud:quota:{caller.sub}"
+    key = f"cloud:quota:{sub}"
     cached = await runtime.valkey.get(key)
     if cached is not None:
         measured = usage.Usage.from_json(cached.decode() if isinstance(cached, bytes) else cached)
     else:
-        account = await runtime.accounts.credentials(caller.sub)
-        measured = await usage.measure(await runtime.files(caller.sub))
+        account = await runtime.accounts.credentials(sub)
+        measured = await usage.measure(await runtime.files(sub))
         async with runtime.sessions() as session, session.begin():
-            await usage.save(session, caller.sub, account.user, measured)
+            await usage.save(session, sub, account.user, measured)
         await runtime.valkey.set(key, measured.to_json(), ex=usage.CACHE_SECONDS)
     return Quota(
         allowance_bytes=measured.allowance_bytes,
@@ -62,6 +62,11 @@ async def quota(request: Request, caller: Reader) -> Quota:
         used_by_source=measured.used_by_source,
         measured_at=measured.measured_at,
     )
+
+
+@router.get("/quota")
+async def quota(request: Request, caller: Reader) -> Quota:
+    return await current_usage(request, caller.sub)
 
 
 # Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.

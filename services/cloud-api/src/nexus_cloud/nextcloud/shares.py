@@ -88,7 +88,11 @@ def _problem(status: int, message: str) -> ProblemError:
             errors=[{"pointer": "", "detail": message[:300]}],
         )
     if status == 403:
-        return ProblemError("forbidden", "Konto nie może udostępnić tego elementu.")
+        return ProblemError(
+            "validation-failed",
+            "Nextcloud nie pozwala udostępnić tego elementu.",
+            errors=[{"pointer": "/path", "detail": "element nie może być udostępniony"}],
+        )
     return ProblemError(
         "service-unavailable",
         "Magazyn plików jest chwilowo niedostępny. Spróbuj ponownie za chwilę.",
