@@ -35,6 +35,12 @@ packages = ["src/nexus_events"]
 [tool.uv.sources]
 nexus-api-contracts = { workspace = true }
 
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+asyncio_mode = "auto"
+asyncio_default_fixture_loop_scope = "function"
+markers = ["slow: test długotrwały (przerwa szyny zdarzeń, opróżnianie outboxa)"]
+
 # Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
 # Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
 # Support: support@danaco-group.pl
