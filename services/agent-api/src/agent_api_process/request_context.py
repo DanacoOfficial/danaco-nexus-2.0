@@ -1,0 +1,44 @@
+# Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+# Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+# https://github.com/DanacoOfficial | support@danaco-group.pl
+#
+# Module:           services/agent-api/src/agent_api_process/request_context.py
+# Responsibility:   Implements request_context.
+# Dependencies:     none
+# Author:           Danaco Official
+# Version:          1.0.0, 2026-12-10
+# License:          see the LICENSE file or https://www.danaco-group.pl
+
+"""`X-Request-Id`: nadanie identyfikatora żądania i zwrot w każdej odpowiedzi, także SSE."""
+
+from nexus_api_contracts import request_id
+from starlette.types import ASGIApp, Message, Receive, Scope, Send
+
+
+class RequestIdMiddleware:
+    """Czysty ASGI, żeby nagłówek trafiał także do strumieni SSE i odpowiedzi błędów."""
+
+    def __init__(self, app: ASGIApp):
+        self._app = app
+
+    async def __call__(self, scope: Scope, receive: Receive, send: Send) -> None:
+        if scope["type"] != "http":
+            await self._app(scope, receive, send)
+            return
+        headers = {k.decode("latin-1"): v.decode("latin-1") for k, v in scope["headers"]}
+        identifier = request_id.resolve_request_id(headers)
+        scope.setdefault("state", {})["request_id"] = identifier
+
+        async def send_with_header(message: Message) -> None:
+            if message["type"] == "http.response.start":
+                kept = [(k, v) for k, v in message["headers"] if k.lower() != b"x-request-id"]
+                kept.append((request_id.HEADER.lower().encode(), identifier.encode()))
+                message = {**message, "headers": kept}
+            await send(message)
+
+        await self._app(scope, receive, send_with_header)
+
+
+# Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+# Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+# Support: support@danaco-group.pl

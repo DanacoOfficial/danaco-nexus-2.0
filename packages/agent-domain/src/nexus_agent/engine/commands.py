@@ -29,7 +29,7 @@ Polecenie spoza listy nie trafia do CLI (komunikat z podpowiedzią). Tekst, któ
 się ukośnikiem, ale nie ma kształtu polecenia (na przykład ścieżka ``/usr/bin/python``), idzie dalej
 jako
 zwykła wiadomość. Menu poleceń w polu wpisywania pokazuje polecenia ``dozwolone``
-i ``zastapione`` z tej samej listy (``GET /api/polecenia``).
+i ``zastapione`` z tej samej listy (``GET /api/agent/v1/commands``).
 """
 
 from __future__ import annotations

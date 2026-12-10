@@ -1,0 +1,52 @@
+# Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+# Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+# https://github.com/DanacoOfficial | support@danaco-group.pl
+#
+# Module:           services/agent-api/pyproject.toml
+# Responsibility:   Configures pyproject.toml.
+# Dependencies:     none
+# Author:           Danaco Official
+# Version:          1.0.0, 2026-12-10
+# License:          see the LICENSE file or https://www.danaco-group.pl
+
+[project]
+name = "agent-api-process"
+version = "0.1.0"
+description = "Proces HTTP modułu agent: trasy /api/agent/v1 z dostępem na tokenach nexus-identity"
+requires-python = "==3.12.*"
+dependencies = [
+  "fastapi>=0.141,<1",
+  "uvicorn>=0.34",
+  "nexus-agent-domain",
+  "nexus-agent-api",
+  "nexus-api-contracts",
+]
+
+[project.scripts]
+nexus-agent-api = "agent_api_process.main:main"
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/agent_api_process"]
+
+[dependency-groups]
+dev = ["pytest>=9", "pytest-asyncio>=1.3", "ruff>=0.15", "mypy>=1.19", "httpx>=0.28"]
+
+[tool.uv.sources]
+nexus-agent-domain = { workspace = true }
+nexus-agent-api = { workspace = true }
+nexus-api-contracts = { workspace = true }
+
+[tool.pytest.ini_options]
+pythonpath = ["src", "tests"]
+testpaths = ["tests"]
+addopts = "-ra --strict-markers --import-mode=importlib"
+asyncio_mode = "auto"
+asyncio_default_fixture_loop_scope = "function"
+
+# Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+# Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+# Support: support@danaco-group.pl

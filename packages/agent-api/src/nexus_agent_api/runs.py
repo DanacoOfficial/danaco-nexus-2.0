@@ -29,7 +29,7 @@ from sqlalchemy import select, update
 from nexus_agent_api.access import current_owner, require_access
 
 router = APIRouter(
-    prefix="/api/runs",
+    prefix="/runs",
     tags=["runs"],
     dependencies=[Depends(require_access)],
 )

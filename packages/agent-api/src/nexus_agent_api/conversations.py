@@ -49,7 +49,7 @@ from nexus_agent_api.messages import router as messages_router
 from nexus_agent_api.turns import build_turns
 
 router = APIRouter(
-    prefix="/api/conversations",
+    prefix="/conversations",
     tags=["conversations"],
     dependencies=[Depends(require_access)],
 )

@@ -19,7 +19,7 @@ from fastapi import FastAPI, HTTPException, Request, status
 from nexus_agent.account_services import AccountServices
 from nexus_agent.config import Settings
 from nexus_agent.db import Database
-from nexus_agent_api import commands, conversations, runs
+from nexus_agent_api import routing
 from nexus_agent_api.access import Principal
 
 OWNER_HEADER = "X-Test-Owner"
@@ -44,8 +44,8 @@ def build_app(settings: Settings, database: Database, services: AccountServices)
     app.state.database = database
     app.state.account_services = services
     app.state.access = HeaderAccessPolicy()
-    for router in (commands.router, conversations.router, runs.router):
-        app.include_router(router)
+    for router in routing.ROUTERS:
+        app.include_router(router, prefix=routing.API_PREFIX)
     return app
 
 # Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.

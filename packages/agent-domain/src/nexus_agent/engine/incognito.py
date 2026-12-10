@@ -13,7 +13,7 @@
 
 Rozmowa incognito działa jak każda inna (wiadomości, przebiegi, SSE, pliki w rozmowie), ale nie
 pojawia się na liście rozmów, w eksporcie konta, w historii zadań ani w bazie wiedzy. Kończy ją
-jawne ``DELETE /api/conversations/{id}`` albo bezczynność dłuższa niż
+jawne ``DELETE /api/agent/v1/conversations/{id}`` albo bezczynność dłuższa niż
 ``Settings.incognito_idle_min``: wtedy proces roboczy kasuje rozmowę, jej pliki z dysku
 i zapis sesji CLI, z którego agent mógłby ją wznowić.
 """

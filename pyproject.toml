@@ -40,6 +40,7 @@ members = [
   "packages/events-python",
   "services/account-panel-api",
   "services/accounts-api",
+  "services/agent-api",
   "services/agent-worker",
   "services/agent-tool-server",
   "services/ai-audio-api",

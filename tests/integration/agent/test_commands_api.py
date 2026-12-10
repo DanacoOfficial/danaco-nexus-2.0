@@ -9,7 +9,7 @@
 # Version:          1.0.0, 2026-12-05
 # License:          see the LICENSE file or https://www.danaco-group.pl
 
-"""API listy poleceń „/” dla menu w polu wiadomości (``GET /api/polecenia``)."""
+"""API listy poleceń „/” dla menu w polu wiadomości (``GET /api/agent/v1/commands``)."""
 
 from __future__ import annotations
 
@@ -31,12 +31,12 @@ def test_commands_api_for_menu(tmp_path: Path) -> None:
     client = TestClient(build_app(settings, database, default_account_services(settings)))
     headers = {OWNER_HEADER: str(uuid.uuid4())}
 
-    assert client.get("/api/polecenia").status_code == 401
-    data = client.get("/api/polecenia", headers=headers).json()
+    assert client.get("/api/agent/v1/commands").status_code == 401
+    data = client.get("/api/agent/v1/commands", headers=headers).json()
     names = {p["nazwa"] for p in data["polecenia"]}
     assert {"compact", "simplify", "help"} <= names and "config" not in names
     assert [g["id"] for g in data["grupy"]] == list(GROUP)
-    chat = client.get("/api/polecenia", params={"mode": "chat"}, headers=headers).json()[
+    chat = client.get("/api/agent/v1/commands", params={"mode": "chat"}, headers=headers).json()[
         "polecenia"
     ]
     assert "simplify" not in {p["nazwa"] for p in chat} and "compact" in {p["nazwa"] for p in chat}

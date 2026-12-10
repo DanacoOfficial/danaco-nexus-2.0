@@ -12,7 +12,7 @@
 # packages/agent-api
 
 ## Cel
-Pakiet `nexus-agent-api` (`nexus_agent_api`): trasy HTTP rozmów, wiadomości, przebiegów i poleceń „/” modułu agent.
+Pakiet `nexus-agent-api` (`nexus_agent_api`): trasy HTTP rozmów, wiadomości, przebiegów i poleceń „/” modułu agent. Routery mają ścieżki względne (`/commands`, `/conversations`, `/runs`); proces `services/agent-api` montuje je wszystkie z listy `routing.ROUTERS` pod prefiksem `routing.API_PREFIX` = `/api/agent/v1`.
 
 ## Kto korzysta
 Agenci budowy Nexus 2.0, potok `nexus-platform`, właściciel.
@@ -27,6 +27,7 @@ Agenci budowy Nexus 2.0, potok `nexus-platform`, właściciel.
 | `src/nexus_agent_api/turns.py` | składanie historii w tury do wyświetlenia | krok `agent-nexus.01` | tak |
 | `src/nexus_agent_api/runs.py` | przebiegi i ich strumień zdarzeń | krok `agent-nexus.01` | tak |
 | `src/nexus_agent_api/commands.py` | lista poleceń „/” dla menu | krok `agent-nexus.01` | tak |
+| `src/nexus_agent_api/routing.py` | prefiks `/api/agent/v1` i lista routerów do zamontowania | krok `agent-nexus.02` | tak |
 
 ## Sprzątanie
 Zawartość zarządzana przez git i kroki planu.

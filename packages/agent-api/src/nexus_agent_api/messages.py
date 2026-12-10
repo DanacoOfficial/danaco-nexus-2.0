@@ -49,7 +49,7 @@ from nexus_agent_api.conversation_support import (
 )
 
 router = APIRouter(
-    prefix="/api/conversations",
+    prefix="/conversations",
     tags=["conversations"],
     dependencies=[Depends(require_access)],
 )
