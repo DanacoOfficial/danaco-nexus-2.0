@@ -24,6 +24,13 @@ gate-report.json
 .mypy_cache/
 test-results/
 
+# Wyniki budowy składników zapisywane poza katalogiem dist (opisane w README składników jako „poza gitem”)
+.astro/
+/apps/home-site/inputs/*
+!/apps/home-site/inputs/README.md
+/packages/api-contracts-ts/data/
+/packages/app-contract-ts/data/
+
 # Sekrety lokalne — nigdy w repozytorium (przykłady konfiguracji jako *.example)
 .env
 .env.*

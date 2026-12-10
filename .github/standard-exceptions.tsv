@@ -295,6 +295,7 @@ host.paths	tools/release-pipeline/src/nexus_releases/gate/result.py	adres public
 host.paths	tools/release-pipeline/src/nexus_releases/manifest.py	adres publicznej domeny produktu danaco-nexus.pl (tożsamość produktu), nie ścieżka ani host serwera
 host.paths	tools/release-pipeline/tests/release/conftest.py	adres publicznej domeny produktu danaco-nexus.pl (tożsamość produktu), nie ścieżka ani host serwera
 layout.root-entries	.python-version	plik czytany przez uv i pyenv wyłącznie z korzenia repozytorium (wersja interpretera)
+layout.root-entries	validator-config.json	konfiguracja walidatorów stylu i nazw (style_guard, naming_guard) czytana wyłącznie z korzenia repozytorium
 naming.case	apps/home-site/src/pages/apps/[[]id].astro	składnia tras dynamicznych Astro (nawiasy kwadratowe w nazwie pliku)
 naming.case	apps/home-site/src/pages/blog/[[]slug].astro	składnia tras dynamicznych Astro (nawiasy kwadratowe w nazwie pliku)
 naming.case	apps/home-site/src/pages/help/[[]app]/[[]slug].astro	składnia tras dynamicznych Astro (nawiasy kwadratowe w nazwie pliku)
