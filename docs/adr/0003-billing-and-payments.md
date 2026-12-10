@@ -160,7 +160,7 @@ Moduły kodu (pełne drzewo: `docs/architecture/billing.md`, część „Płatno
 | `organizations/` | projekcja `org_roles` organizacji Business |
 | `webhooks/` | przyjęcie, dziennik, przetwarzanie, ponawianie, uzupełnianie luk, uzgadnianie |
 | `entitlements/` | moduł z rozstrzygnięcia „Model uprawnień Free/Premium” (silnik migawki, katalog cech, liczniki, rezerwacje limitów) |
-| `wallet/`, `funnel/`, `migration_import/`, `accounts/deletions.py`, `events/`, `checks/` | widoki Wallet, lejek i marża, import migracji, usuwanie konta, outbox i odbiorcy, kontrole gotowości |
+| `wallet/`, `funnel/`, `accounts/deletions.py`, `events/`, `checks/` | widoki Wallet, lejek i marża, usuwanie konta, outbox i odbiorcy, kontrole gotowości |
 
 ## 5. `KlientStripe` — dostęp do Stripe przez REST
 
@@ -457,7 +457,7 @@ Konwencje wspólne: błędy RFC 9457 (`danaco-nexus.pl/problemy/<kod>`), pola `s
 | Przestrzeń | Port | Kto | Trasy |
 |---|---|---|---|
 | klienta | 9230 (Caddy) | BFF Nexus Home (zapis i odczyt), BFF Wallet (odczyt) — token `nexus.billing` | `GET /catalog` (bez logowania), `GET /subscription`, `POST /checkout-sessions`, `POST /checkout-sessions/{session_id}/sync`, `POST /plan-changes/preview`, `POST /plan-changes`, `POST /portal-sessions`, `POST /coupons/validate`, `GET /invoices`, `GET /invoices/{invoice_id}`, `GET /transactions`, `GET /credits`, `GET /credits/ledger`, `POST /top-ups`, `GET /payment-methods`, `GET /wallet/summary`, `POST /funnel/source`; uprawnienia `GET /entitlements/me*`, `POST /entitlements/me/check` — wszystkie z prefiksem `/api/billing/v1` |
-| usług | 9231 (`127.0.0.1`) | klienci `nexus-<id>-service` z listy `x-nexus-clients` — token `nexus.billing.internal` | `GET /api/billing/v1/entitlements/{sub}`; `/api/billing/v1/internal/entitlements/{lookups, {sub}/reservations[/{id}/commit], {sub}/usage/{metric}[/increments], {sub}/overrides/{feature}}`; `/api/billing/v1/internal/credit-reservations[/{id}[/heartbeat\|/capture\|/release]]`; `GET /api/billing/v1/internal/credit-balances/{sub}`; `GET /api/billing/v1/internal/credit-rates`; `POST /api/billing/v1/internal/credit-grants`; `/api/billing/v1/internal/import/*` (tylko okno migracji) |
+| usług | 9231 (`127.0.0.1`) | klienci `nexus-<id>-service` z listy `x-nexus-clients` — token `nexus.billing.internal` | `GET /api/billing/v1/entitlements/{sub}`; `/api/billing/v1/internal/entitlements/{lookups, {sub}/reservations[/{id}/commit], {sub}/usage/{metric}[/increments], {sub}/overrides/{feature}}`; `/api/billing/v1/internal/credit-reservations[/{id}[/heartbeat\|/capture\|/release]]`; `GET /api/billing/v1/internal/credit-balances/{sub}`; `GET /api/billing/v1/internal/credit-rates`; `POST /api/billing/v1/internal/credit-grants` |
 | operacyjna | 9231 | `nexus-platform-service` | `/health/live`, `/health/ready?rodzaj=lekka\|ciezka`, `/metrics`, `/api/billing/v1/internal/queues*`, `GET /api/billing/v1/internal/accounts/{sub}` |
 | webhook | 9232 (Caddy) | Stripe | `POST /api/billing/v1/webhooks/stripe` |
 
@@ -720,7 +720,7 @@ Poza katalogiem: `frontend/src/platnosci/*` — `nexus-home/nexus-home-app/apps/
 | aplikacje Free z limitami (`cloud`, `mail`, `photos`, `chat`) | bez kredytów (Free bez AI) | tylko liczniki i rezerwacje limitów modułu `entitlements` (rozstrzygnięcie „Model uprawnień Free/Premium”) | — |
 | `nexus-platform` | sekrety, jednostki, Caddy, panel operatora | manifest `deploy/sekrety.json` (+ `ksef-token` przy sprawie „KSeF” = tak); wpis rejestru (porty 9230–9232); adaptery panelu na `GET /api/billing/v1/internal/accounts/{sub}`, kolejki | kroki „Sekrety” i „Usługi per składnik fundamentu” planu `platforma` |
 | centrum powiadomień (rozstrzygnięcie „Powiadomienia w ekosystemie Nexus”) | wiadomości o płatnościach | konsument `billing.*` z szablonami z `powiadomienia.py` (`okres-probny-konczy-sie`, `platnosc-wymaga-potwierdzenia`, `odnowienie-wkrotce`, `dostep-konczy-sie`, `dostep-wyczerpany`) + nowy `nota-korygujaca` | rozstrzygnięcie „Powiadomienia w ekosystemie Nexus” |
-| `migracja` | import i przełączenie | trasy `/api/billing/v1/internal/import/*`; mapa planów `bez_limitu→internal_unlimited`, pozostałe — `free` (brak płacących klientów); okresy `miesiac→month`, `rok→year`; włączenie `DANACO_NEXUS_2_REMOTE_CREDITS=1` w oknie przełączenia tożsamości, płatności i profilu Home | `migracja.18` |
+| `migracja` (poza planem 2.0, ADR 0010; trasy importu usunięte 10.12.2026) | import i przełączenie | trasy `/api/billing/v1/internal/import/*`; mapa planów `bez_limitu→internal_unlimited`, pozostałe — `free` (brak płacących klientów); okresy `miesiac→month`, `rok→year`; włączenie `DANACO_NEXUS_2_REMOTE_CREDITS=1` w oknie przełączenia tożsamości, płatności i profilu Home | `migracja.18` |
 | Nexus 1.0 (monolit, przejściowo) | most rozliczeń | moduł `platnosci/zdalne.py` (rozdział „Most przejściowy dla monolitu Nexus AI”) | krok „Most przejściowy monolitu Nexus AI” |
 
 ## 18. Kroki wdrożenia, kryteria i nakład

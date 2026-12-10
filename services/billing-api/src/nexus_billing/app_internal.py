@@ -23,7 +23,6 @@ from nexus_billing.auth.tokens import service_caller
 from nexus_billing.catalog.service import CatalogService
 from nexus_billing.config import Settings
 from nexus_billing.health import Kind, run_checks
-from nexus_billing.migration_import.routes import router as import_router
 from nexus_billing.stripe.client import StripeClient
 
 METRICS_CLIENTS = ["nexus-platform-service"]
@@ -40,7 +39,6 @@ def create_app(
     app = create_base_app(
         "nexus-billing-internal", settings, engine=engine, verifier=verifier, stripe=stripe
     )
-    app.include_router(import_router)
 
     @app.get(
         "/metrics",

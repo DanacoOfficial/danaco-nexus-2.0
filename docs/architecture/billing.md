@@ -55,7 +55,7 @@ Plik ma dwie części z własną numeracją rozdziałów: **część „Płatno�
 | Płatności | zakup planu (Stripe Checkout) | zakup, zmiana planu, portal klienta Stripe, faktury, Nexus Wallet | jak wyżej |
 | Ceny i okres | — | netto + 23% VAT; miesięcznie albo rocznie (11 × cena miesięczna); kwota z VAT na ekranie zakupu i w kasie Stripe | jak wyżej |
 
-Webhook Stripe: `POST /api/billing/v1/webhooks/stripe` — proces `danaco-nexus-billing-webhooks` (port 9232). Metadane obiektów Stripe: `nexus_sub` (= `sub`), `nexus_source`, `nexus_plan_code`, `nexus_period`. Trasy: `/api/billing/v1/entitlements/me*`, `GET /api/billing/v1/entitlements/{sub}` (tylko port wewnętrzny), `/api/billing/v1/internal/entitlements/{lookups,{sub}/reservations,{sub}/usage/{metric},{sub}/overrides/{feature}}`, `/api/billing/v1/internal/credit-reservations` (+`heartbeat`/`capture`/`release`), `credit-balances`, `credit-rates`, `credit-grants`, `/api/billing/v1/internal/import/*`.
+Webhook Stripe: `POST /api/billing/v1/webhooks/stripe` — proces `danaco-nexus-billing-webhooks` (port 9232). Metadane obiektów Stripe: `nexus_sub` (= `sub`), `nexus_source`, `nexus_plan_code`, `nexus_period`. Trasy: `/api/billing/v1/entitlements/me*`, `GET /api/billing/v1/entitlements/{sub}` (tylko port wewnętrzny), `/api/billing/v1/internal/entitlements/{lookups,{sub}/reservations,{sub}/usage/{metric},{sub}/overrides/{feature}}`, `/api/billing/v1/internal/credit-reservations` (+`heartbeat`/`capture`/`release`), `credit-balances`, `credit-rates`, `credit-grants`.
 
 ### 1.3 Bezpieczeństwo i RODO w skrócie
 
@@ -165,7 +165,7 @@ nexus-billing/
 ├── config/catalog/cennik.schema.json       schemat JSON (walidowany w kontroli jakości; kształt wymagany przez `docs/architecture/website.md` rozdz. 6.2)
 ├── apps/api/src/nexus_billing/
 │   ├── app_public.py                FastAPI na porcie HTTP: trasy klienta /api/billing/v1/*, /api/billing/v1/entitlements/me*, /health/*
-│   ├── app_internal.py              FastAPI na porcie wewnętrznym: trasy usług /api/billing/v1/internal/* (`docs/architecture/overview.md`, załącznik „Uwierzytelnianie między usługami”), /api/billing/v1/internal/import/*, /api/billing/v1/internal/queues*
+│   ├── app_internal.py              FastAPI na porcie wewnętrznym: trasy usług /api/billing/v1/internal/* (`docs/architecture/overview.md`, załącznik „Uwierzytelnianie między usługami”), /api/billing/v1/internal/queues*
 │   ├── app_webhooks.py              FastAPI na porcie webhooków: POST /api/billing/v1/webhooks/stripe
 │   ├── config.py                    ustawienia DANACO_NEXUS_2_BILLING_*, odczyt sekretów z $CREDENTIALS_DIRECTORY
 │   ├── db.py, models/               modele tabel z rozdz. 2.5
@@ -194,7 +194,6 @@ nexus-billing/
 │   ├── invoices/                    kopia faktur, VAT z faktur Stripe, miejsce na KSeF (sprawa „KSeF”)
 │   ├── wallet/                      zestawienia tylko do odczytu dla Nexus Wallet i panelu operatora
 │   ├── funnel/                      pomiar lejka i raport marży (z lejek/)
-│   ├── migration_import/            trasy /api/billing/v1/internal/import/* (kontrakt migracji, rozdz. 6)
 │   ├── events/outbox.py, payloads.py   jedna tabela event_outbox dla wszystkich zdarzeń billing.*; schematy danych
 │   ├── events/consumers.py          odbiór identity.* (idempotentny po id koperty)
 │   ├── accounts/deletions.py        reakcja na identity.account.deleted i przyjęcie koperty identity.account.deleted
@@ -302,7 +301,6 @@ Trasy uprawnień dla konta na tym samym porcie — `GET /api/billing/v1/entitlem
 | PUT | `/api/billing/v1/internal/entitlements/{sub}/usage/{metric}` | `nexus.billing.internal` | `nexus-cloud` i `nexus-mail` (składowe `storage.bytes`; pliki wynikowe usług Premium leżą w Cloud — audyt nr 58), `nexus-mail` (`mail.mailboxes`), `nexus-identity` (`home.devices`) | pomiar zajętości (stan bezwzględny) `{component, value, measured_at}` do `usage_counters` (część „Model uprawnień Free/Premium” rozdz. 2.10); 409 `konflikt` dla pomiaru starszego niż zapisany |
 | POST | `/api/billing/v1/internal/entitlements/{sub}/usage/{metric}/increments` | `nexus.billing.internal` | `nexus-mail` (`mail.send_per_day`), `nexus-search` (`search.web_per_day`), `nexus-builder` i usługi Premium z zużyciem mierzonym | przyrost `{component, delta, measured_at}` (dla zużycia mierzonego także `period_start`, `period_end`) z `Idempotency-Key`; licznik okresowy zerowany według okresu cechy z katalogu (część „Model uprawnień Free/Premium” rozdz. 2.3) |
 | POST | `/api/billing/v1/internal/credit-grants` | `nexus.billing.internal` | panel operatora (`nexus-platform-service`), `nexus-billing-cli` (`nexus-billing-service`) | przydział ręczny (`test_account`, `correction`) z `Idempotency-Key` |
-| POST | `/api/billing/v1/internal/import/subscriptions`, `/credit-opening-balances`, `/credit-ledger-history`, `/stripe-events`, `/funnel`, `/stripe-metadata`; GET `/api/billing/v1/internal/import/summary` | `nexus.billing.internal` | `nexus-platform/migracje` (klient `nexus-platform-migrations-service`), tylko w oknie migracji | import danych Nexus AI (rozdz. 6) |
 
 **Usunięcie konta — kontrakt potwierdzeń (rozstrzygnięcie wiążące 4; semantyka `docs/architecture/identity.md`, rozdział „Usunięcie konta — jedna procedura”).** `nexus-billing` jest odbiorcą zdarzenia `identity.account.deleted` (szyna zdarzeń tematu „Wspólne dane i synchronizacja”, idempotencja w `processed_events`) i potwierdza wykonanie wyłącznie wywołaniem `POST /api/identity/v1/internal/deletions/{sub}/receipts/billing` z `{"deletion_id", "result": "deleted"}` tokenem `nexus-billing-service` (zakres `nexus.identity.internal`); kod odpowiedzi doręczenia nie jest potwierdzeniem.
 
@@ -367,7 +365,7 @@ Adresy ustala serwer; klient nie podaje adresu. `DANACO_NEXUS_2_BILLING_HOME_URL
 
 #### 2.4.6 Zakresy OIDC
 
-`nexus.billing` (trasy klienta; przyznawany każdemu kontu, także Free — konto Free kupuje plan). Wywołania wewnętrzne: jeden zakres `nexus.billing.internal` (rozstrzygnięcie 9); rozdział uprawnień między wywołujących wyznacza lista `x-nexus-clients` przy każdej trasie w OpenAPI (rezerwacje kredytów, odczyt i rezerwacje uprawnień, liczniki — składniki z limitami; import — `nexus-platform-migrations-service`, tylko w oknie migracji; widok konta i kolejki — `nexus-platform-service`). Katalog zakresów prowadzi część „Model uprawnień Free/Premium” i `docs/architecture/overview.md`, załącznik „Uwierzytelnianie między usługami”, rejestrację klientów usług — `tozsamosc`.
+`nexus.billing` (trasy klienta; przyznawany każdemu kontu, także Free — konto Free kupuje plan). Wywołania wewnętrzne: jeden zakres `nexus.billing.internal` (rozstrzygnięcie 9); rozdział uprawnień między wywołujących wyznacza lista `x-nexus-clients` przy każdej trasie w OpenAPI (rezerwacje kredytów, odczyt i rezerwacje uprawnień, liczniki — składniki z limitami; widok konta i kolejki — `nexus-platform-service`). Katalog zakresów prowadzi część „Model uprawnień Free/Premium” i `docs/architecture/overview.md`, załącznik „Uwierzytelnianie między usługami”, rejestrację klientów usług — `tozsamosc`.
 
 ### 2.5 Model danych (PostgreSQL, baza `nexus_billing`)
 
@@ -424,7 +422,7 @@ Widoki raportowe: `funnel_accounts`, `accounts_without_test`, `funnel_events_all
 | `workspace`, `cloud`, `chat`, `agents` | — | `billing.entitlements.changed` (`tier=business` warunkiem udziału w organizacji Business) |
 | r04 | transport szyny zdarzeń | zdarzenia z `event_outbox` |
 | r07 | — | zdarzenia `billing.*` jako źródło wiadomości (szablony z `powiadomienia.py`) |
-| `migracja` (`migracja`) | wykonanie importu i przełączenia | kontrakt danych rozdz. 6, trasy `/api/billing/v1/internal/import/*` |
+| `migracja` (`migracja`, poza planem 2.0, ADR 0010) | wykonanie importu i przełączenia | kontrakt danych rozdz. 6 (materiał informacyjny; trasy importu usunięte 10.12.2026) |
 
 ### 2.7 Przechodzi / wydzielić / zbudować / wygasić
 
@@ -710,7 +708,7 @@ Zdarzenia dla Wallet (odświeżenie widoku; powiadomienia przez temat „Powiado
 
 ## 6. Migracja subskrypcji Stripe — kontrakt danych dla poza planem 2.0
 
-> Migracja danych z Nexusa 1.0 jest poza planem budowy Nexusa 2.0 (decyzja właściciela 07.10.2026; ewentualnie osobny projekt). Rozdział zostaje wyłącznie jako materiał informacyjny i nie jest zależnością żadnego kroku.
+> Migracja danych z Nexusa 1.0 jest poza planem budowy Nexusa 2.0 (decyzja właściciela 07.10.2026; ewentualnie osobny projekt). Rozdział zostaje wyłącznie jako materiał informacyjny i nie jest zależnością żadnego kroku. Trasy `/api/billing/v1/internal/import/*` i moduł `migration_import` zostały usunięte z `nexus-billing` decyzją właściciela z 10.12.2026 (ADR 0010); tabele `credit_ledger_history` i powód `opening_balance` w `credit_ledger` pozostają w schemacie.
 
 Wykonanie (kolejność, okna, cofnięcie, komunikacja, skrypty w `nexus-platform/migracje`) należy do planu `migracja`; tu wyłącznie kontrakt. Stan danych z inwentarza migracji: 0 klientów i 0 subskrypcji Stripe, 0 faktur, 0 Grup; konta klientów przechodzą na `free`, konto właściciela na `internal_unlimited` (załącznik „Oferta, ceny i limity planów (decyzja właściciela 04.10.2026)”, bez mapowania planów); do przeniesienia: subskrypcja właściciela instalacji (`bez_limitu`, `aktywna`) i historia ruchów kredytów kont istniejących; 21 subskrypcji i 78 sald osieroconych nie przechodzi (wykazane licznością i sumą w raporcie).
 
@@ -826,7 +824,7 @@ Plan z rozdz. 3 (plan wykonawczy `billing` (poza repozytorium), część „Pła
 | Decyzja 12 | Moduł `entitlements` (część „Model uprawnień Free/Premium”) w tym samym pakiecie i bazie; wspólne tabele `plans` (z `limits` z `tiers.yaml`), `entitlement_features`, `org_roles`, `usage_counters`, `limit_reservations`, `account_projection`, `event_outbox`, `idempotency_requests` w jednym łańcuchu Alembic (krok „Model danych i trasy importu”) | tak |
 | Decyzja 13 | Jednostka webhooków `danaco-nexus-billing-webhooks` (port 9232, Caddy `/api/billing/v1/webhooks/stripe`) prowadzi też pętle w tle (ponawianie, uzupełnianie luk, uzgadnianie, wygaszanie rezerwacji, publikacja `event_outbox`, odbiór `identity.*`); osobnej jednostki `-worker` nie ma | tak |
 | Decyzja 14 | Ekrany płatności wyłącznie w `nexus-home/nexus-home-app/apps/home-web/src/features/plan/` (krok „Plan i płatności w `features/plan`” planu Nexus Home); `packages/billing-ui` nie powstaje; `nexus-billing` dostarcza klienta `@nexus/billing-client`; ekran pod `<adres Home>/billing`, adresy powrotu ze Stripe `<DANACO_NEXUS_2_BILLING_HOME_URL>/billing…` ustala serwer, `DANACO_NEXUS_2_BILLING_HOME_URL` = adres Nexus Home etapu z `urls.<etap>.json` | tak |
-| Decyzja 15 | Migracja przez trasy `/api/billing/v1/internal/import/*`, księga z bilansem otwarcia i `credit_ledger_history`; klucz Stripe nie trafia do skryptów migracji | tak |
+| Decyzja 15 | Migracja przez trasy `/api/billing/v1/internal/import/*`, księga z bilansem otwarcia i `credit_ledger_history`; klucz Stripe nie trafia do skryptów migracji | uchylona: ADR 0010, trasy usunięte 10.12.2026 |
 | Decyzja 16 | Kwoty w API, zdarzeniach i bazie jako `*_minor` + `currency`; błędy z katalogu `docs/architecture/overview.md`, załącznik „Katalog typów błędów (RFC 9457)” (`brak-kredytow`, `zbyt-wiele-zadan`, `klucz-idempotencji-uzyty`) | tak |
 | Decyzja 17 | Usunięcie konta: `identity.account.deleted` (żądanie) — odmowa rezerwacji i anulowanie subskrypcji, potem anonimizacja i usunięcie migawek, liczników i rezerwacji; potwierdzenie wyłącznie `receipts/billing` (rozstrzygnięcie 4) | tak |
 | Decyzja 18 | Panel operatora woła `nexus-billing` klientem `nexus-platform-service` z zakresem `nexus.billing.internal` (lista `x-nexus-clients` tras operatora) | tak |
@@ -1282,7 +1280,7 @@ Jeden zakres `nexus.billing.internal` przyznawany w rejestrze klientów `nexus-i
 
 | Grupa tras | Trasy | Dopuszczeni klienci |
 |---|---|---|
-| odczyt | `GET /api/billing/v1/entitlements/{sub}`, `POST …/internal/entitlements/lookups` (`lookups` tylko `nexus-identity-service` i `nexus-platform-migrations-service`) | `nexus-identity-service` i backend każdego składnika |
+| odczyt | `GET /api/billing/v1/entitlements/{sub}`, `POST …/internal/entitlements/lookups` (`lookups` tylko `nexus-identity-service`) | `nexus-identity-service` i backend każdego składnika |
 | rezerwacje | `…/internal/entitlements/{sub}/reservations*` | `nexus-cloud-service`, `nexus-mail-service`, `nexus-photos-service`, `nexus-chat-service`, `nexus-search-service`, `nexus-builder-service`, `nexus-agents-service`, `nexus-identity-service` (`home.devices`) |
 | pomiary | `…/internal/entitlements/{sub}/usage/{metric}` (stan), `…/increments` (przyrost) | stan: `nexus-cloud-service`, `nexus-mail-service`, `nexus-identity-service`; przyrost: `nexus-mail-service`, `nexus-search-service`, `nexus-builder-service` i usługi Premium z zużyciem mierzonym |
 | operator | `…/internal/entitlements/{sub}/overrides/{feature}` | `nexus-platform-service`, `nexus-billing-service` (polecenie `nexus-billing-cli`) |

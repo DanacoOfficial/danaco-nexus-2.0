@@ -392,7 +392,6 @@ Szczegóły: `docs/architecture/billing.md` (część „Płatności, kredyty i 
 | `PUT /api/billing/v1/internal/entitlements/{sub}/usage/{metric}`, `POST …/increments` | jeden licznik przestrzeni `storage.bytes` (składowe mierzone przez `nexus-cloud` i `nexus-mail`) |
 | `/api/billing/v1/internal/credit-reservations` (+ `heartbeat`, `capture`, `release`), `credit-balances/{sub}`, `credit-rates` | wyłącznie klienci warstwy 3 |
 | `POST /api/billing/v1/webhooks/stripe` | Stripe — proces `danaco-nexus-billing-webhooks` (9232) |
-| `/api/billing/v1/internal/import/*` | `nexus-platform-migrations-service` tylko w oknie przełączenia migracji „tożsamość, płatności i profil Home” |
 
 ### 6.2 Limity planów
 
@@ -1217,7 +1216,6 @@ Przy niedostępności `nexus-billing`: migawka nie starsza niż 24 h — jej war
 | | `PUT /api/billing/v1/internal/entitlements/{sub}/usage/{metric}`, `POST …/usage/{metric}/increments` | `nexus-cloud-service`, `nexus-mail-service`, `nexus-photos-service`, `nexus-chat-service`, `nexus-agent-service`, `nexus-identity-service`, `nexus-builder-service` |
 | | `POST /api/billing/v1/internal/credit-reservations`, `…/{id}/heartbeat`, `…/{id}/capture`, `…/{id}/release`; `GET /api/billing/v1/internal/credit-balances/{sub}`; `GET /api/billing/v1/internal/credit-rates` | wyłącznie klienci warstwy 3 |
 | | `PUT`/`DELETE /api/billing/v1/internal/entitlements/{sub}/overrides/{feature}`, `POST /api/billing/v1/internal/credit-grants`, `GET /api/billing/v1/internal/accounts/{sub}`, `…/{sub}/balance` | `nexus-platform-service`, `nexus-billing-service` (polecenie `nexus-billing-cli`) |
-| | `/api/billing/v1/internal/import/*` | wyłącznie `nexus-platform-migrations-service`, tylko w oknie migracji |
 | `nexus-memory` (`nexus.memory.internal`) | `POST /api/memory/v1/internal/grants/authorize`, `POST /api/memory/v1/internal/grants/check` | `nexus-identity-service`; usługi warstwy 3 |
 | każdy składnik z kolejką trwałą (`nexus.<id>.internal`) | `/api/<id>/v1/internal/queues*` | wyłącznie `nexus-platform-service` |
 | `nexus-platform` (`nexus.platform.internal`) | `PUT /api/platform/v1/internal/releases` | wyłącznie `nexus-platform-pipeline-service` |
