@@ -130,7 +130,7 @@ def _page(
             setattr(page, key, data[key])
         page.text = data["text"]
         page.links = data["links"]
-    elif content_type.startswith((TEXT_TYPES, "text/")):
+    elif content_type.startswith((*TEXT_TYPES, "text/")):
         page.text = normalize_text(decode_body(body, content_type))
     else:
         raise FetchError(f"Nieobsługiwany rodzaj treści: {content_type or 'nieznany'}.")

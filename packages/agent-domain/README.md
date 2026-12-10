@@ -33,6 +33,17 @@ Agenci budowy Nexus 2.0, potok `nexus-platform`, właściciel.
 | `src/nexus_agent/db/` | model danych i połączenie z bazą | krok `agent-nexus.01` | tak |
 | `src/nexus_agent/diagnostics/` | kontrole środowiska agenta (programy, usługi, konta CLI) | krok `agent-nexus.01` | tak |
 
+## Testy
+Testy jednostkowe w `tests/` nie wymagają PostgreSQL, Valkey, Qdrant ani sieci: zapytania HTTP obsługuje `httpx.MockTransport`, bazę danych SQLite w katalogu tymczasowym, a indeks wektorowy atrapa. Uruchomienie z katalogu pakietu:
+```
+uv run --all-packages --frozen pytest
+```
+Testy integracyjne modułu (procesy, piaskownica, API) leżą w `tests/integration/agent` w korzeniu repozytorium i wymagają usług.
+
+| Katalog | Zakres |
+|---|---|
+| `tests/research/` | wydobywanie treści stron i PDF, ochrona przed SSRF, pobieranie z przekierowaniami i limitami, wyszukiwanie w sieci, bazy prac naukowych (OpenAlex, Semantic Scholar, arXiv, Crossref), baza wiedzy |
+
 ## Sprzątanie
 Zawartość zarządzana przez git i kroki planu.
 

@@ -128,10 +128,10 @@ BLOCK_TAGS = frozenset(
         "h5",
         "h6",
         "li",
-        "td",
-        "th",
     }
 )
+# Komórki tabeli (`td`, `th`) nie są blokami: wiersz `tr` daje jeden wiersz tekstu
+# „| komórka | komórka”, więc agent widzi układ tabeli.
 
 
 VOID_TAGS = frozenset(
