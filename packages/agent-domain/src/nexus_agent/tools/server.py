@@ -37,12 +37,13 @@ from nexus_agent import __version__
 from nexus_agent.account_services import AccountServices, default_account_services
 from nexus_agent.config import get_settings
 from nexus_agent.creative.browser import browser
-from nexus_agent.db import ADMIN_OWNER, Conversation, Database, RunEvent
+from nexus_agent.db import Conversation, Database, RunEvent
 from nexus_agent.engine.incognito import KNOWLEDGE_REFUSAL, write_to_knowledge
 from nexus_agent.events import EventBus
 from nexus_agent.file_service import FileService
 from nexus_agent.logging_setup import configure_logging
 from nexus_agent.programs import machine_catalog
+from nexus_agent.run_account import run_account
 from nexus_agent.storage import FileStorage
 from nexus_agent.tools import registry
 from nexus_agent.tools.base import ToolCancelled, ToolContext, ToolError
@@ -88,8 +89,7 @@ class ToolServer:
         self._run_id = uuid.UUID(os.environ["DANACO_NEXUS_2_RUN_ID"])
         conversation = os.environ.get("DANACO_NEXUS_2_CONVERSATION_ID", "")
         self._conversation_id = uuid.UUID(conversation) if conversation else None
-        owner = os.environ.get("DANACO_NEXUS_2_OWNER_ID", "")
-        self._owner_id = uuid.UUID(owner) if owner else ADMIN_OWNER
+        self._owner_id = run_account()
         # Runner ustalił raz na przebieg, czy to konto próbne (``CreditAccounting.is_guest``).
         self._guest = os.environ.get(TRIAL_ACCOUNT_VARIABLE, "") == "1"
         self._files = FileService(

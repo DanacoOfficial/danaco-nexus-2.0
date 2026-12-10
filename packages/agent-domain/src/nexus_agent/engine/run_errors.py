@@ -51,11 +51,12 @@ class JobError(CliFailure):
 
 
 class MissingSandbox(CliFailure):
-    """Konto klienta bez działającej piaskownicy: CLI nie startuje (jak terminal modułu Kod).
+    """Przebieg bez działającej piaskownicy: CLI nie startuje (jak terminal modułu Kod).
 
     Bez piaskownicy proces CLI widziałby cały dysk serwera — kod Nexusa, cudze projekty
-    i zapisy sesji wszystkich kont. Właściciel instalacji ma do niego dostęp tak czy inaczej;
-    konto klienta nie dostanie go przez agenta. Komunikat trafia do użytkownika bez zmian.
+    i zapisy sesji wszystkich kont. Odmowa dotyczy każdego konta, gdy piaskownica jest włączona,
+    a ``bwrap`` nie działa; jawne ``sandbox_enabled=False`` dopuszcza wyłącznie właściciela
+    instalacji. Komunikat trafia do użytkownika bez zmian.
     """
 
     def __init__(self) -> None:

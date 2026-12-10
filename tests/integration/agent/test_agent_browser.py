@@ -75,6 +75,8 @@ def test_windowless_browser_does_not_inherit_display(monkeypatch: pytest.MonkeyP
     monkeypatch.setenv("DISPLAY", ":99")
     monkeypatch.setenv("XAUTHORITY", "/nie/ma/xauth")
     monkeypatch.setenv("WAYLAND_DISPLAY", "wayland-0")
+    # Serwer narzędzi zawsze ma konto przebiegu; bez niego przeglądarka odmawia pracy.
+    monkeypatch.setenv("DANACO_NEXUS_2_OWNER_ID", str(uuid.uuid4()))
     srodowisko = Browser()._environment()
     assert not SCREEN_VARIABLES & set(srodowisko)
     assert srodowisko["PLAYWRIGHT_BROWSERS_PATH"]

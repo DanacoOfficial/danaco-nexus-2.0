@@ -41,8 +41,8 @@ import uuid
 from pathlib import Path
 from typing import Any
 
-from nexus_agent.db import ADMIN_OWNER
 from nexus_agent.programs.paths import program_path
+from nexus_agent.run_account import run_account
 from nexus_agent.sandbox.network_proxy import Join
 
 logger = logging.getLogger(__name__)
@@ -124,14 +124,10 @@ class Browser:
     @property
     def owner(self) -> uuid.UUID:
         """Funkcja zwraca konto sesji: jawne albo z ``DANACO_NEXUS_2_OWNER_ID`` serwera MCP
-        zadania."""
+        zadania; brak obu kończy się wyjątkiem ``MissingRunAccount``."""
         if self._owner is not None:
             return self._owner
-        text = os.environ.get("DANACO_NEXUS_2_OWNER_ID", "")
-        try:
-            return uuid.UUID(text) if text else ADMIN_OWNER
-        except ValueError:
-            return ADMIN_OWNER
+        return run_account()
 
     def _environment(self) -> dict[str, str]:
         return {

@@ -205,10 +205,16 @@ async def test_broken_bwrap_customer_account_refuses_work(
     assert not ledger.spent_by_run(run_id)
 
 
-async def test_broken_bwrap_installation_owner_works_as_before(
+async def test_broken_bwrap_refuses_administrator_account_too(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch, bwrap_not_works: Path
 ) -> None:
-    """Właściciel instalacji ma dostęp do serwera tak czy inaczej — jak w terminalu modułu Kod."""
+    """Włączony sandbox z niedziałającym ``bwrap`` odmawia także kontu administratora instalacji.
+
+    Wcześniej konto administratora pracowało wtedy bez sandboxu, więc awaria ``bwrap`` po cichu
+    dawała agentowi cały dysk serwera. Praca bez sandboxu wymaga jawnego ``sandbox_enabled=False``.
+    """
+    from nexus_agent.engine.run_errors import MissingSandbox
+
     settings, database, _conversation_id, run_id, _file_id, log = await prepare(
         tmp_path, monkeypatch, "text"
     )
@@ -218,8 +224,24 @@ async def test_broken_bwrap_installation_owner_works_as_before(
 
     async with database.session() as session:
         run = await session.get(Run, run_id)
+    assert run is not None and run.status == "failed" and run.error == str(MissingSandbox())
+    assert not log.exists(), "CLI nie może wystartować bez sandboxu przy włączonym sandboxie"
+
+
+async def test_disabled_sandbox_lets_administrator_account_work(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """Jawne ``sandbox_enabled=False`` służy diagnostyce na koncie administratora instalacji."""
+    settings, database, _conversation_id, run_id, _file_id, log = await prepare(
+        tmp_path, monkeypatch, "text"
+    )
+    assert settings.sandbox_enabled is False
+
+    await AgentRunner(settings, database).execute(run_id)
+
+    async with database.session() as session:
+        run = await session.get(Run, run_id)
     assert run is not None and run.status == "done", run.error
-    # CLI wystartował wprost — przez atrapę bwrap nie wystartowałby wcale.
     assert len(calls(log)) == 1
 
 

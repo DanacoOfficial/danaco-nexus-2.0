@@ -447,6 +447,8 @@ def test_mcp_server_neither_exposes_nor_runs_hidden_tools(
     from nexus_agent.tools import server
 
     monkeypatch.setenv("DANACO_NEXUS_2_RUN_ID", str(uuid.uuid4()))
+    # Runner zawsze podaje konto przebiegu; bez niego serwer narzędzi nie startuje.
+    monkeypatch.setenv("DANACO_NEXUS_2_OWNER_ID", str(uuid.uuid4()))
     monkeypatch.setenv(
         "DANACO_NEXUS_2_DATABASE_URL", f"sqlite+aiosqlite:///{(tmp_path / 'mcp.db').as_posix()}"
     )

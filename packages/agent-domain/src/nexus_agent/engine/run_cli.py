@@ -154,10 +154,14 @@ class CliExecution(RunSupervision):
         prompt_after_change: str | None = None,
     ) -> None:
         settings = self._settings
-        # Bez piaskownicy konto klienta nie pracuje (tak jak terminal modułu Kod) — odmowa
-        # przed sesją CLI i katalogiem zadania, więc nic po niej nie zostaje. Sprawność bwrap
-        # jest zapamiętana w procesie, więc wybór ścieżki niżej daje ten sam wynik.
-        if state.owner_id != ADMIN_OWNER and not sandbox_active(settings):
+        # Gdy sandbox jest włączony, a bwrap nie działa, żadne konto nie pracuje: awaria nie może
+        # po cichu dać agentowi dysku serwera. Jawne ``sandbox_enabled=False`` (diagnostyka)
+        # dopuszcza wyłącznie konto administratora instalacji. Odmowa pada przed sesją CLI
+        # i katalogiem zadania, więc nic po niej nie zostaje. Sprawność bwrap jest zapamiętana
+        # w procesie, więc wybór ścieżki niżej daje ten sam wynik.
+        if not sandbox_active(settings) and (
+            settings.sandbox_enabled or state.owner_id != ADMIN_OWNER
+        ):
             raise MissingSandbox()
         if sandbox_active(settings):
             # Lista sekretów do zasłonięcia gotowa przed mostem MCP i katalogiem zadania: pierwsze
