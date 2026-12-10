@@ -29,43 +29,55 @@ import sys
 import unicodedata
 from typing import Any
 
+from nexus_agent.programs.catalog import registry_tools
+
 PROGRAMS_DIR = os.environ.get("DANACO_PROGRAMY", "/danaco-nexus/danaco-programs")
-REGISTRY_DIR = os.environ.get("DANACO_REJESTR_PROGRAMOW", "/danaco-nexus/danaco-programs/katalog/rejestr")
-SKILLS_DIR = os.environ.get("DANACO_SKILLE_PROGRAMOW", "/danaco-nexus/danaco-programs/katalog/skille")
+REGISTRY_DIR = os.environ.get("DANACO_REJESTR_PROGRAMOW", "/danaco-nexus/danaco-programs/catalog/registry")
+SKILLS_DIR = os.environ.get("DANACO_SKILLE_PROGRAMOW", "/danaco-nexus/danaco-programs/catalog/skills")
+#: Stała zawiera nazwy działów katalogu serwera (pole ``category`` rejestru) do wykazu działów.
 CATEGORIES = {
-    "kod": "Kod i języki",
-    "web": "Web",
-    "tresci": "Treści i język",
-    "seo": "SEO",
-    "grafika": "Grafika, audio, wideo",
-    "testy": "Testy i przeglądarki",
-    "bezpieczenstwo": "Bezpieczeństwo",
-    "dane": "Dane i dokumenty",
+    "3d": "3D i CAD",
+    "ai": "Modele AI",
+    "audio": "Dźwięk i mowa",
+    "code": "Kod i języki",
+    "content": "Treści i język",
+    "danaco": "Programy Danaco",
+    "data": "Dane",
     "devops": "DevOps i system",
+    "diagnostics": "Diagnostyka",
+    "documents": "Dokumenty",
+    "graphics": "Grafika",
+    "images": "Zdjęcia i obrazy",
+    "mail": "Poczta",
+    "security": "Bezpieczeństwo",
+    "servers": "Serwery",
+    "tests": "Testy i przeglądarki",
+    "video": "Wideo",
+    "web": "Web",
     "inne": "Inne",
 }
 
 #: Funkcja zwraca zasoby (nie programy) względem katalogu programów.
 RESOURCES = [
-    ("modele", "modele AI według dziedzin (mowa, lektor, obraz, wideo, muzyka, tekst, 3D)"),
+    ("models", "modele AI według dziedzin (mowa, lektor, obraz, wideo, muzyka, tekst, 3D)"),
     (
-        "zasoby/kroje",
+        "assets/kroje",
         "kroje pisma do projektów (manifest.json); na strony: pyftsubset i fonttools (woff2)",
     ),
-    ("zasoby/web", "ikony (Iconify i 3D), kroje web, lottie, kit sekcji stron, szablony i bloki"),
-    ("zasoby/web-biblioteki", "biblioteki npm do stron i aplikacji (manifest.json)"),
-    ("zasoby/3d", "modele, tekstury i materiały PBR (manifest.json)"),
-    ("zasoby/grafika", "ilustracje i awatary, gradienty, mockupy, tekstury, wzory (manifest.json)"),
-    ("zasoby/media", "dźwięki, muzyka, przejścia, zasoby Blendera (manifest.json)"),
-    ("zasoby/motion", "krzywe i efekty, lottie, shadery, tła WebGL (manifest.json)"),
+    ("assets/web", "ikony (Iconify i 3D), kroje web, lottie, kit sekcji stron, szablony i bloki"),
+    ("assets/web-biblioteki", "biblioteki npm do stron i aplikacji (manifest.json)"),
+    ("assets/3d", "modele, tekstury i materiały PBR (manifest.json)"),
+    ("assets/grafika", "ilustracje i awatary, gradienty, mockupy, tekstury, wzory (manifest.json)"),
+    ("assets/media", "dźwięki, muzyka, przejścia, zasoby Blendera (manifest.json)"),
+    ("assets/motion", "krzywe i efekty, lottie, shadery, tła WebGL (manifest.json)"),
     (
-        "zasoby/sceny-mockupow",
+        "assets/sceny-mockupow",
         "sceny mockupów BlenderProc: grafika klienta na obiekcie, render do PNG",
     ),
-    ("zasoby/stock-api", "wolne materiały z sieci: Openverse, NASA, Jamendo, Internet Archive"),
-    ("zasoby/wzorce", "wzorcowe konfiguracje (lefthook.yml)"),
-    ("bezpieczenstwo/semgrep/reguly", "reguły Semgrep dla wszystkich języków"),
-    ("kod/python/srodowiska", "środowiska Pythona per dziedzina: polecenia python-<nazwa>"),
+    ("assets/stock-api", "wolne materiały z sieci: Openverse, NASA, Jamendo, Internet Archive"),
+    ("assets/wzorce", "wzorcowe konfiguracje (lefthook.yml)"),
+    ("security/semgrep/reguly", "reguły Semgrep dla wszystkich języków"),
+    ("code/python/srodowiska", "środowiska Pythona per dziedzina: polecenia python-<nazwa>"),
 ]
 
 Entry = dict[str, Any]
@@ -83,7 +95,7 @@ def registry_entries() -> list[Entry]:
     entries: list[Entry] = []
     for path in sorted(glob.glob(os.path.join(REGISTRY_DIR, "*.json"))):
         with open(path, encoding="utf-8") as handle:
-            for entry in json.load(handle).get("narzedzia", []):
+            for entry in registry_tools(json.load(handle)):
                 if os.path.exists(entry.get("sciezka", "")):
                     entries.append(entry)
     return entries
@@ -103,6 +115,10 @@ def skill_files() -> dict[str, str]:
             for command in skill.get("polecenia", []) or [name]:
                 mapping.setdefault(command, path)
     return mapping
+
+
+def _category(entry: Entry) -> str:
+    return str(entry.get("dzial") or entry.get("kategoria") or "")
 
 
 def row(entry: Entry) -> str:
@@ -157,7 +173,7 @@ def full_entry(entry: Entry, skills: dict[str, str]) -> str:
     fields = [
         ("polecenie", entry["polecenie"]),
         ("ścieżka", entry.get("sciezka", "")),
-        ("dział", CATEGORIES.get(entry.get("kategoria", ""), entry.get("kategoria", ""))),
+        ("dział", CATEGORIES.get(_category(entry), _category(entry))),
         ("do czego", entry.get("do_czego", "")),
         ("kiedy używać", when_to_use(entry)),
         ("kiedy nie", "; ".join(entry.get("kiedy_NIE_uzywac") or [])),
@@ -170,12 +186,12 @@ def full_entry(entry: Entry, skills: dict[str, str]) -> str:
 def print_summary(entries: list[Entry]) -> int:
     counts: dict[str, int] = {}
     for entry in entries:
-        category = entry.get("kategoria", "inne")
+        category = entry.get("dzial") or entry.get("kategoria") or "inne"
         counts[category] = counts.get(category, 0) + 1
     print(f"Programy serwera Danaco: {len(entries)} (rejestr: {REGISTRY_DIR})")
-    for code, name in CATEGORIES.items():
+    for code in [*CATEGORIES, *sorted(set(counts) - set(CATEGORIES))]:
         if counts.get(code):
-            print(f"  {code:<15} {name:<24} {counts[code]}")
+            print(f"  {code:<15} {CATEGORIES.get(code, code):<24} {counts[code]}")
     print(
         "\nagent-programs <fraza> — szukanie po nazwie i opisie; -p <nazwa> — pełny wpis; "
         "-d <dział>; -z — zasoby"
@@ -196,7 +212,7 @@ def print_resources() -> int:
 
 
 def print_category(entries: list[Entry], name: str) -> int:
-    chosen = [entry for entry in entries if entry.get("kategoria") == name]
+    chosen = [entry for entry in entries if _category(entry) == name]
     if not chosen:
         print(f"Nie ma działu „{name}”. Działy: {', '.join(CATEGORIES)}", file=sys.stderr)
         return 1

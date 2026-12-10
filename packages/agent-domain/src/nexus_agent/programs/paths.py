@@ -11,10 +11,10 @@
 
 """Ścieżki programów serwera.
 
-Programy leżą w katalogu programów serwera według dziedzin (``serwery/tika``, ``kod/node``,
-``zasoby/web``…), a usługi, na których działa sam Nexus (PostgreSQL, Valkey, Qdrant, FrankenPHP,
+Programy leżą w katalogu programów serwera według dziedzin (``servers/tika``, ``code/node``,
+``assets/web``…), a usługi, na których działa sam Nexus (PostgreSQL, Valkey, Qdrant, FrankenPHP,
 LanguageTool), poza katalogiem programów — w ``/danaco/uslugi/<usługa>``. Kod pyta o pozycję
-i dostaje jej katalog. Katalogi ``bin/``, ``modele/`` i ``katalog/`` leżą wprost
+i dostaje jej katalog. Katalogi ``bin/``, ``models/`` i ``catalog/`` leżą wprost
 w katalogu programów serwera, więc ich tu nie ma.
 
 Moduł korzysta tylko z biblioteki standardowej — wczytują go też skrypty spoza pakietu
@@ -40,25 +40,25 @@ LAYOUT: dict[str, str] = {
     "valkey": "/danaco/uslugi/valkey",
     "qdrant": "/danaco/uslugi/qdrant",
     "languagetool": "/danaco/uslugi/languagetool",
-    "tika": "serwery/tika",
-    "node": "kod/node",
-    "java": "kod/java/jdk-21",
+    "tika": "servers/tika",
+    "node": "code/node",
+    "java": "code/java/jdk-21",
     "java-uslugi": "/danaco/uslugi/java/jdk-21",
-    "jdk-21": "kod/java/jdk-21",
-    "android-sdk": "kod/android/sdk",
-    "flutter": "kod/flutter",
-    "uv-pythony": "kod/python/interpretery",
-    "ffmpeg": "wideo/ffmpeg-9/program/bin",
-    "realesrgan": "obraz/realesrgan/program",
+    "jdk-21": "code/java/jdk-21",
+    "android-sdk": "code/android/sdk",
+    "flutter": "code/flutter",
+    "uv-pythony": "code/python/interpretery",
+    "ffmpeg": "video/ffmpeg-9/program/bin",
+    "realesrgan": "images/realesrgan/program",
     "playwright": "web/playwright",
-    "mowa": "dzwiek/mowa/srodowisko",
-    "web": "zasoby/web",
-    "web-biblioteki": "zasoby/web-biblioteki",
-    "kroje": "zasoby/kroje",
-    "grafika": "zasoby/grafika",
-    "ruch": "zasoby/motion",
-    "media": "zasoby/media",
-    "zasoby-3d": "zasoby/3d",
+    "mowa": "audio/mowa/srodowisko",
+    "web": "assets/web",
+    "web-biblioteki": "assets/web-biblioteki",
+    "kroje": "assets/kroje",
+    "grafika": "assets/grafika",
+    "ruch": "assets/motion",
+    "media": "assets/media",
+    "zasoby-3d": "assets/3d",
 }
 
 

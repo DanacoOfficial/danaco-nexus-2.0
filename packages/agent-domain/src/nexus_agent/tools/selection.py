@@ -43,7 +43,7 @@ from nexus_agent.tools.programs import _input_name
 #: Formaty, które pokaże przeglądarka i które przyjmuje sam3.
 IMAGES = {".jpg", ".jpeg", ".png"}
 VIDEOS = {".mp4", ".webm", ".mov", ".m4v"}
-MODEL_SAM3 = "/danaco-nexus/danaco-programs/modele/wideo/sam3/edgetam_f16.ggml"
+MODEL_SAM3 = "/danaco-nexus/danaco-programs/models/wideo/sam3/edgetam_f16.ggml"
 SAM3_THREADS = 8
 
 

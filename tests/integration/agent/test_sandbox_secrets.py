@@ -40,10 +40,10 @@ def _chain_with_secrets(directory: Path) -> dict[str, str]:
         "web/calcom/program/gh.env": "GH_TOKEN=tajne\n",
         "web/prywatny/.npmrc": "//registry.npmjs.org/:_authToken=tajne\n",
         "web/plane/program/.npmrc": "node-linker=hoisted\n",
-        "kod/go/go/go.env": "GOTOOLCHAIN=local\n",
-        "obraz/model/tokenizer.json": '{"model": "bpe"}\n',
-        "bezpieczenstwo/semgrep/reguly/secrets/detected-generic-secret.yaml": "rules: []\n",
-        "zasoby/szablon/zrodlo/.env": "NEXT_PUBLIC_ADRES=http://localhost\n",
+        "code/go/go/go.env": "GOTOOLCHAIN=local\n",
+        "images/model/tokenizer.json": '{"model": "bpe"}\n',
+        "security/semgrep/reguly/secrets/detected-generic-secret.yaml": "rules: []\n",
+        "assets/szablon/zrodlo/.env": "NEXT_PUBLIC_ADRES=http://localhost\n",
         "bin/slowa-kluczowe": "#!/bin/sh\necho frazy\n",
     }
     for path, content in files.items():
@@ -62,7 +62,7 @@ def test_sandbox_masks_program_secrets(tmp_path: Path, monkeypatch: pytest.Monke
     ``.env`` wydań wzorcowych, ``gh.env``, dane logowania do rejestru i plik ``credentials.yml``
     znikają z zasięgu agenta. Zostają: ``go.env``, ``tokenizer.json``, ustawienia pnpm w ``.npmrc``,
     reguły semgrep z „secret” w nazwie, program z „klucz” w nazwie, wzór ``.env.example``
-    i publiczne szablony z ``zasoby``.
+    i publiczne szablony z ``assets``.
     """
     chain, project = tmp_path / "programy", tmp_path / "projekt"
     project.mkdir()
@@ -254,18 +254,18 @@ def test_secrets_preparation_does_not_block_event_loop(
 
 
 @pytest.mark.skipif(
-    not Path("/danaco-nexus/danaco-programs/kod/go/go/bin/go").is_file(), reason="brak łańcucha narzędzi serwera"
+    not Path("/danaco-nexus/danaco-programs/code/go/go/bin/go").is_file(), reason="brak łańcucha narzędzi serwera"
 )
 def test_toolchain_programs_work_with_masking(tmp_path: Path) -> None:
     """Go, Node i Python z łańcucha serwera ruszają w piaskownicy z zasłoniętymi sekretami,
     a plik ``tokenizer.json`` modelu i ``go.env`` zostają czytelne."""
     bwrap_secrets.forget_secrets()
-    tokenizer = next(Path("/danaco-nexus/danaco-programs/modele").glob("*/tokenizer.json"), None)
+    tokenizer = next(Path("/danaco-nexus/danaco-programs/models").glob("*/tokenizer.json"), None)
     commands = [
-        "/danaco-nexus/danaco-programs/kod/go/go/bin/go version",
-        "/danaco-nexus/danaco-programs/kod/node/bin/node --version",
-        "/danaco-nexus/danaco-programs/kod/python/srodowiska/narzedzia/bin/python3 --version",
-        "test -s /danaco-nexus/danaco-programs/kod/go/go/go.env && echo GO-ENV",
+        "/danaco-nexus/danaco-programs/code/go/go/bin/go version",
+        "/danaco-nexus/danaco-programs/code/node/bin/node --version",
+        "/danaco-nexus/danaco-programs/code/python/srodowiska/narzedzia/bin/python3 --version",
+        "test -s /danaco-nexus/danaco-programs/code/go/go/go.env && echo GO-ENV",
     ]
     if tokenizer is not None:
         commands.append(f"test -s {tokenizer} && echo TOKENIZER")

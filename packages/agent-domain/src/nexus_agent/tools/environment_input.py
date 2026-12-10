@@ -147,7 +147,7 @@ projektu tylko '
     program: str = Field(
         "",
         description="przeslij_program: program z katalogu programów serwera — ścieżka (np. \
-kod/bundletool) "
+code/bundletool) "
         "albo nazwa polecenia (np. scrcpy). Trafia do maszyny (linux: \
 /home/danaco-nexus/danaco-programs/<nazwa>, "
         "windows: C:\\praca\\programy\\<nazwa>, android: /data/local/tmp/programy/<nazwa>); tam go "

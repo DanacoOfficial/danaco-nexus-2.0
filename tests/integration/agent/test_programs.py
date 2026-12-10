@@ -205,15 +205,15 @@ def test_heavy_programs_go_through_queue() -> None:
     assert not _heavy("typst") and not _heavy("bash", "echo raport > wynik.txt")
     assert not _heavy("/danaco-nexus/danaco-programs/srodowiska/dzwiek/bin/python", "glosnosc.py")
     # Test sprawdza układ według dziedzin (ns341156) i nazwy środowisk z indeksu.
-    assert _heavy("/danaco-nexus/danaco-programs/wideo/awatary/musetalk/srodowisko/bin/python")
-    assert _heavy("/danaco-nexus/danaco-programs/dzwiek/lektor/f5/srodowisko/bin/python")
+    assert _heavy("/danaco-nexus/danaco-programs/video/awatary/musetalk/srodowisko/bin/python")
+    assert _heavy("/danaco-nexus/danaco-programs/audio/lektor/f5/srodowisko/bin/python")
     assert _heavy("acestep-ace-lm", "--request", "podklad.json")
     assert _heavy("/danaco-nexus/danaco-programs/bin/acestep-ace-synth")
     assert _heavy("python (lektor-chatterbox)") and _heavy("python (obrazy)")
     assert _heavy(
-        "bash", "skrypt.sh", "/danaco-nexus/danaco-programs/obraz/twarze/srodowisko/bin/python napraw.py"
+        "bash", "skrypt.sh", "/danaco-nexus/danaco-programs/images/twarze/srodowisko/bin/python napraw.py"
     )
-    assert not _heavy("/danaco-nexus/danaco-programs/dzwiek/python-dzwiek/srodowisko/bin/python", "glosnosc.py")
+    assert not _heavy("/danaco-nexus/danaco-programs/audio/python-dzwiek/srodowisko/bin/python", "glosnosc.py")
     assert not _heavy("python (dzwiek)") and not _heavy("python (narzedzia)")
     # Test obejmuje modele obrazu, OCR i mowy, render i SonarQube za nakładkami (weryfikacja
     # katalogu 28.09.2026).

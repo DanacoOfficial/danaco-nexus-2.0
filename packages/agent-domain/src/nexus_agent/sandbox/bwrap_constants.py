@@ -185,7 +185,7 @@ SECRETS_SKIPPED = frozenset(
 
 
 #: Stała wymienia katalogi pierwszego poziomu łańcucha bez sekretów do zasłonięcia (patrz wyżej).
-SECRETS_SKIPPED_ROOT = frozenset({"zasoby", "modele"})
+SECRETS_SKIPPED_ROOT = frozenset({"assets", "models"})
 
 
 SECRETS_VALIDITY_S = 600.0
@@ -245,7 +245,7 @@ TO_WRITE = {
 
 #: Zależności budów leżą w podkatalogu pamięci budów (``program_environment(memory=…)``), a bez niej
 #: katalogu domowego. Ustawiane zawsze: bez zmiennej nakładka podstawia katalog wspólny, w
-#: piaskownicy tylko do odczytu (``zasoby/pnpm/store``, ``/danaco/cache/npm``,
+#: piaskownicy tylko do odczytu (``assets/pnpm/store``, ``/danaco/cache/npm``,
 #: ``/danaco/cache/gradle``).
 BUILD_DEPENDENCIES = {
     "GRADLE_USER_HOME": "gradle",

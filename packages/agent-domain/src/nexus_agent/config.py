@@ -104,7 +104,7 @@ class Settings(BaseSettings):
     languagetool_url: str = "http://127.0.0.1:8010"
     realesrgan_dir: Path = program_path("realesrgan")
     whisper_python: str = str(program_path("mowa", "bin", "python"))
-    whisper_model_dir: Path = Path("/danaco-nexus/danaco-programs/modele/mowa")
+    whisper_model_dir: Path = Path("/danaco-nexus/danaco-programs/models/mowa")
 
     # Poniższe pola dotyczą researchu: pobierania stron i wyszukiwania.
     research_page_max_mb: int = 8

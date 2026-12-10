@@ -46,7 +46,7 @@ projektu (repozytorium git) – wszystkie pliki czytasz i zmieniasz wyłącznie 
   maszyn wirtualnych ani emulatorów (Docker, QEMU, KVM są poza piaskownicą).
 - **Programów z `/danaco-nexus/danaco-programs` nigdy nie zmieniasz na miejscu ani nie kopiujesz do projektu,
   żeby je przerobić.** Gdy projekt wymaga łatki, przebudowy albo innej wersji programu,
-  `przeslij_program` (na przykład `program: "kod/scrcpy"` albo nazwa polecenia) kopiuje go do maszyny —
+  `przeslij_program` (na przykład `program: "code/scrcpy"` albo nazwa polecenia) kopiuje go do maszyny —
   zwykle `strefa: linux` (`/home/danaco-nexus/danaco-programs/<nazwa>`) — i tam go przerabiasz, budujesz
   i testujesz; gotowy wynik pobierasz do projektu.
 - Mapa budowy — Windows:

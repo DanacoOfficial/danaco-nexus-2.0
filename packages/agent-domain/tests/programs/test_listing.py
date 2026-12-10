@@ -30,7 +30,7 @@ def registry(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Path:
         programs / "bin",
         registry_dir,
         skills / "pdf",
-        programs / "modele",
+        programs / "models",
     ):
         directory.mkdir(parents=True)
     tools = {}
@@ -115,11 +115,7 @@ def test_summary_help_and_resources(
 ) -> None:
     assert listing.main([]) == 0
     out = capsys.readouterr().out
-    assert (
-        "Programy serwera Danaco: 3" in out
-        and "Dane i dokumenty" in out
-        and "SEO" not in out
-    )
+    assert "Programy serwera Danaco: 3" in out and "  dane " in out and "SEO" not in out
     assert listing.main(["--help"]) == 0
     assert "agent-programs -z" in capsys.readouterr().out
     assert listing.main(["-z"]) == 0
@@ -144,11 +140,7 @@ def test_category_and_program(
 
     assert listing.main(["-p", "PDFTOTEXT"]) == 0
     out = capsys.readouterr().out
-    assert (
-        "dział:         Dane i dokumenty" in out
-        and "kiedy nie:" in out
-        and "SKILL.md" in out
-    )
+    assert "dział:         dane" in out and "kiedy nie:" in out and "SKILL.md" in out
     assert listing.main(["-p", "ffmpg"]) == 1
     assert "Podobne:" in capsys.readouterr().err
 

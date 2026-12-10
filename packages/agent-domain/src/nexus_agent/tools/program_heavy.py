@@ -63,8 +63,8 @@ HEAVY_ENVIRONMENTS = (
 #: Stała wymienia te same środowiska w układzie według dziedzin: katalog środowiska leży pod
 #: katalogiem programów serwera.
 HEAVY_DIRS = (
-    "wideo/awatary/", "dzwiek/lektor/", "dzwiek/muzyka/", "dzwiek/konwersja-glosu/", "obraz/ocena/",
-    "3d/python-3d/", "obraz/python-obrazy/", "obraz/twarze/", "wideo/python-wideo/",
+    "video/awatary/", "audio/lektor/", "audio/muzyka/", "audio/konwersja-glosu/", "images/ocena/",
+    "3d/python-3d/", "images/python-obrazy/", "images/twarze/", "video/python-wideo/",
 )  # fmt: skip
 
 

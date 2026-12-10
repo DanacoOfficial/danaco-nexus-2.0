@@ -40,27 +40,27 @@ def directory(tmp_path: Path) -> dict[str, str]:
     (registry / "dokumenty.json").write_text(
         json.dumps(
             {
-                "narzedzia": [
+                "tools": [
                     {
-                        "polecenie": "pdftk",
-                        "sciezka": str(bin_ / "pdftk"),
-                        "kategoria": "dane",
-                        "do_czego": "Łączenie, dzielenie i obracanie stron PDF.",
-                        "kiedy_uzywac": ["scalenie kilku PDF w jeden"],
-                        "wywolanie": "pdftk a.pdf b.pdf cat output c.pdf",
+                        "command": "pdftk",
+                        "path": str(bin_ / "pdftk"),
+                        "category": "documents",
+                        "purpose": "Łączenie, dzielenie i obracanie stron PDF.",
+                        "when_to_use": ["scalenie kilku PDF w jeden"],
+                        "invocation": "pdftk a.pdf b.pdf cat output c.pdf",
                     },
                     {
-                        "polecenie": "ffmpeg9",
-                        "sciezka": str(bin_ / "ffmpeg9"),
-                        "kategoria": "grafika",
-                        "do_czego": "FFmpeg 9.0: SVT-AV1, tekst na obrazie.",
-                        "kiedy_uzywac": ["kodowanie AV1"],
+                        "command": "ffmpeg9",
+                        "path": str(bin_ / "ffmpeg9"),
+                        "category": "video",
+                        "purpose": "FFmpeg 9.0: SVT-AV1, tekst na obrazie.",
+                        "when_to_use": ["kodowanie AV1"],
                     },
                     {
-                        "polecenie": "usuniety",
-                        "sciezka": str(bin_ / "usuniety"),
-                        "kategoria": "dane",
-                        "do_czego": "Program, którego nie ma już na dysku.",
+                        "command": "usuniety",
+                        "path": str(bin_ / "usuniety"),
+                        "category": "documents",
+                        "purpose": "Program, którego nie ma już na dysku.",
                     },
                 ]
             },
@@ -94,7 +94,7 @@ def test_without_arguments_lists_sections_and_program_count_on_disk(
     result = start(directory)
     assert result.returncode == 0, result.stderr
     assert "Programy serwera Danaco: 2" in result.stdout, "wpis bez pliku na dysku się nie liczy"
-    assert "Dane i dokumenty" in result.stdout and "Grafika, audio, wideo" in result.stdout
+    assert "Dokumenty" in result.stdout and "Wideo" in result.stdout
 
 
 def test_search_by_description_without_polish_characters(directory: dict[str, str]) -> None:
@@ -150,7 +150,7 @@ def test_unknown_program_and_section_exit_with_code_1(directory: dict[str, str])
 
 
 def test_section_lists_its_programs(directory: dict[str, str]) -> None:
-    result = start(directory, "-d", "grafika")
+    result = start(directory, "-d", "video")
     assert result.returncode == 0, result.stderr
     assert len(result.stdout.splitlines()) == 1
     assert result.stdout.startswith("ffmpeg9")
@@ -159,16 +159,16 @@ def test_section_lists_its_programs(directory: dict[str, str]) -> None:
 def test_resources_only_directories_present_on_disk(
     directory: dict[str, str], tmp_path: Path
 ) -> None:
-    """Zasoby leżą w ``zasoby/`` (przeniesienie 28.09) — wykaz nie pokazuje katalogów, których nie
+    """Zasoby leżą w ``assets/`` i ``models/`` — wykaz nie pokazuje katalogów, których nie
     ma."""
     programs = tmp_path / "programy"
-    (programs / "modele").mkdir(parents=True)
-    (programs / "zasoby" / "kroje").mkdir(parents=True)
+    (programs / "models").mkdir(parents=True)
+    (programs / "assets" / "kroje").mkdir(parents=True)
     result = start({**directory, "DANACO_PROGRAMY": str(programs)}, "-z")
     assert result.returncode == 0, result.stderr
     assert [row.split()[0] for row in result.stdout.splitlines()] == [
-        str(programs / "modele"),
-        str(programs / "zasoby" / "kroje"),
+        str(programs / "models"),
+        str(programs / "assets" / "kroje"),
     ]
 
 # Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.

@@ -293,7 +293,7 @@ def work_environment() -> str:
     )
     return (
         ENVIRONMENT_SECTION.replace("{rdzenie}", str(os.cpu_count() or 1))
-        .replace("{modele}", str(PROGRAMS / "modele"))
+        .replace("{modele}", str(PROGRAMS / "models"))
         .replace("{zasoby}", resources)
     )
 

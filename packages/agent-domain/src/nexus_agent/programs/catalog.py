@@ -24,10 +24,10 @@ Wiedza o programach przychodzi warstwami, jak w sesjach serwera (serwer MCP ``da
 2. na żądanie — wszystkie programy otwartej dziedziny z krótkim opisem (``programy_dziedziny``,
    narzędzie ``server_programs``);
 3. przed pierwszym użyciem w zadaniu — opis szczegółowy i instrukcja programu (skill z
-   ``katalog/skille``, narzędzie ``program_instrukcja``); ``run_program`` odrzuca program,
+   ``catalog/skills``, narzędzie ``program_instrukcja``); ``run_program`` odrzuca program,
    którego opisu agent nie pobrał podczas zadania.
 
-Wszystko powstaje z katalogu serwera (``katalog/rejestr/*.json``, ``katalog/dzialy.json``) przy
+Wszystko powstaje z katalogu serwera (``catalog/registry/*.json``, ``catalog/categories.json``) przy
 każdym zadaniu, więc program dopisany do katalogu agent widzi od razu — bez zmian w kodzie Nexusa.
 """
 
@@ -42,14 +42,61 @@ from typing import Any
 
 from nexus_agent.programs import paths as program_paths
 
-REGISTRY = Path(os.environ.get("DANACO_NEXUS_2_PROGRAM_REGISTRY", "/danaco-nexus/danaco-programs/katalog/rejestr"))
+REGISTRY = Path(
+    os.environ.get("DANACO_NEXUS_2_PROGRAM_REGISTRY", "/danaco-nexus/danaco-programs/catalog/registry")
+)
 
 
 #: Stała wskazuje instrukcje programów (skille): ``<id>/SKILL.md`` z ``references/`` i ``scripts/``
 #: oraz mapa
 #: polecenie — id w ``indeks.json`` (``deploy/serwer/indeks-skilli.py``). Na starym serwerze
 #: katalogu nie ma — indeks instrukcji nie ma wtedy znaczników, a narzędzie mówi to wprost.
-SKILLS = Path(os.environ.get("DANACO_NEXUS_2_PROGRAM_SKILLS", "/danaco-nexus/danaco-programs/katalog/skille"))
+SKILLS = Path(
+    os.environ.get("DANACO_NEXUS_2_PROGRAM_SKILLS", "/danaco-nexus/danaco-programs/catalog/skills")
+)
+
+#: Stała odwzorowuje pola wpisu rejestru w obecnym formacie katalogu serwera na pola, których
+#: używa kod agenta. Katalog przeszedł z nazw polskich (``narzedzia``, ``polecenie``,
+#: ``sciezka``…) na angielskie; wpis w dawnym formacie przechodzi bez zmian.
+REGISTRY_FIELDS = {
+    "command": "polecenie",
+    "path": "sciezka",
+    "category": "dzial",
+    "purpose": "do_czego",
+    "short_description": "krotki_opis",
+    "detailed_description": "opis_szczegolowy",
+    "when_to_use": "kiedy_uzywac",
+    "when_not_to_use": "kiedy_NIE_uzywac",
+    "invocation": "wywolanie",
+    "input": "wejscie",
+    "output": "wyjscie",
+    "dependencies": "zaleznosci",
+    "aliases": "aliasy",
+}
+
+
+def normalized_entry(entry: dict[str, Any]) -> dict[str, Any]:
+    """Funkcja zwraca wpis rejestru z polami agenta; pole w dawnym formacie ma pierwszeństwo."""
+    result = dict(entry)
+    for field, internal in REGISTRY_FIELDS.items():
+        if field in entry and internal not in entry:
+            result[internal] = entry[field]
+    return result
+
+
+def registry_tools(data: dict[str, Any]) -> list[dict[str, Any]]:
+    """Funkcja zwraca wpisy jednego pliku rejestru (``tools`` albo dawne ``narzedzia``) z polami
+    agenta i dziedziną pliku w każdym wpisie bez własnej dziedziny."""
+    tools = data.get("tools", data.get("narzedzia", []))
+    section = data.get("category") or data.get("dzial")
+    result = []
+    for entry in tools if isinstance(tools, list) else []:
+        if isinstance(entry, dict):
+            normalized = normalized_entry(entry)
+            if section and not normalized.get("dzial"):
+                normalized["dzial"] = section
+            result.append(normalized)
+    return result
 
 
 SKILL_INDEX = "indeks.json"
@@ -140,7 +187,7 @@ def directory_entries(registry: Path | None = None) -> list[dict[str, Any]]:
             continue
         if not isinstance(data, dict):
             continue
-        for entry in data.get("narzedzia", []):
+        for entry in registry_tools(data):
             command, path = entry.get("polecenie"), entry.get("sciezka")
             if not command or not path or command in HIDDEN or not Path(path).exists():
                 continue
@@ -151,10 +198,7 @@ def directory_entries(registry: Path | None = None) -> list[dict[str, Any]]:
             if current is None or (
                 not os.access(current["sciezka"], os.X_OK) and os.access(path, os.X_OK)
             ):
-                entries[command] = {
-                    **entry,
-                    "dzial": str(entry.get("dzial") or data.get("dzial") or "inne"),
-                }
+                entries[command] = {**entry, "dzial": str(entry.get("dzial") or "inne")}
     return [_placeholder(entry) for entry in entries.values()]
 
 
@@ -263,7 +307,7 @@ def skills(directory: Path | None = None) -> Skills | None:
 
 #: Funkcja zwraca opisy dziedzin katalogu (klucz = pole ``dzial`` rejestru) — obok katalogu
 #: ``rejestr``.
-SECTIONS_DESCRIPTIONS = "dzialy.json"
+SECTIONS_DESCRIPTIONS = ("categories.json", "dzialy.json")
 
 
 #: Nazwy silników modeli (własnego i obcych), których instrukcja agenta nie wymienia — także
@@ -323,14 +367,42 @@ def _without_engine(description: str) -> str:
     return result
 
 
+#: Najdłuższy opis dziedziny w instrukcji serwera narzędzi; cała instrukcja z wykazem maszyn
+#: mieści się wtedy w połowie limitu opisu serwera MCP.
+AREA_DESCRIPTION_LIMIT = 240
+#: Wzorzec wykrywa zdania opisów dziedzin skierowane do sesji serwera (narzędzia ``list``
+#: i ``describe`` serwera programów), których agent Nexusa nie ma; dziedzinę otwiera
+#: ``server_programs``.
+_SERVER_SESSION_SENTENCE = re.compile(r"\bnarzędziem list\b|\bdescribe\b")
+_MANDATORY_USE = re.compile(r"Obowiązkowo użyj (?:tych programów|ich) do ")
+
+
+def agent_area_description(description: str) -> str:
+    """Funkcja zwraca opis dziedziny dla agenta: bez zdań o narzędziach sesji serwera, z listą
+    zastosowań skróconą na granicy pozycji do ``AREA_DESCRIPTION_LIMIT`` znaków."""
+    sentences = [
+        sentence
+        for sentence in re.split(r"(?<=\.)\s+", " ".join(description.split()))
+        if sentence and not _SERVER_SESSION_SENTENCE.search(sentence)
+    ]
+    text = _MANDATORY_USE.sub("Programy do ", " ".join(sentences))
+    if len(text) <= AREA_DESCRIPTION_LIMIT:
+        return text
+    cut = text[:AREA_DESCRIPTION_LIMIT]
+    boundary = max(cut.rfind(", "), cut.rfind(". "))
+    return (cut[:boundary] if boundary > 0 else cut.rstrip()) + " …"
+
+
 def sections_descriptions(registry: Path | None = None) -> dict[str, str]:
-    """Opisy dziedzin z ``dzialy.json`` obok rejestru; pusty słownik, gdy pliku nie ma."""
-    try:
-        data = json.loads(
-            ((registry or REGISTRY).parent / SECTIONS_DESCRIPTIONS).read_text(encoding="utf-8")
-        )
-    except (OSError, ValueError):
-        return {}
+    """Opisy dziedzin z ``categories.json`` (dawniej ``dzialy.json``) obok rejestru; pusty
+    słownik, gdy pliku nie ma."""
+    data: Any = None
+    for name in SECTIONS_DESCRIPTIONS:
+        try:
+            data = json.loads(((registry or REGISTRY).parent / name).read_text(encoding="utf-8"))
+        except (OSError, ValueError):
+            continue
+        break
     return (
         {str(key): str(description) for key, description in data.items()}
         if isinstance(data, dict)
@@ -342,7 +414,7 @@ def areas(registry: Path | None = None) -> dict[str, tuple[str, int]]:
     """Funkcja zwraca dziedziny z programami dla agenta: klucz — (opis bez nazw silników, liczba
     programów).
 
-    Kolejność z ``dzialy.json``; dziedzina z rejestru bez opisu stoi na końcu. Dziedziny bez
+    Kolejność z ``categories.json``; dziedzina z rejestru bez opisu stoi na końcu. Dziedziny bez
     żadnego programu, który ``run_program`` uruchomi, nie ma.
     """
     counts: dict[str, int] = {}
@@ -351,7 +423,10 @@ def areas(registry: Path | None = None) -> dict[str, tuple[str, int]]:
             counts[entry["dzial"]] = counts.get(entry["dzial"], 0) + 1
     descriptions = sections_descriptions(registry)
     order = [key for key in descriptions if key in counts] + sorted(set(counts) - set(descriptions))
-    return {key: (_without_engine(descriptions.get(key, "")), counts[key]) for key in order}
+    return {
+        key: (agent_area_description(_without_engine(descriptions.get(key, ""))), counts[key])
+        for key in order
+    }
 
 
 def areas_programs(section: str, registry: Path | None = None) -> list[tuple[str, str]]:

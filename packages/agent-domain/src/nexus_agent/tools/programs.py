@@ -21,7 +21,7 @@ i sam z programów korzysta tutaj. Domykają to trzy narzędzia:
   wyszukiwanie
   po zadaniu we wszystkich dziedzinach);
 * ``program_instrukcja`` — opis szczegółowy programu z rejestru i jego pełna instrukcja (skill
-  z ``katalog/skille``: ``SKILL.md``, a na żądanie plik z ``references/``);
+  z ``catalog/skills``: ``SKILL.md``, a na żądanie plik z ``references/``);
 * ``run_program`` — uruchomienie programu na kopiach plików użytkownika w piaskownicy z siecią
   tylko przez pośrednika, jak powłoka trybu Kod: widzi katalog roboczy, programy serwera
   i biblioteki systemu. Agentowi uruchamia tylko programy, których opis pobrał podczas zadania
@@ -114,7 +114,7 @@ def _program(command: str) -> str:
         raise ToolError(f"{command}: {reason}.")
     if "/" in command:
         # Środowiska Pythona i skrypty programów nie mają własnej nazwy w PATH
-        # (na przykład ``<katalog programów>/dzwiek/python-dzwiek/srodowisko/bin/python``).
+        # (na przykład ``<katalog programów>/audio/python-dzwiek/srodowisko/bin/python``).
         path = os.path.normpath(command)
         if not path.startswith(PROGRAM_DIRECTORIES):
             raise ToolError("Program podany ścieżką musi leżeć w /danaco-nexus/danaco-programs albo /usr/bin.")

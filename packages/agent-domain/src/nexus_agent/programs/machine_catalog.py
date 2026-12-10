@@ -28,11 +28,57 @@ from nexus_agent.programs.catalog import _ENGINE, SKILL_NAME, areas_for_instruct
 #: usługi stref, ``WZORZEC-NARZEDZIA.md`` i frontmattera skilli maszyn — jedno źródło prawdy dla
 #: sesji
 #: kont serwera (serwer MCP ``danaco-programy``) i dla Nexusa.
-MACHINE = Path(os.environ.get("DANACO_NEXUS_2_MACHINES", "/danaco-nexus/danaco-programs/katalog/maszyny.json"))
+MACHINE = Path(
+    os.environ.get("DANACO_NEXUS_2_MACHINES", "/danaco-nexus/danaco-programs/catalog/vms.json")
+)
 
 #: Role usługi stref, w których pracuje Nexus (produkcja i przedsionek) — tylko ich limity widzi
-#: agent.
-DANACO_NEXUS_2_ROLE = {"nexus": "produkcja", "przedsionek": "przedsionek"}
+#: agent. Rola przedsionka nazywa się w obecnym wykazie ``staging``, w dawnym ``przedsionek``.
+DANACO_NEXUS_2_ROLE = {"nexus": "produkcja", "staging": "przedsionek", "przedsionek": "przedsionek"}
+
+#: Stała odwzorowuje pola maszyny w obecnym formacie wykazu (``vms.json``) na pola dawnego
+#: formatu (``maszyny.json``), których używa ten moduł.
+MACHINE_FIELDS = {
+    "description": "opis",
+    "slots": "gniazda",
+    "resources": "zasoby",
+    "limits": "limity",
+    "role_limits": "limity_rol",
+    "permissions": "uprawnienia",
+    "template": "wzorzec",
+}
+LIMIT_FIELDS = {
+    "command_max_s": "polecenie_maks_s",
+    "upload_max_mb": "przeslanie_maks_mb",
+    "results_max_mb": "wyniki_maks_mb",
+    "program_max_mb": "program_maks_mb",
+    "session_max_s": "sesja_maks_s",
+    "idle_s": "bezczynnosc_s",
+    "tools": "narzedzia",
+}
+
+
+def _with_internal_fields(value: Any, fields: dict[str, str]) -> Any:
+    """Funkcja zwraca słownik z dopisanymi polami dawnego formatu; inne wartości bez zmian."""
+    if not isinstance(value, dict):
+        return value
+    result = dict(value)
+    for field, internal in fields.items():
+        if field in value and internal not in value:
+            result[internal] = value[field]
+    return result
+
+
+def _normalized_machine(entry: dict[str, Any]) -> dict[str, Any]:
+    result = _with_internal_fields(entry, MACHINE_FIELDS)
+    result["limity"] = _with_internal_fields(result.get("limity"), LIMIT_FIELDS)
+    result["wzorzec"] = _with_internal_fields(result.get("wzorzec"), LIMIT_FIELDS)
+    roles = result.get("limity_rol")
+    if isinstance(roles, dict):
+        result["limity_rol"] = {
+            role: _with_internal_fields(limits, LIMIT_FIELDS) for role, limits in roles.items()
+        }
+    return result
 
 
 MACHINE_INTRO = """Maszyny (narzędzie srodowisko): prawdziwe systemy do budowy i testów aplikacji. \
@@ -45,17 +91,17 @@ srodowisko odrzuca operację."""
 
 
 def machine(file: Path | None = None) -> dict[str, dict[str, Any]]:
-    """Maszyny z ``maszyny.json``: strefa — opis; pusty słownik, gdy wykazu nie ma albo jest
-    nieczytelny."""
+    """Maszyny z ``vms.json`` (dawniej ``maszyny.json``): strefa — opis; pusty słownik, gdy wykazu
+    nie ma albo jest nieczytelny."""
     try:
         data = json.loads((file or MACHINE).read_text(encoding="utf-8"))
     except (OSError, ValueError):
         return {}
-    list_ = data.get("maszyny") if isinstance(data, dict) else None
+    list_ = data.get("vms", data.get("maszyny")) if isinstance(data, dict) else None
     if not isinstance(list_, dict):
         return {}
     return {
-        str(s): m
+        str(s): _normalized_machine(m)
         for s, m in list_.items()
         if isinstance(m, dict) and not _ENGINE.search(json.dumps(m))
     }

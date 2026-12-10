@@ -172,7 +172,7 @@ def _upload_program(
     ctx: ToolContext, args: EnvironmentInput, database: dict[str, Any]
 ) -> ToolResult:
     if not args.program.strip():
-        raise ToolError("Podaj `program` (np. kod/bundletool albo nazwę polecenia).")
+        raise ToolError("Podaj `program` (np. code/bundletool albo nazwę polecenia).")
     result = _ask(ctx, {**database, "op": "przeslij-program", "program": args.program})
     location = result.get("w_maszynie") or result.get("w_urzadzeniu")
     return ToolResult(

@@ -77,8 +77,8 @@ def test_recognizes_generative_programs() -> None:
     assert generative("sd-cpp") and generative("/danaco-nexus/danaco-programs/bin/acestep-ace-synth")
     assert generative("bash", "gen.sh", "acestep-ace-lm --models m --request podklad.json")
     assert generative("python (lektor-chatterbox)") and generative("python (stable-audio)")
-    assert generative("/danaco-nexus/danaco-programs/dzwiek/lektor/f5/srodowisko/bin/python")
-    assert generative("/danaco-nexus/danaco-programs/dzwiek/muzyka/acestep-cpp/program/src/build/ace-synth")
+    assert generative("/danaco-nexus/danaco-programs/audio/lektor/f5/srodowisko/bin/python")
+    assert generative("/danaco-nexus/danaco-programs/audio/muzyka/acestep-cpp/program/src/build/ace-synth")
     assert generative("piper", "--model", "pl.onnx")
     assert generative(
         "bash", "run.sh", "cd /danaco-nexus/danaco-programs/comfyui && .venv/bin/python main.py --cpu"

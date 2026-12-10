@@ -80,10 +80,10 @@ GENERATIVE_WHOLE_NAMES = ("piper",)
 #: i katalogi środowisk w układzie według dziedzin.
 GENERATIVE_ENVIRONMENT = ("lektor-", "stable-audio", "awatar-", "glos-konwersja")
 GENERATIVE_DIRECTORIES = (
-    "dzwiek/lektor/",
-    "dzwiek/muzyka/",
-    "dzwiek/konwersja-glosu/",
-    "wideo/awatary/",
+    "audio/lektor/",
+    "audio/muzyka/",
+    "audio/konwersja-glosu/",
+    "video/awatary/",
 )
 _GENERATIVE_PATTERN = re.compile(
     r"(?:^|[\s/;&|('\"=])(?:"
