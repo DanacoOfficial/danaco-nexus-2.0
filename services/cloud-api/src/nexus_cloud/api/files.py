@@ -107,7 +107,8 @@ class Written(BaseModel):
     size_bytes: int
 
 
-def _item(entry: Entry) -> FileItem:
+def file_item(entry: Entry) -> FileItem:
+    """Funkcja zamienia element WebDAV na opis pliku albo folderu w odpowiedzi API."""
     return FileItem(
         file_id=entry.file_id,
         path=entry.path,
@@ -141,11 +142,13 @@ async def ensure_space(client: DavClient, needed: int, replaced: int = 0) -> Non
         )
 
 
-def _encode_cursor(offset: int) -> str:
+def encode_cursor(offset: int) -> str:
+    """Funkcja zapisuje przesunięcie strony jako kursor base64url."""
     return base64.urlsafe_b64encode(str(offset).encode()).decode().rstrip("=")
 
 
-def _decode_cursor(cursor: str | None) -> int:
+def decode_cursor(cursor: str | None) -> int:
+    """Funkcja odczytuje przesunięcie strony z kursora; brak kursora oznacza początek."""
     if not cursor:
         return 0
     try:
@@ -165,20 +168,29 @@ async def list_folder(
 ) -> FilePage:
     client = await client_for(request, caller)
     folder = paths.normalize(path)
-    entries = await client.list(folder)
-    start = _decode_cursor(cursor)
+    entries = await client.list_folder(folder)
+    start = decode_cursor(cursor)
     page = entries[start : start + limit]
     following = start + limit
     return FilePage(
-        items=[_item(entry) for entry in page],
-        next_cursor=_encode_cursor(following) if following < len(entries) else None,
+        items=[file_item(entry) for entry in page],
+        next_cursor=encode_cursor(following) if following < len(entries) else None,
     )
 
 
 @router.get("/files/info")
-async def file_info(request: Request, caller: Reader, path: str) -> FileItem:
+async def file_info(
+    request: Request,
+    caller: Reader,
+    path: str | None = None,
+    file_id: Annotated[int | None, Query(ge=1)] = None,
+) -> FileItem:
     client = await client_for(request, caller)
-    return _item(await client.info(paths.normalize(path)))
+    if file_id is not None:
+        return file_item(await client.by_id(file_id))
+    if path is None:
+        raise ProblemError("bad-request", "Podaj path albo file_id.")
+    return file_item(await client.info(paths.normalize(path)))
 
 
 #: Przeglądarka wyświetla na miejscu tylko typy z tej listy; pozostałe typy są zawsze pobierane.
@@ -289,7 +301,7 @@ async def make_folder(request: Request, caller: Writer, body: FolderRequest) -> 
     client = await client_for(request, caller)
     target = paths.item(body.path)
     await client.make_folder(target)
-    return _item(await client.info(target))
+    return file_item(await client.info(target))
 
 
 @router.patch("/files")
@@ -299,7 +311,7 @@ async def move(request: Request, caller: Writer, body: MoveRequest) -> FileItem:
     if target == source or target.startswith(source + "/"):
         raise ProblemError("bad-request", "Folderu nie można przenieść do niego samego.")
     await client.move(source, target, overwrite=body.overwrite)
-    return _item(await client.info(target))
+    return file_item(await client.info(target))
 
 
 @router.post("/files/copy", status_code=201)
@@ -310,7 +322,7 @@ async def copy(request: Request, caller: Writer, body: CopyRequest) -> FileItem:
         raise ProblemError("bad-request", "Folderu nie można skopiować do niego samego.")
     await ensure_space(client, (await client.info(source)).size)
     await client.copy(source, target)
-    return _item(await client.info(target))
+    return file_item(await client.info(target))
 
 
 @router.post("/files/delete")

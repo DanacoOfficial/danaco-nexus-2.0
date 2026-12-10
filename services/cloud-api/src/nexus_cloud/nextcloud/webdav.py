@@ -24,6 +24,7 @@ from email.utils import parsedate_to_datetime
 from typing import Final
 from urllib.parse import quote, unquote, urlsplit
 from xml.etree.ElementTree import Element
+from xml.sax.saxutils import escape
 
 import httpx
 from defusedxml import ElementTree
@@ -33,6 +34,7 @@ from nexus_cloud.files import paths
 
 DAV: Final = "{DAV:}"
 OC: Final = "{http://owncloud.org/ns}"
+NC: Final = "{http://nextcloud.org/ns}"
 
 PROPFIND_BODY: Final = (
     b'<?xml version="1.0"?>'
@@ -43,6 +45,24 @@ PROPFIND_BODY: Final = (
 )
 
 FOLDER_MIME: Final = "httpd/unix-directory"
+
+TRASH_BODY: Final = (
+    b'<?xml version="1.0"?>'
+    b'<d:propfind xmlns:d="DAV:" xmlns:oc="http://owncloud.org/ns" '
+    b'xmlns:nc="http://nextcloud.org/ns"><d:prop>'
+    b"<nc:trashbin-filename/><nc:trashbin-original-location/><nc:trashbin-deletion-time/>"
+    b"<d:resourcetype/><d:getcontentlength/><oc:size/><oc:fileid/>"
+    b"</d:prop></d:propfind>"
+)
+
+FAVORITES_BODY: Final = (
+    b'<?xml version="1.0"?>'
+    b'<oc:filter-files xmlns:d="DAV:" xmlns:oc="http://owncloud.org/ns"><d:prop>'
+    b"<d:getlastmodified/><d:getetag/><d:getcontenttype/><d:getcontentlength/>"
+    b"<d:resourcetype/><oc:fileid/><oc:size/><oc:favorite/>"
+    b"</d:prop><oc:filter-rules><oc:favorite>1</oc:favorite></oc:filter-rules>"
+    b"</oc:filter-files>"
+)
 
 QUOTA_BODY: Final = (
     b'<?xml version="1.0"?><d:propfind xmlns:d="DAV:"><d:prop>'
@@ -85,6 +105,18 @@ class Entry:
     size: int
     modified: datetime
     favorite: bool
+
+
+@dataclass(frozen=True)
+class TrashItem:
+    """Klasa opisuje element kosza konta."""
+
+    item_id: str
+    name: str
+    original_path: str
+    is_folder: bool
+    size: int
+    deleted_at: datetime
 
 
 @dataclass(frozen=True)
@@ -158,6 +190,9 @@ class DavClient:
         self._root = f"{base_url.rstrip('/')}/remote.php/dav/files/{quote(user, safe='')}"
         self._root_path = urlsplit(self._root).path
         self._uploads = f"{base_url.rstrip('/')}/remote.php/dav/uploads/{quote(user, safe='')}"
+        self._trashbin = f"{base_url.rstrip('/')}/remote.php/dav/trashbin/{quote(user, safe='')}"
+        self._dav_root = f"{base_url.rstrip('/')}/remote.php/dav/"
+        self._user = user
 
     def url(self, path: str) -> str:
         """Metoda zwraca adres DAV ścieżki kanonicznej."""
@@ -231,7 +266,7 @@ class DavClient:
             raise _problem(404, path)
         return entries[0]
 
-    async def list(self, path: str) -> list[Entry]:
+    async def list_folder(self, path: str) -> list[Entry]:
         """Metoda zwraca zawartość folderu (bez samego folderu), foldery przed plikami."""
         entries = [entry for entry in await self._propfind(path, "1") if entry.path != path]
         return sorted(entries, key=lambda entry: (not entry.is_folder, entry.name.casefold()))
@@ -294,6 +329,129 @@ class DavClient:
     async def delete(self, path: str) -> None:
         """Metoda usuwa element; Nextcloud przenosi go do kosza konta."""
         await self._request("DELETE", path)
+
+    async def trash_items(self) -> list[TrashItem]:
+        """Metoda zwraca elementy kosza konta, od ostatnio usuniętych."""
+        response = await self._request(
+            "PROPFIND",
+            "/",
+            url=f"{self._trashbin}/trash",
+            headers={"Depth": "1", "Content-Type": "application/xml; charset=utf-8"},
+            content=TRASH_BODY,
+        )
+        items: list[TrashItem] = []
+        for element in ElementTree.fromstring(response.content).findall(f"{DAV}response"):
+            item_id = unquote(_text(element, f"{DAV}href")).rstrip("/").rpartition("/")[2]
+            prop = element.find(f"{DAV}propstat/{DAV}prop")
+            if prop is None or item_id == "trash":
+                continue
+            resource = prop.find(f"{DAV}resourcetype")
+            size = _text(prop, f"{OC}size") or _text(prop, f"{DAV}getcontentlength") or "0"
+            deleted = _text(prop, f"{NC}trashbin-deletion-time") or "0"
+            original = _text(prop, f"{NC}trashbin-original-location")
+            items.append(
+                TrashItem(
+                    item_id=item_id,
+                    name=_text(prop, f"{NC}trashbin-filename") or item_id,
+                    original_path=paths.normalize("/" + original),
+                    is_folder=resource is not None
+                    and resource.find(f"{DAV}collection") is not None,
+                    size=int(size),
+                    deleted_at=datetime.fromtimestamp(int(deleted), UTC),
+                )
+            )
+        return sorted(items, key=lambda item: (item.deleted_at, item.item_id), reverse=True)
+
+    def _trash_url(self, item_id: str) -> str:
+        return f"{self._trashbin}/trash/{quote(item_id, safe='')}"
+
+    async def restore(self, item_id: str) -> None:
+        """Metoda przywraca element kosza do pierwotnej lokalizacji."""
+        await self._request(
+            "MOVE",
+            item_id,
+            url=self._trash_url(item_id),
+            headers={"Destination": f"{self._trashbin}/restore/{quote(item_id, safe='')}"},
+        )
+
+    async def purge(self, item_id: str) -> None:
+        """Metoda trwale usuwa element kosza."""
+        await self._request("DELETE", item_id, url=self._trash_url(item_id))
+
+    async def empty_trash(self) -> None:
+        """Metoda trwale usuwa wszystkie elementy kosza."""
+        await self._request("DELETE", "/", url=f"{self._trashbin}/trash")
+
+    def _search_body(self, where: str, limit: int) -> bytes:
+        scope = escape(f"/files/{self._user}")
+        return (
+            '<?xml version="1.0"?>'
+            '<d:searchrequest xmlns:d="DAV:" xmlns:oc="http://owncloud.org/ns">'
+            "<d:basicsearch><d:select><d:prop>"
+            "<d:getlastmodified/><d:getetag/><d:getcontenttype/><d:getcontentlength/>"
+            "<d:resourcetype/><oc:fileid/><oc:size/><oc:favorite/>"
+            "</d:prop></d:select>"
+            f"<d:from><d:scope><d:href>{scope}</d:href><d:depth>infinity</d:depth></d:scope>"
+            f"</d:from><d:where>{where}</d:where>"
+            "<d:orderby><d:order><d:prop><d:displayname/></d:prop><d:ascending/></d:order>"
+            f"</d:orderby><d:limit><d:nresults>{limit}</d:nresults></d:limit>"
+            "</d:basicsearch></d:searchrequest>"
+        ).encode()
+
+    async def _search(self, where: str, limit: int) -> list[Entry]:
+        response = await self._request(
+            "SEARCH",
+            "/",
+            url=self._dav_root,
+            headers={"Content-Type": "text/xml; charset=utf-8"},
+            content=self._search_body(where, limit),
+        )
+        root = ElementTree.fromstring(response.content)
+        return [self._entry(item) for item in root.findall(f"{DAV}response")]
+
+    async def by_id(self, file_id: int) -> Entry:
+        """Metoda zwraca element konta o identyfikatorze ``file_id``."""
+        where = f"<d:eq><d:prop><oc:fileid/></d:prop><d:literal>{int(file_id)}</d:literal></d:eq>"
+        found = await self._search(where, 1)
+        if not found:
+            raise ProblemError("not-found", "Nie ma takiego pliku ani folderu.")
+        return found[0]
+
+    async def search(self, phrase: str, limit: int) -> list[Entry]:
+        """Metoda zwraca elementy konta, których nazwa zawiera ``phrase`` (bez rozróżniania
+        wielkości liter)."""
+        pattern = phrase.replace("\\", "\\\\").replace("%", "\\%").replace("_", "\\_")
+        where = (
+            "<d:like><d:prop><d:displayname/></d:prop>"
+            f"<d:literal>%{escape(pattern)}%</d:literal></d:like>"
+        )
+        return await self._search(where, limit)
+
+    async def favorites(self) -> list[Entry]:
+        """Metoda zwraca elementy konta oznaczone jako ulubione."""
+        response = await self._request(
+            "REPORT",
+            "/",
+            headers={"Content-Type": "text/xml; charset=utf-8"},
+            content=FAVORITES_BODY,
+        )
+        root = ElementTree.fromstring(response.content)
+        return [self._entry(item) for item in root.findall(f"{DAV}response")]
+
+    async def set_favorite(self, path: str, favorite: bool) -> None:
+        """Metoda oznacza element jako ulubiony albo zdejmuje oznaczenie."""
+        body = (
+            '<?xml version="1.0"?>'
+            '<d:propertyupdate xmlns:d="DAV:" xmlns:oc="http://owncloud.org/ns">'
+            f"<d:set><d:prop><oc:favorite>{1 if favorite else 0}</oc:favorite></d:prop></d:set>"
+            "</d:propertyupdate>"
+        ).encode()
+        await self._request(
+            "PROPPATCH",
+            path,
+            headers={"Content-Type": "text/xml; charset=utf-8"},
+            content=body,
+        )
 
     async def space(self) -> Space:
         """Metoda zwraca zajętość i wolną przestrzeń konta według kwoty Nextclouda."""

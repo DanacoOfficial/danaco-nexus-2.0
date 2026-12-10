@@ -42,6 +42,7 @@ class LocalServer:
 
             do_GET = do_PUT = do_DELETE = do_POST = _serve
             do_PROPFIND = do_MKCOL = do_MOVE = do_COPY = do_PROPPATCH = _serve
+            do_REPORT = do_SEARCH = _serve
 
             def log_message(self, *_: Any) -> None:
                 return

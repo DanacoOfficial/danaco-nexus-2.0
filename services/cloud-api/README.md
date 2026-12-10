@@ -47,7 +47,7 @@ Każda trasa działa na koncie Nextcloud o identyfikatorze `sub` z tokenu. Pierw
 | Metoda i ścieżka | Zakres | Działanie |
 |---|---|---|
 | `GET /files?path=&cursor=&limit=` | `nexus.cloud.read` | strona zawartości folderu (najwyżej 500 pozycji) |
-| `GET /files/info?path=` | `nexus.cloud.read` | opis pliku albo folderu |
+| `GET /files/info?path=` albo `?file_id=` | `nexus.cloud.read` | opis pliku albo folderu; `file_id` innego konta daje 404 |
 | `GET /files/content?path=&inline=` | `nexus.cloud.read` | pobranie pliku, nagłówek `Range` daje odpowiedź 206 |
 | `PUT /files/content?path=` | `nexus.cloud.write` | zapis do 100 MiB po skanie clamd; 201 nowy plik, 200 nadpisanie, `If-Match` daje 412 przy niezgodnym etag |
 | `POST /folders` | `nexus.cloud.write` | nowy folder (201); istniejący albo brak folderu nadrzędnego daje 409 |
@@ -59,6 +59,13 @@ Każda trasa działa na koncie Nextcloud o identyfikatorze `sub` z tokenu. Pierw
 | `GET /uploads/{upload_id}` | `nexus.cloud.write` | stan sesji i numery przyjętych kawałków (wznowienie) |
 | `POST /uploads/{upload_id}/complete` | `nexus.cloud.write` | złożenie pliku `{size, mtime}`; 409 przy brakujących kawałkach albo wygasłej sesji; 201 |
 | `DELETE /uploads/{upload_id}` | `nexus.cloud.write` | anulowanie i usunięcie przyjętych kawałków; 204 |
+| `GET /trash?cursor=&limit=` | `nexus.cloud.read` | elementy kosza od ostatnio usuniętych: `item_id`, nazwa, pierwotna ścieżka, typ, rozmiar, czas usunięcia |
+| `POST /trash/{item_id}/restore` | `nexus.cloud.write` | przywrócenie do pierwotnej lokalizacji po kontroli wolnego miejsca (429) |
+| `DELETE /trash/{item_id}` | `nexus.cloud.write` | trwałe usunięcie elementu; 204 |
+| `DELETE /trash` | `nexus.cloud.write` | opróżnienie kosza; 204 |
+| `GET /favorites` | `nexus.cloud.read` | ulubione pliki i foldery |
+| `PUT /favorites/{file_id}`, `DELETE /favorites/{file_id}` | `nexus.cloud.write` | oznaczenie albo zdjęcie ulubionego; 204 |
+| `GET /search?q=&cursor=&limit=` | `nexus.cloud.read` | pliki i foldery, których nazwa zawiera frazę (bez rozróżniania wielkości liter, najwyżej 1000 wyników) |
 
 Zapis, kopia i start przesyłania sprawdzają wolną przestrzeń konta (`quota-available-bytes` Nextclouda) przed przyjęciem treści. Przekroczenie kwoty daje błąd `plan-limit-exceeded` (429) z `limit_name=storage.bytes`, a plik ze złośliwym oprogramowaniem daje błąd `validation-failed` (422). Skan obejmuje każdy kawałek osobno, więc sygnatura przecięta granicą dwóch kawałków nie zostanie wykryta na tym etapie. Sesje przesyłania leżą w tabeli `app.upload_sessions`; przeterminowane sesje konta są usuwane przy starcie jego nowej sesji.
 

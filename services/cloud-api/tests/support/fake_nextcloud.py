@@ -14,7 +14,8 @@
 Drzewo plików każdego konta leży w pamięci. Serwer odtwarza zachowanie Nextclouda, na którym
 polega usługa: ``fileid`` i ``etag`` elementów, ``If-Match`` (412), ``Overwrite: F`` przy
 ``MOVE`` i ``COPY`` (412), brak folderu nadrzędnego (409), istniejący folder przy ``MKCOL``
-(405), zakres bajtów ``Range`` (206), kwota konta (507) i kosz po ``DELETE``.
+(405), zakres bajtów ``Range`` (206), kwota konta (507), kosz po ``DELETE`` (usunięty folder to
+jeden element kosza), przesyłanie kawałkami, ulubione (``REPORT``, ``PROPPATCH``) i ``SEARCH``.
 """
 
 import base64
@@ -27,7 +28,7 @@ from dataclasses import dataclass, field
 from email.utils import formatdate
 from typing import Any
 from urllib.parse import parse_qs, quote, unquote, urlsplit
-from xml.sax.saxutils import escape
+from xml.sax.saxutils import escape, unescape
 
 from support.http_servers import LocalServer, Reply
 
@@ -35,6 +36,8 @@ ADMIN_USER = "nc-admin"
 ADMIN_PASSWORD = "nc-admin-password"  # noqa: S105 - konto testowe na lokalnym serwerze
 FILES_PREFIX = "/remote.php/dav/files/"
 UPLOADS_PREFIX = "/remote.php/dav/uploads/"
+TRASHBIN_PREFIX = "/remote.php/dav/trashbin/"
+DAV_ROOT = "/remote.php/dav"
 #: Nextcloud zwraca tę wartość ``quota-available-bytes`` dla konta bez kwoty.
 UNLIMITED = -3
 OCS_USERS = "/ocs/v1.php/cloud/users"
@@ -52,10 +55,20 @@ class Node:
 
 
 @dataclass
+class Trashed:
+    """Klasa przechowuje element kosza: pierwotną ścieżkę, węzły względem niej (klucz ``""``
+    oznacza sam element) i czas usunięcia."""
+
+    original: str
+    nodes: dict[str, Node]
+    deleted: int
+
+
+@dataclass
 class Account:
     password: str
     tree: dict[str, Node] = field(default_factory=dict)
-    trash: list[tuple[str, Node]] = field(default_factory=list)
+    trash: dict[str, Trashed] = field(default_factory=dict)
     quota: int | None = None
     uploads: dict[str, dict[int, bytes]] = field(default_factory=dict)
 
@@ -127,6 +140,10 @@ class FakeNextcloud:
                 return self._dav(method, path, headers, body)
             if path.startswith(UPLOADS_PREFIX):
                 return self._chunked(method, path, headers, body)
+            if path.startswith(TRASHBIN_PREFIX):
+                return self._trashbin(method, path, headers)
+            if method == "SEARCH" and path.rstrip("/") == DAV_ROOT:
+                return self._search(headers, body)
             return 404, {}, b""
 
     def _provisioning(self, method: str, path: str, headers: dict[str, str], body: bytes) -> Reply:
@@ -323,10 +340,133 @@ class FakeNextcloud:
     ) -> Reply:
         if path == "/" or path not in account.tree:
             return 404, {}, b""
-        removed = [name for name in account.tree if name == path or name.startswith(path + "/")]
-        for name in removed:
-            account.trash.append((name, account.tree.pop(name)))
+        removed = {
+            name.removeprefix(path): account.tree.pop(name)
+            for name in list(account.tree)
+            if name == path or name.startswith(path + "/")
+        }
+        deleted = int(time.time())
+        base = path.rpartition("/")[2]
+        while f"{base}.d{deleted}" in account.trash:
+            deleted += 1
+        account.trash[f"{base}.d{deleted}"] = Trashed(path, removed, deleted)
         return 204, {}, b""
+
+    def _trashbin(self, method: str, raw: str, headers: dict[str, str]) -> Reply:
+        """Metoda odtwarza kosz Nextcloud (``/remote.php/dav/trashbin/<uid>``)."""
+        user, _, rest = unquote(urlsplit(raw).path).removeprefix(TRASHBIN_PREFIX).partition("/")
+        account = self.accounts.get(user)
+        if account is None or self._user(headers) != (user, account.password):
+            return 401, {}, b""
+        area, _, item_id = rest.strip("/").partition("/")
+        if area != "trash":
+            return 404, {}, b""
+        if not item_id:
+            if method == "PROPFIND":
+                return self._trash_listing(user, account)
+            if method == "DELETE":
+                account.trash.clear()
+                return 204, {}, b""
+            return 405, {}, b""
+        return self._trash_item(method, user, account, item_id, headers)
+
+    def _trash_item(
+        self, method: str, user: str, account: Account, item_id: str, headers: dict[str, str]
+    ) -> Reply:
+        item = account.trash.get(item_id)
+        if item is None:
+            return 404, {}, b""
+        if method == "DELETE":
+            del account.trash[item_id]
+            return 204, {}, b""
+        restore = f"{TRASHBIN_PREFIX}{user}/restore/{item_id}"
+        if method != "MOVE" or unquote(urlsplit(headers.get("destination", "")).path) != restore:
+            return 405, {}, b""
+        target = item.original
+        if account.tree.get(_parent(target)) is None:
+            target = "/" + target.rpartition("/")[2]
+        if target in account.tree:
+            target += " (restored)"
+        for relative, node in item.nodes.items():
+            account.tree[target + relative] = node
+        del account.trash[item_id]
+        return 201, {}, b""
+
+    def _trash_listing(self, user: str, account: Account) -> Reply:
+        base = f"{TRASHBIN_PREFIX}{user}/trash/"
+        folder = (
+            f"<d:response><d:href>{quote(base)}</d:href><d:propstat><d:prop>"
+            "<d:resourcetype><d:collection/></d:resourcetype></d:prop>"
+            "<d:status>HTTP/1.1 200 OK</d:status></d:propstat></d:response>"
+        )
+        responses = [folder]
+        for item_id, item in account.trash.items():
+            root = item.nodes[""]
+            kind = "<d:collection/>" if root.content is None else ""
+            size = sum(len(node.content or b"") for node in item.nodes.values())
+            responses.append(
+                f"<d:response><d:href>{quote(base + item_id)}</d:href><d:propstat><d:prop>"
+                f"<nc:trashbin-filename>{escape(item.original.rpartition('/')[2])}"
+                "</nc:trashbin-filename>"
+                f"<nc:trashbin-original-location>{escape(item.original.lstrip('/'))}"
+                "</nc:trashbin-original-location>"
+                f"<nc:trashbin-deletion-time>{item.deleted}</nc:trashbin-deletion-time>"
+                f"<d:resourcetype>{kind}</d:resourcetype><oc:size>{size}</oc:size>"
+                f"<oc:fileid>{root.file_id}</oc:fileid>"
+                "</d:prop><d:status>HTTP/1.1 200 OK</d:status></d:propstat></d:response>"
+            )
+        document = (
+            '<?xml version="1.0"?><d:multistatus xmlns:d="DAV:" '
+            'xmlns:oc="http://owncloud.org/ns" xmlns:nc="http://nextcloud.org/ns">'
+            + "".join(responses)
+            + "</d:multistatus>"
+        )
+        return 207, {"Content-Type": "application/xml; charset=utf-8"}, document.encode()
+
+    def _dav_report(
+        self, user: str, account: Account, _path: str, _headers: dict[str, str], _body: bytes
+    ) -> Reply:
+        selected = [name for name, node in account.tree.items() if node.favorite]
+        return self._multistatus(user, account, sorted(selected))
+
+    def _dav_proppatch(
+        self, _user: str, account: Account, path: str, _headers: dict[str, str], body: bytes
+    ) -> Reply:
+        node = account.tree.get(path)
+        if node is None:
+            return 404, {}, b""
+        node.favorite = b"<oc:favorite>1</oc:favorite>" in body
+        return 207, {"Content-Type": "application/xml; charset=utf-8"}, b"<d:multistatus/>"
+
+    def _multistatus(self, user: str, account: Account, selected: list[str]) -> Reply:
+        responses = "".join(self._response(user, item, account.tree[item]) for item in selected)
+        document = (
+            '<?xml version="1.0"?><d:multistatus xmlns:d="DAV:" '
+            f'xmlns:oc="http://owncloud.org/ns">{responses}</d:multistatus>'
+        )
+        return 207, {"Content-Type": "application/xml; charset=utf-8"}, document.encode()
+
+    def _search(self, headers: dict[str, str], body: bytes) -> Reply:
+        """Metoda odtwarza ``SEARCH`` Nextclouda: równość ``oc:fileid`` albo ``like`` nazwy."""
+        credentials = self._user(headers)
+        account = self.accounts.get(credentials[0]) if credentials else None
+        if credentials is None or account is None or account.password != credentials[1]:
+            return 401, {}, b""
+        text = body.decode()
+        where = text.partition("<d:where>")[2]
+        literal = unescape(where.partition("<d:literal>")[2].partition("</d:literal>")[0])
+        limit = int(text.partition("<d:nresults>")[2].partition("</d:nresults>")[0] or 100)
+        if "<oc:fileid/>" in where:
+            selected = [name for name, node in account.tree.items() if str(node.file_id) == literal]
+        else:
+            phrase = literal[1:-1].replace("\\%", "%").replace("\\_", "_").replace("\\\\", "\\")
+            selected = [
+                name
+                for name in account.tree
+                if name != "/" and phrase.lower() in name.rpartition("/")[2].lower()
+            ]
+        selected.sort(key=lambda name: name.rpartition("/")[2].lower())
+        return self._multistatus(credentials[0], account, selected[:limit])
 
     def _chunked(self, method: str, raw: str, headers: dict[str, str], body: bytes) -> Reply:
         """Metoda odtwarza przesyłanie kawałkami Nextcloud (chunking v2)."""
