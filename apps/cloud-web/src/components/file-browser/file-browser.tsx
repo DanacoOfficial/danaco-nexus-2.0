@@ -11,6 +11,7 @@
 import { useState } from "react";
 import { Button, EmptyState } from "@nexus/design-react";
 import type { CloudApi } from "../../api/client.ts";
+import { crumbsOf } from "../../format.ts";
 import { FileDialogs } from "../file-dialogs/file-dialogs.tsx";
 import { FileTable } from "../file-table/file-table.tsx";
 import { FileToolbar } from "../file-toolbar/file-toolbar.tsx";
@@ -54,7 +55,8 @@ export function FileBrowser({ api, path, onNavigate }: FileBrowserProps) {
         if (files.length > 0) void uploads.send(files, path);
       }}
     >
-      <PathBar path={path} onNavigate={onNavigate} />
+      {path !== "/" && <PathBar path={path} onNavigate={onNavigate} />}
+      <h1 className="file-browser-title">{crumbsOf(path).at(-1)?.name}</h1>
       <FileToolbar
         selectedCount={selected.length}
         onUpload={(files) => void uploads.send(files, path)}

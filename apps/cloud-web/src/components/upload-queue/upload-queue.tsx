@@ -44,7 +44,7 @@ export function UploadQueue({ entries }: UploadQueueProps) {
     <section className="upload-queue" aria-label="Przesyłanie plików" aria-live="polite">
       <ul className="upload-queue-list">
         {entries.map((entry) => {
-          const percent = entry.size === 0 ? 100 : Math.round((entry.sent / entry.size) * 100);
+          const share = entry.size === 0 ? 1 : Math.min(1, entry.sent / entry.size);
           return (
             <li key={entry.id} className="upload-queue-item" data-status={entry.status}>
               <span className="upload-queue-name">{entry.name}</span>
@@ -55,9 +55,9 @@ export function UploadQueue({ entries }: UploadQueueProps) {
               </span>
               {entry.status !== "failed" && (
                 <Progress
-                  value={percent}
+                  value={share}
                   tone={entry.status === "done" ? "success" : "default"}
-                  label={`${entry.name}: ${percent}%`}
+                  valueText={`${entry.name}: ${Math.round(share * 100)}%`}
                 />
               )}
             </li>

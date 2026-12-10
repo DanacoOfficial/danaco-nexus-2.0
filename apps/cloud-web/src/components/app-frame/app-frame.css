@@ -57,10 +57,20 @@
 @media (width < 48rem) {
   .app-frame {
     grid-template-columns: 1fr;
+    grid-template-rows: auto 1fr;
   }
 
   .app-frame-side {
+    justify-content: flex-start;
+    gap: var(--nx-space-3);
+    padding: var(--nx-space-2) var(--nx-space-4) var(--nx-space-3);
     border-inline-end: 0;
     border-block-end: var(--nx-border-width-thin) solid var(--nx-line);
+  }
+
+  .app-frame-links {
+    grid-auto-flow: column;
+    justify-content: start;
+    overflow-x: auto;
   }
 }

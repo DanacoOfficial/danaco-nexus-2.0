@@ -15,6 +15,13 @@
   background: var(--nx-accent-soft);
 }
 
+.file-browser-title {
+  margin: 0;
+  overflow-wrap: anywhere;
+  color: var(--nx-fg);
+  font: var(--nx-text-style-h3);
+}
+
 .file-browser-more {
   justify-self: center;
 }

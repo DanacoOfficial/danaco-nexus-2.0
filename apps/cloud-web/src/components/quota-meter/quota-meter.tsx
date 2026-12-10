@@ -35,7 +35,7 @@ export function QuotaMeter({ quota }: QuotaMeterProps) {
     return <section className="quota-meter" aria-label="Miejsce na dysku" aria-busy="true" />;
   }
   const limit = quota.allowance_bytes;
-  const percent = limit !== null && limit > 0 ? Math.min(100, (quota.used_bytes / limit) * 100) : undefined;
+  const share = limit !== null && limit > 0 ? Math.min(1, quota.used_bytes / limit) : undefined;
   const summary =
     limit === null
       ? `Zajęte: ${formatBytes(quota.used_bytes)}`
@@ -44,7 +44,9 @@ export function QuotaMeter({ quota }: QuotaMeterProps) {
   return (
     <section className="quota-meter" aria-label="Miejsce na dysku">
       <p className="quota-meter-summary">{summary}</p>
-      <Progress value={percent} tone={percent !== undefined && percent >= 90 ? "danger" : "default"} label={summary} />
+      {share !== undefined && (
+        <Progress value={share} tone={share >= 0.9 ? "danger" : "default"} valueText={summary} />
+      )}
       {sources.length > 0 && (
         <dl className="quota-meter-sources">
           {sources.map(([source, bytes]) => (

@@ -35,8 +35,11 @@ pnpm --filter @nexus/cloud-web typecheck
 pnpm --filter @nexus/cloud-web lint
 pnpm --filter @nexus/cloud-web test
 pnpm --filter @nexus/cloud-web build
+pnpm --filter @nexus/cloud-web test:e2e
 ```
 Wynik budowy trafia do `dist/` razem z `theme-boot.js` i ikonami aplikacji z `@nexus/design-brand`.
+
+Testy e2e (`e2e/`, Playwright, Chromium) budują moduł, uruchamiają `vite preview` na porcie 4183 i zastępują trasy `/api/cloud/v1/*` mockiem BFF ze stanem dysku w pamięci (`e2e/bff.ts`; kontekst powłoki z `contracts/fixtures/design/shell-context/valid/free.json`). Scenariusze: folder główny, nowy folder i powrót ścieżką, przesłanie pliku, kosz z przywróceniem, link udostępnienia z hasłem, synchronizacja, ekran telefonu 390 px bez przewijania w poziomie. Kontrola axe obejmuje reguły WCAG 2.0, 2.1 i 2.2 na poziomie AA. Scenariusz „zrzuty” zapisuje zrzuty widoków (1440 × 900 i 390 × 844) w `test-results/` do przeglądu wyglądu.
 
 ## Zmienne środowiska
 | Zmienna | Znaczenie | Domyślnie |
@@ -58,6 +61,7 @@ Wynik budowy trafia do `dist/` razem z `theme-boot.js` i ikonami aplikacji z `@n
 | `src/app.tsx`, `src/root.tsx`, `src/main.tsx` | wybór widoku według adresu, powłoka i powiadomienia, punkt montowania |
 | `src/route.ts`, `src/format.ts`, `src/session.ts` | adresy widoków, formatowanie rozmiarów, dat i ścieżek, adres logowania |
 | `tests/` | testy vitest (jsdom) klienta API, formatowania i widoków |
+| `e2e/`, `playwright.config.ts` | testy e2e Playwright z axe i mock BFF |
 
 ## Komponenty
 | Komponent | Rola |
