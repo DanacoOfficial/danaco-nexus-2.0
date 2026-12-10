@@ -31,6 +31,7 @@ def offline_settings() -> Settings:
         issuer="https://identity.invalid",
         jwks_url="https://identity.invalid/.well-known/jwks.json",
         nextcloud_url="http://127.0.0.1:9292",
+        nextcloud_public_url="https://cloud.invalid",
         clamd_socket="/nonexistent/clamd.sock",
         event_bus=EventBusSettings(environment="test", valkey_socket="/nonexistent/valkey.sock"),
         nextcloud_admin=NextcloudAdmin(user="offline", password="offline"),

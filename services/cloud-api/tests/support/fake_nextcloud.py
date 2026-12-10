@@ -47,6 +47,8 @@ OCS_USERS = "/ocs/v1.php/cloud/users"
 SHARES_PREFIX = "/ocs/v2.php/apps/files_sharing/api/v1/shares"
 #: Nextcloud ustawia tyle dni ważności linku, gdy żądanie nie podaje daty wygaśnięcia.
 DEFAULT_EXPIRE_DAYS = 7
+OCS_CORE_ISSUE = "/ocs/v2.php/core/getapppassword"
+OCS_CORE_REVOKE = "/ocs/v2.php/core/apppassword"
 
 
 @dataclass
@@ -93,6 +95,8 @@ class Account:
     quota: int | None = None
     uploads: dict[str, dict[int, bytes]] = field(default_factory=dict)
     versions: dict[int, dict[str, tuple[bytes, float]]] = field(default_factory=dict)
+    #: Hasła aplikacji konta z nazwą tokenu (nagłówek ``User-Agent`` przy wydaniu).
+    app_passwords: dict[str, str] = field(default_factory=dict)
 
 
 def _ocs(status: int, http_status: int = 200) -> Reply:
@@ -171,6 +175,8 @@ class FakeNextcloud:
                 (TRASHBIN_PREFIX, self._trashbin),
                 (VERSIONS_PREFIX, self._versions),
                 (SHARES_PREFIX, self._shares),
+                (OCS_CORE_ISSUE, self._issue_app_password),
+                (OCS_CORE_REVOKE, self._revoke_app_password),
             )
             for prefix, handler in routes:
                 if path.startswith(prefix):
@@ -178,6 +184,33 @@ class FakeNextcloud:
             if method == "SEARCH" and path.rstrip("/") == DAV_ROOT:
                 return self._search(headers, body)
             return 404, {}, b""
+
+    def _issue_app_password(
+        self, method: str, raw: str, headers: dict[str, str], body: bytes
+    ) -> Reply:
+        """Metoda wydaje hasło aplikacji; Nextcloud wymaga hasła logowania, nie hasła aplikacji."""
+        credentials = self._user(headers)
+        account = self.accounts.get(credentials[0]) if credentials else None
+        if method != "GET" or "ocs-apirequest" not in headers:
+            return _ocs2(400)
+        if credentials is None or account is None or account.password != credentials[1]:
+            return _ocs2(403)
+        app_password = f"app-{next(self._ids)}-{credentials[0][:8]}"
+        account.app_passwords[app_password] = headers.get("user-agent", "")
+        return _ocs2(200, {"apppassword": app_password})
+
+    def _revoke_app_password(
+        self, method: str, raw: str, headers: dict[str, str], body: bytes
+    ) -> Reply:
+        """Metoda cofa hasło aplikacji, którym uwierzytelniono żądanie."""
+        credentials = self._user(headers)
+        account = self.accounts.get(credentials[0]) if credentials else None
+        if method != "DELETE" or "ocs-apirequest" not in headers:
+            return _ocs2(400)
+        if credentials is None or account is None or credentials[1] not in account.app_passwords:
+            return _ocs2(401)
+        del account.app_passwords[credentials[1]]
+        return _ocs2(200)
 
     def _shares(self, method: str, raw: str, headers: dict[str, str], body: bytes) -> Reply:
         """Metoda odtwarza API OCS ``files_sharing`` dla linków publicznych."""

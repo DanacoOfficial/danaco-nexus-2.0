@@ -32,6 +32,7 @@ ISSUER = "DANACO_NEXUS_2_ISSUER"
 JWKS_URL = "DANACO_NEXUS_2_JWKS_URL"
 DATABASE_URL_FILE = "DANACO_NEXUS_2_CLOUD_DATABASE_URL_FILE"
 NEXTCLOUD_URL = "DANACO_NEXUS_2_CLOUD_NEXTCLOUD_URL"
+NEXTCLOUD_PUBLIC_URL = "DANACO_NEXUS_2_CLOUD_NEXTCLOUD_PUBLIC_URL"
 NEXTCLOUD_ADMIN_USER = "DANACO_NEXUS_2_CLOUD_NEXTCLOUD_ADMIN_USER"
 NEXTCLOUD_ADMIN_PASSWORD_FILE = "DANACO_NEXUS_2_CLOUD_NEXTCLOUD_ADMIN_PASSWORD_FILE"  # noqa: S105
 ACCOUNT_KEY_FILE = "DANACO_NEXUS_2_CLOUD_ACCOUNT_KEY_FILE"
@@ -86,6 +87,7 @@ class Settings:
     issuer: str
     jwks_url: str
     nextcloud_url: str
+    nextcloud_public_url: str
     clamd_socket: str
     event_bus: EventBusSettings
     nextcloud_admin: NextcloudAdmin
@@ -176,6 +178,9 @@ def _build(environ: Mapping[str, str]) -> Settings:
         issuer=issuer,
         jwks_url=environ.get(JWKS_URL) or f"{issuer}/.well-known/jwks.json",
         nextcloud_url=environ[NEXTCLOUD_URL].rstrip("/"),
+        nextcloud_public_url=(environ.get(NEXTCLOUD_PUBLIC_URL) or environ[NEXTCLOUD_URL]).rstrip(
+            "/"
+        ),
         clamd_socket=environ[CLAMD_SOCKET],
         event_bus=_event_bus(environ),
         nextcloud_admin=NextcloudAdmin(
@@ -184,6 +189,7 @@ def _build(environ: Mapping[str, str]) -> Settings:
         account_key=_account_key(environ),
         probe_account=_probe_account(environ),
     )
+
 
 # Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
 # Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl

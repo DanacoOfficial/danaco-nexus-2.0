@@ -536,6 +536,43 @@
         "title": "ShareItem",
         "type": "object"
       },
+      "SyncInfo": {
+        "description": "Model opisuje dane potrzebne do skonfigurowania aplikacji Nextcloud.",
+        "properties": {
+          "apps": {
+            "additionalProperties": {
+              "type": "string"
+            },
+            "title": "Apps",
+            "type": "object"
+          },
+          "qr_payload": {
+            "title": "Qr Payload",
+            "type": "string"
+          },
+          "server_url": {
+            "title": "Server Url",
+            "type": "string"
+          },
+          "uid": {
+            "title": "Uid",
+            "type": "string"
+          },
+          "webdav_url": {
+            "title": "Webdav Url",
+            "type": "string"
+          }
+        },
+        "required": [
+          "server_url",
+          "webdav_url",
+          "uid",
+          "qr_payload",
+          "apps"
+        ],
+        "title": "SyncInfo",
+        "type": "object"
+      },
       "TrashEntry": {
         "description": "Model opisuje element kosza.",
         "properties": {
@@ -770,6 +807,30 @@
         "title": "VersionItem",
         "type": "object"
       },
+      "WebdavCredentials": {
+        "description": "Model opisuje dane logowania WebDAV wydane urządzeniu.",
+        "properties": {
+          "app_password": {
+            "title": "App Password",
+            "type": "string"
+          },
+          "login": {
+            "title": "Login",
+            "type": "string"
+          },
+          "webdav_url": {
+            "title": "Webdav Url",
+            "type": "string"
+          }
+        },
+        "required": [
+          "webdav_url",
+          "login",
+          "app_password"
+        ],
+        "title": "WebdavCredentials",
+        "type": "object"
+      },
       "Written": {
         "description": "Model opisuje plik po zapisie.",
         "properties": {
@@ -807,6 +868,77 @@
   },
   "openapi": "3.1.0",
   "paths": {
+    "/api/cloud/v1/devices/{device_id}/webdav-credentials": {
+      "delete": {
+        "operationId": "revoke_credentials_api_cloud_v1_devices__device_id__webdav_credentials_delete",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "device_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Device Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Revoke Credentials"
+      },
+      "post": {
+        "operationId": "issue_credentials_api_cloud_v1_devices__device_id__webdav_credentials_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "device_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Device Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WebdavCredentials"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Issue Credentials"
+      }
+    },
     "/api/cloud/v1/favorites": {
       "get": {
         "operationId": "list_favorites_api_cloud_v1_favorites_get",
@@ -1690,6 +1822,24 @@
           }
         },
         "summary": "Update Share"
+      }
+    },
+    "/api/cloud/v1/sync-info": {
+      "get": {
+        "operationId": "sync_info_api_cloud_v1_sync_info_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SyncInfo"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Sync Info"
       }
     },
     "/api/cloud/v1/trash": {

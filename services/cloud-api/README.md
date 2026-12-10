@@ -73,6 +73,11 @@ Każda trasa działa na koncie Nextcloud o identyfikatorze `sub` z tokenu. Pierw
 | `PATCH /shares/{share_id}` | `nexus.cloud.write` | zmiana uprawnienia, hasła, daty wygaśnięcia albo etykiety |
 | `DELETE /shares/{share_id}` | `nexus.cloud.write` | odwołanie linku; 204; wpis `share.revoked` i zdarzenie `cloud.share.deleted` (`reason=revoked`) |
 | `POST /premium-extension-events` | `nexus.cloud.read` | zdarzenie lejka Premium `{extension_id, kind: viewed\|activated, surface: web\|pwa\|desktop\|mobile\|one_webui, session_id}`; identyfikator spoza deklaracji `contracts/schemas/cloud/premium-extensions.json` (a w planie Free także punkt `hidden`) daje 422; 202 bez treści; zdarzenie `cloud.premium_extension.viewed` albo `.activated` (`target=offer` w Free, `service` w innych planach, plan z oświadczenia `nexus_plan`); `viewed` jest publikowane raz na konto, punkt i kartę w ciągu doby; ponad 60 żądań na minutę na konto daje 429 `too-many-requests` (`limit_scope=account`) |
+| `POST /devices/{device_id}/webdav-credentials` | `nexus.cloud.write` | nowe hasło aplikacji Nextclouda dla urządzenia `{webdav_url, login, app_password}`; 201, `Cache-Control: no-store`; poprzednie hasło tego urządzenia zostaje cofnięte; wpisy `audit_log` `device.webdav_credentials_issued` i `device.webdav_credentials_revoked` |
+| `DELETE /devices/{device_id}/webdav-credentials` | `nexus.cloud.write` | cofnięcie haseł urządzenia; 204 także wtedy, gdy urządzenie nie ma ważnego hasła |
+| `GET /sync-info` | `nexus.cloud.read` | `server_url`, `webdav_url`, `uid`, `qr_payload` (`nc://login/server:<adres>`, bez hasła) i odnośniki `apps` do aplikacji Nextcloud na komputer, Androida i iOS |
+
+Hasło aplikacji leży w tabeli `app.device_webdav_credentials` zaszyfrowane kluczem kont (dane dodatkowe = identyfikator wiersza), bo API OCS cofa hasło aplikacji tylko żądaniem uwierzytelnionym tym hasłem. Przynależność urządzenia do konta sprawdzi lista urządzeń `nexus-identity`; do tego czasu `device_id` jest przyjmowany bez kontroli, a cofnięcie po `identity.device.revoked` czeka na konsumenta zdarzeń. Uprawnienie planu `cloud.desktop_sync` dla `/sync-info` czeka na trasę uprawnień `nexus-billing`.
 
 Udostępnienie innemu kontu Nexus (`type = user`, tabela `share_grants`) wymaga rozpoznania odbiorcy przez `nexus-identity` i dziś daje 422. Uprawnienia planu `cloud.share_links` i `cloud.versions` nie są jeszcze sprawdzane, bo `nexus-billing` nie wystawia trasy odczytu uprawnień.
 
@@ -85,8 +90,9 @@ Zapis, kopia i start przesyłania sprawdzają wolną przestrzeń konta (`quota-a
 | `DANACO_NEXUS_2_JWKS_URL` | adres zestawu kluczy; domyślnie `<DANACO_NEXUS_2_ISSUER>/.well-known/jwks.json` |
 | `DANACO_NEXUS_2_CLOUD_DATABASE_URL_FILE` | plik z adresem bazy (wymagana) |
 | `DANACO_NEXUS_2_CLOUD_NEXTCLOUD_URL` | adres instancji Nextcloud (wymagana) |
+| `DANACO_NEXUS_2_CLOUD_NEXTCLOUD_PUBLIC_URL` | adres Nextclouda widziany przez urządzenia i aplikacje Nextcloud (`webdav_url`, `server_url`); domyślnie `DANACO_NEXUS_2_CLOUD_NEXTCLOUD_URL` |
 | `DANACO_NEXUS_2_CLOUD_NEXTCLOUD_ADMIN_USER`, `DANACO_NEXUS_2_CLOUD_NEXTCLOUD_ADMIN_PASSWORD_FILE` | konto administracyjne Nextcloud, którym usługa zakłada konta dysku (API provisioning OCS) (wymagane) |
-| `DANACO_NEXUS_2_CLOUD_ACCOUNT_KEY_FILE` | plik z kluczem 32 bajtów w base64 (`openssl rand -base64 32`); klucz szyfruje AES-256-GCM hasła kont Nextcloud w tabeli `app.cloud_accounts` (wymagana); zmiana klucza odcina dostęp do istniejących kont |
+| `DANACO_NEXUS_2_CLOUD_ACCOUNT_KEY_FILE` | plik z kluczem 32 bajtów w base64 (`openssl rand -base64 32`); klucz szyfruje AES-256-GCM hasła kont Nextcloud w tabeli `app.cloud_accounts` i hasła aplikacji urządzeń w tabeli `app.device_webdav_credentials` (wymagana); zmiana klucza odcina dostęp do istniejących kont |
 | `DANACO_NEXUS_2_CLOUD_CLAMD_SOCKET` | gniazdo clamd (wymagana) |
 | `DANACO_NEXUS_2_CLOUD_API_PORT`, `DANACO_NEXUS_2_CLOUD_INTERNAL_PORT` | porty nasłuchu (domyślnie 9290 i 9291, tylko `127.0.0.1`) |
 | `DANACO_NEXUS_2_CLOUD_PROBE_USER`, `DANACO_NEXUS_2_CLOUD_PROBE_PASSWORD_FILE` | konto kontroli głębokiej (`kind=heavy`) |

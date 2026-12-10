@@ -125,6 +125,14 @@ class AccountStore:
             )
             return Credentials(sub, password)
 
+    def seal(self, context: str, secret: str) -> bytes:
+        """Metoda szyfruje sekret kluczem kont; ``context`` wiąże szyfrogram z jednym wierszem."""
+        return self._encrypt(context, secret)
+
+    def unseal(self, context: str, stored: bytes) -> str:
+        """Metoda odszyfrowuje sekret zapisany metodą ``seal`` z tym samym ``context``."""
+        return self._decrypt(context, stored)
+
     def _encrypt(self, sub: str, password: str) -> bytes:
         nonce = secrets.token_bytes(NONCE_BYTES)
         return nonce + self._cipher.encrypt(nonce, password.encode(), sub.encode())
