@@ -34,6 +34,8 @@ const reactConfig = react && {
   files: ["**/*.{jsx,tsx}"],
   ignores: TESTS,
   plugins: { react },
+  // eslint-plugin-react 7.37 nie wykrywa wersji pod ESLint 10, więc wersja React stoi wprost.
+  settings: { react: { version: "19.3" } },
   rules: { "react/no-multi-comp": ["error", { ignoreStateless: false }] },
 };
 
