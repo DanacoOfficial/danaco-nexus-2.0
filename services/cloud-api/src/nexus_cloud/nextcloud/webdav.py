@@ -74,6 +74,11 @@ CHUNKS_BODY: Final = (
     b"<d:getcontentlength/></d:prop></d:propfind>"
 )
 
+VERSIONS_BODY: Final = (
+    b'<?xml version="1.0"?><d:propfind xmlns:d="DAV:"><d:prop>'
+    b"<d:getcontentlength/><d:getlastmodified/><d:getetag/></d:prop></d:propfind>"
+)
+
 #: Nextcloud zgłasza ujemną wartość ``quota-available-bytes`` dla konta bez kwoty.
 UNLIMITED: Final = -3
 
@@ -117,6 +122,15 @@ class TrashItem:
     is_folder: bool
     size: int
     deleted_at: datetime
+
+
+@dataclass(frozen=True)
+class Version:
+    """Klasa opisuje poprzednią wersję pliku; ``version_id`` to znacznik czasu Nextclouda."""
+
+    version_id: str
+    size: int
+    modified: datetime
 
 
 @dataclass(frozen=True)
@@ -192,6 +206,7 @@ class DavClient:
         self._uploads = f"{base_url.rstrip('/')}/remote.php/dav/uploads/{quote(user, safe='')}"
         self._trashbin = f"{base_url.rstrip('/')}/remote.php/dav/trashbin/{quote(user, safe='')}"
         self._dav_root = f"{base_url.rstrip('/')}/remote.php/dav/"
+        self._versions = f"{base_url.rstrip('/')}/remote.php/dav/versions/{quote(user, safe='')}"
         self._user = user
 
     def url(self, path: str) -> str:
@@ -288,11 +303,14 @@ class DavClient:
         etag = response.headers.get("etag") or response.headers.get("oc-etag") or ""
         return etag.strip('"')
 
-    async def download(self, path: str, *, byte_range: str | None = None) -> Download:
-        """Metoda otwiera strumień pobrania; wywołujący zamyka ``response`` po przesłaniu."""
+    async def download(
+        self, path: str, *, byte_range: str | None = None, url: str | None = None
+    ) -> Download:
+        """Metoda otwiera strumień pobrania pliku albo zasobu ``url`` (wersji); wywołujący
+        zamyka ``response`` po przesłaniu."""
         headers = {"Range": byte_range} if byte_range else {}
         request = self._http.build_request(
-            "GET", self.url(path), headers=headers, timeout=TIMEOUT_SECONDS
+            "GET", url or self.url(path), headers=headers, timeout=TIMEOUT_SECONDS
         )
         try:
             response = await self._http.send(request, auth=self._auth, stream=True)
@@ -451,6 +469,47 @@ class DavClient:
             path,
             headers={"Content-Type": "text/xml; charset=utf-8"},
             content=body,
+        )
+
+    def version_url(self, file_id: int, version_id: str = "") -> str:
+        """Metoda zwraca adres DAV wersji pliku albo folderu wersji pliku."""
+        base = f"{self._versions}/versions/{int(file_id)}"
+        return f"{base}/{quote(version_id, safe='')}" if version_id else base
+
+    async def versions(self, file_id: int) -> list[Version]:
+        """Metoda zwraca poprzednie wersje pliku, od najnowszej."""
+        response = await self._request(
+            "PROPFIND",
+            str(file_id),
+            url=self.version_url(file_id),
+            headers={"Depth": "1", "Content-Type": "application/xml; charset=utf-8"},
+            content=VERSIONS_BODY,
+        )
+        found: list[Version] = []
+        for element in ElementTree.fromstring(response.content).findall(f"{DAV}response"):
+            name = unquote(_text(element, f"{DAV}href")).rstrip("/").rpartition("/")[2]
+            prop = element.find(f"{DAV}propstat/{DAV}prop")
+            if prop is None or name == str(file_id):
+                continue
+            found.append(
+                Version(
+                    version_id=name,
+                    size=int(_text(prop, f"{DAV}getcontentlength") or "0"),
+                    modified=_modified(_text(prop, f"{DAV}getlastmodified")),
+                )
+            )
+        # Identyfikatory wersji są liczbami dziesiętnymi, więc dłuższy identyfikator jest nowszy.
+        return sorted(
+            found, key=lambda version: (len(version.version_id), version.version_id), reverse=True
+        )
+
+    async def restore_version(self, file_id: int, version_id: str) -> None:
+        """Metoda przywraca wersję pliku; bieżąca treść staje się nową wersją."""
+        await self._request(
+            "MOVE",
+            version_id,
+            url=self.version_url(file_id, version_id),
+            headers={"Destination": f"{self._versions}/restore/target"},
         )
 
     async def space(self) -> Space:

@@ -48,7 +48,7 @@ Każda trasa działa na koncie Nextcloud o identyfikatorze `sub` z tokenu. Pierw
 |---|---|---|
 | `GET /files?path=&cursor=&limit=` | `nexus.cloud.read` | strona zawartości folderu (najwyżej 500 pozycji) |
 | `GET /files/info?path=` albo `?file_id=` | `nexus.cloud.read` | opis pliku albo folderu; `file_id` innego konta daje 404 |
-| `GET /files/content?path=&inline=` | `nexus.cloud.read` | pobranie pliku, nagłówek `Range` daje odpowiedź 206 |
+| `GET /files/content?path=&inline=&version=` | `nexus.cloud.read` | pobranie pliku albo jego wersji, nagłówek `Range` daje odpowiedź 206 |
 | `PUT /files/content?path=` | `nexus.cloud.write` | zapis do 100 MiB po skanie clamd; 201 nowy plik, 200 nadpisanie, `If-Match` daje 412 przy niezgodnym etag |
 | `POST /folders` | `nexus.cloud.write` | nowy folder (201); istniejący albo brak folderu nadrzędnego daje 409 |
 | `PATCH /files` | `nexus.cloud.write` | przeniesienie albo zmiana nazwy |
@@ -63,6 +63,8 @@ Każda trasa działa na koncie Nextcloud o identyfikatorze `sub` z tokenu. Pierw
 | `POST /trash/{item_id}/restore` | `nexus.cloud.write` | przywrócenie do pierwotnej lokalizacji po kontroli wolnego miejsca (429) |
 | `DELETE /trash/{item_id}` | `nexus.cloud.write` | trwałe usunięcie elementu; 204 |
 | `DELETE /trash` | `nexus.cloud.write` | opróżnienie kosza; 204 |
+| `GET /files/versions?path=` | `nexus.cloud.read` | poprzednie wersje pliku od najnowszej (`version_id`, rozmiar, czas); folder daje 400 |
+| `POST /files/versions/{version_id}/restore` | `nexus.cloud.write` | przywrócenie wersji `{path}` po kontroli wolnego miejsca; bieżąca treść staje się nową wersją; bramka uprawnienia `cloud.versions` czeka na trasę uprawnień `nexus-billing` |
 | `GET /favorites` | `nexus.cloud.read` | ulubione pliki i foldery |
 | `PUT /favorites/{file_id}`, `DELETE /favorites/{file_id}` | `nexus.cloud.write` | oznaczenie albo zdjęcie ulubionego; 204 |
 | `GET /search?q=&cursor=&limit=` | `nexus.cloud.read` | pliki i foldery, których nazwa zawiera frazę (bez rozróżniania wielkości liter, najwyżej 1000 wyników) |

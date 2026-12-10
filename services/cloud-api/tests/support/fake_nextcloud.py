@@ -37,6 +37,7 @@ ADMIN_PASSWORD = "nc-admin-password"  # noqa: S105 - konto testowe na lokalnym s
 FILES_PREFIX = "/remote.php/dav/files/"
 UPLOADS_PREFIX = "/remote.php/dav/uploads/"
 TRASHBIN_PREFIX = "/remote.php/dav/trashbin/"
+VERSIONS_PREFIX = "/remote.php/dav/versions/"
 DAV_ROOT = "/remote.php/dav"
 #: Nextcloud zwraca tę wartość ``quota-available-bytes`` dla konta bez kwoty.
 UNLIMITED = -3
@@ -71,6 +72,7 @@ class Account:
     trash: dict[str, Trashed] = field(default_factory=dict)
     quota: int | None = None
     uploads: dict[str, dict[int, bytes]] = field(default_factory=dict)
+    versions: dict[int, dict[str, tuple[bytes, float]]] = field(default_factory=dict)
 
 
 def _ocs(status: int, http_status: int = 200) -> Reply:
@@ -134,14 +136,16 @@ class FakeNextcloud:
             if path == "/status.php":
                 status = {"installed": self.installed, "maintenance": self.maintenance}
                 return 200, {"Content-Type": "application/json"}, json.dumps(status).encode()
-            if path.startswith(OCS_USERS):
-                return self._provisioning(method, path, headers, body)
-            if path.startswith(FILES_PREFIX):
-                return self._dav(method, path, headers, body)
-            if path.startswith(UPLOADS_PREFIX):
-                return self._chunked(method, path, headers, body)
-            if path.startswith(TRASHBIN_PREFIX):
-                return self._trashbin(method, path, headers)
+            routes = (
+                (OCS_USERS, self._provisioning),
+                (FILES_PREFIX, self._dav),
+                (UPLOADS_PREFIX, self._chunked),
+                (TRASHBIN_PREFIX, self._trashbin),
+                (VERSIONS_PREFIX, self._versions),
+            )
+            for prefix, handler in routes:
+                if path.startswith(prefix):
+                    return handler(method, path, headers, body)
             if method == "SEARCH" and path.rstrip("/") == DAV_ROOT:
                 return self._search(headers, body)
             return 404, {}, b""
@@ -265,10 +269,75 @@ class FakeNextcloud:
         if (user == self._probe_user and not self.accept_writes) or over_quota:
             return 507, {}, b""
         node = self._node(body)
-        if current is not None:
+        if current is not None and current.content is not None:
             node.file_id = current.file_id
+            self._keep_version(account, current)
         account.tree[path] = node
         return (204 if current else 201), {"ETag": f'"{node.etag}"'}, b""
+
+    def _keep_version(self, account: Account, node: Node) -> None:
+        """Metoda zachowuje treść nadpisywanego pliku jako wersję o identyfikatorze czasu."""
+        stored = account.versions.setdefault(node.file_id, {})
+        stamp = int(node.modified)
+        while str(stamp) in stored:
+            stamp += 1
+        stored[str(stamp)] = (node.content or b"", node.modified)
+
+    def _versions(self, method: str, raw: str, headers: dict[str, str], _body: bytes) -> Reply:
+        """Metoda odtwarza wersje plików Nextcloud (``/remote.php/dav/versions/<uid>``)."""
+        user, _, rest = unquote(urlsplit(raw).path).removeprefix(VERSIONS_PREFIX).partition("/")
+        account = self.accounts.get(user)
+        if account is None or self._user(headers) != (user, account.password):
+            return 401, {}, b""
+        area, _, rest = rest.strip("/").partition("/")
+        file_raw, _, version_id = rest.partition("/")
+        node_path = next(
+            (name for name, node in account.tree.items() if str(node.file_id) == file_raw), None
+        )
+        if area != "versions" or node_path is None:
+            return 404, {}, b""
+        stored = account.versions.get(int(file_raw), {})
+        if not version_id and method == "PROPFIND":
+            return self._version_listing(user, file_raw, stored)
+        if version_id not in stored:
+            return 404, {}, b""
+        content, _ = stored[version_id]
+        if method == "GET":
+            return 200, {"Content-Type": _mime(node_path)}, content
+        target = unquote(urlsplit(headers.get("destination", "")).path)
+        if method != "MOVE" or target != f"{VERSIONS_PREFIX}{user}/restore/target":
+            return 405, {}, b""
+        current = account.tree[node_path]
+        del stored[version_id]
+        self._keep_version(account, current)
+        restored = self._node(content)
+        restored.file_id = current.file_id
+        account.tree[node_path] = restored
+        return 201, {}, b""
+
+    def _version_listing(
+        self, user: str, file_raw: str, stored: dict[str, tuple[bytes, float]]
+    ) -> Reply:
+        base = quote(f"{VERSIONS_PREFIX}{user}/versions/{file_raw}")
+        folder = (
+            f"<d:response><d:href>{base}/</d:href><d:propstat><d:prop>"
+            "<d:resourcetype><d:collection/></d:resourcetype></d:prop>"
+            "<d:status>HTTP/1.1 200 OK</d:status></d:propstat></d:response>"
+        )
+        responses = [folder]
+        responses += [
+            f"<d:response><d:href>{base}/{version_id}</d:href><d:propstat><d:prop>"
+            f"<d:getcontentlength>{len(content)}</d:getcontentlength>"
+            f"<d:getlastmodified>{formatdate(modified, usegmt=True)}</d:getlastmodified>"
+            "</d:prop><d:status>HTTP/1.1 200 OK</d:status></d:propstat></d:response>"
+            for version_id, (content, modified) in stored.items()
+        ]
+        document = '<?xml version="1.0"?><d:multistatus xmlns:d="DAV:">' + "".join(responses)
+        return (
+            207,
+            {"Content-Type": "application/xml; charset=utf-8"},
+            (document + "</d:multistatus>").encode(),
+        )
 
     def _dav_get(
         self, _user: str, account: Account, path: str, headers: dict[str, str], _body: bytes
@@ -352,7 +421,7 @@ class FakeNextcloud:
         account.trash[f"{base}.d{deleted}"] = Trashed(path, removed, deleted)
         return 204, {}, b""
 
-    def _trashbin(self, method: str, raw: str, headers: dict[str, str]) -> Reply:
+    def _trashbin(self, method: str, raw: str, headers: dict[str, str], _body: bytes) -> Reply:
         """Metoda odtwarza kosz Nextcloud (``/remote.php/dav/trashbin/<uid>``)."""
         user, _, rest = unquote(urlsplit(raw).path).removeprefix(TRASHBIN_PREFIX).partition("/")
         account = self.accounts.get(user)

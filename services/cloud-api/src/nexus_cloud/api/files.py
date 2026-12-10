@@ -17,6 +17,7 @@ pliki idą przesyłaniem kawałkami (``/uploads``).
 """
 
 import base64
+import re
 from datetime import datetime
 from typing import Annotated, Final
 from urllib.parse import quote
@@ -47,6 +48,9 @@ MAX_LIMIT: Final = 500
 
 #: Usunięcie jednym żądaniem obejmuje najwyżej tyle ścieżek.
 MAX_DELETE: Final = 1000
+
+#: Identyfikator wersji pliku jest znacznikiem czasu Nextclouda złożonym z cyfr.
+VERSION_ID: Final = re.compile(r"^[0-9]{1,20}$")
 
 Reader = Annotated[TokenClaims, Depends(auth.require_scope(auth.READ_SCOPE))]
 Writer = Annotated[TokenClaims, Depends(auth.require_scope(auth.WRITE_SCOPE))]
@@ -216,11 +220,17 @@ async def download(
     caller: Reader,
     path: str,
     inline: bool = False,
+    version: str | None = None,
     range_header: Annotated[str | None, Header(alias="Range")] = None,
 ) -> StreamingResponse:
     client = await client_for(request, caller)
     target = paths.item(path)
-    opened = await client.download(target, byte_range=range_header)
+    source: str | None = None
+    if version is not None:
+        if not VERSION_ID.match(version):
+            raise ProblemError("not-found", "Nie ma takiej wersji pliku.")
+        source = client.version_url((await client.info(target)).file_id, version)
+    opened = await client.download(target, byte_range=range_header, url=source)
     shown = inline and _displayable(opened.headers.get("content-type", ""))
     headers = {
         **opened.headers,
