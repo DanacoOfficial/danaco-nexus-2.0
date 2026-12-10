@@ -16,6 +16,7 @@ from dataclasses import dataclass, field
 import httpx
 from nexus_api_contracts.tokens import TokenVerifier
 from nexus_events.connection import connect
+from nexus_events.outbox import Outbox
 from sqlalchemy.ext.asyncio import AsyncEngine, AsyncSession, async_sessionmaker
 from valkey.asyncio import Valkey
 
@@ -23,6 +24,7 @@ from nexus_cloud import auth, database
 from nexus_cloud.files.uploads import UploadStore
 from nexus_cloud.metrics import ServiceMetrics
 from nexus_cloud.nextcloud.accounts import AccountStore, AdminAccount
+from nexus_cloud.nextcloud.shares import ShareClient
 from nexus_cloud.nextcloud.webdav import DavClient
 from nexus_cloud.settings import Settings
 
@@ -40,6 +42,7 @@ class Runtime:
     http: httpx.AsyncClient
     accounts: AccountStore = field(init=False)
     uploads: UploadStore = field(init=False)
+    outbox: Outbox = field(init=False)
 
     def __post_init__(self) -> None:
         admin = self.settings.nextcloud_admin
@@ -51,12 +54,20 @@ class Runtime:
             self.settings.account_key,
         )
         self.uploads = UploadStore(self.sessions)
+        self.outbox = Outbox(self.settings.environment)
 
     async def files(self, sub: str) -> DavClient:
         """Metoda zwraca klienta WebDAV dysku konta ``sub`` (konto Nextcloud powstaje przy
         pierwszym użyciu)."""
         credentials = await self.accounts.credentials(sub)
         return DavClient(
+            self.http, self.settings.nextcloud_url, credentials.user, credentials.password
+        )
+
+    async def shares(self, sub: str) -> ShareClient:
+        """Metoda zwraca klienta linków publicznych konta ``sub``."""
+        credentials = await self.accounts.credentials(sub)
+        return ShareClient(
             self.http, self.settings.nextcloud_url, credentials.user, credentials.password
         )
 

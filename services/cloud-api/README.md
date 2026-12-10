@@ -68,6 +68,12 @@ Każda trasa działa na koncie Nextcloud o identyfikatorze `sub` z tokenu. Pierw
 | `GET /favorites` | `nexus.cloud.read` | ulubione pliki i foldery |
 | `PUT /favorites/{file_id}`, `DELETE /favorites/{file_id}` | `nexus.cloud.write` | oznaczenie albo zdjęcie ulubionego; 204 |
 | `GET /search?q=&cursor=&limit=` | `nexus.cloud.read` | pliki i foldery, których nazwa zawiera frazę (bez rozróżniania wielkości liter, najwyżej 1000 wyników) |
+| `GET /shares?path=` | `nexus.cloud.read` | linki publiczne elementu |
+| `POST /shares` | `nexus.cloud.write` | link publiczny `{type: "link", path, permission: read\|edit, password, expires_on, label}`; hasło 8–200 znaków, data wygaśnięcia późniejsza niż dziś (bez daty Nextcloud ustawia domyślną z konfiguracji `shareapi_default_expire_date`); 201; wpis `audit_log` `share.public_created` i zdarzenie `cloud.share.created` |
+| `PATCH /shares/{share_id}` | `nexus.cloud.write` | zmiana uprawnienia, hasła, daty wygaśnięcia albo etykiety |
+| `DELETE /shares/{share_id}` | `nexus.cloud.write` | odwołanie linku; 204; wpis `share.revoked` i zdarzenie `cloud.share.deleted` (`reason=revoked`) |
+
+Udostępnienie innemu kontu Nexus (`type = user`, tabela `share_grants`) wymaga rozpoznania odbiorcy przez `nexus-identity` i dziś daje 422. Uprawnienia planu `cloud.share_links` i `cloud.versions` nie są jeszcze sprawdzane, bo `nexus-billing` nie wystawia trasy odczytu uprawnień.
 
 Zapis, kopia i start przesyłania sprawdzają wolną przestrzeń konta (`quota-available-bytes` Nextclouda) przed przyjęciem treści. Przekroczenie kwoty daje błąd `plan-limit-exceeded` (429) z `limit_name=storage.bytes`, a plik ze złośliwym oprogramowaniem daje błąd `validation-failed` (422). Skan obejmuje każdy kawałek osobno, więc sygnatura przecięta granicą dwóch kawałków nie zostanie wykryta na tym etapie. Sesje przesyłania leżą w tabeli `app.upload_sessions`; przeterminowane sesje konta są usuwane przy starcie jego nowej sesji.
 

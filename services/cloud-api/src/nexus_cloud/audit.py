@@ -25,7 +25,9 @@ from dataclasses import dataclass, field
 from datetime import UTC, datetime
 from typing import Any, Final
 
+from fastapi import Request
 from nexus_api_contracts.events import uuid7
+from nexus_api_contracts.tokens import TokenClaims
 from sqlalchemy import text
 from sqlalchemy.ext.asyncio import AsyncSession
 
@@ -59,6 +61,21 @@ class AuditEntry:
     request_id: str | None = None
     outcome: str = "success"
     actor_type: str = "user"
+
+
+def request_id_of(request: Request) -> str | None:
+    """Funkcja zwraca identyfikator żądania z ``X-Request-Id``, gdy jest poprawnym UUID."""
+    raw = request.headers.get("x-request-id")
+    try:
+        return str(uuid.UUID(raw)) if raw else None
+    except ValueError:
+        return None
+
+
+def auth_context_of(caller: TokenClaims) -> dict[str, Any]:
+    """Funkcja zwraca kontekst uwierzytelnienia wpisu: ``auth_time``, ``amr`` i klienta."""
+    context = {key: caller.raw[key] for key in ("auth_time", "amr") if key in caller.raw}
+    return {**context, "client_id": caller.client_id}
 
 
 def canonical(document: dict[str, Any]) -> bytes:

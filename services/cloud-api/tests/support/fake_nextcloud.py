@@ -22,9 +22,11 @@ import base64
 import itertools
 import json
 import mimetypes
+import secrets
 import threading
 import time
 from dataclasses import dataclass, field
+from datetime import UTC, date, datetime, timedelta
 from email.utils import formatdate
 from typing import Any
 from urllib.parse import parse_qs, quote, unquote, urlsplit
@@ -42,6 +44,24 @@ DAV_ROOT = "/remote.php/dav"
 #: Nextcloud zwraca tę wartość ``quota-available-bytes`` dla konta bez kwoty.
 UNLIMITED = -3
 OCS_USERS = "/ocs/v1.php/cloud/users"
+SHARES_PREFIX = "/ocs/v2.php/apps/files_sharing/api/v1/shares"
+#: Nextcloud ustawia tyle dni ważności linku, gdy żądanie nie podaje daty wygaśnięcia.
+DEFAULT_EXPIRE_DAYS = 7
+
+
+@dataclass
+class Share:
+    """Klasa przechowuje link publiczny konta."""
+
+    share_id: int
+    owner: str
+    path: str
+    file_id: int
+    permissions: int
+    token: str
+    expiration: str
+    password: str | None = None
+    label: str = ""
 
 
 @dataclass
@@ -80,6 +100,12 @@ def _ocs(status: int, http_status: int = 200) -> Reply:
     return http_status, {"Content-Type": "application/json"}, json.dumps(document).encode()
 
 
+def _ocs2(status: int, data: Any = None, message: str = "") -> Reply:
+    """Funkcja zwraca odpowiedź OCS w wersji 2: status HTTP równy kodowi OCS."""
+    document = {"ocs": {"meta": {"statuscode": status, "message": message}, "data": data or {}}}
+    return status, {"Content-Type": "application/json"}, json.dumps(document).encode()
+
+
 def _mime(path: str) -> str:
     return mimetypes.guess_type(path)[0] or "application/octet-stream"
 
@@ -98,6 +124,8 @@ class FakeNextcloud:
         self.accept_writes = True
         self.accounts: dict[str, Account] = {}
         self.requests: list[tuple[str, str]] = []
+        self.shares: dict[int, Share] = {}
+        self._share_ids = itertools.count(1)
         self._ids = itertools.count(1000)
         self._lock = threading.Lock()
         self._probe_user = user
@@ -142,6 +170,7 @@ class FakeNextcloud:
                 (UPLOADS_PREFIX, self._chunked),
                 (TRASHBIN_PREFIX, self._trashbin),
                 (VERSIONS_PREFIX, self._versions),
+                (SHARES_PREFIX, self._shares),
             )
             for prefix, handler in routes:
                 if path.startswith(prefix):
@@ -149,6 +178,101 @@ class FakeNextcloud:
             if method == "SEARCH" and path.rstrip("/") == DAV_ROOT:
                 return self._search(headers, body)
             return 404, {}, b""
+
+    def _shares(self, method: str, raw: str, headers: dict[str, str], body: bytes) -> Reply:
+        """Metoda odtwarza API OCS ``files_sharing`` dla linków publicznych."""
+        credentials = self._user(headers)
+        account = self.accounts.get(credentials[0]) if credentials else None
+        if credentials is None or account is None or account.password != credentials[1]:
+            return _ocs2(401)
+        if "ocs-apirequest" not in headers:
+            return _ocs2(401)
+        parts = urlsplit(raw)
+        query = {key: values[0] for key, values in parse_qs(parts.query).items()}
+        form = {key: values[0] for key, values in parse_qs(body.decode()).items()}
+        share_raw = parts.path.removeprefix(SHARES_PREFIX).strip("/")
+        if not share_raw and method == "GET":
+            wanted = query.get("path")
+            listed = [
+                self._share_data(share)
+                for share in self.shares.values()
+                if share.owner == credentials[0] and share.path == wanted
+            ]
+            return _ocs2(200, listed)
+        if not share_raw and method == "POST":
+            return self._create_share(credentials[0], account, form)
+        share = self.shares.get(int(share_raw)) if share_raw.isdigit() else None
+        if share is None or share.owner != credentials[0]:
+            return _ocs2(404, message="Wrong share ID, share does not exist")
+        if method == "GET":
+            return _ocs2(200, [self._share_data(share)])
+        if method == "DELETE":
+            del self.shares[share.share_id]
+            return _ocs2(200)
+        if method == "PUT":
+            return self._update_share(share, form)
+        return _ocs2(405)
+
+    def _expiration(self, raw: str | None) -> str | None:
+        if not raw:
+            return (datetime.now(UTC).date() + timedelta(days=DEFAULT_EXPIRE_DAYS)).isoformat()
+        if date.fromisoformat(raw) <= datetime.now(UTC).date():
+            return None
+        return raw
+
+    def _create_share(self, user: str, account: Account, form: dict[str, str]) -> Reply:
+        node = account.tree.get(form.get("path", ""))
+        if node is None or form.get("shareType") != "3":
+            return _ocs2(404, message="Wrong path, file/folder does not exist")
+        expiration = self._expiration(form.get("expireDate"))
+        if expiration is None:
+            return _ocs2(400, message="Expiration date is in the past")
+        share = Share(
+            share_id=next(self._share_ids),
+            owner=user,
+            path=form["path"],
+            file_id=node.file_id,
+            permissions=int(form.get("permissions", "1")),
+            token=secrets.token_urlsafe(12),
+            expiration=expiration,
+            password=form.get("password"),
+            label=form.get("label", ""),
+        )
+        self.shares[share.share_id] = share
+        return _ocs2(200, self._share_data(share))
+
+    def _update_share(self, share: Share, form: dict[str, str]) -> Reply:
+        if len(form) != 1:
+            return _ocs2(400, message="Wrong or no update parameter given")
+        key, value = next(iter(form.items()))
+        if key == "expireDate":
+            expiration = self._expiration(value)
+            if expiration is None:
+                return _ocs2(400, message="Expiration date is in the past")
+            share.expiration = expiration
+        elif key == "permissions":
+            share.permissions = int(value)
+        elif key == "password":
+            share.password = value or None
+        elif key == "label":
+            share.label = value
+        else:
+            return _ocs2(400, message="Wrong or no update parameter given")
+        return _ocs2(200, self._share_data(share))
+
+    def _share_data(self, share: Share) -> dict[str, Any]:
+        return {
+            "id": str(share.share_id),
+            "share_type": 3,
+            "path": share.path,
+            "file_source": share.file_id,
+            "permissions": share.permissions,
+            "token": share.token,
+            "url": f"{self.server.url}/s/{share.token}",
+            "expiration": f"{share.expiration} 00:00:00",
+            "label": share.label,
+            "password": "hash" if share.password else None,
+        }
 
     def _provisioning(self, method: str, path: str, headers: dict[str, str], body: bytes) -> Reply:
         if self._user(headers) != (ADMIN_USER, ADMIN_PASSWORD) or "ocs-apirequest" not in headers:

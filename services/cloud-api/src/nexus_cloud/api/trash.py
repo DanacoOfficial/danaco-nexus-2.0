@@ -20,9 +20,8 @@ opróżnienie wymaga logowania nie starszego niż ``REAUTH_SECONDS``.
 
 import re
 import time
-import uuid
 from datetime import datetime
-from typing import Annotated, Any, Final
+from typing import Annotated, Final
 
 from fastapi import APIRouter, Path, Query, Request, Response
 from nexus_api_contracts.problems import ProblemError
@@ -129,19 +128,6 @@ async def restore(request: Request, caller: Writer, item_id: ItemId) -> Restored
     return Restored(item_id=wanted, original_path=found.original_path)
 
 
-def _request_id(request: Request) -> str | None:
-    raw = request.headers.get("x-request-id")
-    try:
-        return str(uuid.UUID(raw)) if raw else None
-    except ValueError:
-        return None
-
-
-def _auth_context(caller: TokenClaims) -> dict[str, Any]:
-    context = {key: caller.raw[key] for key in ("auth_time", "amr") if key in caller.raw}
-    return {**context, "client_id": caller.client_id}
-
-
 def _require_fresh_login(caller: TokenClaims) -> None:
     auth_time = caller.raw.get("auth_time")
     if not isinstance(auth_time, int) or time.time() - auth_time > REAUTH_SECONDS:
@@ -166,8 +152,8 @@ async def delete_item(request: Request, caller: Writer, item_id: ItemId) -> Resp
         target_type="folder" if found.is_folder else "file",
         target_id=wanted,
         details={"size_bytes": found.size},
-        auth_context=_auth_context(caller),
-        request_id=_request_id(request),
+        auth_context=audit.auth_context_of(caller),
+        request_id=audit.request_id_of(request),
     )
     runtime: Runtime = request.app.state.runtime
     async with runtime.sessions() as session, session.begin():
@@ -186,8 +172,8 @@ async def empty(request: Request, caller: Writer) -> Response:
         subject_sub=caller.sub,
         actor_id=caller.sub,
         details={"items": count},
-        auth_context=_auth_context(caller),
-        request_id=_request_id(request),
+        auth_context=audit.auth_context_of(caller),
+        request_id=audit.request_id_of(request),
     )
     runtime: Runtime = request.app.state.runtime
     async with runtime.sessions() as session, session.begin():
