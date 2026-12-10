@@ -28,7 +28,7 @@ from nexus_agent.engine import accounts
 from nexus_agent.engine.cli_constants import MCP_DESCRIPTION_LIMIT
 from nexus_agent.engine.cli_sessions import account_config_directory, account_key
 from nexus_agent.engine.run_errors import RunOptions
-from nexus_agent.sandbox import bwrap_constants, sandbox_environment
+from nexus_agent.sandbox import bwrap_constants, model_gateway, sandbox_environment
 
 logger = logging.getLogger(__name__)
 
@@ -57,22 +57,23 @@ def cli_environment(
     """
     profile = settings.claude_profile_dir
     env = dict(os.environ)
-    # Agent korzysta z subskrypcji Claude (token OAuth), nigdy z klucza API.
-    for name in (
-        "ANTHROPIC_API_KEY",
-        "ANTHROPIC_AUTH_TOKEN",
-        "CLAUDE_CODE_USE_BEDROCK",
-        "CLAUDE_CODE_USE_VERTEX",
-    ):
+    # Droga do modelu pochodzi wyłącznie z ustawień agenta, nigdy ze środowiska serwera.
+    for name in GATEWAY_VARIABLES:
         env.pop(name, None)
     env.update(cli_variables(settings, CODE_PROFILE if code else CHAT_PROFILE))
     env["CLAUDE_CONFIG_DIR"] = str(account_config_directory(profile, owner))
     env["CLAUDE_CODE_PROJECT_DIR_NAME"] = account_key(owner)
     env["HOME"] = str(profile.parent)
-    if account is None:
-        account = accounts.choose(profile)
-    if account is not None:
-        env["CLAUDE_CODE_OAUTH_TOKEN"] = account.token
+    if model_gateway.configured(settings.model_gateway_url):
+        # Brama modeli Danaco (D2): proces bez sandboxa i bez narzędzi łączy się z bramą wprost;
+        # przebieg w sandboxie dostaje zamiast tych zmiennych relay bramy (run_launch).
+        env.pop("CLAUDE_CODE_OAUTH_TOKEN", None)
+        env.update(model_gateway.direct_variables(gateway_config(settings, owner)))
+    else:
+        if account is None:
+            account = accounts.choose(profile)
+        if account is not None:
+            env["CLAUDE_CODE_OAUTH_TOKEN"] = account.token
     env["DISABLE_AUTOUPDATER"] = "1"
     # Wbudowani agenci CLI (general-purpose, Explore, Plan…) z instrukcjami dostawcy znikają;
     # zostają wyłącznie podagenci Nexusa z --agents.
@@ -94,6 +95,24 @@ def cli_environment(
         env["GIT_AUTHOR_EMAIL"] = env["GIT_COMMITTER_EMAIL"] = settings.code_git_email
         env["GIT_TERMINAL_PROMPT"] = "0"
     return env
+
+
+#: Zmienne wybierają drogę procesu CLI do modelu; ustawia je wyłącznie ``cli_environment``.
+GATEWAY_VARIABLES = (
+    "ANTHROPIC_API_KEY",
+    "ANTHROPIC_AUTH_TOKEN",
+    "ANTHROPIC_BASE_URL",
+    "ANTHROPIC_CUSTOM_HEADERS",
+    "CLAUDE_CODE_USE_BEDROCK",
+    "CLAUDE_CODE_USE_VERTEX",
+)
+
+
+def gateway_config(settings: Settings, owner: uuid.UUID) -> model_gateway.GatewayConfig:
+    """Funkcja zwraca konfigurację bramy modeli dla konta Nexusa z ustawień instalacji."""
+    return model_gateway.gateway_config(
+        settings.model_gateway_url, settings.model_gateway_key_file, str(owner)
+    )
 
 
 # Sekcja obejmuje konfiguracja CLI agenta (cli_profiles) i pliki przebiegu.

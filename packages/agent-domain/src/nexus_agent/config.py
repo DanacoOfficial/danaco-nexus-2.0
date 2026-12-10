@@ -24,7 +24,13 @@ from nexus_agent.programs.paths import program_path
 
 logger = logging.getLogger(__name__)
 
-_EMPTY_IS_NONE_FIELDS = ("users_dir", "work_root", "cache_root", "qdrant_api_key_file")
+_EMPTY_IS_NONE_FIELDS = (
+    "users_dir",
+    "work_root",
+    "cache_root",
+    "qdrant_api_key_file",
+    "model_gateway_key_file",
+)
 
 
 class Settings(BaseSettings):
@@ -60,6 +66,11 @@ class Settings(BaseSettings):
     max_subagents: int = 15
     max_output_tokens: int = 0
     max_tool_output_tokens: int = 60000
+
+    # Brama modeli Danaco (D2): adres i plik klucza ustawia konfiguracja instalacji. Pusty adres
+    # oznacza dotychczasową drogę przez konta Claude (``nexus.agent.konta``).
+    model_gateway_url: str = ""
+    model_gateway_key_file: Path | None = None
 
     # Poniższe pola dotyczą przebiegów i procesu roboczego.
     run_timeout_minutes: int = 24 * 60

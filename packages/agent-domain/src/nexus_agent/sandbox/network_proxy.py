@@ -35,33 +35,33 @@ zmiennych ``HTTP_PROXY`` i ``HTTPS_PROXY``.
 from __future__ import annotations
 
 import asyncio
-import contextlib
 import logging
 import shlex
 import shutil
 import socket
 import tempfile
-import threading
 from pathlib import Path
 from typing import Self
 
 from nexus_agent.sandbox import network_policy
+from nexus_agent.sandbox.model_gateway import GATEWAY_PORT, GatewayConfig, ModelGateway
 from nexus_agent.sandbox.network_policy import (
     ADDRESS,
     PORT,
     Denial,
+)
+from nexus_agent.sandbox.socket_server import (
+    MAX_HEADERS,
+    ThreadedServer,
+    pump,
+    read_headers,
+    respond,
 )
 
 logger = logging.getLogger(__name__)
 
 
 CONNECTION_TIME_S = 20
-
-
-HEADERS_TIME_S = 30
-
-
-MAX_HEADERS = 64 * 1024
 
 
 #: Java zmiennych ``*_PROXY`` nie czyta: przekaźnik dostaje z właściwości systemowych. Maven — z
@@ -200,81 +200,33 @@ def _target(address: str, default: int) -> tuple[str, int]:
     return host, port
 
 
-async def _pump(source: asyncio.StreamReader, target: asyncio.StreamWriter) -> None:
-    try:
-        while data := await source.read(65536):
-            target.write(data)
-            await target.drain()
-    except (ConnectionError, OSError):
-        pass
-    finally:
-        with contextlib.suppress(Exception):
-            target.close()
-
-
-class NetworkProxy:
+class NetworkProxy(ThreadedServer):
     """Klasa jest pośrednikiem na gnieździe uniksowym, działającym we własnym wątku na czas jednego
     programu."""
 
+    name = "posrednik-sieci"
+
     def __init__(self, sock: Path) -> None:
-        self.sock = sock
+        super().__init__(sock)
         self.connection = 0
         self.denials = 0
-        self._loop: asyncio.AbstractEventLoop | None = None
-        self._thread: threading.Thread | None = None
-        self._ready = threading.Event()
 
-    def __enter__(self) -> Self:
+    def _before_start(self) -> None:
         # Reguły z ustawień i adresy interfejsów czytane przy starcie: błąd w ustawieniu widać
         # od razu w dzienniku, a pierwsze połączenie nie czeka na odczyt plików jądra.
         network_policy.own_addresses()
         network_policy.allowed_ports()
-        self._thread = threading.Thread(target=self._start, name="posrednik-sieci", daemon=True)
-        self._thread.start()
-        if not self._ready.wait(timeout=10):
-            raise OSError("pośrednik sieci nie wystartował")
-        return self
 
-    def __exit__(self, *_: object) -> None:
-        if self._loop is not None:
-            self._loop.call_soon_threadsafe(self._loop.stop)
-        if self._thread is not None:
-            self._thread.join(timeout=10)
-        with contextlib.suppress(FileNotFoundError):
-            self.sock.unlink()
+    def _after_stop(self) -> None:
         if self.denials:
             logger.warning(
                 "Pośrednik sieci: odrzucono %s z %s połączeń", self.denials, self.connection
             )
 
-    def _start(self) -> None:
-        self._loop = asyncio.new_event_loop()
-        asyncio.set_event_loop(self._loop)
-        server = self._loop.run_until_complete(
-            asyncio.start_unix_server(self._handle, path=str(self.sock))
-        )
-        self.sock.chmod(0o600)
-        self._ready.set()
-        try:
-            self._loop.run_forever()
-        finally:
-            server.close()
-            for task in asyncio.all_tasks(self._loop):
-                task.cancel()
-            with contextlib.suppress(Exception):
-                self._loop.run_until_complete(asyncio.sleep(0))
-            self._loop.close()
-
     async def _handle(self, reader: asyncio.StreamReader, writer: asyncio.StreamWriter) -> None:
         self.connection += 1
-        try:
-            headers = await asyncio.wait_for(reader.readuntil(b"\r\n\r\n"), timeout=HEADERS_TIME_S)
-        except (
-            asyncio.IncompleteReadError,
-            asyncio.LimitOverrunError,
-            TimeoutError,
-            ConnectionError,
-        ):
+        headers = await read_headers(reader)
+        if headers is None:
             writer.close()
             return
         if len(headers) > MAX_HEADERS:
@@ -303,19 +255,11 @@ class NetworkProxy:
             self.denials += 1
             await self._response(writer, 403, str(error))
             return
-        await asyncio.gather(_pump(reader, writer_target), _pump(reader_target, writer))
+        await asyncio.gather(pump(reader, writer_target), pump(reader_target, writer))
 
     @staticmethod
     async def _response(writer: asyncio.StreamWriter, code: int, text: str) -> None:
-        content = (text + "\n").encode("utf-8")
-        writer.write(
-            f"HTTP/1.1 {code} Odmowa\r\nContent-Type: text/plain; charset=utf-8\r\n"
-            f"Content-Length: {len(content)}\r\nConnection: close\r\n\r\n".encode("latin-1")
-            + content
-        )
-        with contextlib.suppress(Exception):
-            await writer.drain()
-            writer.close()
+        await respond(writer, code, text, "Odmowa")
 
 
 class Join:
@@ -328,19 +272,27 @@ class Join:
     łącza i jest bezpieczne także wtedy, gdy łącza nie otwarto.
     """
 
-    def __init__(self) -> None:
+    def __init__(self, gateway: GatewayConfig | None = None) -> None:
         SOCKETS_DIRECTORY.mkdir(parents=True, exist_ok=True, mode=0o700)
         self.directory = Path(tempfile.mkdtemp(dir=SOCKETS_DIRECTORY))
         self.sock = self.directory / "s.sock"
         self._relay = self.directory / "przekaznik.py"
         self._relay.write_text(RELAY, encoding="utf-8")
         self._proxy = NetworkProxy(self.sock)
+        # Relay bramy modeli (D2) słucha na drugim gnieździe katalogu łącza; w sandboxie wystawia
+        # go drugi relay TCP na porcie GATEWAY_PORT.
+        self.gateway = (
+            ModelGateway(gateway, self.directory / "g.sock") if gateway is not None else None
+        )
         self._closed = False
 
     @property
     def variables(self) -> dict[str, str]:
-        """Funkcja zwraca zmienne procesu w piaskownicy wskazujące przekaźnik."""
-        return dict(VARIABLES)
+        """Funkcja zwraca zmienne procesu w sandboxie wskazujące relay sieci i relay bramy."""
+        variables = dict(VARIABLES)
+        if self.gateway is not None:
+            variables.update(self.gateway.variables)
+        return variables
 
     def command(self, command: list[str]) -> list[str]:
         """Polecenie, które w piaskownicy stawia przekaźnik i uruchamia program, gdy ten słucha.
@@ -349,18 +301,23 @@ class Join:
         przekaźnik pisze do ``/dev/null``, więc wyjście programu zostaje czyste. Ścieżki są
         bezwzględne, bo ``PATH`` piaskownicy zaczyna się od programów serwera.
         """
-        start = (
+        relays = [(self.sock, PORT)]
+        if self.gateway is not None and self.gateway.sock is not None:
+            relays.append((self.gateway.sock, GATEWAY_PORT))
+        start = "".join(
             f"/usr/bin/python3 -I -S {shlex.quote(str(self._relay))} "
-            f"{shlex.quote(str(self.sock))} {PORT} >/dev/null 2>&1 & "
-            f"for _ in {{1..100}}; do (exec 3<>/dev/tcp/127.0.0.1/{PORT}) 2>/dev/null && break; "
+            f"{shlex.quote(str(sock))} {port} >/dev/null 2>&1 & "
+            f"for _ in {{1..100}}; do (exec 3<>/dev/tcp/127.0.0.1/{port}) 2>/dev/null && break; "
             "/usr/bin/sleep 0.05; done; "
-            'exec -- "$0" "$@"'
+            for sock, port in relays
         )
-        return [SHELL, "-c", start, *command]
+        return [SHELL, "-c", start + 'exec -- "$0" "$@"', *command]
 
     def open_(self) -> Join:
         """Uruchamia pośrednika — piaskownicę startuje się dopiero potem."""
         self._proxy.__enter__()
+        if self.gateway is not None:
+            self.gateway.__enter__()
         return self
 
     def close(self) -> None:
@@ -369,6 +326,8 @@ class Join:
             return
         self._closed = True
         try:
+            if self.gateway is not None:
+                self.gateway.__exit__(None, None, None)
             self._proxy.__exit__(None, None, None)
         finally:
             shutil.rmtree(self.directory, ignore_errors=True)

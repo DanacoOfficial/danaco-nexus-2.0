@@ -24,7 +24,11 @@ from nexus_agent.config import Settings
 from nexus_agent.engine.accounts import Account
 from nexus_agent.engine.cli_command import build_command, cli_in_sandbox, node_bin
 from nexus_agent.engine.cli_constants import MCP_SERVER_NAME, STREAM_LINE_LIMIT
-from nexus_agent.engine.cli_environment import cli_environment
+from nexus_agent.engine.cli_environment import (
+    GATEWAY_VARIABLES,
+    cli_environment,
+    gateway_config,
+)
 from nexus_agent.engine.run_errors import RunOptions
 from nexus_agent.engine.run_files import (
     copy_hooks,
@@ -34,7 +38,7 @@ from nexus_agent.engine.run_files import (
 )
 from nexus_agent.engine.run_state import RunState
 from nexus_agent.engine.run_usage import remove_tree
-from nexus_agent.sandbox import mcp_bridge, network_proxy
+from nexus_agent.sandbox import mcp_bridge, model_gateway, network_proxy
 from nexus_agent.sandbox.policy import host_network_enabled, sandbox_active
 
 
@@ -49,14 +53,18 @@ class CliLaunch:
     hooks: Path
     bridge: mcp_bridge.McpBridge | None = None
     join: network_proxy.Join | None = None
+    gateway: model_gateway.ModelGateway | None = None
     pipe: int | None = None
 
     async def release(self) -> None:
-        """Zamyka most i pośrednika sieci, usuwa katalogi zadania."""
+        """Metoda zamyka proxy MCP, proxy sieci i relay bramy modeli, usuwa katalogi zadania."""
         if self.bridge is not None:
             await self.bridge.close()
         if self.join is not None:
             self.join.close()
+        if self.gateway is not None:
+            self.gateway.__exit__(None, None, None)
+            self.gateway = None
         remove_tree(self.run_dir)
         remove_tree(self.hooks)
 
@@ -116,10 +124,23 @@ async def _wrap_in_sandbox(
         ),
         encoding="utf-8",
     )
+    gateway = (
+        gateway_config(settings, state.owner_id)
+        if model_gateway.configured(settings.model_gateway_url)
+        else None
+    )
+    if gateway is not None:
+        # Klucz bramy modeli zostaje poza sandboxem: proces CLI dostaje relay i token przebiegu.
+        for name in GATEWAY_VARIABLES:
+            launch.environment.pop(name, None)
     if not host_network_enabled(settings):
         # Bez sieci hosta: model i narzędzia sieciowe CLI (WebFetch, git i npm w trybie Kod)
         # idą przez pośrednika, a usługi na pętli zwrotnej serwera są poza zasięgiem.
-        launch.join = network_proxy.Join()
+        launch.join = network_proxy.Join(gateway=gateway)
+    elif gateway is not None:
+        # Z siecią hosta relay bramy słucha na losowym porcie pętli zwrotnej serwera.
+        launch.gateway = model_gateway.ModelGateway(gateway).__enter__()
+        launch.environment.update(launch.gateway.variables)
     launch.command, launch.environment, launch.pipe = cli_in_sandbox(
         settings,
         launch.command,
