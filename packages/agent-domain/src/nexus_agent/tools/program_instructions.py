@@ -203,7 +203,7 @@ def _find_skill(
 pułapki) i pełna instrukcja (przepisy krok po kroku, ustawienia jakości, sprawdzanie wyniku).
 Obowiązkowo przed pierwszym użyciem programu w zadaniu — run_program odrzuca program, którego opisu
 w tym zadaniu nie pobrano. Podaj nazwę programu z dziedziny. Pole `dodatkowe` wymienia dłuższe
-materiały (references/…), które czytasz polem plik; skrypty pomocnicze z pola `skrypty` uruchamiasz
+materiały (references/…), które czytasz polem `file`; skrypty pomocnicze z pola `skrypty` uruchamiasz
 przez run_program pełną ścieżką.""",
     InstructionsInput,
 )
@@ -259,7 +259,7 @@ po jego nazwie — run_program wymaga go przed pierwszym użyciem programu w zad
         }
     )
     if args.od + MAX_INSTRUCTIONS < len(content):
-        data["ucieto"] = f"dalszy ciąg: program_instrukcja z od = {args.od + MAX_INSTRUCTIONS}"
+        data["ucieto"] = f"dalszy ciąg: program_instrukcja z polem `od` = {args.od + MAX_INSTRUCTIONS}"
     title = f"Opis programu {entry['polecenie']}" if entry is not None else f"Instrukcja {id_}"
     return ToolResult(data, f"{title}: {file}")
 

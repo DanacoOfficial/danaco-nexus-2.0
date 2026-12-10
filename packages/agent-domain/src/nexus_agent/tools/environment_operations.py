@@ -217,7 +217,7 @@ def _command(ctx: ToolContext, args: EnvironmentInput, database: dict[str, Any])
 
 def _download(ctx: ToolContext, args: EnvironmentInput, database: dict[str, Any]) -> ToolResult:
     if not args.paths:
-        raise ToolError("Podaj `sciezki` wyników.")
+        raise ToolError("Podaj `paths` wyników.")
     directory = project_directory(ctx, args.project)
     with tempfile.TemporaryDirectory(dir=ctx.work_dir) as tmp:
         archive = Path(tmp) / "wyniki.tar.gz"

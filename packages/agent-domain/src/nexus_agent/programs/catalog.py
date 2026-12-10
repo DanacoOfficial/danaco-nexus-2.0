@@ -276,7 +276,7 @@ _ENGINE = re.compile(
 
 AREA_INTRO = """Programy serwera tworzą drzewo dziedzin. Poniżej są wszystkie dziedziny z opisem \
 zawartości (w nawiasie liczba programów). Gdy zadanie dotyczy dziedziny, otwórz ją: \
-server_programs z polem dziedzina podaje wszystkie jej programy z krótkim opisem. Przed pierwszym \
+server_programs z polem area podaje wszystkie jej programy z krótkim opisem. Przed pierwszym \
 użyciem programu w zadaniu obowiązkowo pobierz program_instrukcja (opis szczegółowy, wywołanie \
 i instrukcja programu) — run_program odrzuca program, którego opisu podczas zadania nie pobrano. \
 Zanim powiesz, że czegoś nie umiesz, otwórz właściwą dziedzinę."""

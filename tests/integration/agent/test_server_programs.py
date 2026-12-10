@@ -373,7 +373,7 @@ def test_system_instructions_have_no_program_list(registry_dir: Path) -> None:
     ):
         assert name not in text
     assert "## Programy serwera — indeks" not in text
-    assert "server_programs z polem dziedzina" in text and "run_program odrzuca program" in text
+    assert "server_programs z polem area" in text and "run_program odrzuca program" in text
 
 
 def test_diagnostics_report_program_count_per_area(registry_dir: Path) -> None:

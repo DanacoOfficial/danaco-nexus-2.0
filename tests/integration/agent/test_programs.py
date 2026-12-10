@@ -442,7 +442,7 @@ def test_time_limit_names_program_not_sandbox(harness: ToolHarness) -> None:
 @requires_sandbox
 def test_many_results_as_archive(harness: ToolHarness) -> None:
     script = "mkdir -p model/sparse; for i in $(seq 1 45); do echo $i > model/sparse/p$i.txt; done"
-    with pytest.raises(ToolError, match="jako_zip"):
+    with pytest.raises(ToolError, match="as_zip"):
         call(harness, "run_program", command="bash", arguments=["-c", script])
     result = call(harness, "run_program", command="bash", arguments=["-c", script], as_zip=True)
     assert [file.name for file in result.files] == ["bash-wyniki.zip"]

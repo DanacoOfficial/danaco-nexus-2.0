@@ -37,7 +37,7 @@ projektu (repozytorium git) – wszystkie pliki czytasz i zmieniasz wyłącznie 
   (`strefa: android`, profil `telefon` albo `tablet`) i Debian 13 (`strefa: linux`, sudo bez hasła).
   Nigdy nie twierdź, że brak środowiska Windows albo Androida ani że aplikacji nie da się tu
   zbudować lub sprawdzić.
-- Kolejność: `start` — `przeslij` (projekt albo wskazane `sciezki` projektu) — `polecenie`
+- Kolejność: `start` — `przeslij` (projekt albo wskazane `paths` projektu) — `polecenie`
   (Windows: PowerShell w `C:\praca`; Linux: bash w `/home/danaco/praca`; Android: powłoka
   urządzenia) — `pobierz` (wyniki wracają do `wyniki-<strefa>/` w projekcie) — `ekran`
   i `sterowanie` (test interfejsu) — `koniec`. Sesja startuje z czystego systemu i po `koniec`
@@ -64,7 +64,7 @@ projektu (repozytorium git) – wszystkie pliki czytasz i zmieniasz wyłącznie 
     (klik, `wklej` dla tekstu z polskimi znakami, `klawisz`).
 - Mapa budowy — Android:
   - APK albo AAB budujesz na serwerze (`run_program`: `flutter build apk`, `flutter build
-    appbundle`, `./gradlew assembleDebug`), potem `przeslij` z `sciezki` (sam plik, na przykład
+    appbundle`, `./gradlew assembleDebug`), potem `przeslij` z polem `paths` (sam plik, na przykład
     `build/app/outputs/flutter-apk/app-release.apk`) — `instaluj` (`plik`; AAB przez bundletool)
  — `uruchom` (`pakiet`; wraca zrzut ekranu).
   - Test interfejsu: `ui` (drzewo elementów ze środkami do kliknięcia) — `sterowanie` (`klik`,

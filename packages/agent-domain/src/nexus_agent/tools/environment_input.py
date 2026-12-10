@@ -86,7 +86,7 @@ start "
         "i każdą "
         "operacją poza stan, wykaz, instrukcja); start — sesja z czystego systemu (czeka w \
 kolejce, "
-        "gdy zajęte); przeslij — projekt (albo wskazane `sciezki` projektu) do maszyny; \
+        "gdy zajęte); przeslij — projekt (albo wskazane `paths` projektu) do maszyny; \
 przeslij_program — "
         "program z katalogu programów serwera do maszyny (przeróbki programów tylko tam); \
 polecenie — "
@@ -195,7 +195,7 @@ i instalatorów MSI/NSIS. Windows jest dostępny — nigdy nie mów, że brak ś
 instaluj APK/AAB (bundletool), uruchom, ekran, sterowanie (dotyk, przesunięcie, tekst, klawisze),
 ui (drzewo interfejsu z punktami do kliknięcia), dziennik (logcat), polecenie (powłoka urządzenia,
 np. am instrument). APK budujesz na serwerze (run_program: flutter build apk, gradle), przesyłasz
-operacją przeslij ze `sciezki`, potem instaluj.
+operacją przeslij z polem `paths`, potem instaluj.
 • linux — Debian 13 z narzędziami budowy, sudo bez hasła i internetem, bez grafiki.
 Co dokładnie jest w systemie maszyny i czego brakuje: operacja wykaz. Przed wejściem na maszynę
 obowiązkowo operacja instrukcja dla tej strefy (raz w zadaniu) — bez niej start i dalsze operacje

@@ -66,7 +66,7 @@ from nexus_agent.tools.common import (
 )
 
 #: Programy liczące ciężkimi modelami przechodzą przez kolejkę jednego modelu naraz. Rozpoznawane
-#: w poleceniu, argumentach i skryptach z pliki_tekstowe — ciężki model wołany ze skryptu bash
+#: w poleceniu, argumentach i skryptach z text_files — ciężki model wołany ze skryptu bash
 #: też zajmuje pamięć serwera.
 from nexus_agent.tools.program_input import StartInput
 from nexus_agent.tools.program_listing import FILE_NAME
@@ -194,7 +194,7 @@ Działa w piaskownicy jak powłoka, z internetem przez pośrednika: adresy publi
 serwera
 i sieci prywatne nie (przeglądarce podaj --proxy-server=http://127.0.0.1:3128). Pliki użytkownika
 (file_id) lądują w katalogu roboczym pod nazwami z listy załączników, pliki źródłowe piszesz polem
-pliki_tekstowe, a nowe pliki z katalogu roboczego wracają jako wyniki. Kilka programów po kolei \
+text_files, a nowe pliki z katalogu roboczego wracają jako wyniki. Kilka programów po kolei \
 złożysz
 skryptem bash; program okienkowy uruchom przez xvfb-run -a (Krita i Scribus: xvfb-run -a env
 QT_QPA_PLATFORM=xcb …; MuseScore bez ekranu: QT_QPA_PLATFORM=offscreen \
@@ -260,12 +260,12 @@ def run_program(ctx: ToolContext, args: StartInput) -> ToolResult:
 def _check_result_limits(files: list[Path], args: StartInput) -> None:
     if len(files) > MAX_RESULTS and not args.as_zip:
         raise ToolError(
-            f"Program zostawił {len(files)} plików. Zawęź wyniki polem zwroc albo ustaw "
-            f"jako_zip = true."
+            f"Program zostawił {len(files)} plików. Zawęź wyniki polem give_back albo ustaw "
+            f"as_zip = true."
         )
     if sum(path.stat().st_size for path in files) > MAX_RESULT_SIZE:
         raise ToolError(
-            "Wyniki przekraczają 1,5 GB — zawęź je polem zwroc albo zmniejsz rozdzielczość."
+            "Wyniki przekraczają 1,5 GB — zawęź je polem give_back albo zmniejsz rozdzielczość."
         )
 
 

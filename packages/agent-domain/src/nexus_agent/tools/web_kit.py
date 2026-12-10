@@ -233,7 +233,7 @@ do "
 @registry.register(
     "site_kit_catalog",
     """Katalog tego, z czego można zbudować witrynę: ponad tysiąc szablonów otwartych (z licencjami,
-stosem i opisem; wyszukiwanie polem szukaj_szablonu), biblioteki bloków oraz zestaw Danaco Web Kit
+stosem i opisem; wyszukiwanie polem search_template), biblioteki bloków oraz zestaw Danaco Web Kit
 — presety branżowe, motywy, kroje nagłówkowe, nazwane sekcje z opisami i szablony aplikacji.
 Nic nie jest narzucone: przeglądasz kilka kandydatów i wybierasz to, co najlepiej pasuje do
 zadania i marki użytkownika.""",

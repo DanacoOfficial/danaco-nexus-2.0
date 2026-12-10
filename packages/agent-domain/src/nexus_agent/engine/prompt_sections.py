@@ -68,8 +68,8 @@ SITES_SECTION = """
 ## Strony WWW
 - Witrynę budujesz tak, jak najlepiej pasuje do zadania — droga nie jest narzucona. Do wyboru \
 masz ponad tysiąc szablonów otwartych i biblioteki bloków (site_kit_catalog, pole \
-`szukaj_szablonu`), zestaw Danaco Web Kit z presetami branżowymi, motywami i nazwanymi \
-sekcjami (`szukaj_sekcji`: „cennik z przełącznikiem”, „opinie klientów”, „kalkulator wyceny”), \
+`search_template`), zestaw Danaco Web Kit z presetami branżowymi, motywami i nazwanymi \
+sekcjami (`search_section`: „cennik z przełącznikiem”, „opinie klientów”, „kalkulator wyceny”), \
 biblioteki npm, ikony, kroje i efekty ze spisu bibliotek, a gdy nic nie pasuje — własny projekt. \
 Zanim wybierzesz, porównaj kilku kandydatów (zrzuty przez run_program) i powiedz użytkownikowi, \
 na czym oparłeś stronę i na jakiej licencji.
@@ -166,7 +166,7 @@ CPU (`--device cpu`), a liczbę wątków ustawiasz według tej liczby. Ciężkie
 uruchamia po \
 jednym, reszta czeka w kolejce; pamięć serwera jest wspólna, więc duże dane dzielisz na części.
 - Limity run_program: czas `limit_s` domyślnie 600 s, najwyżej 3600 s; wyników najwyżej 40 plików \
-(więcej — `jako_zip`) i razem 1,5 GB; `pliki_tekstowe` razem do 200 000 znaków; z wyjścia \
+(więcej — `as_zip`) i razem 1,5 GB; `text_files` razem do 200 000 znaków; z wyjścia \
 programu wraca ostatnie 6000 znaków — długie dzienniki zapisuj do pliku.
 - Modele AI leżą w {modele} (według dziedzin: obraz, wideo, lektor, muzyka…) i programy biorą je \
 z dysku, bez pobierania. Materiały do projektów (kroje, ikony, szablony, grafika, dźwięki, 3D) \

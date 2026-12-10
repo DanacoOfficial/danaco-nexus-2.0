@@ -32,7 +32,7 @@ SCRIPT_BINDER = frozenset(
     ["cd", "echo", "printf", "test", "[", "true", "false", "pwd", "mkdir", "rmdir", "ls", "cp", "mv", "rm", "ln", "cat", "touch", "chmod", "head", "tail", "wc", "sort", "uniq", "cut", "tr", "sleep", "basename", "dirname", "seq", "date", "tee", "find", "grep", "sed", "awk", "xargs", "stat", "du", "realpath", "readlink", "mktemp", "exit", "export", "set", "source", ".", "read", "wait", "kill", "trap", "shift", "local", "return", "unset"]
 )
 
-#: Powłoki: skrypt w ``-c`` i pliki skryptów z ``pliki_tekstowe`` sprawdza się polecenie po
+#: Powłoki: skrypt w ``-c`` i pliki skryptów z ``text_files`` sprawdza się polecenie po
 #: poleceniu.
 SHELL_NAMES = frozenset({"bash", "sh", "dash", "zsh"})
 
@@ -172,7 +172,7 @@ def _require_description(ctx: ToolContext, args: StartInput, program: str) -> No
     zadania."""
     missing = sorted(call_programs(args, program) - described(ctx.run_id), key=str.lower)
     if missing:
-        calls = ", ".join(f"program_instrukcja(nazwa='{name}')" for name in missing)
+        calls = ", ".join(f"program_instrukcja(name='{name}')" for name in missing)
         raise ToolError(
             f"Najpierw pobierz opis: {calls}. Opis szczegółowy i instrukcję programu pobierasz "
             "obowiązkowo przed pierwszym użyciem programu w zadaniu; potem uruchom ponownie."

@@ -54,7 +54,7 @@ class ListInput(ToolInput):
         max_length=40,
         description="Dziedzina do otwarcia (klucz z drzewa dziedzin, np. dzwiek, wideo, \
 dokumenty): "
-        "wszystkie jej programy z krótkim opisem. Puste razem z szukaj — drzewo dziedzin.",
+        "wszystkie jej programy z krótkim opisem. Puste razem z search — drzewo dziedzin.",
     )
     search: str = Field(
         "",
@@ -95,7 +95,7 @@ def _area_tree(areas: dict[str, tuple[str, int]], program_count: int) -> ToolRes
         {
             "programow": program_count,
             "dziedziny": tree,
-            "wskazowka": "Otwórz dziedzinę polem dziedzina.",
+            "wskazowka": "Otwórz dziedzinę polem area.",
         },
         f"Programy serwera: {program_count} w {len(tree)} dziedzinach",
     )
@@ -135,8 +135,8 @@ def _search(entries: list[dict[str, Any]], phrase: str, args: ListInput) -> Tool
     "server_programs",
     """Katalog programów serwera – ponad 500 pozycji w dziedzinach: grafika i zdjęcia, dźwięk i \
 muzyka,
-nuty i MIDI, wideo, 3D i CAD, dokumenty, druk, OCR, dane, kod. Z polem dziedzina otwiera dziedzinę:
-wszystkie jej programy z krótkim opisem. Z polem szukaj wyszukuje programy po nazwie albo zadaniu
+nuty i MIDI, wideo, 3D i CAD, dokumenty, druk, OCR, dane, kod. Z polem area otwiera dziedzinę:
+wszystkie jej programy z krótkim opisem. Z polem search wyszukuje programy po nazwie albo zadaniu
 we wszystkich dziedzinach. Bez pól podaje drzewo dziedzin z opisem zawartości. Opis szczegółowy
 programu i sposób wywołania daje program_instrukcja — obowiązkowo przed pierwszym użyciem programu
 w zadaniu.""",

@@ -27,6 +27,7 @@ adresy IP — bez sieci lokalnej), pobieranie ma limit rozmiaru i czasu, a zapis
 
 from __future__ import annotations
 
+import hashlib
 import re
 from pathlib import PurePosixPath
 from typing import Any
@@ -105,6 +106,18 @@ def _local_name(address: str) -> str:
     return f"{DIRECTORY}/{host}/{name}"
 
 
+def _unique_name(address: str) -> str:
+    """Funkcja zwraca nazwę pliku z krótkim skrótem adresu, gdy zwykła nazwa jest już zajęta.
+
+    Dwa adresy z tego samego serwera często mają tę samą nazwę pliku (``lib@1/app.js``
+    i ``lib@2/app.js``, wiele plików ``style.css``); bez skrótu drugi plik nadpisałby pierwszy,
+    a oba odwołania wskazywałyby jeden plik.
+    """
+    path = PurePosixPath(_local_name(address))
+    digest = hashlib.sha256(address.encode("utf-8")).hexdigest()[:8]
+    return str(path.with_name(f"{path.stem}-{digest}{path.suffix}"))
+
+
 def _fetch(address: str) -> bytes:
     """Zawartość pliku spod adresu; błąd zrozumiały dla użytkownika zamiast wyjątku httpx."""
     try:
@@ -147,6 +160,8 @@ def _download_all(
     for address in queue[:limit]:
         ctx.check_cancelled()
         target = _local_name(address)
+        if target in mapping.values() or store.resolve(site, target, False) is not None:
+            target = _unique_name(address)
         if PurePosixPath(target).suffix.lower() not in ALLOWED_SUFFIXES:
             skipped.append({"adres": address, "powod": "typ pliku, którego strona nie przyjmuje"})
             continue
@@ -164,12 +179,17 @@ def _download_all(
 def _replace_references(
     store: Any, site: str, contents: dict[str, str], mapping: dict[str, str]
 ) -> int:
-    """Podmienia w plikach strony adresy zewnętrzne na własne; zwraca liczbę zmienionych plików."""
+    """Podmienia w plikach strony adresy zewnętrzne na własne; zwraca liczbę zmienionych plików.
+
+    Dłuższe adresy idą pierwsze: adres będący początkiem innego (``a.js`` i ``a.js?v=2``)
+    podmieniony wcześniej uszkodziłby dłuższy.
+    """
     replaced = 0
+    ordered = sorted(mapping.items(), key=lambda item: len(item[0]), reverse=True)
     for path, content in contents.items():
         prefix = "../" * path.count("/")
         new = content
-        for address, target in mapping.items():
+        for address, target in ordered:
             new = new.replace(address, f"{prefix}{target}")
         if new != content:
             store.write_text(site, path, new)

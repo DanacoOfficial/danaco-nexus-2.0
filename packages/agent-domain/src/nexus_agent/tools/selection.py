@@ -128,7 +128,7 @@ def _selection_result(
         "pominiete": data.get("pominiete") or [],
         "ramka": data.get("ramka"),
         "sam3": _sam3_command(file.name, video, data),
-        "dalej": "Uruchom sam3 przez run_program (zwroc: podgląd i maska), pokaż użytkownikowi "
+        "dalej": "Uruchom sam3 przez run_program (give_back: podgląd i maska), pokaż użytkownikowi "
         "nakładkę i zakończ odpowiedź pytaniem, czy maska pasuje. Obrazu nie zmieniaj przed "
         "potwierdzeniem.",
     }

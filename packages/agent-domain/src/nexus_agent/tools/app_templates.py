@@ -204,7 +204,7 @@ def app_templates(ctx: ToolContext, args: AppListInput) -> ToolResult:
     total = len(matching or all_)
     summary = f"Szablony aplikacji: {len(cutout)} z {total}"
     if total > len(cutout):
-        summary += " (zaweź spis polem `szukaj` albo podnieś `limit`)"
+        summary += " (zaweź spis polem `search` albo podnieś `limit`)"
     return ToolResult(
         {"szablony": cutout, "pasujacych": total, "wszystkich": len(all_)},
         summary + ".",

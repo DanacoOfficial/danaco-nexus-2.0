@@ -57,7 +57,7 @@ def srodowisko(ctx: ToolContext, args: EnvironmentInput) -> ToolResult:
         if op not in WITHOUT_INPUT and args.zone not in known(ctx.run_id):
             raise ToolError(
                 "Najpierw pobierz instrukcję maszyny: "
-                f"srodowisko(operacja='instrukcja', strefa='{args.zone}'). "
+                f"srodowisko(operation='instrukcja', zone='{args.zone}'). "
                 "Instrukcję maszyny pobierasz obowiązkowo w zadaniu przed wejściem na nią; "
                 "potem ponów operację."
             )

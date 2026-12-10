@@ -44,8 +44,9 @@ Testy integracyjne modułu (procesy, piaskownica, API) leżą w `tests/integrati
 |---|---|
 | `tests/research/` | wydobywanie treści stron i PDF, ochrona przed SSRF, pobieranie z przekierowaniami i limitami, wyszukiwanie w sieci, bazy prac naukowych (OpenAlex, Semantic Scholar, arXiv, Crossref), baza wiedzy |
 | `tests/creative/` | tłumaczenie segmentów i dokumentów DOCX, PPTX, PDF, TXT z zachowaniem formatowania, strony użytkownika (ścieżki, limity, wersje, publikacja, rozdział kont, uwagi przed publikacją), obróbka obrazów (tło, gumka, maski), zadania w tle modułów twórczych |
-| `tests/engine/` | odpowiedzi Nexusa na polecenia „/” liczone lokalnie (pomoc, tytuł, kontekst, zużycie, stan, zadania, podagenci, podsumowanie konta) |
-| `tests/tools/` | narzędzia bazy wiedzy agenta: zapis źródeł i notatek, odczyt kolekcji, zasłanianie znaków wieloznacznych, rozdział kont |
+| `tests/engine/` | odpowiedzi Nexusa na polecenia „/” liczone lokalnie (pomoc, tytuł, kontekst, zużycie, stan, zadania, podagenci, podsumowanie konta), kasowanie bezczynnych rozmów incognito (pliki, zapis sesji CLI, baza wiedzy), prośby o zaznaczenie obiektu, projekty modułu Kod (rozdział kont, wykaz kont projektów, bezpieczne ścieżki), sesje Kodu na prawdziwym `git` (drzewa robocze, scalanie, konflikty, blokada wspólnego drzewa) |
+| `tests/tools/` | narzędzia bazy wiedzy agenta: zapis źródeł i notatek, odczyt kolekcji, zasłanianie znaków wieloznacznych, rozdział kont; zgodność nazw pól wejścia w prompcie, trybach i opisach narzędzi ze schematami narzędzi; kontrola skryptów `run_program` (programy wołane w skryptach powłoki, w `bash -c`, za `timeout`, `env` i `xvfb-run` wymagają opisu); ikony Iconify (ranking, aliasy, SVG, zapis do strony, podgląd); ściąganie zasobów z cudzych serwerów do strony (unikalne nazwy plików, podmiana odwołań, limity, adresy prywatne) |
+| `tests/programs/` | polecenie `agent-programs`: rejestr programów, wyszukiwanie, działy, pełny wpis, zasoby |
 | `tests/test_knowledge.py` | indeks wektorowy dokumentów na Qdrant w pamięci z atrapą osadzeń: podział na fragmenty, zastępowanie wersji pliku, rozdział kont |
 
 ## Sprzątanie

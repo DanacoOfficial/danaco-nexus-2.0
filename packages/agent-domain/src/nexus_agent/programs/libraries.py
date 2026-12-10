@@ -70,7 +70,7 @@ def _templates_row(web: Path) -> str | None:
         f"`{collection / 'szablony'}`, `{collection / 'bloki'}`. Opis każdego "
         "(licencja, stos, charakter, liczba stron) jest w jego `meta.json`; szukasz "
         "site_kit_catalog "
-        "(pole `szukaj_szablonu`) albo `jq` przez run_program."
+        "(pole `search_template`) albo `jq` przez run_program."
     )
 
 

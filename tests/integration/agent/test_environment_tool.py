@@ -474,7 +474,7 @@ def test_start_without_machine_instructions_rejected(
     harness: ToolHarness, service: ServicesStub
 ) -> None:
     ctx = _fresh(harness, service)
-    with pytest.raises(ToolError, match="operacja='instrukcja', strefa='linux'"):
+    with pytest.raises(ToolError, match="operation='instrukcja', zone='linux'"):
         _call(ctx, operation="start", zone="linux")
     assert not service.tasks
     _call(ctx, operation="stan", zone="linux")
@@ -490,7 +490,7 @@ def test_start_passes_after_instructions_only_for_that_zone(
     assert result.data["instrukcja"] == "maszyna-linux" and "start, pobierz" in result.data["tresc"]
     _call(ctx, operation="start", zone="linux")
     assert service.tasks[-1]["op"] == "start"
-    with pytest.raises(ToolError, match="strefa='windows'"):
+    with pytest.raises(ToolError, match="zone='windows'"):
         _call(ctx, operation="start", zone="windows")
 
 
