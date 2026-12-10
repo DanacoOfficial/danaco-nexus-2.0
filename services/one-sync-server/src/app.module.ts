@@ -31,7 +31,10 @@ export class CoreModule {
       providers: [
         { provide: APP_CONFIG, useValue: config },
         { provide: LOGGER, useValue: logger },
-        { provide: FIELD_CIPHER, useValue: new FieldCipher(config.DANACO_NEXUS_2_DATA_ENCRYPTION_KEYS) },
+        {
+          provide: FIELD_CIPHER,
+          useValue: new FieldCipher(config.DANACO_NEXUS_2_DATA_ENCRYPTION_KEYS),
+        },
       ],
       exports: [APP_CONFIG, LOGGER, FIELD_CIPHER],
     };

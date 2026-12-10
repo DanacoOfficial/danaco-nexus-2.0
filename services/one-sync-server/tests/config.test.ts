@@ -59,9 +59,9 @@ describe('konfiguracja serwera Sync', () => {
     expect(() => loadConfig({ ...env, DANACO_NEXUS_2_DATA_ENCRYPTION_KEYS: 'k1:krotki' })).toThrow(
       'DANACO_NEXUS_2_DATA_ENCRYPTION_KEYS: format',
     );
-    expect(() => loadConfig({ ...env, DANACO_NEXUS_2_DATA_ENCRYPTION_KEYS: `Zły kid:${TEST_KEY}` })).toThrow(
-      'format',
-    );
+    expect(() =>
+      loadConfig({ ...env, DANACO_NEXUS_2_DATA_ENCRYPTION_KEYS: `Zły kid:${TEST_KEY}` }),
+    ).toThrow('format');
     expect(() =>
       loadConfig({ ...env, DANACO_NEXUS_2_ONE_SYNC_SECRET_FILE: join(secretDir, 'brak') }),
     ).toThrow(/nie można odczytać/);

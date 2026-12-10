@@ -114,7 +114,12 @@ export function loadConfig(env: Record<string, string | undefined>): AppConfig {
       .join('; ');
     throw new ConfigError(`Nieprawidłowa konfiguracja: ${details}`);
   }
-  const { DANACO_NEXUS_2_ONE_SYNC_DATABASE_URL, DANACO_NEXUS_2_JWKS_URL, DANACO_NEXUS_2_TOKEN_URL, ...rest } = result.data;
+  const {
+    DANACO_NEXUS_2_ONE_SYNC_DATABASE_URL,
+    DANACO_NEXUS_2_JWKS_URL,
+    DANACO_NEXUS_2_TOKEN_URL,
+    ...rest
+  } = result.data;
   const { DANACO_NEXUS_2_USERINFO_URL, DANACO_NEXUS_2_REVOKE_URL, ...config } = rest;
   const endpoint = (override: string | undefined, path: string) =>
     override ?? new URL(path, config.DANACO_NEXUS_2_ISSUER).toString();

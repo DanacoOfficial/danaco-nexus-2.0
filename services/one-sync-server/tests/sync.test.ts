@@ -563,25 +563,16 @@ describe('cykl życia magazynu i obsługa błędów', () => {
     const sync = new SyncTestClient({ app: testApp.app, token });
     await sync.send({ message_contents: 3 }, 400);
     await sync.send({ message_contents: 2, get_updates: { from_progress_marker: [] } }, 400);
-    await sync.send(
-      {
-        message_contents: 2,
-        get_updates: {
-          from_progress_marker: [
-            { data_type_id: PREFERENCES, token: new TextEncoder().encode('7') },
-          ],
-        },
-      },
-      400,
-    );
-    const garbageToken = await sync.send({
+    const updatesFrom = (marker: string) => ({
       message_contents: 2,
       get_updates: {
         from_progress_marker: [
-          { data_type_id: PREFERENCES, token: new TextEncoder().encode('abc') },
+          { data_type_id: PREFERENCES, token: new TextEncoder().encode(marker) },
         ],
       },
     });
+    await sync.send(updatesFrom('7'), 400);
+    const garbageToken = await sync.send(updatesFrom('abc'));
     expect(garbageToken.error_code).toBe(ErrorType.SUCCESS);
 
     const invalid = await sync.commit([
