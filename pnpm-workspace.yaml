@@ -28,6 +28,11 @@ allowBuilds:
 # esbuild < 0.25 (GHSA-67mh-4wv8-2f99) trafia przez @esbuild-kit/core-utils (drizzle-kit, tylko narzędzia deweloperskie).
 overrides:
   '@esbuild-kit/core-utils>esbuild': ^0.25.0
+  # @axe-core/playwright dobiera najnowsze playwright-core jako zależność równorzędną; jedna wersja w całym
+  # repozytorium utrzymuje zgodny typ Page między @playwright/test a @axe-core/playwright.
+  playwright-core: 1.63.0
+  # happy-dom < 21.0.4 (podatności high); vitest dobiera je jako zależność równorzędną w pakietach bez własnej wersji.
+  happy-dom: 21.0.4
 
 # Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
 # Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
