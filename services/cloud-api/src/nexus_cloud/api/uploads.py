@@ -166,7 +166,7 @@ async def put_chunk(
             "Rozmiar kawałka nie zgadza się z sesją przesyłania.",
             errors=[{"pointer": "/content", "detail": f"oczekiwano {expected} bajtów"}],
         )
-    await scan_content(request, content)
+    await scan_content(request, content, sub=caller.sub)
     client = await client_for(request, caller)
     await client.put_chunk(str(upload_id), number, content, session.path, session.size_bytes)
     return Response(status_code=204)

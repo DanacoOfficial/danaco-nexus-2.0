@@ -236,7 +236,7 @@ async def service_write(
             "Skrót treści nie zgadza się z X-Content-Sha256.",
             errors=[{"pointer": "/X-Content-Sha256", "detail": "inny skrót SHA-256"}],
         )
-    await scan_content(request, content)
+    await scan_content(request, content, sub=str(sub), channel="service")
     await _ensure_folders(client, paths.parent(target))
     target = await _free_name(client, target, conflict)
     await client.upload(target, content)

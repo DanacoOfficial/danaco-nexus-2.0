@@ -24,12 +24,15 @@ from urllib.parse import quote
 
 from fastapi import APIRouter, Depends, Header, Query, Request, Response
 from fastapi.responses import StreamingResponse
+from nexus_api_contracts.events import uuid7
 from nexus_api_contracts.problems import ProblemError
 from nexus_api_contracts.tokens import TokenClaims
+from nexus_events.envelope import build_event
 from pydantic import BaseModel, Field
+from sqlalchemy import text
 from starlette.background import BackgroundTask
 
-from nexus_cloud import auth
+from nexus_cloud import audit, auth
 from nexus_cloud.files import paths
 from nexus_cloud.nextcloud.webdav import DavClient, Entry
 from nexus_cloud.runtime import Runtime
@@ -247,8 +250,33 @@ async def download(
     )
 
 
-async def scan_content(request: Request, content: bytes) -> None:
-    """Funkcja odrzuca treść ze złośliwym oprogramowaniem i zgłasza niedostępność skanera."""
+_INCIDENT: Final = text(
+    "INSERT INTO app.scan_incidents (id, user_id, channel, signature, action) "
+    "VALUES (:id, :sub, :channel, :signature, 'rejected')"
+)
+
+
+async def _record_incident(request: Request, sub: str, channel: str, signature: str) -> None:
+    """Funkcja zapisuje wykrycie w ``scan_incidents`` i publikuje ``cloud.file.quarantined``."""
+    runtime: Runtime = request.app.state.runtime
+    incident = uuid7()
+    envelope = build_event(
+        "cloud.file.quarantined",
+        source="nexus-cloud/api",
+        subject=sub,
+        data={"object_id": incident, "signature": signature, "file_id": None, "channel": channel},
+        request_id=audit.request_id_of(request),
+    )
+    async with runtime.sessions() as session, session.begin():
+        await session.execute(
+            _INCIDENT, {"id": incident, "sub": sub, "channel": channel, "signature": signature}
+        )
+        await runtime.outbox.add(session, envelope)
+
+
+async def scan_content(request: Request, content: bytes, *, sub: str, channel: str = "api") -> None:
+    """Funkcja odrzuca treść ze złośliwym oprogramowaniem, zapisuje wykrycie konta ``sub`` i zgłasza
+    niedostępność skanera."""
     runtime: Runtime = request.app.state.runtime
     try:
         signature = await clamd.scan(runtime.settings.clamd_socket, content)
@@ -260,6 +288,7 @@ async def scan_content(request: Request, content: bytes) -> None:
             retry_after_seconds=30,
         ) from error
     if signature is not None:
+        await _record_incident(request, sub, channel, signature)
         raise ProblemError(
             "validation-failed",
             "Plik zawiera złośliwe oprogramowanie i nie został zapisany.",
@@ -290,7 +319,7 @@ async def upload(
             "Plik jest za duży na zapis jednym żądaniem; użyj przesyłania kawałkami.",
             max_bytes=MAX_SINGLE_UPLOAD,
         )
-    await scan_content(request, content)
+    await scan_content(request, content, sub=caller.sub)
     client = await client_for(request, caller)
     existing: Entry | None = None
     try:
