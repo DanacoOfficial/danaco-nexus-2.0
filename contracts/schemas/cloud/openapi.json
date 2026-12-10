@@ -1510,6 +1510,51 @@
         "summary": "File Info"
       }
     },
+    "/api/cloud/v1/files/thumbnail": {
+      "get": {
+        "operationId": "thumbnail_api_cloud_v1_files_thumbnail_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "file_id",
+            "required": true,
+            "schema": {
+              "minimum": 1,
+              "title": "File Id",
+              "type": "integer"
+            }
+          },
+          {
+            "in": "query",
+            "name": "size",
+            "required": false,
+            "schema": {
+              "default": 256,
+              "maximum": 1024,
+              "minimum": 64,
+              "title": "Size",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Thumbnail"
+      }
+    },
     "/api/cloud/v1/files/versions": {
       "get": {
         "operationId": "list_versions_api_cloud_v1_files_versions_get",

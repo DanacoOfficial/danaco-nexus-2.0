@@ -49,6 +49,9 @@ SHARES_PREFIX = "/ocs/v2.php/apps/files_sharing/api/v1/shares"
 DEFAULT_EXPIRE_DAYS = 7
 OCS_CORE_ISSUE = "/ocs/v2.php/core/getapppassword"
 OCS_CORE_REVOKE = "/ocs/v2.php/core/apppassword"
+PREVIEW_PATH = "/index.php/core/preview"
+#: Mock Nextclouda zwraca tę treść jako podgląd każdego obrazu.
+PREVIEW_PNG = b"\x89PNG\r\n\x1a\nminiatura"
 
 
 @dataclass
@@ -129,6 +132,8 @@ class FakeNextcloud:
         self.accounts: dict[str, Account] = {}
         self.requests: list[tuple[str, str]] = []
         self.shares: dict[int, Share] = {}
+        #: Lista zawiera identyfikator pliku i bok kwadratu każdego wydanego podglądu.
+        self.previews: list[tuple[int, int]] = []
         self._share_ids = itertools.count(1)
         self._ids = itertools.count(1000)
         self._lock = threading.Lock()
@@ -177,6 +182,7 @@ class FakeNextcloud:
                 (SHARES_PREFIX, self._shares),
                 (OCS_CORE_ISSUE, self._issue_app_password),
                 (OCS_CORE_REVOKE, self._revoke_app_password),
+                (PREVIEW_PATH, self._preview),
             )
             for prefix, handler in routes:
                 if path.startswith(prefix):
@@ -184,6 +190,20 @@ class FakeNextcloud:
             if method == "SEARCH" and path.rstrip("/") == DAV_ROOT:
                 return self._search(headers, body)
             return 404, {}, b""
+
+    def _preview(self, method: str, raw: str, headers: dict[str, str], _body: bytes) -> Reply:
+        """Metoda zwraca podgląd obrazu konta; inne typy nie mają podglądu (404)."""
+        credentials = self._user(headers)
+        account = self.accounts.get(credentials[0]) if credentials else None
+        if credentials is None or account is None or account.password != credentials[1]:
+            return 401, {}, b""
+        query = {key: values[0] for key, values in parse_qs(urlsplit(raw).query).items()}
+        file_id = int(query.get("fileId", "0"))
+        path = next((name for name, node in account.tree.items() if node.file_id == file_id), None)
+        if method != "GET" or path is None or not _mime(path).startswith("image/"):
+            return 404, {}, b""
+        self.previews.append((file_id, int(query.get("x", "0"))))
+        return 200, {"Content-Type": "image/png"}, PREVIEW_PNG
 
     def _issue_app_password(
         self, method: str, raw: str, headers: dict[str, str], body: bytes

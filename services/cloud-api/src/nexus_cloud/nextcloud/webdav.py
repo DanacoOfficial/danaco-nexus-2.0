@@ -213,6 +213,7 @@ class DavClient:
         self._trashbin = f"{base_url.rstrip('/')}/remote.php/dav/trashbin/{quote(user, safe='')}"
         self._dav_root = f"{base_url.rstrip('/')}/remote.php/dav/"
         self._versions = f"{base_url.rstrip('/')}/remote.php/dav/versions/{quote(user, safe='')}"
+        self._preview = f"{base_url.rstrip('/')}/index.php/core/preview"
         self._user = user
 
     def url(self, path: str) -> str:
@@ -533,6 +534,10 @@ class DavClient:
         used = int(_text(prop, f"{DAV}quota-used-bytes") or "0")
         available = int(_text(prop, f"{DAV}quota-available-bytes") or str(UNLIMITED))
         return Space(used_bytes=used, available_bytes=None if available < 0 else available)
+
+    def preview_url(self, file_id: int, size: int) -> str:
+        """Metoda zwraca adres podglądu Nextclouda w kwadracie ``size`` z zachowaniem proporcji."""
+        return f"{self._preview}?fileId={int(file_id)}&x={int(size)}&y={int(size)}&a=1&forceIcon=0"
 
     async def collection_size(self, kind: Literal["trash", "versions"]) -> int:
         """Metoda zwraca ``oc:size`` kosza albo wersji konta; brak właściwości oznacza 0."""
