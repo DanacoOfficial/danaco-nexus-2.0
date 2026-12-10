@@ -86,6 +86,11 @@ class Settings(BaseSettings):
     mcp_startup_timeout_s: int = 60
     worker_concurrency: int = 24
     worker_stop_grace_s: int = 90
+    #: Pole wskazuje port metryk Prometheus procesu roboczego na 127.0.0.1; 0 wyłącza nasłuch.
+    worker_metrics_port: int = 9373
+    #: Pola podają środowisko i rewizję, które trafiają do ``nexus_agent_build_info``.
+    environment: str = ""
+    agent_commit: str = ""
     tool_threads: int = 8
     mcp_log_days: int = 30
 

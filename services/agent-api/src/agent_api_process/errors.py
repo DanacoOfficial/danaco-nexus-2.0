@@ -53,6 +53,9 @@ def problem_for_status(status: int, detail: object) -> ProblemError:
 
 
 def problem_response(error: ProblemError, request: Request) -> JSONResponse:
+    metrics = getattr(request.app.state, "metrics", None)
+    if metrics is not None:
+        metrics.record_problem(error.code, str(error.extensions.get("reason") or ""))
     identifier = request.state.request_id
     document = error.document(instance=request.url.path, request_id=identifier)
     headers = {**error.headers(), **request_id.response_headers(identifier)}

@@ -12,7 +12,7 @@
 """Ustawienia procesu HTTP ze zmiennych środowiska, walidowane przy starcie.
 
 Ustawienia modułu agent (baza, katalogi, sandbox) czyta `nexus_agent.config.Settings`; tu są
-wyłącznie wartości samego procesu HTTP: wystawca tokenów, JWKS, port i wersja.
+wyłącznie wartości samego procesu HTTP: wystawca tokenów, JWKS, porty API i metryk oraz wersja.
 """
 
 import os
@@ -23,9 +23,14 @@ from importlib import metadata
 ISSUER = "DANACO_NEXUS_2_ISSUER"
 JWKS_URL = "DANACO_NEXUS_2_JWKS_URL"
 API_PORT = "DANACO_NEXUS_2_AGENT_API_PORT"
+METRICS_PORT = "DANACO_NEXUS_2_AGENT_METRICS_PORT"
 VERSION = "DANACO_NEXUS_2_AGENT_VERSION"
+COMMIT = "DANACO_NEXUS_2_AGENT_COMMIT"
+ENVIRONMENT = "DANACO_NEXUS_2_ENVIRONMENT"
 #: Port HTTP procesu na produkcji (`docs/architecture/agent-nexus.md`, rozdział 0.1).
 DEFAULT_API_PORT = 9370
+#: Port metryk API na produkcji (`docs/architecture/agent-nexus.md`, rozdział 14, wiersz 3).
+DEFAULT_METRICS_PORT = 9371
 LISTEN_HOST = "127.0.0.1"
 PACKAGE_NAME = "agent-api-process"
 MIN_PORT = 1024
@@ -42,6 +47,9 @@ class HostSettings:
     jwks_url: str
     api_port: int
     version: str
+    metrics_port: int = DEFAULT_METRICS_PORT
+    commit: str = ""
+    environment: str = ""
 
     @classmethod
     def from_environment(cls, environ: Mapping[str, str] | None = None) -> "HostSettings":
@@ -49,19 +57,26 @@ class HostSettings:
         issuer = environ.get(ISSUER, "").rstrip("/")
         if not issuer:
             raise SettingsError(f"brak zmiennej {ISSUER}")
+        api_port = _port(environ.get(API_PORT), API_PORT, DEFAULT_API_PORT)
+        metrics_port = _port(environ.get(METRICS_PORT), METRICS_PORT, DEFAULT_METRICS_PORT)
+        if metrics_port == api_port:
+            raise SettingsError(f"{METRICS_PORT} musi różnić się od {API_PORT}")
         return cls(
             issuer=issuer,
             jwks_url=environ.get(JWKS_URL) or f"{issuer}/.well-known/jwks.json",
-            api_port=_port(environ.get(API_PORT)),
+            api_port=api_port,
             version=environ.get(VERSION) or _package_version(),
+            metrics_port=metrics_port,
+            commit=environ.get(COMMIT, ""),
+            environment=environ.get(ENVIRONMENT, ""),
         )
 
 
-def _port(raw: str | None) -> int:
+def _port(raw: str | None, name: str, default: int) -> int:
     if raw is None or raw == "":
-        return DEFAULT_API_PORT
+        return default
     if not raw.isdigit() or not MIN_PORT <= int(raw) <= MAX_PORT:
-        raise SettingsError(f"{API_PORT} musi być portem {MIN_PORT}-{MAX_PORT}")
+        raise SettingsError(f"{name} musi być portem {MIN_PORT}-{MAX_PORT}")
     return int(raw)
 
 

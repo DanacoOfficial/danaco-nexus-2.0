@@ -9,12 +9,13 @@
 # Version:          1.0.0, 2026-12-10
 # License:          see the LICENSE file or https://www.danaco-group.pl
 
-"""Aplikacja FastAPI procesu: trasy pakietu `nexus_agent_api` pod `/api/agent/v1` i `/health/*`."""
+"""Aplikacje FastAPI procesu: publiczna (trasy `nexus_agent_api` pod `/api/agent/v1`
+i `/health/*`) oraz wewnętrzna z `/metrics` na osobnym porcie, dzielące zasoby procesu."""
 
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from typing import Any
 
-from fastapi import FastAPI
+from fastapi import FastAPI, Request, Response
 from nexus_agent.account_services import AccountServices
 from nexus_agent.config import Settings
 from nexus_agent.db import Database
@@ -22,10 +23,12 @@ from nexus_agent.events import EventBus
 from nexus_agent.storage import FileStorage
 from nexus_agent_api import routing
 from nexus_agent_api.access import AccessPolicy
+from prometheus_client import CONTENT_TYPE_LATEST, generate_latest
 
 from agent_api_process import health
 from agent_api_process.config import HostSettings
 from agent_api_process.errors import install_error_handlers
+from agent_api_process.metrics import ApiMetrics, HttpMetricsMiddleware
 from agent_api_process.request_context import RequestIdMiddleware
 
 
@@ -42,6 +45,8 @@ class Components:
     access: AccessPolicy
     #: Baza wiedzy (Qdrant) używana przy usuwaniu rozmowy; `None` wyłącza sprzątanie wiedzy.
     knowledge: Any = None
+    #: Metryki procesu; brak oznacza rejestr utworzony dla wersji z ustawień procesu.
+    metrics: ApiMetrics | None = field(default=None)
 
 
 def create_app(components: Components) -> FastAPI:
@@ -61,11 +66,33 @@ def create_app(components: Components) -> FastAPI:
     app.state.storage = components.storage
     app.state.access = components.access
     app.state.knowledge = components.knowledge
+    app.state.metrics = components.metrics or ApiMetrics.create(components.host.version)
     install_error_handlers(app)
     app.add_middleware(RequestIdMiddleware)
+    app.add_middleware(HttpMetricsMiddleware, metrics=app.state.metrics)
     app.include_router(health.router)
     for router in routing.ROUTERS:
         app.include_router(router, prefix=routing.API_PREFIX)
+    return app
+
+
+def create_internal_app(components: Components, metrics: ApiMetrics) -> FastAPI:
+    """Funkcja tworzy aplikację wewnętrzną portu metryk: `/metrics` w formacie Prometheus.
+
+    Proces przekazuje te same metryki co aplikacji publicznej (`Components.metrics`), więc
+    odczyt pokazuje żądania obsłużone przez API.
+    """
+    app = FastAPI(title="Nexus Agent API internal", docs_url=None, redoc_url=None, openapi_url=None)
+    app.state.components = components
+    app.state.database = components.database
+
+    @app.get("/metrics")
+    async def metrics_endpoint(request: Request) -> Response:
+        database_ready = await health.database_ready(request)
+        metrics.dependency_up.labels(dependency="postgres").set(1 if database_ready else 0)
+        metrics.refresh_pool(components.database.engine.pool)
+        return Response(generate_latest(metrics.registry), media_type=CONTENT_TYPE_LATEST)
+
     return app
 
 

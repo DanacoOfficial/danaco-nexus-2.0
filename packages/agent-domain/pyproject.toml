@@ -36,6 +36,7 @@ dependencies = [
     "faster-whisper>=1.2,<2",
     "lxml>=5,<7",
     "defusedxml>=0.7,<1",
+    "prometheus-client>=0.21,<1",
 ]
 
 [project.scripts]

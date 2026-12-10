@@ -29,7 +29,7 @@ async def live() -> dict[str, str]:
     return {"status": "ok"}
 
 
-async def _database_ready(request: Request) -> bool:
+async def database_ready(request: Request) -> bool:
     try:
         async with asyncio.timeout(CHECK_TIMEOUT_SECONDS):
             async with request.app.state.database.session() as session:
@@ -42,7 +42,7 @@ async def _database_ready(request: Request) -> bool:
 
 @router.get("/ready")
 async def ready(request: Request) -> JSONResponse:
-    database = await _database_ready(request)
+    database = await database_ready(request)
     status = "ok" if database else "unavailable"
     body = {
         "status": status,

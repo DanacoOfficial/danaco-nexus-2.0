@@ -88,6 +88,7 @@ dependencies = [
     { name = "nexus-agent-api" },
     { name = "nexus-agent-domain" },
     { name = "nexus-api-contracts" },
+    { name = "prometheus-client" },
     { name = "uvicorn" },
 ]
 
@@ -106,6 +107,7 @@ requires-dist = [
     { name = "nexus-agent-api", editable = "packages/agent-api" },
     { name = "nexus-agent-domain", editable = "packages/agent-domain" },
     { name = "nexus-api-contracts", editable = "packages/api-contracts-python" },
+    { name = "prometheus-client", specifier = ">=0.21" },
     { name = "uvicorn", specifier = ">=0.34" },
 ]
 
@@ -1216,6 +1218,7 @@ dependencies = [
     { name = "opencv-python-headless" },
     { name = "pikepdf" },
     { name = "pillow" },
+    { name = "prometheus-client" },
     { name = "pydantic" },
     { name = "pydantic-settings" },
     { name = "pymupdf" },
@@ -1241,6 +1244,7 @@ requires-dist = [
     { name = "opencv-python-headless", specifier = ">=4.12,<5" },
     { name = "pikepdf", specifier = ">=10.13,<11" },
     { name = "pillow", specifier = ">=13.0,<14" },
+    { name = "prometheus-client", specifier = ">=0.21,<1" },
     { name = "pydantic", specifier = ">=2.13,<3" },
     { name = "pydantic-settings", specifier = ">=2.12,<3" },
     { name = "pymupdf", specifier = ">=1.28,<1.29" },

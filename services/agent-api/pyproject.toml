@@ -20,6 +20,7 @@ dependencies = [
   "nexus-agent-domain",
   "nexus-agent-api",
   "nexus-api-contracts",
+  "prometheus-client>=0.21",
 ]
 
 [project.scripts]

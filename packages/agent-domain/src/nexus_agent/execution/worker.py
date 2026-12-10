@@ -26,6 +26,7 @@ import signal
 import socket
 import uuid
 from collections.abc import Awaitable, Callable
+from importlib import metadata
 
 from nexus_agent.account_services import AccountServices, default_account_services
 from nexus_agent.config import Settings, get_settings
@@ -33,6 +34,7 @@ from nexus_agent.db import Database
 from nexus_agent.engine import incognito
 from nexus_agent.engine.runner import AgentRunner
 from nexus_agent.events import QUEUE_CHANNEL, EventBus
+from nexus_agent.execution import metrics as worker_metrics
 from nexus_agent.execution.credit_cleanup import release_sessions_without_credits
 from nexus_agent.execution.queue_claim import claim_next, recover_stale_runs
 from nexus_agent.logging_setup import configure_logging
@@ -66,6 +68,10 @@ class Worker:
         self._slots = asyncio.Semaphore(self._concurrency)
         self._stopping = asyncio.Event()
         self._tasks: set[asyncio.Task[None]] = set()
+        self.metrics = worker_metrics.WorkerMetrics.create(
+            _version(), settings.agent_commit, settings.environment
+        )
+        self.metrics.set_capacity(self._concurrency, 0)
 
     @property
     def active(self) -> int:
@@ -80,6 +86,7 @@ class Worker:
     async def run(self) -> None:
         """Metoda prowadzi główną pętlę procesu roboczego."""
         await self._database.create_schema()
+        worker_metrics.serve(self.metrics, self._settings.worker_metrics_port)
         asyncio.get_running_loop().run_in_executor(None, bwrap_secrets.prepare)
         await self._recover()
         self._log_ready()
@@ -123,7 +130,9 @@ class Worker:
         run_id = None
         try:
             run_id = await claim_next(self._database, self._worker_id)
+            self.metrics.dependency_up.labels(dependency="postgres").set(1)
         except Exception:
+            self.metrics.dependency_up.labels(dependency="postgres").set(0)
             logger.exception("Błąd pobierania zadania z kolejki")
         if run_id is None:
             self._slots.release()
@@ -131,7 +140,12 @@ class Worker:
             return
         task = asyncio.create_task(self._execute(run_id))
         self._tasks.add(task)
-        task.add_done_callback(self._tasks.discard)
+        task.add_done_callback(self._finished)
+        self.metrics.set_capacity(self._concurrency, len(self._tasks))
+
+    def _finished(self, task: asyncio.Task[None]) -> None:
+        self._tasks.discard(task)
+        self.metrics.set_capacity(self._concurrency, len(self._tasks))
 
     async def _periodic(self, interval: float, action: Callable[[], Awaitable[object]]) -> None:
         """Wywołuje ``action`` co ``interval`` sekund; wyjątek trafia do dziennika i nie kończy
@@ -207,6 +221,17 @@ class Worker:
             await self._runner.execute(run_id)
         finally:
             self._slots.release()
+            try:
+                await self.metrics.record_run(self._database, run_id)
+            except Exception:
+                logger.exception("Błąd zapisu metryk przebiegu %s", run_id)
+
+
+def _version() -> str:
+    try:
+        return metadata.version("nexus-agent-domain")
+    except metadata.PackageNotFoundError:
+        return "0.0.0"
 
 
 async def main() -> None:
