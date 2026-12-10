@@ -36,6 +36,7 @@ MIGRATIONS = Path(__file__).resolve().parents[3] / "databases" / "migrations" / 
 PROBE_USER = "readiness-probe"
 PROBE_PASSWORD = "probe-password"  # noqa: S105 - hasło konta testowego na lokalnym serwerze
 #: Klucz szyfrowania haseł kont w testach ma 32 bajty zakodowane w base64.
+CONTENT_URL_KEY = "klucz-podpisu-adresow-tresci"
 ACCOUNT_KEY = base64.b64encode(b"k" * 32).decode()
 
 
@@ -119,6 +120,8 @@ def service_environment(
     admin_file.write_text(fake_nextcloud.ADMIN_PASSWORD, encoding="utf-8")
     key_file = tmp_path / "account-key"
     key_file.write_text(ACCOUNT_KEY, encoding="utf-8")
+    content_key_file = tmp_path / "content-url-key"
+    content_key_file.write_text(CONTENT_URL_KEY, encoding="utf-8")
     webhook_file = tmp_path / "webhook-secret"
     webhook_file.write_text(fake_nextcloud.WEBHOOK_SECRET, encoding="utf-8")
     return {
@@ -132,6 +135,7 @@ def service_environment(
         "DANACO_NEXUS_2_CLOUD_NEXTCLOUD_ADMIN_PASSWORD_FILE": str(admin_file),
         "DANACO_NEXUS_2_CLOUD_ACCOUNT_KEY_FILE": str(key_file),
         "DANACO_NEXUS_2_CLOUD_WEBHOOK_SECRET_FILE": str(webhook_file),
+        "DANACO_NEXUS_2_CLOUD_CONTENT_URL_KEY_FILE": str(content_key_file),
         "DANACO_NEXUS_2_CLOUD_CLAMD_SOCKET": daemon.socket,
         "DANACO_NEXUS_2_CLOUD_PROBE_USER": PROBE_USER,
         "DANACO_NEXUS_2_CLOUD_PROBE_PASSWORD_FILE": str(probe_file),
