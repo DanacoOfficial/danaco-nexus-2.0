@@ -14,7 +14,7 @@ from pathlib import Path
 
 from nexus_cloud.openapi import build_document, render
 from nexus_cloud.runtime import Runtime
-from nexus_cloud.settings import Settings
+from nexus_cloud.settings import NextcloudAdmin, Settings
 from nexus_events.config import EventBusSettings
 
 TARGET = Path(__file__).resolve().parents[1] / "contracts" / "schemas" / "cloud" / "openapi.json"
@@ -33,6 +33,8 @@ def offline_settings() -> Settings:
         nextcloud_url="http://127.0.0.1:9292",
         clamd_socket="/nonexistent/clamd.sock",
         event_bus=EventBusSettings(environment="test", valkey_socket="/nonexistent/valkey.sock"),
+        nextcloud_admin=NextcloudAdmin(user="offline", password="offline"),
+        account_key=bytes(32),
     )
 
 

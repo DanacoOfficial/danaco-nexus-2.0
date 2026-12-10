@@ -8,6 +8,7 @@
 # Author:           Danaco Official
 # Version:          1.0.0, 2026-12-05
 # License:          see the LICENSE file or https://www.danaco-group.pl
+import base64
 from pathlib import Path
 
 import pytest
@@ -21,12 +22,19 @@ SOCKET = "/run/valkey.sock"
 def minimal(tmp_path: Path) -> dict[str, str]:
     url_file = tmp_path / "database-url"
     url_file.write_text("postgresql+psycopg://nexus_cloud@/nexus_cloud\n", encoding="utf-8")
+    admin_file = tmp_path / "nextcloud-admin-password"
+    admin_file.write_text("admin-secret\n", encoding="utf-8")
+    key_file = tmp_path / "account-key"
+    key_file.write_text(base64.b64encode(bytes(range(32))).decode() + "\n", encoding="utf-8")
     return {
         "DANACO_NEXUS_2_ENVIRONMENT": "produkcja",
         "DANACO_NEXUS_2_EVENTS_VALKEY_SOCKET": SOCKET,
         "DANACO_NEXUS_2_ISSUER": "https://identity.example/",
         "DANACO_NEXUS_2_CLOUD_DATABASE_URL_FILE": str(url_file),
         "DANACO_NEXUS_2_CLOUD_NEXTCLOUD_URL": "http://127.0.0.1:9292/",
+        "DANACO_NEXUS_2_CLOUD_NEXTCLOUD_ADMIN_USER": "nexus-cloud-admin",
+        "DANACO_NEXUS_2_CLOUD_NEXTCLOUD_ADMIN_PASSWORD_FILE": str(admin_file),
+        "DANACO_NEXUS_2_CLOUD_ACCOUNT_KEY_FILE": str(key_file),
         "DANACO_NEXUS_2_CLOUD_CLAMD_SOCKET": "/run/clamd.sock",
         "DANACO_NEXUS_2_CLOUD_VERSION": "1.2.3",
     }
@@ -42,13 +50,32 @@ def test_minimal_environment_gives_defaults(tmp_path: Path) -> None:
     assert settings.database_url == "postgresql+psycopg://nexus_cloud@/nexus_cloud"
     assert settings.event_bus.valkey_socket == SOCKET
     assert settings.probe_account is None
+    assert settings.nextcloud_admin.user == "nexus-cloud-admin"
+    assert settings.nextcloud_admin.password == "admin-secret"  # noqa: S105 - wartość testowa
+    assert settings.account_key == bytes(range(32))
+    assert "account_key" not in repr(settings)
+
+
+@pytest.mark.parametrize("content", ["not base64!", base64.b64encode(bytes(16)).decode()])
+def test_account_key_must_be_32_bytes_of_base64(tmp_path: Path, content: str) -> None:
+    environment = minimal(tmp_path)
+    Path(environment["DANACO_NEXUS_2_CLOUD_ACCOUNT_KEY_FILE"]).write_text(content, "utf-8")
+    with pytest.raises(SettingsError, match="DANACO_NEXUS_2_CLOUD_ACCOUNT_KEY_FILE"):
+        Settings.from_environment(environment)
 
 
 def test_all_missing_variables_are_reported_together() -> None:
     with pytest.raises(SettingsError) as error:
         Settings.from_environment({})
     message = str(error.value)
-    for name in ("DANACO_NEXUS_2_ENVIRONMENT", "DANACO_NEXUS_2_ISSUER", "DANACO_NEXUS_2_CLOUD_DATABASE_URL_FILE"):
+    for name in (
+        "DANACO_NEXUS_2_ENVIRONMENT",
+        "DANACO_NEXUS_2_ISSUER",
+        "DANACO_NEXUS_2_CLOUD_DATABASE_URL_FILE",
+        "DANACO_NEXUS_2_CLOUD_NEXTCLOUD_ADMIN_USER",
+        "DANACO_NEXUS_2_CLOUD_NEXTCLOUD_ADMIN_PASSWORD_FILE",
+        "DANACO_NEXUS_2_CLOUD_ACCOUNT_KEY_FILE",
+    ):
         assert name in message
 
 

@@ -16,7 +16,7 @@ from collections.abc import Sequence
 from fastapi import APIRouter, FastAPI
 
 from nexus_cloud import ports
-from nexus_cloud.api import health, me
+from nexus_cloud.api import files, health, me, uploads
 from nexus_cloud.errors import install_error_handlers
 from nexus_cloud.http_metrics import HttpMetricsMiddleware
 from nexus_cloud.internal import metrics as metrics_routes
@@ -48,6 +48,8 @@ def create_api_app(runtime: Runtime, routers: Sequence[APIRouter] = ()) -> FastA
     app = _new_app(runtime, "Nexus Cloud API")
     app.include_router(health.router)
     app.include_router(me.router, prefix=ports.API_PREFIX)
+    app.include_router(files.router, prefix=ports.API_PREFIX)
+    app.include_router(uploads.router, prefix=ports.API_PREFIX)
     for router in routers:
         app.include_router(router, prefix=ports.API_PREFIX)
     return app

@@ -11,6 +11,7 @@
 """Fixtures usługi: prawdziwy PostgreSQL, Valkey i clamd oraz lokalni wystawcy tokenów i
 Nextcloud."""
 
+import base64
 import subprocess
 import sys
 from collections.abc import Iterator
@@ -24,15 +25,18 @@ from fastapi.testclient import TestClient
 from nexus_cloud.app import create_api_app, create_internal_app
 from nexus_cloud.runtime import Runtime
 from nexus_cloud.settings import Settings
-from support import clamd_instance, postgres, tokens, valkey_instance
+from support import clamd_instance, fake_nextcloud, postgres, tokens, valkey_instance
 from support.clamd_instance import ClamdInstance
-from support.http_servers import FakeIdentity, FakeNextcloud
+from support.fake_nextcloud import FakeNextcloud
+from support.http_servers import FakeIdentity
 from support.postgres import PostgresCluster
 from support.valkey_instance import ValkeyInstance
 
 MIGRATIONS = Path(__file__).resolve().parents[3] / "databases" / "migrations" / "cloud"
 PROBE_USER = "readiness-probe"
 PROBE_PASSWORD = "probe-password"  # noqa: S105 - hasło konta testowego na lokalnym serwerze
+#: Klucz szyfrowania haseł kont w testach ma 32 bajty zakodowane w base64.
+ACCOUNT_KEY = base64.b64encode(b"k" * 32).decode()
 
 
 @pytest.fixture(scope="session")
@@ -111,6 +115,10 @@ def service_environment(
     database_file.write_text(cluster.url(database), encoding="utf-8")
     probe_file = tmp_path / "probe-password"
     probe_file.write_text(PROBE_PASSWORD, encoding="utf-8")
+    admin_file = tmp_path / "nextcloud-admin-password"
+    admin_file.write_text(fake_nextcloud.ADMIN_PASSWORD, encoding="utf-8")
+    key_file = tmp_path / "account-key"
+    key_file.write_text(ACCOUNT_KEY, encoding="utf-8")
     return {
         "DANACO_NEXUS_2_ENVIRONMENT": "test",
         "DANACO_NEXUS_2_EVENTS_VALKEY_SOCKET": valkey.socket,
@@ -118,6 +126,9 @@ def service_environment(
         "DANACO_NEXUS_2_JWKS_URL": f"{identity.server.url}/.well-known/jwks.json",
         "DANACO_NEXUS_2_CLOUD_DATABASE_URL_FILE": str(database_file),
         "DANACO_NEXUS_2_CLOUD_NEXTCLOUD_URL": nextcloud.server.url,
+        "DANACO_NEXUS_2_CLOUD_NEXTCLOUD_ADMIN_USER": fake_nextcloud.ADMIN_USER,
+        "DANACO_NEXUS_2_CLOUD_NEXTCLOUD_ADMIN_PASSWORD_FILE": str(admin_file),
+        "DANACO_NEXUS_2_CLOUD_ACCOUNT_KEY_FILE": str(key_file),
         "DANACO_NEXUS_2_CLOUD_CLAMD_SOCKET": daemon.socket,
         "DANACO_NEXUS_2_CLOUD_PROBE_USER": PROBE_USER,
         "DANACO_NEXUS_2_CLOUD_PROBE_PASSWORD_FILE": str(probe_file),

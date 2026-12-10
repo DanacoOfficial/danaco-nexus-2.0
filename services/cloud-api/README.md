@@ -41,6 +41,27 @@ uv run python ../../tools/cloud-generate-openapi.py
 ```
 Ostatnie polecenie zapisuje `contracts/schemas/cloud/openapi.json`; test `tests/test_openapi.py` sprawdza zgodność pliku z kodem.
 
+## Trasy plików
+Każda trasa działa na koncie Nextcloud o identyfikatorze `sub` z tokenu. Pierwsze żądanie konta zakłada konto Nextcloud z losowym hasłem zapisanym w tabeli `app.cloud_accounts`.
+
+| Metoda i ścieżka | Zakres | Działanie |
+|---|---|---|
+| `GET /files?path=&cursor=&limit=` | `nexus.cloud.read` | strona zawartości folderu (najwyżej 500 pozycji) |
+| `GET /files/info?path=` | `nexus.cloud.read` | opis pliku albo folderu |
+| `GET /files/content?path=&inline=` | `nexus.cloud.read` | pobranie pliku, nagłówek `Range` daje odpowiedź 206 |
+| `PUT /files/content?path=` | `nexus.cloud.write` | zapis do 100 MiB po skanie clamd; 201 nowy plik, 200 nadpisanie, `If-Match` daje 412 przy niezgodnym etag |
+| `POST /folders` | `nexus.cloud.write` | nowy folder (201); istniejący albo brak folderu nadrzędnego daje 409 |
+| `PATCH /files` | `nexus.cloud.write` | przeniesienie albo zmiana nazwy |
+| `POST /files/copy` | `nexus.cloud.write` | kopia (201) |
+| `POST /files/delete` | `nexus.cloud.write` | przeniesienie do kosza najwyżej 1000 ścieżek |
+| `POST /uploads` | `nexus.cloud.write` | start przesyłania kawałkami `{path, size, chunk_size}` (kawałek 5–100 MiB, domyślnie 10 MiB; sesja ważna 24 godziny); 413 dla pliku powyżej 10 000 kawałków po 100 MiB, 422 dla sesji ponad 10 000 kawałków, 429 przy braku miejsca |
+| `PUT /uploads/{upload_id}/chunks/{n}` | `nexus.cloud.write` | kawałek `n` (od 1) po skanie clamd; każdy kawałek oprócz ostatniego ma dokładnie `chunk_size` bajtów; 204 |
+| `GET /uploads/{upload_id}` | `nexus.cloud.write` | stan sesji i numery przyjętych kawałków (wznowienie) |
+| `POST /uploads/{upload_id}/complete` | `nexus.cloud.write` | złożenie pliku `{size, mtime}`; 409 przy brakujących kawałkach albo wygasłej sesji; 201 |
+| `DELETE /uploads/{upload_id}` | `nexus.cloud.write` | anulowanie i usunięcie przyjętych kawałków; 204 |
+
+Zapis, kopia i start przesyłania sprawdzają wolną przestrzeń konta (`quota-available-bytes` Nextclouda) przed przyjęciem treści. Przekroczenie kwoty daje błąd `plan-limit-exceeded` (429) z `limit_name=storage.bytes`, a plik ze złośliwym oprogramowaniem daje błąd `validation-failed` (422). Skan obejmuje każdy kawałek osobno, więc sygnatura przecięta granicą dwóch kawałków nie zostanie wykryta na tym etapie. Sesje przesyłania leżą w tabeli `app.upload_sessions`; przeterminowane sesje konta są usuwane przy starcie jego nowej sesji.
+
 ## Zmienne środowiska
 | Zmienna | Znaczenie |
 |---|---|
@@ -48,6 +69,8 @@ Ostatnie polecenie zapisuje `contracts/schemas/cloud/openapi.json`; test `tests/
 | `DANACO_NEXUS_2_JWKS_URL` | adres zestawu kluczy; domyślnie `<DANACO_NEXUS_2_ISSUER>/.well-known/jwks.json` |
 | `DANACO_NEXUS_2_CLOUD_DATABASE_URL_FILE` | plik z adresem bazy (wymagana) |
 | `DANACO_NEXUS_2_CLOUD_NEXTCLOUD_URL` | adres instancji Nextcloud (wymagana) |
+| `DANACO_NEXUS_2_CLOUD_NEXTCLOUD_ADMIN_USER`, `DANACO_NEXUS_2_CLOUD_NEXTCLOUD_ADMIN_PASSWORD_FILE` | konto administracyjne Nextcloud, którym usługa zakłada konta dysku (API provisioning OCS) (wymagane) |
+| `DANACO_NEXUS_2_CLOUD_ACCOUNT_KEY_FILE` | plik z kluczem 32 bajtów w base64 (`openssl rand -base64 32`); klucz szyfruje AES-256-GCM hasła kont Nextcloud w tabeli `app.cloud_accounts` (wymagana); zmiana klucza odcina dostęp do istniejących kont |
 | `DANACO_NEXUS_2_CLOUD_CLAMD_SOCKET` | gniazdo clamd (wymagana) |
 | `DANACO_NEXUS_2_CLOUD_API_PORT`, `DANACO_NEXUS_2_CLOUD_INTERNAL_PORT` | porty nasłuchu (domyślnie 9290 i 9291, tylko `127.0.0.1`) |
 | `DANACO_NEXUS_2_CLOUD_PROBE_USER`, `DANACO_NEXUS_2_CLOUD_PROBE_PASSWORD_FILE` | konto kontroli głębokiej (`kind=heavy`) |
@@ -58,7 +81,7 @@ Ostatnie polecenie zapisuje `contracts/schemas/cloud/openapi.json`; test `tests/
 ## Układ
 | Ścieżka | Rola |
 |---|---|
-| `src/nexus_cloud/` | kod: `settings.py`, `app.py`, `server.py`, `worker.py`, `auth.py`, `errors.py`, `api/`, `internal/`, `readiness/`, `scanning/` |
+| `src/nexus_cloud/` | kod: `settings.py`, `app.py`, `server.py`, `worker.py`, `auth.py`, `errors.py`, `api/`, `internal/`, `readiness/`, `scanning/`, `files/` (ścieżki), `nextcloud/` (WebDAV i konta) |
 | `tests/` | testy usługi (`support/` — instancje PostgreSQL, Valkey i clamd oraz lokalni wystawcy tokenów) i kontraktowe (`contract/`) |
 | `pyproject.toml`, `ruff.toml` | pakiet `nexus-cloud-api`, konfiguracja testów, typów i reguł ruff |
 

@@ -14,9 +14,11 @@ Sekrety nie trafiają do zmiennych wprost: zmienna `*_FILE` wskazuje plik, a śc
 jest liczona od `$CREDENTIALS_DIRECTORY` (systemd `LoadCredential`).
 """
 
+import base64
+import binascii
 import os
 from collections.abc import Mapping
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from importlib import metadata
 from pathlib import Path
 
@@ -30,6 +32,11 @@ ISSUER = "DANACO_NEXUS_2_ISSUER"
 JWKS_URL = "DANACO_NEXUS_2_JWKS_URL"
 DATABASE_URL_FILE = "DANACO_NEXUS_2_CLOUD_DATABASE_URL_FILE"
 NEXTCLOUD_URL = "DANACO_NEXUS_2_CLOUD_NEXTCLOUD_URL"
+NEXTCLOUD_ADMIN_USER = "DANACO_NEXUS_2_CLOUD_NEXTCLOUD_ADMIN_USER"
+NEXTCLOUD_ADMIN_PASSWORD_FILE = "DANACO_NEXUS_2_CLOUD_NEXTCLOUD_ADMIN_PASSWORD_FILE"  # noqa: S105
+ACCOUNT_KEY_FILE = "DANACO_NEXUS_2_CLOUD_ACCOUNT_KEY_FILE"
+#: Klucz szyfrowania haseł kont Nextcloud (AES-256-GCM) ma tyle bajtów.
+ACCOUNT_KEY_BYTES = 32
 CLAMD_SOCKET = "DANACO_NEXUS_2_CLOUD_CLAMD_SOCKET"
 API_PORT = "DANACO_NEXUS_2_CLOUD_API_PORT"
 INTERNAL_PORT = "DANACO_NEXUS_2_CLOUD_INTERNAL_PORT"
@@ -44,6 +51,9 @@ REQUIRED = (
     ISSUER,
     DATABASE_URL_FILE,
     NEXTCLOUD_URL,
+    NEXTCLOUD_ADMIN_USER,
+    NEXTCLOUD_ADMIN_PASSWORD_FILE,
+    ACCOUNT_KEY_FILE,
     CLAMD_SOCKET,
 )
 
@@ -54,6 +64,14 @@ class SettingsError(ValueError):
 
 @dataclass(frozen=True)
 class ProbeAccount:
+    user: str
+    password: str
+
+
+@dataclass(frozen=True)
+class NextcloudAdmin:
+    """Klasa przechowuje konto administracyjne Nextclouda do zakładania kont użytkowników."""
+
     user: str
     password: str
 
@@ -70,6 +88,8 @@ class Settings:
     nextcloud_url: str
     clamd_socket: str
     event_bus: EventBusSettings
+    nextcloud_admin: NextcloudAdmin
+    account_key: bytes = field(repr=False)
     probe_account: ProbeAccount | None = None
 
     @classmethod
@@ -130,6 +150,17 @@ def _probe_account(environ: Mapping[str, str]) -> ProbeAccount | None:
     return ProbeAccount(environ[PROBE_USER], read_secret(environ, PROBE_PASSWORD_FILE))
 
 
+def _account_key(environ: Mapping[str, str]) -> bytes:
+    """Funkcja czyta klucz szyfrowania haseł kont: 32 bajty zapisane w base64."""
+    try:
+        key = base64.b64decode(read_secret(environ, ACCOUNT_KEY_FILE), validate=True)
+    except binascii.Error as error:
+        raise ValueError(f"{ACCOUNT_KEY_FILE} musi wskazywać klucz w base64") from error
+    if len(key) != ACCOUNT_KEY_BYTES:
+        raise ValueError(f"{ACCOUNT_KEY_FILE} musi wskazywać klucz {ACCOUNT_KEY_BYTES} bajtów")
+    return key
+
+
 def _version(environ: Mapping[str, str]) -> str:
     return environ.get(VERSION) or metadata.version(PACKAGE_NAME)
 
@@ -147,6 +178,10 @@ def _build(environ: Mapping[str, str]) -> Settings:
         nextcloud_url=environ[NEXTCLOUD_URL].rstrip("/"),
         clamd_socket=environ[CLAMD_SOCKET],
         event_bus=_event_bus(environ),
+        nextcloud_admin=NextcloudAdmin(
+            environ[NEXTCLOUD_ADMIN_USER], read_secret(environ, NEXTCLOUD_ADMIN_PASSWORD_FILE)
+        ),
+        account_key=_account_key(environ),
         probe_account=_probe_account(environ),
     )
 

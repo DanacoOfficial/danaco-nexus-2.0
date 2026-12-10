@@ -22,6 +22,8 @@ dependencies = [
   "nexus-api-contracts",
   "nexus-events",
   "alembic>=1.18",
+  "defusedxml>=0.7,<1",
+  "cryptography>=45",
 ]
 
 [project.scripts]
@@ -36,7 +38,7 @@ build-backend = "hatchling.build"
 packages = ["src/nexus_cloud"]
 
 [dependency-groups]
-dev = ["pytest>=9", "pytest-cov>=7", "ruff>=0.15", "mypy>=1.19"]
+dev = ["pytest>=9", "pytest-cov>=7", "ruff>=0.15", "mypy>=1.19", "types-defusedxml>=0.7"]
 
 # Pakiety kontraktów leżą w korzeniu repozytorium (packages/*) i należą do obszaru roboczego uv.
 [tool.uv.sources]

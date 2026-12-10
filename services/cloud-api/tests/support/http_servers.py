@@ -8,9 +8,11 @@
 # Author:           Danaco Official
 # Version:          1.0.0, 2026-12-05
 # License:          see the LICENSE file or https://www.danaco-group.pl
-"""Lokalne serwery HTTP dla testów: wystawca tokenów (JWKS) i Nextcloud (`status.php`, WebDAV)."""
+"""Lokalne serwery HTTP dla testów: wspólny serwer wątkowy i wystawca tokenów (JWKS).
 
-import base64
+Nextcloud do testów (`status.php`, OCS, WebDAV) leży w `support.fake_nextcloud`.
+"""
+
 import json
 import threading
 from collections.abc import Callable
@@ -38,7 +40,8 @@ class LocalServer:
                 self.end_headers()
                 self.wfile.write(payload)
 
-            do_GET = do_PUT = do_DELETE = _serve
+            do_GET = do_PUT = do_DELETE = do_POST = _serve
+            do_PROPFIND = do_MKCOL = do_MOVE = do_COPY = do_PROPPATCH = _serve
 
             def log_message(self, *_: Any) -> None:
                 return
@@ -72,37 +75,6 @@ class FakeIdentity:
             return _json(503 if path == "/.well-known/jwks.json" else 404, {})
         return _json(200, self.jwks)
 
-
-class FakeNextcloud:
-    """Klasa udaje `status.php` ze stanem do przestawiania i WebDAV z jednym kontem (Basic)."""
-
-    def __init__(self, user: str, password: str) -> None:
-        self.installed = True
-        self.maintenance = False
-        self.accept_writes = True
-        self.files: dict[str, bytes] = {}
-        self._token = base64.b64encode(f"{user}:{password}".encode()).decode()
-        self._prefix = f"/remote.php/dav/files/{user}/"
-        self.server = LocalServer(self._handle)
-
-    def _handle(self, method: str, path: str, headers: dict[str, str], body: bytes) -> Reply:
-        if path == "/status.php":
-            return _json(200, {"installed": self.installed, "maintenance": self.maintenance})
-        if (
-            not path.startswith(self._prefix)
-            or headers.get("authorization") != f"Basic {self._token}"
-        ):
-            return 401, {}, b""
-        name = path.removeprefix(self._prefix)
-        if method == "PUT":
-            if not self.accept_writes:
-                return 507, {}, b""
-            self.files[name] = body
-            return 201, {}, b""
-        if method == "GET":
-            return (200, {}, self.files[name]) if name in self.files else (404, {}, b"")
-        self.files.pop(name, None)
-        return 204, {}, b""
 
 # Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
 # Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl

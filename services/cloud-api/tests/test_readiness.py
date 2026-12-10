@@ -24,7 +24,8 @@ from nexus_cloud.runtime import Runtime
 from nexus_cloud.settings import Settings
 from support.clamd_instance import ClamdInstance
 from support.events import provisioned_event
-from support.http_servers import FakeIdentity, FakeNextcloud
+from support.fake_nextcloud import FakeNextcloud
+from support.http_servers import FakeIdentity
 from support.postgres import PostgresCluster
 
 READY = "/health/ready"

@@ -1,0 +1,411 @@
+# Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+# Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+# https://github.com/DanacoOfficial | support@danaco-group.pl
+#
+# Module:           services/cloud-api/tests/support/fake_nextcloud.py
+# Responsibility:   Implements fake_nextcloud.
+# Dependencies:     none
+# Author:           Danaco Official
+# Version:          1.0.0, 2026-12-10
+# License:          see the LICENSE file or https://www.danaco-group.pl
+
+"""Nextcloud dla testów: ``status.php``, API provisioning OCS i WebDAV plików wielu kont.
+
+Drzewo plików każdego konta leży w pamięci. Serwer odtwarza zachowanie Nextclouda, na którym
+polega usługa: ``fileid`` i ``etag`` elementów, ``If-Match`` (412), ``Overwrite: F`` przy
+``MOVE`` i ``COPY`` (412), brak folderu nadrzędnego (409), istniejący folder przy ``MKCOL``
+(405), zakres bajtów ``Range`` (206), kwota konta (507) i kosz po ``DELETE``.
+"""
+
+import base64
+import itertools
+import json
+import mimetypes
+import threading
+import time
+from dataclasses import dataclass, field
+from email.utils import formatdate
+from typing import Any
+from urllib.parse import parse_qs, quote, unquote, urlsplit
+from xml.sax.saxutils import escape
+
+from support.http_servers import LocalServer, Reply
+
+ADMIN_USER = "nc-admin"
+ADMIN_PASSWORD = "nc-admin-password"  # noqa: S105 - konto testowe na lokalnym serwerze
+FILES_PREFIX = "/remote.php/dav/files/"
+UPLOADS_PREFIX = "/remote.php/dav/uploads/"
+#: Nextcloud zwraca tę wartość ``quota-available-bytes`` dla konta bez kwoty.
+UNLIMITED = -3
+OCS_USERS = "/ocs/v1.php/cloud/users"
+
+
+@dataclass
+class Node:
+    """Element drzewa: ``content`` = ``None`` oznacza folder."""
+
+    file_id: int
+    content: bytes | None
+    modified: float
+    etag: str
+    favorite: bool = False
+
+
+@dataclass
+class Account:
+    password: str
+    tree: dict[str, Node] = field(default_factory=dict)
+    trash: list[tuple[str, Node]] = field(default_factory=list)
+    quota: int | None = None
+    uploads: dict[str, dict[int, bytes]] = field(default_factory=dict)
+
+
+def _ocs(status: int, http_status: int = 200) -> Reply:
+    document = {"ocs": {"meta": {"statuscode": status}, "data": {}}}
+    return http_status, {"Content-Type": "application/json"}, json.dumps(document).encode()
+
+
+def _mime(path: str) -> str:
+    return mimetypes.guess_type(path)[0] or "application/octet-stream"
+
+
+def _parent(path: str) -> str:
+    head = path.rpartition("/")[0]
+    return head or "/"
+
+
+class FakeNextcloud:
+    """Klasa udaje instancję Nextcloud; ``files`` i ``accept_writes`` dotyczą konta próby."""
+
+    def __init__(self, user: str, password: str) -> None:
+        self.installed = True
+        self.maintenance = False
+        self.accept_writes = True
+        self.accounts: dict[str, Account] = {}
+        self.requests: list[tuple[str, str]] = []
+        self._ids = itertools.count(1000)
+        self._lock = threading.Lock()
+        self._probe_user = user
+        self._add_account(user, password)
+        self.server = LocalServer(self._handle)
+
+    @property
+    def files(self) -> dict[str, bytes]:
+        """Właściwość zwraca pliki konta próby: nazwa bez ukośnika i treść."""
+        tree = self.accounts[self._probe_user].tree
+        return {
+            path.lstrip("/"): node.content
+            for path, node in tree.items()
+            if node.content is not None
+        }
+
+    def _add_account(self, user: str, password: str) -> Account:
+        account = Account(password)
+        account.tree["/"] = self._node(None)
+        self.accounts[user] = account
+        return account
+
+    def _node(self, content: bytes | None) -> Node:
+        return Node(next(self._ids), content, time.time(), f"e{next(self._ids)}")
+
+    def _user(self, headers: dict[str, str]) -> tuple[str, str] | None:
+        value = headers.get("authorization", "")
+        if not value.startswith("Basic "):
+            return None
+        user, _, password = base64.b64decode(value[6:]).decode().partition(":")
+        return user, password
+
+    def _handle(self, method: str, path: str, headers: dict[str, str], body: bytes) -> Reply:
+        with self._lock:
+            self.requests.append((method, path))
+            if path == "/status.php":
+                status = {"installed": self.installed, "maintenance": self.maintenance}
+                return 200, {"Content-Type": "application/json"}, json.dumps(status).encode()
+            if path.startswith(OCS_USERS):
+                return self._provisioning(method, path, headers, body)
+            if path.startswith(FILES_PREFIX):
+                return self._dav(method, path, headers, body)
+            if path.startswith(UPLOADS_PREFIX):
+                return self._chunked(method, path, headers, body)
+            return 404, {}, b""
+
+    def _provisioning(self, method: str, path: str, headers: dict[str, str], body: bytes) -> Reply:
+        if self._user(headers) != (ADMIN_USER, ADMIN_PASSWORD) or "ocs-apirequest" not in headers:
+            return _ocs(997, 401)
+        form = {key: values[0] for key, values in parse_qs(body.decode()).items()}
+        if method == "POST" and path == OCS_USERS:
+            if form["userid"] in self.accounts:
+                return _ocs(102)
+            self._add_account(form["userid"], form["password"])
+            return _ocs(100)
+        user = unquote(path.removeprefix(OCS_USERS + "/"))
+        if method == "PUT" and user in self.accounts and form.get("key") == "password":
+            self.accounts[user].password = form["value"]
+            return _ocs(100)
+        return _ocs(998, 404)
+
+    def _dav(self, method: str, raw: str, headers: dict[str, str], body: bytes) -> Reply:
+        user, _, rest = unquote(urlsplit(raw).path).removeprefix(FILES_PREFIX).partition("/")
+        account = self.accounts.get(user)
+        if account is None or self._user(headers) != (user, account.password):
+            return 401, {}, b""
+        path = "/" + rest.rstrip("/") if rest.rstrip("/") else "/"
+        handler = getattr(self, f"_dav_{method.lower()}", None)
+        if handler is None:
+            return 405, {}, b""
+        reply: Reply = handler(user, account, path, headers, body)
+        return reply
+
+    def _dav_propfind(
+        self, user: str, account: Account, path: str, headers: dict[str, str], _body: bytes
+    ) -> Reply:
+        node = account.tree.get(path)
+        if node is None:
+            return 404, {}, b""
+        selected = [path]
+        if headers.get("depth") == "1" and node.content is None:
+            prefix = path.rstrip("/") + "/"
+            selected += sorted(
+                item
+                for item in account.tree
+                if item.startswith(prefix) and "/" not in item.removeprefix(prefix) and item != "/"
+            )
+        responses = "".join(self._response(user, item, account.tree[item]) for item in selected)
+        document = (
+            '<?xml version="1.0"?><d:multistatus xmlns:d="DAV:" '
+            f'xmlns:oc="http://owncloud.org/ns">{responses}</d:multistatus>'
+        )
+        return 207, {"Content-Type": "application/xml; charset=utf-8"}, document.encode()
+
+    def _size(self, account: Account, path: str) -> int:
+        node = account.tree[path]
+        if node.content is not None:
+            return len(node.content)
+        prefix = path.rstrip("/") + "/"
+        return sum(
+            len(item.content or b"")
+            for name, item in account.tree.items()
+            if name.startswith(prefix) and item.content is not None
+        )
+
+    def _response(self, user: str, path: str, node: Node) -> str:
+        href = quote(f"{FILES_PREFIX}{user}{path}" + ("/" if node.content is None else ""))
+        folder = node.content is None
+        account = self.accounts[user]
+        props = (
+            f"<d:getlastmodified>{formatdate(node.modified, usegmt=True)}</d:getlastmodified>"
+            f'<d:getetag>"{node.etag}"</d:getetag>'
+            f"<oc:fileid>{node.file_id}</oc:fileid>"
+            f"<oc:size>{self._size(account, path)}</oc:size>"
+            f"<oc:favorite>{1 if node.favorite else 0}</oc:favorite>"
+        )
+        if folder:
+            used = self._used(account)
+            available = UNLIMITED if account.quota is None else max(0, account.quota - used)
+            props += (
+                "<d:resourcetype><d:collection/></d:resourcetype>"
+                f"<d:quota-used-bytes>{used}</d:quota-used-bytes>"
+                f"<d:quota-available-bytes>{available}</d:quota-available-bytes>"
+            )
+        else:
+            props += (
+                f"<d:resourcetype/><d:getcontenttype>{_mime(path)}</d:getcontenttype>"
+                f"<d:getcontentlength>{len(node.content or b'')}</d:getcontentlength>"
+            )
+        return (
+            f"<d:response><d:href>{escape(href)}</d:href><d:propstat><d:prop>{props}</d:prop>"
+            "<d:status>HTTP/1.1 200 OK</d:status></d:propstat></d:response>"
+        )
+
+    def _dav_mkcol(
+        self, _user: str, account: Account, path: str, _headers: dict[str, str], _body: bytes
+    ) -> Reply:
+        if path in account.tree:
+            return 405, {}, b""
+        parent = account.tree.get(_parent(path))
+        if parent is None or parent.content is not None:
+            return 409, {}, b""
+        account.tree[path] = self._node(None)
+        return 201, {}, b""
+
+    def _used(self, account: Account) -> int:
+        return sum(len(node.content or b"") for node in account.tree.values())
+
+    def _dav_put(
+        self, user: str, account: Account, path: str, headers: dict[str, str], body: bytes
+    ) -> Reply:
+        parent = account.tree.get(_parent(path))
+        if parent is None or parent.content is not None:
+            return 409, {}, b""
+        current = account.tree.get(path)
+        expected = headers.get("if-match")
+        if expected is not None and (current is None or expected.strip('"') != current.etag):
+            return 412, {}, b""
+        previous = len(current.content or b"") if current else 0
+        over_quota = (
+            account.quota is not None and self._used(account) - previous + len(body) > account.quota
+        )
+        if (user == self._probe_user and not self.accept_writes) or over_quota:
+            return 507, {}, b""
+        node = self._node(body)
+        if current is not None:
+            node.file_id = current.file_id
+        account.tree[path] = node
+        return (204 if current else 201), {"ETag": f'"{node.etag}"'}, b""
+
+    def _dav_get(
+        self, _user: str, account: Account, path: str, headers: dict[str, str], _body: bytes
+    ) -> Reply:
+        node = account.tree.get(path)
+        if node is None or node.content is None:
+            return 404, {}, b""
+        content = node.content
+        reply_headers = {
+            "Content-Type": _mime(path),
+            "ETag": f'"{node.etag}"',
+            "Accept-Ranges": "bytes",
+        }
+        requested = headers.get("range", "")
+        if requested.startswith("bytes="):
+            first_raw, _, last_raw = requested.removeprefix("bytes=").partition("-")
+            first = int(first_raw or 0)
+            last = min(int(last_raw) if last_raw else len(content) - 1, len(content) - 1)
+            if first >= len(content):
+                return 416, {}, b""
+            reply_headers["Content-Range"] = f"bytes {first}-{last}/{len(content)}"
+            return 206, reply_headers, content[first : last + 1]
+        return 200, reply_headers, content
+
+    def _destination(self, user: str, headers: dict[str, str]) -> str:
+        target = unquote(urlsplit(headers["destination"]).path).removeprefix(
+            f"{FILES_PREFIX}{user}"
+        )
+        return target.rstrip("/") or "/"
+
+    def _transfer(
+        self, user: str, account: Account, path: str, headers: dict[str, str], *, keep: bool
+    ) -> Reply:
+        if path not in account.tree:
+            return 404, {}, b""
+        target = self._destination(user, headers)
+        parent = account.tree.get(_parent(target))
+        if parent is None or parent.content is not None:
+            return 409, {}, b""
+        existed = target in account.tree
+        if existed and headers.get("overwrite", "T") == "F":
+            return 412, {}, b""
+        moved = {
+            name: node
+            for name, node in account.tree.items()
+            if name == path or name.startswith(path.rstrip("/") + "/")
+        }
+        for name, node in moved.items():
+            new_name = target + name.removeprefix(path)
+            if keep:
+                account.tree[new_name] = self._node(node.content)
+            else:
+                del account.tree[name]
+                account.tree[new_name] = node
+        return (204 if existed else 201), {}, b""
+
+    def _dav_move(
+        self, user: str, account: Account, path: str, headers: dict[str, str], _body: bytes
+    ) -> Reply:
+        return self._transfer(user, account, path, headers, keep=False)
+
+    def _dav_copy(
+        self, user: str, account: Account, path: str, headers: dict[str, str], _body: bytes
+    ) -> Reply:
+        return self._transfer(user, account, path, headers, keep=True)
+
+    def _dav_delete(
+        self, _user: str, account: Account, path: str, _headers: dict[str, str], _body: bytes
+    ) -> Reply:
+        if path == "/" or path not in account.tree:
+            return 404, {}, b""
+        removed = [name for name in account.tree if name == path or name.startswith(path + "/")]
+        for name in removed:
+            account.trash.append((name, account.tree.pop(name)))
+        return 204, {}, b""
+
+    def _chunked(self, method: str, raw: str, headers: dict[str, str], body: bytes) -> Reply:
+        """Metoda odtwarza przesyłanie kawałkami Nextcloud (chunking v2)."""
+        user, _, rest = unquote(urlsplit(raw).path).removeprefix(UPLOADS_PREFIX).partition("/")
+        account = self.accounts.get(user)
+        if account is None or self._user(headers) != (user, account.password):
+            return 401, {}, b""
+        upload_id, _, part = rest.strip("/").partition("/")
+        chunks = account.uploads.get(upload_id)
+        if method == "MKCOL" and not part:
+            if chunks is not None:
+                return 405, {}, b""
+            account.uploads[upload_id] = {}
+            return 201, {}, b""
+        if chunks is None:
+            return 404, {}, b""
+        if method == "PUT" and part.isdigit() and 1 <= int(part) <= 10000:
+            chunks[int(part)] = body
+            return 201, {}, b""
+        if method == "PROPFIND" and not part:
+            return self._chunk_listing(user, upload_id, chunks)
+        if method == "DELETE" and not part:
+            del account.uploads[upload_id]
+            return 204, {}, b""
+        if method == "MOVE" and part == ".file":
+            return self._assemble(user, account, upload_id, headers)
+        return 405, {}, b""
+
+    def _chunk_listing(self, user: str, upload_id: str, chunks: dict[int, bytes]) -> Reply:
+        base = f"{UPLOADS_PREFIX}{user}/{upload_id}/"
+        folder = (
+            f"<d:response><d:href>{quote(base)}</d:href><d:propstat><d:prop>"
+            "<d:resourcetype><d:collection/></d:resourcetype></d:prop>"
+            "<d:status>HTTP/1.1 200 OK</d:status></d:propstat></d:response>"
+        )
+        responses = [folder]
+        responses += [
+            f"<d:response><d:href>{quote(base + str(number))}</d:href><d:propstat><d:prop>"
+            f"<d:resourcetype/><d:getcontentlength>{len(content)}</d:getcontentlength>"
+            "</d:prop><d:status>HTTP/1.1 200 OK</d:status></d:propstat></d:response>"
+            for number, content in sorted(chunks.items())
+        ]
+        document = '<?xml version="1.0"?><d:multistatus xmlns:d="DAV:">' + "".join(responses)
+        return (
+            207,
+            {"Content-Type": "application/xml; charset=utf-8"},
+            (document + "</d:multistatus>").encode(),
+        )
+
+    def _assemble(
+        self, user: str, account: Account, upload_id: str, headers: dict[str, str]
+    ) -> Reply:
+        content = b"".join(part for _, part in sorted(account.uploads[upload_id].items()))
+        total = headers.get("oc-total-length")
+        if total is not None and int(total) != len(content):
+            return 400, {}, b""
+        target = self._destination(user, headers)
+        parent = account.tree.get(_parent(target))
+        if parent is None or parent.content is not None:
+            return 409, {}, b""
+        current = account.tree.get(target)
+        previous = len(current.content or b"") if current else 0
+        if account.quota is not None and self._used(account) - previous + len(content) > (
+            account.quota
+        ):
+            return 507, {}, b""
+        node = self._node(content)
+        if current is not None:
+            node.file_id = current.file_id
+        account.tree[target] = node
+        del account.uploads[upload_id]
+        reply_headers = {"ETag": f'"{node.etag}"', "OC-FileId": str(node.file_id)}
+        return (204 if current else 201), reply_headers, b""
+
+    def account_files(self, user: str) -> dict[str, Any]:
+        """Metoda zwraca drzewo konta: ścieżka i treść (``None`` dla folderu)."""
+        return {path: node.content for path, node in self.accounts[user].tree.items()}
+
+
+# Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+# Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+# Support: support@danaco-group.pl
