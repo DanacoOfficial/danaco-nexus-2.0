@@ -19,6 +19,7 @@ from nexus_api_contracts.problems import ProblemError
 from pydantic import BaseModel, Field
 
 from nexus_chat.auth import Reader, Writer
+from nexus_chat.broker import fanout
 from nexus_chat.request_context import current_request_id
 from nexus_chat.runtime import Runtime
 from nexus_chat.service import conversations as service
@@ -160,6 +161,9 @@ async def create_conversation(
             conversation = await service.create_group(
                 session, runtime.outbox, actor, body.title, body.member_ids
             )
+            created = True
+    if created:
+        await fanout.conversation_changed(runtime, conversation.id, "created")
     return await _detail(runtime, caller.sub, conversation.id)
 
 
@@ -185,13 +189,21 @@ async def rename_conversation(
     runtime = _runtime(request)
     async with runtime.sessions() as session, session.begin():
         await listing.rename(session, _actor(caller.sub), conversation_id, body.title)
+    await fanout.conversation_changed(runtime, conversation_id, "title")
     return await _detail(runtime, caller.sub, conversation_id)
 
 
 @router.delete("/conversations/{conversation_id}", status_code=204)
 async def hide_conversation(request: Request, caller: Writer, conversation_id: str) -> Response:
-    async with _runtime(request).sessions() as session, session.begin():
-        await service.hide_or_close(session, _actor(caller.sub), conversation_id)
+    runtime = _runtime(request)
+    async with runtime.sessions() as session, session.begin():
+        closed = await service.hide_or_close(session, _actor(caller.sub), conversation_id)
+    await fanout.conversation_changed(
+        runtime,
+        conversation_id,
+        "closed" if closed else "hidden",
+        recipients=None if closed else [caller.sub],
+    )
     return Response(status_code=204)
 
 
@@ -214,6 +226,10 @@ async def add_members(
         added = await service.add_members(
             session, runtime.outbox, _actor(caller.sub), conversation_id, body.member_ids
         )
+    if added:
+        await fanout.conversation_event(
+            runtime, conversation_id, "member.added", 0, {"user_ids": added}
+        )
     return AddedMembers(added=added)
 
 
@@ -221,8 +237,10 @@ async def add_members(
 async def change_role(
     request: Request, caller: Writer, conversation_id: str, user_id: str, body: RoleChange
 ) -> Response:
-    async with _runtime(request).sessions() as session, session.begin():
+    runtime = _runtime(request)
+    async with runtime.sessions() as session, session.begin():
         await service.change_role(session, _actor(caller.sub), conversation_id, user_id, body.role)
+    await fanout.conversation_changed(runtime, conversation_id, "roles")
     return Response(status_code=204)
 
 
@@ -235,6 +253,9 @@ async def remove_member(
         await service.remove_member(
             session, runtime.outbox, _actor(caller.sub), conversation_id, user_id
         )
+    await fanout.conversation_event(
+        runtime, conversation_id, "member.removed", 0, {"user_id": user_id}, also=[user_id]
+    )
     return Response(status_code=204)
 
 
@@ -247,6 +268,9 @@ async def change_membership(
         await listing.update_membership(
             session, _actor(caller.sub), conversation_id, body.model_dump(exclude_unset=True)
         )
+    await fanout.conversation_changed(
+        runtime, conversation_id, "membership", recipients=[caller.sub]
+    )
     return await _detail(runtime, caller.sub, conversation_id)
 
 
@@ -257,6 +281,7 @@ async def accept_request(request: Request, caller: Writer, conversation_id: str)
         await service.decide_request(
             session, runtime.outbox, _actor(caller.sub), conversation_id, True
         )
+    await fanout.conversation_changed(runtime, conversation_id, "request")
     return Response(status_code=204)
 
 
@@ -267,6 +292,7 @@ async def decline_request(request: Request, caller: Writer, conversation_id: str
         await service.decide_request(
             session, runtime.outbox, _actor(caller.sub), conversation_id, False
         )
+    await fanout.conversation_changed(runtime, conversation_id, "request", also=[caller.sub])
     return Response(status_code=204)
 
 

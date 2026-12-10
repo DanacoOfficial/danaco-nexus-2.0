@@ -329,6 +329,20 @@ async def advance_read(session: AsyncSession, conversation_id: str, user_id: str
     return bool(getattr(result, "rowcount", 0))
 
 
+async def peers(session: AsyncSession, sub: str) -> list[str]:
+    """Funkcja zwraca konta, z którymi `sub` ma wspólną aktywną rozmowę."""
+    rows = await session.execute(
+        text(
+            "SELECT DISTINCT other.user_id FROM app.chat_members own "
+            "JOIN app.chat_members other ON other.conversation_id = own.conversation_id "
+            "WHERE own.user_id = :s AND own.state = 'active' AND other.state = 'active' "
+            "AND other.user_id <> :s ORDER BY other.user_id"
+        ),
+        {"s": sub},
+    )
+    return [row[0] for row in rows]
+
+
 async def blocked_between(session: AsyncSession, first: str, second: str) -> bool:
     value = await session.scalar(
         text(

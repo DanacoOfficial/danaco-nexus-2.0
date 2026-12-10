@@ -29,11 +29,26 @@ Trasy użytkownika wymagają tokenu `nexus-identity` z odbiorcą `nexus-chat` i 
 
 Rozmowa `direct` z nowym kontem jest prośbą: adresat ma stan `request`, widzi wiadomości, ale pisze dopiero po przyjęciu. Blokada w dowolną stronę odrzuca nową rozmowę i wysyłkę (409). Odmowy zależne od roli w rozmowie mają typ `conflict` (`conflict=state`), bo katalog problemów nie ma powodu `forbidden` dla ról członków. Zmiany zapisują zdarzenia `chat.conversation.created`, `chat.request.created`, `chat.member.added`, `chat.member.removed`, `chat.message.created`, `chat.message.edited`, `chat.message.deleted` i `chat.conversation.read` do `event_outbox` w tej samej transakcji; zdarzenia nie niosą treści wiadomości ani tytułów. `chat.conversation.read` powstaje najwyżej raz na 5 s na parę (konto, rozmowa) i tylko przy znaczniku `chat:notified:{sub}:{conversation_id}` w Valkey.
 
+## Broker WebSocket `/api/chat/v1/ws`
+Pierwsza ramka klienta to `hello` (limit 10 s); token przychodzi w nagłówku `Authorization` przy `Upgrade` (BFF, klient natywny) albo w polu `hello.token` (klient natywny), nigdy w adresie URL. Serwer odpowiada `ready` (`connection_id`, `session_resumed`, `heartbeat_s: 25`). Ramka `send` wywołuje tę samą funkcję co `POST /conversations/{id}/messages` i dostaje `ack` (`client_msg_id`, `message_id`, `seq`); ponowienie z tym samym `client_msg_id` zwraca ten sam `ack`. Ramki `read`, `typing` (`started`, `stopped`), `ping` (odpowiedź `pong`) i `reauth` obsługuje moduł `src/nexus_chat/broker/dispatch.py`; błędna ramka daje `error` (`code`, `detail`) bez zamykania połączenia.
+
+Po zatwierdzeniu transakcji trasy REST i broker dopisują zdarzenie (`message.sent`, `message.edited`, `message.deleted`, `member.added`, `member.removed`, `conversation.updated`, `receipt.updated`) do strumienia `chat:inbox:{sub}` każdego odbiorcy (`MAXLEN ~ 2000`, wygaśnięcie po 7 dniach) i publikują `wake` na kanale `chat.wake.{sub}`; proces trzymający połączenie czyta strumień od ostatniego wysłanego `stream_id`. `hello.resume_from` wznawia odczyt od wskazanego wpisu; przycięty albo utracony strumień daje `resync_required` (`stream_trimmed`, `stream_lost`) i klient synchronizuje się przez REST. Ramki `typing` i `presence` idą kanałem `chat.wake.{sub}` bez zapisu w strumieniu; obecność (`chat:presence:{sub}`, 90 s) i potwierdzenia odczytu respektują ustawienia `presence_visible`, `last_seen_visible` i `read_receipts`.
+
+| Kod zamknięcia | Przyczyna |
+|---|---|
+| 4401 | brak `hello` w 10 s, pierwsza ramka innego typu, brak albo nieważny token, token wygasł (kontrola co 60 s), `reauth` z tokenem innego konta |
+| 4408 | brak `ping` przez 60 s |
+| 4413 | ramka ponad 64 KiB (ramki ponad 1 MiB odrzuca biblioteka WebSocket kodem 1009) |
+| 4429 | ponad 120 ramek w 10 s |
+| 1013 | przepełniona kolejka wysyłki (1000 ramek) |
+| 1012 | restart procesu (`SIGTERM`): kolejki są opróżniane najwyżej 5 s |
+
 ## Wymagania
 - Python 3.12 i `uv`;
 - pakiety kontraktów z korzenia repozytorium: `packages/api-contracts-python`, `packages/app-contract-python`, `packages/events-python` (obszar roboczy `uv` w korzeniu);
 - PostgreSQL dostępny pod adresem z pliku wskazanego zmienną `DANACO_NEXUS_2_CHAT_DATABASE_URL_FILE`, ze schematem z migracji `databases/migrations/chat`;
-- Valkey szyny zdarzeń (gniazdo `DANACO_NEXUS_2_EVENTS_VALKEY_SOCKET`) i wystawca tokenów `nexus-identity` (JWKS).
+- Valkey szyny zdarzeń (gniazdo `DANACO_NEXUS_2_EVENTS_VALKEY_SOCKET`), opcjonalnie ulotna instancja Valkey brokera (gniazdo `DANACO_NEXUS_2_CHAT_VALKEY_SOCKET`) i wystawca tokenów `nexus-identity` (JWKS);
+- biblioteka `websockets` (zależność pakietu; uvicorn obsługuje broker implementacją `websockets-sansio`).
 
 ## Szybki start
 ```
@@ -51,7 +66,7 @@ uv run ruff check .
 uv run mypy
 uv run python ../../tools/chat-generate-openapi.py
 ```
-Ostatnie polecenie zapisuje `contracts/schemas/chat/openapi.json`; test `tests/contract/test_openapi.py` sprawdza, czy plik zgadza się z kodem. Testy `tests/api/test_conversations.py`, `tests/api/test_messages.py` i `tests/test_migrations.py` uruchamiają własny klaster PostgreSQL (`initdb`, `pg_ctl` w `PATH`, na przykład `PATH=/usr/lib/postgresql/18/bin:$PATH`), `valkey-server` i lokalny serwer JWKS; bez tych programów są pomijane.
+Ostatnie polecenie zapisuje `contracts/schemas/chat/openapi.json`; test `tests/contract/test_openapi.py` sprawdza, czy plik zgadza się z kodem. Testy `tests/api/test_conversations.py`, `tests/api/test_messages.py`, `tests/api/test_socket.py` (prawdziwy serwer uvicorn na wolnym porcie) i `tests/test_migrations.py` uruchamiają własny klaster PostgreSQL (`initdb`, `pg_ctl` w `PATH`, na przykład `PATH=/usr/lib/postgresql/18/bin:$PATH`), `valkey-server` i lokalny serwer JWKS; bez tych programów są pomijane.
 
 ## Zmienne środowiska
 | Zmienna | Znaczenie | Domyślnie |
@@ -62,6 +77,8 @@ Ostatnie polecenie zapisuje `contracts/schemas/chat/openapi.json`; test `tests/c
 | `DANACO_NEXUS_2_JWKS_URL` | adres kluczy JWKS | `<wystawca>/.well-known/jwks.json` |
 | `DANACO_NEXUS_2_EVENTS_VALKEY_SOCKET` | gniazdo Valkey szyny zdarzeń (wymagana) | brak |
 | `DANACO_NEXUS_2_EVENTS_VALKEY_USERNAME`, `DANACO_NEXUS_2_EVENTS_VALKEY_PASSWORD_FILE` | konto Valkey szyny zdarzeń | brak |
+| `DANACO_NEXUS_2_CHAT_VALKEY_SOCKET` | gniazdo ulotnej instancji Valkey brokera (skrzynki, kanały budzenia, obecność, znaczniki); bez niej broker używa instancji szyny zdarzeń | brak |
+| `DANACO_NEXUS_2_CHAT_VALKEY_USERNAME`, `DANACO_NEXUS_2_CHAT_VALKEY_PASSWORD_FILE` | konto ulotnej instancji Valkey | brak |
 | `DANACO_NEXUS_2_CHAT_EDIT_WINDOW_SECONDS` | czas na edycję wiadomości (sekundy) | 900 |
 | `DANACO_NEXUS_2_CHAT_API_PORT` | port API (1024-65535) | 9350 |
 | `DANACO_NEXUS_2_CHAT_INTERNAL_PORT` | port wewnętrzny (1024-65535, różny od portu API) | 9351 |

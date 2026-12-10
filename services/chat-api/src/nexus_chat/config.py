@@ -36,6 +36,11 @@ DEFAULT_EDIT_WINDOW_SECONDS = 900
 API_PORT = "DANACO_NEXUS_2_CHAT_API_PORT"
 INTERNAL_PORT = "DANACO_NEXUS_2_CHAT_INTERNAL_PORT"
 VERSION = "DANACO_NEXUS_2_CHAT_VERSION"
+#: Gniazdo ulotnej instancji Valkey (skrzynki brokera, obecność, limity); bez niej broker używa
+#: instancji szyny zdarzeń.
+EPHEMERAL_SOCKET = "DANACO_NEXUS_2_CHAT_VALKEY_SOCKET"
+EPHEMERAL_USERNAME = "DANACO_NEXUS_2_CHAT_VALKEY_USERNAME"
+EPHEMERAL_PASSWORD_FILE = "DANACO_NEXUS_2_CHAT_VALKEY_PASSWORD_FILE"
 LISTEN_HOST = "127.0.0.1"
 PACKAGE_NAME = "nexus-chat-api"
 MIN_PORT = 1024
@@ -58,6 +63,7 @@ class Settings:
     jwks_url: str
     event_bus: EventBusSettings
     edit_window_seconds: int = DEFAULT_EDIT_WINDOW_SECONDS
+    ephemeral: EventBusSettings | None = None
 
     @classmethod
     def from_environment(cls, environ: Mapping[str, str] | None = None) -> "Settings":
@@ -109,6 +115,20 @@ def _event_bus(environ: Mapping[str, str]) -> EventBusSettings:
     )
 
 
+def _ephemeral(environ: Mapping[str, str]) -> EventBusSettings | None:
+    socket = environ.get(EPHEMERAL_SOCKET)
+    if not socket:
+        return None
+    return EventBusSettings(
+        environment=environ[ENVIRONMENT],
+        valkey_socket=socket,
+        valkey_username=environ.get(EPHEMERAL_USERNAME),
+        valkey_password=read_secret(environ, EPHEMERAL_PASSWORD_FILE)
+        if environ.get(EPHEMERAL_PASSWORD_FILE)
+        else None,
+    )
+
+
 def _edit_window(environ: Mapping[str, str]) -> int:
     raw = environ.get(EDIT_WINDOW)
     if raw is None:
@@ -137,6 +157,7 @@ def _build(environ: Mapping[str, str]) -> Settings:
         jwks_url=environ.get(JWKS_URL) or f"{issuer}/.well-known/jwks.json",
         event_bus=_event_bus(environ),
         edit_window_seconds=_edit_window(environ),
+        ephemeral=_ephemeral(environ),
     )
 
 

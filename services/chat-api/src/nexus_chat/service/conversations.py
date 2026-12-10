@@ -269,16 +269,19 @@ async def decide_request(
     )
 
 
-async def hide_or_close(session: AsyncSession, actor: Actor, conversation_id: str) -> None:
-    """Funkcja ukrywa rozmowę u wywołującego; właściciel grupy zamyka grupę dla wszystkich."""
+async def hide_or_close(session: AsyncSession, actor: Actor, conversation_id: str) -> bool:
+    """Funkcja ukrywa rozmowę u wywołującego; właściciel grupy zamyka grupę dla wszystkich.
+    Wynik mówi, czy grupa została zamknięta."""
     conversation, me = await require_member(
         session, conversation_id, actor.sub, states=("active", "request")
     )
-    if conversation.kind == "group" and me.role == "owner":
+    closing = conversation.kind == "group" and me.role == "owner"
+    if closing:
         await store.close(session, conversation_id)
     await store.update_membership(
         session, conversation_id, actor.sub, {"hidden_at": datetime.now(UTC)}
     )
+    return closing
 
 
 # Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.

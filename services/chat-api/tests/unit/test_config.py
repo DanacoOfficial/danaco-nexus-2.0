@@ -50,6 +50,19 @@ def test_edit_window_must_be_a_number_of_seconds(environ: dict[str, str]) -> Non
         Settings.from_environment(environ)
 
 
+def test_ephemeral_valkey_is_optional(environ: dict[str, str], tmp_path: Path) -> None:
+    assert Settings.from_environment(environ).ephemeral is None
+    password = tmp_path / "valkey-password"
+    password.write_text("tajne\n", encoding="utf-8")
+    environ["DANACO_NEXUS_2_CHAT_VALKEY_SOCKET"] = "/run/valkey/cache.sock"
+    environ["DANACO_NEXUS_2_CHAT_VALKEY_USERNAME"] = "nexus_chat"
+    environ["DANACO_NEXUS_2_CHAT_VALKEY_PASSWORD_FILE"] = str(password)
+    ephemeral = Settings.from_environment(environ).ephemeral
+    assert ephemeral is not None
+    assert ephemeral.valkey_socket == "/run/valkey/cache.sock"
+    assert (ephemeral.valkey_username, ephemeral.valkey_password) == ("nexus_chat", "tajne")
+
+
 def test_explicit_values_override_defaults(environ: dict[str, str]) -> None:
     environ |= {
         "DANACO_NEXUS_2_CHAT_API_PORT": "9400",

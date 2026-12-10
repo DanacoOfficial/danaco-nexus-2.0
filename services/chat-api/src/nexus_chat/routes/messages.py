@@ -13,12 +13,13 @@
 
 import uuid
 from datetime import datetime
-from typing import Annotated, Final, Literal
+from typing import Annotated, Literal
 
 from fastapi import APIRouter, Query, Request, Response
 from pydantic import BaseModel, Field
 
 from nexus_chat.auth import Reader, Writer
+from nexus_chat.broker import fanout
 from nexus_chat.request_context import current_request_id
 from nexus_chat.runtime import Runtime
 from nexus_chat.service import messages as service
@@ -26,9 +27,6 @@ from nexus_chat.service.conversations import Actor
 from nexus_chat.service.messages import Message
 
 router = APIRouter()
-
-#: Zdarzenie `chat.conversation.read` dla pary (konto, rozmowa) powstaje najwyżej raz na tyle sekund.
-READ_EVENT_INTERVAL_SECONDS: Final = 5
 
 
 class SendMessage(BaseModel):
@@ -115,7 +113,11 @@ async def send_message(
         message, created = await service.send(
             session, runtime.outbox, _actor(caller.sub), conversation_id, draft
         )
-    if not created:
+    if created:
+        await fanout.conversation_event(
+            runtime, conversation_id, "message.sent", message.seq, fanout.message_payload(message)
+        )
+    else:
         response.status_code = 200
     return _item(message)
 
@@ -134,6 +136,13 @@ async def edit_message(
             body.body,
             runtime.settings.edit_window_seconds,
         )
+    await fanout.conversation_event(
+        runtime,
+        message.conversation_id,
+        "message.edited",
+        message.seq,
+        fanout.message_payload(message),
+    )
     return _item(message)
 
 
@@ -143,17 +152,18 @@ async def delete_message(
 ) -> Response:
     runtime = _runtime(request)
     async with runtime.sessions() as session, session.begin():
-        await service.delete(session, runtime.outbox, _actor(caller.sub), message_id, scope)
+        message = await service.delete(
+            session, runtime.outbox, _actor(caller.sub), message_id, scope
+        )
+    await fanout.conversation_event(
+        runtime,
+        message.conversation_id,
+        "message.deleted",
+        message.seq,
+        {"message_id": message.id, "scope": scope},
+        recipients=[caller.sub] if scope == "me" else None,
+    )
     return Response(status_code=204)
-
-
-async def _should_announce_read(runtime: Runtime, sub: str, conversation_id: str) -> bool:
-    """Funkcja zezwala na zdarzenie odczytu, gdy centrum powiadomień oznaczyło nieprzeczytane
-    powiadomienie i od poprzedniego zdarzenia minęło `READ_EVENT_INTERVAL_SECONDS`."""
-    if not await runtime.valkey.exists(f"chat:notified:{sub}:{conversation_id}"):
-        return False
-    throttle = f"chat:read-event:{sub}:{conversation_id}"
-    return bool(await runtime.valkey.set(throttle, "1", nx=True, ex=READ_EVENT_INTERVAL_SECONDS))
 
 
 @router.post("/conversations/{conversation_id}/read")
@@ -161,11 +171,12 @@ async def mark_read(
     request: Request, caller: Writer, conversation_id: str, body: ReadCursor
 ) -> ReadState:
     runtime = _runtime(request)
-    announce = await _should_announce_read(runtime, caller.sub, conversation_id)
+    announce = await fanout.should_announce_read(runtime, caller.sub, conversation_id)
     async with runtime.sessions() as session, session.begin():
         cursor = await service.mark_read(
             session, runtime.outbox, _actor(caller.sub), conversation_id, body.seq, announce
         )
+    await fanout.receipt(runtime, conversation_id, caller.sub, cursor)
     return ReadState(last_read_seq=cursor)
 
 

@@ -212,12 +212,13 @@ async def edit(
 
 async def delete(
     session: AsyncSession, outbox: Outbox, actor: Actor, message_id: str, scope: str
-) -> None:
-    """Funkcja ukrywa wiadomość u wywołującego (`me`) albo usuwa ją u wszystkich (`all`)."""
+) -> Message:
+    """Funkcja ukrywa wiadomość u wywołującego (`me`) albo usuwa ją u wszystkich (`all`) i zwraca
+    wiadomość sprzed zmiany."""
     message, member = await _own_message(session, actor, message_id)
     if scope == "me":
         await store.hide(session, message_id, actor.sub)
-        return
+        return message
     conversation = await conversation_store.get(session, message.conversation_id)
     may_moderate = (
         conversation is not None
@@ -231,7 +232,7 @@ async def delete(
             conflict="state",
         )
     if message.deleted_at is not None:
-        return
+        return message
     await store.tombstone(session, message_id)
     await events.publish(
         session,
@@ -241,6 +242,7 @@ async def delete(
         {"object_id": message_id, "conversation_id": message.conversation_id, "scope": "all"},
         actor.request_id,
     )
+    return message
 
 
 async def mark_read(

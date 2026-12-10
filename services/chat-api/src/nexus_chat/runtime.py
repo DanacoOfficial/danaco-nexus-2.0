@@ -19,6 +19,7 @@ from sqlalchemy.ext.asyncio import AsyncEngine, AsyncSession, async_sessionmaker
 from valkey.asyncio import Valkey
 
 from nexus_chat import auth, database
+from nexus_chat.broker.registry import Broker
 from nexus_chat.config import Settings
 from nexus_chat.metrics import ServiceMetrics
 
@@ -31,10 +32,23 @@ class Runtime:
     metrics: ServiceMetrics
     valkey: Valkey
     verifier: TokenVerifier
+    #: Pole wskazuje ulotną instancję Valkey brokera, a bez osobnej konfiguracji przyjmuje
+    #: klienta `valkey`.
+    ephemeral: Valkey | None = None
     outbox: Outbox = field(init=False)
+    broker: Broker = field(init=False)
 
     def __post_init__(self) -> None:
         self.outbox = Outbox(self.settings.environment)
+        self.broker = Broker()
+        if self.ephemeral is None:
+            self.ephemeral = self.valkey
+
+    @property
+    def cache(self) -> Valkey:
+        """Właściwość zwraca klienta ulotnej instancji Valkey, który obsługuje skrzynki, kanały
+        budzenia, obecność i znaczniki."""
+        return self.ephemeral if self.ephemeral is not None else self.valkey
 
     @classmethod
     def open(cls, settings: Settings) -> "Runtime":
@@ -46,9 +60,12 @@ class Runtime:
             metrics=ServiceMetrics(settings.environment),
             valkey=connect(settings.event_bus),
             verifier=auth.build_verifier(settings),
+            ephemeral=connect(settings.ephemeral) if settings.ephemeral else None,
         )
 
     async def close(self) -> None:
+        if self.ephemeral is not None and self.ephemeral is not self.valkey:
+            await self.ephemeral.aclose()
         await self.valkey.aclose()
         await self.engine.dispose()
 

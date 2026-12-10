@@ -20,6 +20,7 @@ import uvicorn
 from starlette.types import ASGIApp
 
 from nexus_chat.app import create_api_app
+from nexus_chat.broker import protocol
 from nexus_chat.config import LISTEN_HOST, Settings, SettingsError
 from nexus_chat.internal_app import create_internal_app
 from nexus_chat.runtime import Runtime
@@ -33,22 +34,42 @@ class _Listener(uvicorn.Server):
         yield
 
 
-def _server(app: ASGIApp, port: int) -> uvicorn.Server:
-    config = uvicorn.Config(app, host=LISTEN_HOST, port=port, log_level="warning", access_log=False)
+#: Biblioteka WebSocket odrzuca kodem 1009 ramki ponad ten rozmiar; mniejsze ramki ponad
+#: `MAX_CLIENT_FRAME_BYTES` zamyka broker kodem 4413.
+WS_TRANSPORT_MAX_BYTES = 1024 * 1024
+
+
+def listener(app: ASGIApp, port: int) -> uvicorn.Server:
+    config = uvicorn.Config(
+        app,
+        host=LISTEN_HOST,
+        port=port,
+        log_level="warning",
+        access_log=False,
+        ws="websockets-sansio",
+        ws_max_size=WS_TRANSPORT_MAX_BYTES,
+        ws_ping_interval=None,
+    )
     return _Listener(config)
 
 
 async def serve(runtime: Runtime) -> None:
     settings = runtime.settings
     servers = [
-        _server(create_api_app(runtime), settings.api_port),
-        _server(create_internal_app(runtime), settings.internal_port),
+        listener(create_api_app(runtime), settings.api_port),
+        listener(create_internal_app(runtime), settings.internal_port),
     ]
     loop = asyncio.get_running_loop()
+    stopping: set[asyncio.Task[None]] = set()
 
-    def stop() -> None:
+    async def shutdown() -> None:
+        await runtime.broker.shutdown(protocol.CLOSE_RESTART, "restart procesu")
         for server in servers:
             server.should_exit = True
+
+    def stop() -> None:
+        if not stopping:
+            stopping.add(loop.create_task(shutdown()))
 
     for sig in (signal.SIGINT, signal.SIGTERM):
         loop.add_signal_handler(sig, stop)
@@ -65,6 +86,7 @@ def main() -> None:
     except SettingsError as error:
         raise SystemExit(f"konfiguracja usługi niepoprawna: {error}") from error
     asyncio.run(serve(Runtime.open(settings)))
+
 
 # Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
 # Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl

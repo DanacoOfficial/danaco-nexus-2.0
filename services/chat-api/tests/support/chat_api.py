@@ -48,6 +48,20 @@ async def direct(api: httpx.AsyncClient, sender: str, other: str) -> dict[str, A
     return body
 
 
+async def group(
+    api: httpx.AsyncClient, owner: str, members: list[str], title: str = "Zespół"
+) -> dict[str, Any]:
+    """Funkcja zakłada grupę konta `owner` z członkami `members`."""
+    response = await api.post(
+        "/api/chat/v1/conversations",
+        headers=headers_for(owner),
+        json={"kind": "group", "title": title, "member_ids": members},
+    )
+    assert response.status_code == 201, response.text
+    body: dict[str, Any] = response.json()
+    return body
+
+
 # Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
 # Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
 # Support: support@danaco-group.pl
