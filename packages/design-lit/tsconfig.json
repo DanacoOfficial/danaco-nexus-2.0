@@ -6,6 +6,7 @@
     "types": ["node"],
     "paths": {
       "@nexus/design-icons/lit": ["../design-icons/src/lit/index.ts"],
+      "@nexus/design-icons/react": ["../design-icons/src/react/index.ts"],
       "@nexus/design-styles": ["../design-styles/src/index.ts"],
       "@nexus/design-react": ["../design-react/src/index.ts"],
       "@nexus/design-react/*": ["../design-react/src/*"]
