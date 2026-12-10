@@ -108,6 +108,7 @@ export const pl = {
   },
   appNames: {
     home: "Nexus Home",
+    agent: "Nexus Agent",
     mail: "Nexus Mail",
     calendar: "Nexus Calendar",
     chat: "Nexus Chat",

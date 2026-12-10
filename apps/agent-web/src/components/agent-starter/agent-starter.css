@@ -1,0 +1,76 @@
+/* Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved. */
+/* Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl */
+/* https://github.com/DanacoOfficial | support@danaco-group.pl */
+
+.agent-starter {
+  display: flex;
+  flex-direction: column;
+  gap: var(--nx-space-3);
+  inline-size: 100%;
+  max-inline-size: 48rem;
+  margin: auto;
+}
+
+.agent-starter-title {
+  margin: 0;
+  font: var(--nx-text-style-h4);
+}
+
+.agent-starter-text {
+  margin: 0;
+  color: var(--nx-muted);
+  font: var(--nx-text-style-body);
+}
+
+.agent-starter-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(12rem, 1fr));
+  gap: var(--nx-space-3);
+  margin: var(--nx-space-2) 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.agent-starter-task {
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  gap: var(--nx-space-1);
+  inline-size: 100%;
+  block-size: 100%;
+  padding: var(--nx-space-4);
+  border: var(--nx-border-width-thin) solid var(--nx-line);
+  border-radius: var(--nx-radius-lg);
+  background: var(--nx-raised);
+  color: var(--nx-fg);
+  text-align: start;
+  cursor: pointer;
+}
+
+.agent-starter-task:hover:not(:disabled) {
+  border-color: var(--nx-accent);
+  background: var(--nx-accent-soft);
+}
+
+.agent-starter-task:focus-visible {
+  outline: var(--nx-border-width-focus) solid var(--nx-accent);
+  outline-offset: var(--nx-border-width-focus-offset);
+}
+
+.agent-starter-task:disabled {
+  cursor: default;
+  opacity: 0.6;
+}
+
+.agent-starter-task-title {
+  font: var(--nx-text-style-label);
+}
+
+.agent-starter-task-text {
+  color: var(--nx-muted);
+  font: var(--nx-text-style-caption);
+}
+
+/* Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved. */
+/* Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl */
+/* Support: support@danaco-group.pl */

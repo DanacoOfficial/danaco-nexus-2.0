@@ -1,0 +1,33 @@
+/* Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved. */
+/* Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl */
+/* https://github.com/DanacoOfficial | support@danaco-group.pl */
+
+.agent-composer {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: end;
+  gap: var(--nx-space-2);
+  padding: var(--nx-space-3) var(--nx-space-4);
+  border-block-start: var(--nx-border-width-thin) solid var(--nx-line);
+  background: var(--nx-app);
+}
+
+.agent-composer-field {
+  min-inline-size: 0;
+}
+
+.agent-composer-actions {
+  display: flex;
+  gap: var(--nx-space-2);
+}
+
+.agent-composer-note {
+  grid-column: 1 / -1;
+  margin: 0;
+  color: var(--nx-muted);
+  font: var(--nx-text-style-caption);
+}
+
+/* Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved. */
+/* Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl */
+/* Support: support@danaco-group.pl */

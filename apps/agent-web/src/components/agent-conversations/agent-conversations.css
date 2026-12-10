@@ -1,0 +1,79 @@
+/* Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved. */
+/* Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl */
+/* https://github.com/DanacoOfficial | support@danaco-group.pl */
+
+.agent-conversations {
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  block-size: 100%;
+  min-block-size: 0;
+}
+
+.agent-conversations-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--nx-space-2);
+  padding: var(--nx-space-3) var(--nx-space-4);
+  border-block-end: var(--nx-border-width-thin) solid var(--nx-line);
+}
+
+.agent-conversations-heading {
+  margin: 0;
+  font: var(--nx-text-style-h4);
+}
+
+.agent-conversations-list {
+  flex: 1;
+  min-block-size: 0;
+  margin: 0;
+  padding: var(--nx-space-2);
+  overflow-y: auto;
+  list-style: none;
+}
+
+.agent-conversations-item {
+  display: flex;
+  flex-direction: column;
+  gap: var(--nx-space-1);
+  padding: var(--nx-space-3);
+  border-radius: var(--nx-radius-md);
+  color: var(--nx-fg);
+  text-decoration: none;
+}
+
+.agent-conversations-item:hover {
+  background: var(--nx-accent-soft);
+}
+
+.agent-conversations-item[aria-current="page"] {
+  background: var(--nx-accent-soft);
+}
+
+.agent-conversations-item:focus-visible {
+  outline: var(--nx-border-width-focus) solid var(--nx-accent);
+  outline-offset: var(--nx-border-width-focus-offset);
+}
+
+.agent-conversations-title {
+  overflow: hidden;
+  font: var(--nx-text-style-label);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.agent-conversations-meta {
+  display: flex;
+  gap: var(--nx-space-2);
+  color: var(--nx-muted);
+  font: var(--nx-text-style-caption);
+}
+
+.agent-conversations-active {
+  color: var(--nx-accent);
+}
+
+/* Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved. */
+/* Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl */
+/* Support: support@danaco-group.pl */

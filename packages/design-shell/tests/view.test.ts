@@ -84,6 +84,7 @@ describe("buildShellView", () => {
     expect(buildShellView("inna", state({ status: "error" })).productName).toBe("inna");
     expect(buildShellView("chat", state({ status: "error" })).productName).toBe("Nexus Chat");
     expect(buildShellView("cloud", state({ status: "error" })).productName).toBe("Nexus Cloud");
+    expect(buildShellView("agent", state({ status: "error" })).productName).toBe("Nexus Agent");
   });
 
   it("nadpisania aplikacji mają pierwszeństwo przed kontekstem", () => {

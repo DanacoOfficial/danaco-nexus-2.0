@@ -1,0 +1,58 @@
+/* Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved. */
+/* Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl */
+/* https://github.com/DanacoOfficial | support@danaco-group.pl */
+
+.agent-message {
+  display: flex;
+  flex-direction: column;
+  gap: var(--nx-space-1);
+  max-inline-size: min(48rem, 100%);
+}
+
+.agent-message[data-role="user"] {
+  align-self: flex-end;
+  align-items: flex-end;
+}
+
+.agent-message[data-role="assistant"] {
+  align-self: flex-start;
+  align-items: flex-start;
+}
+
+.agent-message-bubble {
+  box-sizing: border-box;
+  max-inline-size: 100%;
+  padding: var(--nx-space-3) var(--nx-space-4);
+  border-radius: var(--nx-radius-lg);
+  font: var(--nx-text-style-body);
+  overflow-wrap: anywhere;
+}
+
+.agent-message[data-role="user"] .agent-message-bubble {
+  background: var(--nx-accent-soft);
+  color: var(--nx-fg);
+}
+
+.agent-message[data-role="assistant"] .agent-message-bubble {
+  background: var(--nx-raised);
+  border: var(--nx-border-width-thin) solid var(--nx-line);
+  color: var(--nx-fg);
+}
+
+.agent-message-paragraph {
+  margin: 0;
+  white-space: pre-wrap;
+}
+
+.agent-message-paragraph + .agent-message-paragraph {
+  margin-block-start: var(--nx-space-3);
+}
+
+.agent-message-time {
+  color: var(--nx-muted);
+  font: var(--nx-text-style-caption);
+}
+
+/* Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved. */
+/* Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl */
+/* Support: support@danaco-group.pl */

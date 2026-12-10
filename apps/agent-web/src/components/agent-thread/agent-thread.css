@@ -1,0 +1,79 @@
+/* Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved. */
+/* Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl */
+/* https://github.com/DanacoOfficial | support@danaco-group.pl */
+
+.agent-thread {
+  display: flex;
+  flex-direction: column;
+  block-size: 100%;
+  min-block-size: 0;
+}
+
+.agent-thread-header {
+  display: flex;
+  align-items: center;
+  gap: var(--nx-space-2);
+  padding: var(--nx-space-3) var(--nx-space-4);
+  border-block-end: var(--nx-border-width-thin) solid var(--nx-line);
+}
+
+.agent-thread-back {
+  display: none;
+  color: var(--nx-fg);
+}
+
+.agent-thread-back:focus-visible {
+  outline: var(--nx-border-width-focus) solid var(--nx-accent);
+  outline-offset: var(--nx-border-width-focus-offset);
+}
+
+.agent-thread-title {
+  flex: 1;
+  min-inline-size: 0;
+  margin: 0;
+  overflow: hidden;
+  font: var(--nx-text-style-h4);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.agent-thread-body {
+  display: grid;
+  flex: 1;
+  grid-template-rows: minmax(0, 1fr);
+  min-block-size: 0;
+}
+
+.agent-thread-messages {
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  gap: var(--nx-space-4);
+  padding: var(--nx-space-4);
+  overflow-y: auto;
+}
+
+.agent-thread-status {
+  display: flex;
+  align-items: center;
+  gap: var(--nx-space-2);
+  margin: var(--nx-space-3) 0 0;
+  color: var(--nx-muted);
+  font: var(--nx-text-style-caption);
+}
+
+.agent-thread-error {
+  margin: 0;
+  color: var(--nx-danger);
+  font: var(--nx-text-style-caption);
+}
+
+@media (width < 48rem) {
+  .agent-thread-back {
+    display: inline-flex;
+  }
+}
+
+/* Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved. */
+/* Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl */
+/* Support: support@danaco-group.pl */
