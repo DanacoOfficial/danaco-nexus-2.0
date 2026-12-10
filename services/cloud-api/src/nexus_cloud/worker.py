@@ -9,41 +9,57 @@
 # Version:          1.0.0, 2026-12-05
 # License:          see the LICENSE file or https://www.danaco-group.pl
 """Proces roboczy: relay `event_outbox` — Valkey Streams (`nexus:events:cloud`) i okresowe sprzątanie
-bazy (`nexus_cloud.maintenance`)."""
+bazy (`nexus_cloud.maintenance`) oraz konsument grupy `cloud.events` (`nexus_cloud.identity_events`).
+"""
 
 import asyncio
 import logging
 import signal
 
 from nexus_events import Metrics, OutboxRelay
+from nexus_events.consumer import Consumer
 
-from nexus_cloud import database, maintenance
+from nexus_cloud import identity_events, maintenance
 from nexus_cloud.metrics import COMPONENT
+from nexus_cloud.runtime import Runtime
 from nexus_cloud.settings import Settings, SettingsError
 
 LOGGER = logging.getLogger("nexus_cloud.worker")
 
 
 async def run(settings: Settings) -> None:
-    relay = OutboxRelay(settings.database_url, settings.event_bus, Metrics(COMPONENT))
-    engine = database.create_engine(settings.database_url)
+    metrics = Metrics(COMPONENT)
+    relay = OutboxRelay(settings.database_url, settings.event_bus, metrics)
+    runtime = Runtime.open(settings)
+    consumer = Consumer(
+        "cloud.events",
+        identity_events.handler(runtime),
+        settings.event_bus,
+        session_factory=runtime.sessions,
+        metrics=metrics,
+    )
     stop = asyncio.Event()
 
     def shutdown() -> None:
         stop.set()
         relay.stop()
+        consumer.stop()
 
     loop = asyncio.get_running_loop()
     for sig in (signal.SIGINT, signal.SIGTERM):
         loop.add_signal_handler(sig, shutdown)
-    cleanup = asyncio.create_task(maintenance.run_forever(database.create_sessions(engine), stop))
+    cleanup = asyncio.create_task(maintenance.run_forever(runtime.sessions, stop))
+    consuming = asyncio.create_task(consumer.run())
     try:
         await relay.run()
     finally:
         stop.set()
+        consumer.stop()
         await cleanup
+        await asyncio.gather(consuming, return_exceptions=True)
+        await consumer.close()
         await relay.close()
-        await engine.dispose()
+        await runtime.close()
 
 
 def main() -> None:

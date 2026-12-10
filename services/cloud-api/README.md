@@ -11,7 +11,7 @@
 # cloud-api
 
 ## Cel
-Usługa API Nexus Cloud (`/api/cloud/v1`, Python 3.12, FastAPI): pliki, udostępnianie i dysk z gośćmi nad instancją Nextcloud. Dwa porty (API 9290, wewnętrzny 9291), tokeny, błędy `problem+json`, kontrola stanu (`/health/live`, `/health/ready`), metryki, skaner antywirusowy clamd oraz proces roboczy `nexus-cloud-worker` z przekaźnikiem tabeli wychodzących zdarzeń do strumienia Valkey.
+Usługa API Nexus Cloud (`/api/cloud/v1`, Python 3.12, FastAPI): pliki, udostępnianie i dysk z gośćmi nad instancją Nextcloud. Dwa porty (API 9290, wewnętrzny 9291), tokeny, błędy `problem+json`, kontrola stanu (`/health/live`, `/health/ready`), metryki, skaner antywirusowy clamd oraz proces roboczy `nexus-cloud-worker`: relay tabeli wychodzących zdarzeń do strumienia Valkey, konsument grupy `cloud.events` (`identity.account.created` zakłada konto Nextcloud, `identity.device.revoked` i `identity.credentials.changed` cofają hasła aplikacji WebDAV z wpisem `audit_log`) i cogodzinne sprzątanie bazy (klucze webhooków starsze niż 8 dni, stan plików niezmienianych 400 dni).
 
 ## Wymagania
 - Python 3.12 i `uv`;
@@ -23,7 +23,7 @@ Usługa API Nexus Cloud (`/api/cloud/v1`, Python 3.12, FastAPI): pliki, udostęp
 ```
 uv sync --all-packages
 uv run nexus-cloud-api       # API i port wewnętrzny
-uv run nexus-cloud-worker    # przekaźnik wychodzących zdarzeń
+uv run nexus-cloud-worker    # relay zdarzeń, konsument cloud.events, sprzątanie bazy
 ```
 Zmienne środowiska podano poniżej. Migracje bazy: `databases/migrations/cloud/` (Alembic):
 ```
@@ -132,7 +132,7 @@ Zapis usługowy przyjmuje dziś treść jednym żądaniem (do 100 MiB); zapis st
 ## Układ
 | Ścieżka | Rola |
 |---|---|
-| `src/nexus_cloud/` | kod: `settings.py`, `app.py`, `server.py`, `worker.py`, `auth.py`, `errors.py`, `api/`, `internal/`, `readiness/`, `scanning/`, `files/` (ścieżki), `nextcloud/` (WebDAV i konta) |
+| `src/nexus_cloud/` | kod: `settings.py`, `app.py`, `server.py`, `worker.py`, `auth.py`, `errors.py`, `api/`, `internal/`, `readiness/`, `scanning/`, `files/` (ścieżki), `nextcloud/` (WebDAV, konta, udziały, hasła aplikacji), `storage/` (pomiar przestrzeni), `maintenance.py` (sprzątanie), `identity_events.py` (konsument `cloud.events`) |
 | `tests/` | testy usługi (`support/` — instancje PostgreSQL, Valkey i clamd oraz lokalni wystawcy tokenów) i kontraktowe (`contract/`) |
 | `pyproject.toml`, `ruff.toml` | pakiet `nexus-cloud-api`, konfiguracja testów, typów i reguł ruff |
 
