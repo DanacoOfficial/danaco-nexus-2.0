@@ -1,0 +1,20 @@
+/* Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved. */
+/* Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl */
+/* https://github.com/DanacoOfficial | support@danaco-group.pl */
+
+.file-browser {
+  display: grid;
+  gap: var(--nx-space-4);
+  padding: var(--nx-space-4);
+  border: var(--nx-border-width-thick) var(--nx-border-style-drop) transparent;
+  border-radius: var(--nx-radius-lg);
+}
+
+.file-browser[data-dragging] {
+  border-color: var(--nx-accent);
+  background: var(--nx-accent-soft);
+}
+
+.file-browser-more {
+  justify-self: center;
+}

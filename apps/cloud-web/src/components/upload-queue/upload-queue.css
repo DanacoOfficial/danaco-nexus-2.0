@@ -1,0 +1,45 @@
+/* Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved. */
+/* Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl */
+/* https://github.com/DanacoOfficial | support@danaco-group.pl */
+
+.upload-queue {
+  padding: var(--nx-space-3);
+  border: var(--nx-border-width-thin) solid var(--nx-line);
+  border-radius: var(--nx-radius-md);
+  background: var(--nx-raised);
+}
+
+.upload-queue-list {
+  display: grid;
+  gap: var(--nx-space-3);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.upload-queue-item {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: var(--nx-space-1) var(--nx-space-3);
+}
+
+.upload-queue-item > :last-child {
+  grid-column: 1 / -1;
+}
+
+.upload-queue-name {
+  overflow: hidden;
+  color: var(--nx-fg);
+  font: var(--nx-text-style-label);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.upload-queue-state {
+  color: var(--nx-muted);
+  font: var(--nx-text-style-caption);
+}
+
+.upload-queue-item[data-status="failed"] .upload-queue-state {
+  color: var(--nx-danger);
+}
