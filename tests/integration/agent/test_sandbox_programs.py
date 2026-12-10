@@ -165,7 +165,12 @@ def test_chrome_gpg_and_account_memory_in_sandbox(tmp_path: Path) -> None:
         cwd=tmp_path,
         write=(tmp_path,),
         read=(bwrap_constants.SERVER_MEMORY,),
-        process_environment=sandbox_environment.base_environment({**variables, "HOME": str(home)}),
+        # TMPDIR wskazuje krótki /tmp sandboxa bwrap, tak jak w program_runner. Gniazda Chromium
+        # mają limit 108 bajtów ścieżki, a TMPDIR procesu testów (katalog tymczasowy konta) jest
+        # za długi, więc Chrome przerywa pracę sygnałem SIGABRT.
+        process_environment=sandbox_environment.base_environment(
+            {**variables, "HOME": str(home), "TMPDIR": "/tmp"}
+        ),
     )
     result = subprocess.run(args, capture_output=True, text=True, timeout=120, check=False)
     assert "strona-ok" in result.stdout and "GNIAZDA" in result.stdout, (
