@@ -165,6 +165,39 @@ async def test_read_cursor_moves_forward_and_unread_count_follows(
     assert [event["data"]["seq"] for event in reads] == [2]
 
 
+async def test_list_shows_preview_of_last_visible_message(api: httpx.AsyncClient) -> None:
+    conversation_id = await group(api, [SECOND_USER])
+    first = (await send(api, FIRST_USER, conversation_id, "Plan na jutro")).json()
+    last = (await send(api, SECOND_USER, conversation_id, "x" * 300)).json()
+
+    async def preview(user: str) -> dict[str, Any] | None:
+        listed = (await api.get("/api/chat/v1/conversations", headers=headers_for(user))).json()
+        item: dict[str, Any] | None = listed["items"][0]["last_message"]
+        return item
+
+    shown = await preview(FIRST_USER)
+    assert shown == {
+        "sender_id": SECOND_USER,
+        "kind": "text",
+        "preview": "x" * 140,
+        "deleted": False,
+    }
+    await api.delete(
+        f"/api/chat/v1/messages/{last['id']}?scope=me", headers=headers_for(FIRST_USER)
+    )
+    assert (await preview(FIRST_USER) or {})["preview"] == "Plan na jutro"
+    assert (await preview(SECOND_USER) or {})["preview"] == "x" * 140
+    await api.delete(
+        f"/api/chat/v1/messages/{first['id']}?scope=all", headers=headers_for(FIRST_USER)
+    )
+    assert await preview(FIRST_USER) == {
+        "sender_id": FIRST_USER,
+        "kind": "text",
+        "preview": "",
+        "deleted": True,
+    }
+
+
 async def test_empty_or_too_long_message_is_rejected(api: httpx.AsyncClient) -> None:
     conversation_id = await group(api, [SECOND_USER])
     assert (await send(api, FIRST_USER, conversation_id, "   ")).status_code == 422

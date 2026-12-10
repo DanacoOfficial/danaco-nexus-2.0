@@ -1,0 +1,48 @@
+/* Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved. */
+/* Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl */
+/* https://github.com/DanacoOfficial | support@danaco-group.pl */
+/* */
+/* Module:           apps/chat-web/src/components/pending-item/pending-item.css */
+/* Responsibility:   Styles pending-item.css. */
+/* Dependencies:     none */
+/* Author:           Danaco Official */
+/* Version:          1.0.0, 2026-12-10 */
+/* License:          see the LICENSE file or https://www.danaco-group.pl */
+
+.pending-item {
+  max-inline-size: min(40rem, 85%);
+  margin-inline-start: auto;
+  padding: var(--nx-space-2) var(--nx-space-3);
+  border: var(--nx-border-width-thin) dashed var(--nx-line);
+  border-radius: var(--nx-radius-lg);
+  background: var(--nx-accent-soft);
+}
+
+.pending-item[data-failed="true"] {
+  border-color: var(--nx-danger);
+}
+
+.pending-item-body {
+  margin: 0;
+  font: var(--nx-text-style-body);
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+}
+
+.pending-item-status {
+  display: flex;
+  justify-content: end;
+  align-items: center;
+  gap: var(--nx-space-2);
+  margin: var(--nx-space-1) 0 0;
+  color: var(--nx-muted);
+  font: var(--nx-text-style-caption);
+}
+
+.pending-item[data-failed="true"] .pending-item-status {
+  color: var(--nx-danger);
+}
+
+/* Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved. */
+/* Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl */
+/* Support: support@danaco-group.pl */

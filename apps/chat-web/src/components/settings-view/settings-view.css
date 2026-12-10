@@ -1,0 +1,99 @@
+/* Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved. */
+/* Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl */
+/* https://github.com/DanacoOfficial | support@danaco-group.pl */
+/* */
+/* Module:           apps/chat-web/src/components/settings-view/settings-view.css */
+/* Responsibility:   Styles settings-view.css. */
+/* Dependencies:     none */
+/* Author:           Danaco Official */
+/* Version:          1.0.0, 2026-12-10 */
+/* License:          see the LICENSE file or https://www.danaco-group.pl */
+
+.settings-view {
+  display: grid;
+  align-content: start;
+  gap: var(--nx-space-4);
+  box-sizing: border-box;
+  inline-size: 100%;
+  max-inline-size: 40rem;
+  margin-inline: auto;
+  padding: var(--nx-space-6) var(--nx-space-4);
+  overflow-y: auto;
+}
+
+.settings-view-back {
+  display: none;
+  align-items: center;
+  gap: var(--nx-space-2);
+  justify-self: start;
+  color: var(--nx-fg);
+  font: var(--nx-text-style-label);
+  text-decoration: none;
+}
+
+.settings-view-back:focus-visible {
+  outline: var(--nx-border-width-focus) solid var(--nx-accent);
+  outline-offset: var(--nx-border-width-focus-offset);
+}
+
+@media (width < 48rem) {
+  .settings-view-back {
+    display: inline-flex;
+  }
+}
+
+.settings-view-title {
+  margin: 0;
+  font: var(--nx-text-style-h3);
+}
+
+.settings-view-heading {
+  margin: var(--nx-space-4) 0 0;
+  color: var(--nx-muted);
+  font: var(--nx-text-style-label);
+}
+
+.settings-view-group {
+  display: grid;
+  gap: var(--nx-space-4);
+}
+
+.settings-view-empty {
+  margin: 0;
+  color: var(--nx-muted);
+  font: var(--nx-text-style-body);
+}
+
+.settings-view-blocks {
+  display: grid;
+  gap: var(--nx-space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.settings-view-block {
+  display: grid;
+  grid-template-columns: 1fr auto auto;
+  align-items: center;
+  gap: var(--nx-space-3);
+}
+
+.settings-view-person {
+  font: var(--nx-text-style-label);
+}
+
+.settings-view-since {
+  color: var(--nx-muted);
+  font: var(--nx-text-style-caption);
+}
+
+.settings-view-error {
+  margin: 0;
+  color: var(--nx-danger);
+  font: var(--nx-text-style-caption);
+}
+
+/* Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved. */
+/* Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl */
+/* Support: support@danaco-group.pl */

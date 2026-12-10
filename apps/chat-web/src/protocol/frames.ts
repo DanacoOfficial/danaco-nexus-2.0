@@ -35,6 +35,8 @@ export interface Frame<Type extends string, Data> {
 export interface TypingData {
   conversation_id: string;
   state: string;
+  /** Pole podaje piszące konto w ramkach serwera; klient go nie wysyła. */
+  user_id?: string;
 }
 
 export type HelloFrame = Frame<

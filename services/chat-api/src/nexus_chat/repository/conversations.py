@@ -254,6 +254,9 @@ async def count_members(session: AsyncSession, conversation_id: str) -> int:
     return int(value or 0)
 
 
+PREVIEW_LENGTH = 140
+"""Stała podaje największą liczbę znaków podglądu ostatniej wiadomości na liście rozmów."""
+
 _LIST = """
 SELECT c.id::text, c.kind, c.title, c.last_seq, c.last_message_at, c.created_at, c.closed_at,
        m.role, m.state, m.muted_until, m.notify_level, m.archived_at,
@@ -264,10 +267,20 @@ SELECT c.id::text, c.kind, c.title, c.last_seq, c.last_message_at, c.created_at,
          AS unread,
        (SELECT array_agg(o.user_id ORDER BY o.joined_at) FROM app.chat_members o
          WHERE o.conversation_id = c.id AND o.state IN ('active', 'request')) AS member_ids,
-       COALESCE(c.last_message_at, c.created_at) AS sort_at
+       COALESCE(c.last_message_at, c.created_at) AS sort_at,
+       lm.sender_id AS last_sender_id, lm.kind AS last_kind, lm.preview AS last_preview,
+       lm.deleted_at AS last_deleted_at
   FROM app.chat_members m
   JOIN app.chat_conversations c ON c.id = m.conversation_id
   LEFT JOIN app.chat_read_cursors r ON r.conversation_id = c.id AND r.user_id = m.user_id
+  LEFT JOIN LATERAL (
+       SELECT x.sender_id, x.kind, left(x.body, :preview_length) AS preview, x.deleted_at
+         FROM app.chat_messages x
+        WHERE x.conversation_id = c.id AND x.seq >= m.first_visible_seq
+          AND NOT EXISTS (SELECT 1 FROM app.chat_hidden_messages h
+                           WHERE h.message_id = x.id AND h.user_id = :me)
+        ORDER BY x.seq DESC
+        LIMIT 1) lm ON true
  WHERE m.user_id = :me AND m.state IN ('active', 'request')
    AND (CAST(:only_id AS uuid) IS NULL OR c.id = CAST(:only_id AS uuid))
    AND (CAST(:only_id AS uuid) IS NOT NULL OR m.hidden_at IS NULL)
@@ -296,6 +309,7 @@ async def list_for_user(
             "before_id": before_id,
             "limit": limit,
             "only_id": only_id,
+            "preview_length": PREVIEW_LENGTH,
         },
     )
     return [dict(row._mapping) for row in rows]

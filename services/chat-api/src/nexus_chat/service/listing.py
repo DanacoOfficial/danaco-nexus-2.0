@@ -21,6 +21,19 @@ from nexus_chat.repository.conversations import Member
 from nexus_chat.service.conversations import MANAGERS, Actor, require_member, role_denied
 
 
+def _last_message(row: dict[str, Any]) -> dict[str, Any] | None:
+    """Funkcja buduje podgląd ostatniej widocznej wiadomości; usunięta wiadomość nie ma treści."""
+    if row["last_sender_id"] is None:
+        return None
+    deleted = row["last_deleted_at"] is not None
+    return {
+        "sender_id": row["last_sender_id"],
+        "kind": row["last_kind"],
+        "preview": "" if deleted else row["last_preview"],
+        "deleted": deleted,
+    }
+
+
 def _summary(row: dict[str, Any]) -> dict[str, Any]:
     return {
         **row,
@@ -28,6 +41,7 @@ def _summary(row: dict[str, Any]) -> dict[str, Any]:
         "unread_count": int(row["unread"]),
         "archived": row["archived_at"] is not None,
         "closed": row["closed_at"] is not None,
+        "last_message": _last_message(row),
     }
 
 

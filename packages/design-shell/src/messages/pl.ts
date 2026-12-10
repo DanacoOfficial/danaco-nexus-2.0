@@ -109,6 +109,9 @@ export const pl = {
   appNames: {
     home: "Nexus Home",
     mail: "Nexus Mail",
+    calendar: "Nexus Calendar",
+    chat: "Nexus Chat",
+    cloud: "Nexus Cloud",
     one: "Nexus One",
   },
 } as const;

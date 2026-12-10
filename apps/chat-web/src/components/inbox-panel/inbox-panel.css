@@ -1,0 +1,77 @@
+/* Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved. */
+/* Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl */
+/* https://github.com/DanacoOfficial | support@danaco-group.pl */
+/* */
+/* Module:           apps/chat-web/src/components/inbox-panel/inbox-panel.css */
+/* Responsibility:   Styles inbox-panel.css. */
+/* Dependencies:     none */
+/* Author:           Danaco Official */
+/* Version:          1.0.0, 2026-12-10 */
+/* License:          see the LICENSE file or https://www.danaco-group.pl */
+
+.inbox-panel {
+  display: flex;
+  flex-direction: column;
+  gap: var(--nx-space-2);
+  box-sizing: border-box;
+  block-size: 100%;
+  min-block-size: 0;
+  padding: var(--nx-space-3) var(--nx-space-2);
+}
+
+.inbox-panel-toolbar {
+  display: flex;
+  align-items: center;
+  gap: var(--nx-space-1);
+  padding-inline: var(--nx-space-2);
+}
+
+.inbox-panel-title {
+  flex: 1;
+  margin: 0;
+  font: var(--nx-text-style-h3);
+}
+
+.inbox-panel-settings {
+  display: inline-grid;
+  place-items: center;
+  min-inline-size: 2.75rem;
+  min-block-size: 2.75rem;
+  border-radius: var(--nx-radius-md);
+  color: var(--nx-muted);
+}
+
+.inbox-panel-settings:hover {
+  background: var(--nx-accent-soft);
+  color: var(--nx-fg);
+}
+
+.inbox-panel-settings:focus-visible {
+  outline: var(--nx-border-width-focus) solid var(--nx-accent);
+  outline-offset: var(--nx-border-width-focus-offset);
+}
+
+.inbox-panel-content {
+  flex: 1;
+  min-block-size: 0;
+  overflow-y: auto;
+}
+
+.inbox-panel-loading {
+  padding: var(--nx-space-4) var(--nx-space-2);
+}
+
+.inbox-panel-footer {
+  display: none;
+}
+
+@media (width < 48rem) {
+  .inbox-panel-footer {
+    display: grid;
+    padding: var(--nx-space-2);
+  }
+}
+
+/* Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved. */
+/* Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl */
+/* Support: support@danaco-group.pl */

@@ -1,0 +1,42 @@
+/* Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved. */
+/* Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl */
+/* https://github.com/DanacoOfficial | support@danaco-group.pl */
+/* */
+/* Module:           apps/chat-web/src/components/thread-view/thread-view.css */
+/* Responsibility:   Styles thread-view.css. */
+/* Dependencies:     none */
+/* Author:           Danaco Official */
+/* Version:          1.0.0, 2026-12-10 */
+/* License:          see the LICENSE file or https://www.danaco-group.pl */
+
+.thread-view {
+  display: flex;
+  flex-direction: column;
+  block-size: 100%;
+  min-block-size: 0;
+}
+
+.thread-view-body {
+  display: grid;
+  flex: 1;
+  grid-template-rows: minmax(0, 1fr);
+  min-block-size: 0;
+}
+
+.thread-view-loading {
+  padding: var(--nx-space-6) var(--nx-space-4);
+}
+
+.thread-view-error {
+  display: grid;
+  align-content: center;
+  justify-items: center;
+  gap: var(--nx-space-3);
+  padding: var(--nx-space-6);
+  color: var(--nx-danger);
+  font: var(--nx-text-style-body);
+}
+
+/* Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved. */
+/* Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl */
+/* Support: support@danaco-group.pl */

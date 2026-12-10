@@ -33,6 +33,7 @@ class FakeWebSocket {
 beforeEach(() => {
   FakeWebSocket.instances = [];
   vi.stubGlobal("WebSocket", FakeWebSocket);
+  vi.stubGlobal("fetch", () => Promise.resolve(new Response("{}", { status: 503 })));
   vi.stubGlobal("IS_REACT_ACT_ENVIRONMENT", true);
   document.body.innerHTML = '<div id="root"></div>';
 });
@@ -46,8 +47,8 @@ it("main montuje aplikację w #root i łączy z brokerem WebSocket", async () =>
   await act(async () => {
     await import("../src/main.tsx");
   });
-  expect(document.querySelector("h1")?.textContent).toBe("Rozmowy");
-  expect(document.querySelector("[role=status]")?.textContent).toBe("Łączenie z czatem…");
+  expect(document.querySelector(".inbox-panel-title")?.textContent).toBe("Czat");
+  expect(document.querySelector(".connection-banner")?.textContent).toBe("Łączenie z czatem…");
   expect(FakeWebSocket.instances[0]?.url).toMatch(/\/api\/chat\/v1\/ws$/);
 });
 

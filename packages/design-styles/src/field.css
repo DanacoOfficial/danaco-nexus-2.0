@@ -136,9 +136,10 @@
 }
 
 .nx-textarea {
+  box-sizing: border-box;
   inline-size: 100%;
-  min-block-size: calc(var(--nx-textarea-min-rows, 3) * var(--nx-space-6));
-  max-block-size: calc(var(--nx-textarea-max-rows, 10) * var(--nx-space-6));
+  min-block-size: calc(var(--nx-textarea-min-rows, 3) * var(--nx-space-6) + 2 * var(--nx-space-3) + 2 * var(--nx-border-width-thin));
+  max-block-size: calc(var(--nx-textarea-max-rows, 10) * var(--nx-space-6) + 2 * var(--nx-space-3) + 2 * var(--nx-border-width-thin));
   padding: var(--nx-space-3);
   border: var(--nx-border-width-thin) solid var(--nx-line-control);
   border-radius: var(--nx-radius-md);
@@ -147,6 +148,13 @@
   color: var(--nx-fg);
   font: var(--nx-text-style-body);
   resize: vertical;
+  field-sizing: content;
+}
+
+@supports (field-sizing: content) {
+  .nx-textarea {
+    resize: none;
+  }
 }
 
 .nx-textarea::placeholder {

@@ -82,6 +82,8 @@ describe("buildShellView", () => {
     });
     expect(withHome.ownApps.map((app) => app.id)).toEqual(["home"]);
     expect(buildShellView("inna", state({ status: "error" })).productName).toBe("inna");
+    expect(buildShellView("chat", state({ status: "error" })).productName).toBe("Nexus Chat");
+    expect(buildShellView("cloud", state({ status: "error" })).productName).toBe("Nexus Cloud");
   });
 
   it("nadpisania aplikacji mają pierwszeństwo przed kontekstem", () => {

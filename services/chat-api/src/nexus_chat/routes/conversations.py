@@ -37,6 +37,15 @@ class CreateConversation(BaseModel):
     member_ids: list[str] = Field(min_length=1, max_length=service.GROUP_MEMBERS_LIMIT)
 
 
+class LastMessage(BaseModel):
+    """Model opisuje podgląd ostatniej widocznej wiadomości rozmowy (do 140 znaków treści)."""
+
+    sender_id: str
+    kind: str
+    preview: str
+    deleted: bool
+
+
 class ConversationItem(BaseModel):
     """Model opisuje rozmowę na liście i w szczegółach."""
 
@@ -54,6 +63,7 @@ class ConversationItem(BaseModel):
     notify_level: str
     archived: bool
     closed: bool
+    last_message: LastMessage | None = None
 
 
 class ConversationPage(BaseModel):

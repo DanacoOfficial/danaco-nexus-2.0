@@ -1,0 +1,114 @@
+/* Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved. */
+/* Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl */
+/* https://github.com/DanacoOfficial | support@danaco-group.pl */
+/* */
+/* Module:           apps/chat-web/src/components/conversation-list/conversation-list.css */
+/* Responsibility:   Styles conversation-list.css. */
+/* Dependencies:     none */
+/* Author:           Danaco Official */
+/* Version:          1.0.0, 2026-12-10 */
+/* License:          see the LICENSE file or https://www.danaco-group.pl */
+
+.conversation-list {
+  display: grid;
+  gap: var(--nx-space-1);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.conversation-list-item {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  align-items: center;
+  gap: var(--nx-space-3);
+  padding: var(--nx-space-2) var(--nx-space-3);
+  border-radius: var(--nx-radius-md);
+  color: var(--nx-fg);
+  text-decoration: none;
+}
+
+.conversation-list-item:hover {
+  background: var(--nx-accent-soft);
+}
+
+.conversation-list-item[aria-current="page"] {
+  background: var(--nx-accent-soft);
+}
+
+.conversation-list-item:focus-visible {
+  outline: var(--nx-border-width-focus) solid var(--nx-accent);
+  outline-offset: var(--nx-border-width-focus-offset);
+}
+
+.conversation-list-text {
+  display: grid;
+  gap: var(--nx-space-1);
+  min-inline-size: 0;
+}
+
+.conversation-list-heading {
+  display: flex;
+  align-items: center;
+  gap: var(--nx-space-2);
+  min-inline-size: 0;
+}
+
+.conversation-list-title {
+  overflow: hidden;
+  font: var(--nx-text-style-label);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.conversation-list-state {
+  flex: none;
+  padding: 0 var(--nx-space-2);
+  border-radius: var(--nx-radius-pill);
+  background: var(--nx-raised);
+  color: var(--nx-muted);
+  font: var(--nx-text-style-caption);
+}
+
+.conversation-list-preview {
+  overflow: hidden;
+  color: var(--nx-muted);
+  font: var(--nx-text-style-caption);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.conversation-list-item[data-unread="true"] .conversation-list-preview {
+  color: var(--nx-fg);
+}
+
+.conversation-list-meta {
+  display: grid;
+  justify-items: end;
+  gap: var(--nx-space-1);
+  color: var(--nx-muted);
+  font: var(--nx-text-style-caption);
+}
+
+.conversation-list-unread {
+  min-inline-size: var(--nx-space-5);
+  padding: 0 var(--nx-space-1);
+  border-radius: var(--nx-radius-pill);
+  background: var(--nx-accent);
+  color: var(--nx-on-accent);
+  font: var(--nx-text-style-caption);
+  text-align: center;
+}
+
+.conversation-list-hidden {
+  position: absolute;
+  inline-size: 1px;
+  block-size: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved. */
+/* Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl */
+/* Support: support@danaco-group.pl */

@@ -162,6 +162,16 @@
             "title": "Kind",
             "type": "string"
           },
+          "last_message": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/LastMessage"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
           "last_message_at": {
             "anyOf": [
               {
@@ -329,6 +339,35 @@
           "body"
         ],
         "title": "EditMessage",
+        "type": "object"
+      },
+      "LastMessage": {
+        "description": "Model opisuje podgląd ostatniej widocznej wiadomości rozmowy (do 140 znaków treści).",
+        "properties": {
+          "deleted": {
+            "title": "Deleted",
+            "type": "boolean"
+          },
+          "kind": {
+            "title": "Kind",
+            "type": "string"
+          },
+          "preview": {
+            "title": "Preview",
+            "type": "string"
+          },
+          "sender_id": {
+            "title": "Sender Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "sender_id",
+          "kind",
+          "preview",
+          "deleted"
+        ],
+        "title": "LastMessage",
         "type": "object"
       },
       "MemberItem": {

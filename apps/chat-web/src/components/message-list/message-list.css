@@ -1,0 +1,56 @@
+/* Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved. */
+/* Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl */
+/* https://github.com/DanacoOfficial | support@danaco-group.pl */
+/* */
+/* Module:           apps/chat-web/src/components/message-list/message-list.css */
+/* Responsibility:   Styles message-list.css. */
+/* Dependencies:     none */
+/* Author:           Danaco Official */
+/* Version:          1.0.0, 2026-12-10 */
+/* License:          see the LICENSE file or https://www.danaco-group.pl */
+
+.message-list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--nx-space-2);
+  min-block-size: 0;
+  padding: var(--nx-space-4);
+  overflow-y: auto;
+}
+
+.message-list-older {
+  display: flex;
+  justify-content: center;
+}
+
+.message-list-empty {
+  margin: auto;
+  color: var(--nx-muted);
+  font: var(--nx-text-style-body);
+}
+
+.message-list-items {
+  display: grid;
+  gap: var(--nx-space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.message-list-row {
+  display: grid;
+}
+
+.message-list-day {
+  justify-self: center;
+  margin: var(--nx-space-3) 0 var(--nx-space-1);
+  padding: 0 var(--nx-space-2);
+  border-radius: var(--nx-radius-pill);
+  background: var(--nx-side);
+  color: var(--nx-muted);
+  font: var(--nx-text-style-caption);
+}
+
+/* Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved. */
+/* Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl */
+/* Support: support@danaco-group.pl */

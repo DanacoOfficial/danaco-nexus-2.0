@@ -17,7 +17,7 @@ Trasy użytkownika wymagają tokenu `nexus-identity` z odbiorcą `nexus-chat` i 
 
 | Metoda | Trasa | Opis |
 |---|---|---|
-| GET, POST | `/conversations` | lista rozmów od najnowszej aktywności (kursor, `limit` 1–100) z liczbą nieprzeczytanych; utworzenie rozmowy `direct` (istniejąca para — 200) albo `group` (tytuł, do 50 członków — inaczej 429 `plan-limit-exceeded`, `limit_name=chat.group_members`) |
+| GET, POST | `/conversations` | lista rozmów od najnowszej aktywności (kursor, `limit` 1–100) z liczbą nieprzeczytanych i podglądem ostatniej widocznej wiadomości (`last_message`: nadawca, rodzaj, do 140 znaków treści, znacznik usunięcia; wiadomości ukryte „u mnie” są pomijane); utworzenie rozmowy `direct` (istniejąca para — 200) albo `group` (tytuł, do 50 członków — inaczej 429 `plan-limit-exceeded`, `limit_name=chat.group_members`) |
 | GET, PATCH, DELETE | `/conversations/{id}` | szczegóły; tytuł grupy (właściciel, administrator); ukrycie u siebie, a dla właściciela grupy zamknięcie grupy |
 | GET, POST | `/conversations/{id}/members` | członkowie; dodanie członków grupy (właściciel, administrator) |
 | PATCH, DELETE | `/conversations/{id}/members/{user_id}` | zmiana roli (właściciel); usunięcie członka albo wyjście (`user_id` = własny; wychodzący właściciel przekazuje grupę administratorowi albo najstarszemu członkowi) |

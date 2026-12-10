@@ -1,0 +1,92 @@
+/* Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved. */
+/* Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl */
+/* https://github.com/DanacoOfficial | support@danaco-group.pl */
+/* */
+/* Module:           apps/chat-web/src/components/message-item/message-item.css */
+/* Responsibility:   Styles message-item.css. */
+/* Dependencies:     none */
+/* Author:           Danaco Official */
+/* Version:          1.0.0, 2026-12-10 */
+/* License:          see the LICENSE file or https://www.danaco-group.pl */
+
+.message-item {
+  display: grid;
+  grid-template-columns: minmax(0, auto) auto;
+  grid-template-areas:
+    "sender sender"
+    "bubble actions";
+  justify-content: start;
+  align-items: end;
+  gap: 0 var(--nx-space-1);
+  max-inline-size: min(40rem, 85%);
+}
+
+.message-item[data-own="true"] {
+  grid-template-columns: auto minmax(0, auto);
+  grid-template-areas:
+    "sender sender"
+    "actions bubble";
+  justify-content: end;
+  margin-inline-start: auto;
+}
+
+.message-item-sender {
+  grid-area: sender;
+  margin: 0 0 var(--nx-space-1);
+  color: var(--nx-muted);
+  font: var(--nx-text-style-caption);
+}
+
+.message-item-bubble {
+  grid-area: bubble;
+  padding: var(--nx-space-2) var(--nx-space-3);
+  border: var(--nx-border-width-thin) solid var(--nx-line);
+  border-radius: var(--nx-radius-lg);
+  background: var(--nx-raised);
+}
+
+.message-item[data-own="true"] .message-item-bubble {
+  border-color: var(--nx-accent-soft);
+  background: var(--nx-accent-soft);
+}
+
+.message-item-bubble[data-deleted="true"] {
+  color: var(--nx-muted);
+  font-style: italic;
+}
+
+.message-item-body {
+  margin: 0;
+  font: var(--nx-text-style-body);
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+}
+
+.message-item-meta {
+  display: flex;
+  justify-content: end;
+  gap: var(--nx-space-2);
+  margin: var(--nx-space-1) 0 0;
+  color: var(--nx-muted);
+  font: var(--nx-text-style-caption);
+}
+
+.message-item-actions {
+  grid-area: actions;
+  opacity: 0;
+}
+
+.message-item:hover .message-item-actions,
+.message-item:focus-within .message-item-actions {
+  opacity: 1;
+}
+
+@media (hover: none) {
+  .message-item-actions {
+    opacity: 1;
+  }
+}
+
+/* Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved. */
+/* Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl */
+/* Support: support@danaco-group.pl */
