@@ -1,4 +1,4 @@
-
+---
 import Layout from "../../layouts/layout.astro";
 import Breadcrumbs from "../../components/breadcrumbs.astro";
 import Film from "../../components/film.astro";
@@ -19,19 +19,19 @@ const jsonLd = [
   faqPage(premiumPage.questions),
 ];
 ---
-<Layout title={premiumPage.seo.tytul} description={premiumPage.seo.opis} path={path} jsonLd={jsonLd} section="premium">
+<Layout title={premiumPage.seo.title} description={premiumPage.seo.description} path={path} jsonLd={jsonLd} section="premium">
   <section class="hero">
     <div class="container">
       <Breadcrumbs items={trail} />
       <p class="eyebrow">Nexus Premium</p>
-      <p class="hero__brand">{premiumPage.marka}</p>
-      <div data-hero-variants={JSON.stringify(premiumPage.warianty)}>
-        <h1 class="title-xl hero__variant" data-hero-main>{first.glowny}</h1>
-        <p class="lead hero__variant" data-hero-sub>{first.pomocniczy}</p>
+      <p class="hero__brand">{premiumPage.brand}</p>
+      <div data-hero-variants={JSON.stringify(premiumPage.variants)}>
+        <h1 class="title-xl hero__variant" data-hero-main>{first.primary}</h1>
+        <p class="lead hero__variant" data-hero-sub>{first.secondary}</p>
       </div>
-      <p class="lead">{premiumSection.opis}</p>
+      <p class="lead">{premiumSection.description}</p>
       <div class="hero__actions">
-        <PremiumButton page={path} label={premiumPage.wezwanie} />
+        <PremiumButton page={path} label={premiumPage.callToAction} />
         <a class="button button--secondary" href="#uslugi">Zobacz usługi</a>
       </div>
     </div>
@@ -41,7 +41,7 @@ const jsonLd = [
   </section>
   <section class="section" id="uslugi" aria-labelledby="services">
     <div class="container">
-      <div class="section__head"><h2 class="title-lg" id="services">{premiumPage.uslugi.naglowek}</h2><p class="lead">{premiumPage.uslugi.opis}</p></div>
+      <div class="section__head"><h2 class="title-lg" id="services">{premiumPage.services.heading}</h2><p class="lead">{premiumPage.services.description}</p></div>
       <ul class="grid">
         {premiumServices.map((service) => <li><ServiceCard entry={service} /></li>)}
       </ul>
@@ -51,7 +51,7 @@ const jsonLd = [
     <div class="container stories">
       {premiumPage.sections.map((story) => (
         <article class="story" id={story.id}>
-          <div><p class="eyebrow">{story.subtitle}</p><h2 class="title-lg">{story.tytul}</h2></div>
+          <div><p class="eyebrow">{story.subtitle}</p><h2 class="title-lg">{story.title}</h2></div>
           <p>{story.paragraph}</p>
         </article>
       ))}
@@ -59,7 +59,7 @@ const jsonLd = [
   </section>
   <section class="section" id="zastosowania" aria-labelledby="uses">
     <div class="container">
-      <div class="section__head"><h2 class="title-lg" id="uses">{premiumPage.zastosowania.naglowek}</h2><p class="lead">{premiumPage.zastosowania.opis}</p></div>
+      <div class="section__head"><h2 class="title-lg" id="uses">{premiumPage.useCases.heading}</h2><p class="lead">{premiumPage.useCases.description}</p></div>
       <ul class="grid">
         {premiumPage.useCases.items.map((use) => (
           <li class="card command">
@@ -75,16 +75,16 @@ const jsonLd = [
   </section>
   <section class="section" aria-labelledby="guarantees">
     <div class="container">
-      <div class="section__head"><h2 class="title-lg" id="guarantees">{premiumPage.gwarancje.naglowek}</h2><p class="lead">{premiumPage.gwarancje.opis}</p></div>
+      <div class="section__head"><h2 class="title-lg" id="guarantees">{premiumPage.guarantees.heading}</h2><p class="lead">{premiumPage.guarantees.description}</p></div>
       <ul class="checklist">
-        {premiumPage.guarantees.points.map((point) => <li><Icon name="check" /><span><strong>{point.title}.</strong> {point.opis}</span></li>)}
+        {premiumPage.guarantees.points.map((point) => <li><Icon name="check" /><span><strong>{point.title}.</strong> {point.description}</span></li>)}
       </ul>
     </div>
   </section>
   <section class="section" aria-labelledby="questions">
     <div class="container faq">
       <div class="section__head"><h2 class="title-lg" id="questions">Pytania</h2></div>
-      {premiumPage.questions.map((item) => <details><summary>{item.question}</summary><p>{item.odpowiedz}</p></details>)}
+      {premiumPage.questions.map((item) => <details><summary>{item.question}</summary><p>{item.answer}</p></details>)}
     </div>
   </section>
   <section class="section" aria-labelledby="start">
@@ -92,7 +92,7 @@ const jsonLd = [
       <h2 id="start">Zacznij z Nexus Premium</h2>
       <p>Załóż konto Nexus Home i wybierz plan Premium. Cennik pokaże, co zawiera każdy plan.</p>
       <div class="hero__actions">
-        <PremiumButton page={path} label={premiumPage.wezwanie} />
+        <PremiumButton page={path} label={premiumPage.callToAction} />
         <a class="button button--secondary" href="/apps">Zobacz aplikacje Nexus</a>
       </div>
     </div>

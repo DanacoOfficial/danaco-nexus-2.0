@@ -21,8 +21,8 @@ const ids = entries.map((entry) => entry.id);
 
 if (new Set(ids).size !== ids.length) errors.push("powtórzony identyfikator pozycji");
 if (products.home.id !== "home" || products.home.kind !== "foundation") errors.push("home musi mieć id home i rodzaj fundament");
-if (products.apps.some((entry) => entry.kind !== "free")) errors.push("każda pozycja w aplikacje musi mieć rodzaj free");
-if (products.premium.services.some((entry) => entry.kind !== "premium")) errors.push("każda pozycja w premium.uslugi musi mieć rodzaj premium");
+if (products.apps.some((entry) => entry.kind !== "free")) errors.push("każda pozycja w apps musi mieć rodzaj free");
+if (products.premium.services.some((entry) => entry.kind !== "premium")) errors.push("każda pozycja w premium.services musi mieć rodzaj premium");
 
 const freeIds = products.apps.map((entry) => entry.id).sort();
 if (JSON.stringify(freeIds) !== JSON.stringify([...FREE_APP_IDS].sort())) {

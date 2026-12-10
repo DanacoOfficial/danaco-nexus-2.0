@@ -1,4 +1,4 @@
-
+---
 import Icon from "./icon.astro";
 import { agentPage } from "../lib/products.js";
 
@@ -6,17 +6,17 @@ const { steps, commands, privacy, tools } = agentPage;
 ---
 <section class="section" aria-labelledby="steps">
   <div class="container">
-    <div class="section__head"><h2 class="title-lg" id="steps">{kroki.naglowek}</h2><p class="lead">{kroki.opis}</p></div>
+    <div class="section__head"><h2 class="title-lg" id="steps">{steps.heading}</h2><p class="lead">{steps.description}</p></div>
     <ol class="steps">
       {steps.items.map((step: any) => (
-        <li class="card"><span class="steps__number" aria-hidden="true">{step.number}</span><h3>{step.tytul}</h3><p>{step.description}</p><p class="note">{step.znacznik}</p></li>
+        <li class="card"><span class="steps__number" aria-hidden="true">{step.number}</span><h3>{step.title}</h3><p>{step.description}</p><p class="note">{step.marker}</p></li>
       ))}
     </ol>
   </div>
 </section>
 <section class="section" aria-labelledby="commands">
   <div class="container">
-    <div class="section__head"><h2 class="title-lg" id="commands">{polecenia.naglowek}</h2><p class="lead">{polecenia.opis}</p></div>
+    <div class="section__head"><h2 class="title-lg" id="commands">{commands.heading}</h2><p class="lead">{commands.description}</p></div>
     {commands.topics.map((theme: any) => (
       <div class="area">
         <h3>{theme.name}</h3>
@@ -35,16 +35,16 @@ const { steps, commands, privacy, tools } = agentPage;
 </section>
 <section class="section" aria-labelledby="privacy">
   <div class="container">
-    <div class="section__head"><h2 class="title-lg" id="privacy">{prywatnosc.naglowek}</h2><p class="lead">{prywatnosc.opis}</p></div>
+    <div class="section__head"><h2 class="title-lg" id="privacy">{privacy.heading}</h2><p class="lead">{privacy.description}</p></div>
     <ul class="checklist">
-      {privacy.points.map((point: any) => <li><Icon name="check" /><span><strong>{point.title}.</strong> {point.opis}</span></li>)}
+      {privacy.points.map((point: any) => <li><Icon name="check" /><span><strong>{point.title}.</strong> {point.description}</span></li>)}
     </ul>
   </div>
 </section>
 <section class="section" aria-labelledby="tools">
   <div class="container premium-frame">
-    <h2 id="tools">{narzedzia.naglowek}</h2>
-    <p>{tools.opis}</p>
-    <div class="hero__actions"><a class="button button--secondary" href="/premium/agent/tools">{narzedzia.wezwanie}</a></div>
+    <h2 id="tools">{tools.heading}</h2>
+    <p>{tools.description}</p>
+    <div class="hero__actions"><a class="button button--secondary" href="/premium/agent/tools">{tools.callToAction}</a></div>
   </div>
 </section>

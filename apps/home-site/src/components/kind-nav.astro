@@ -1,11 +1,11 @@
-
+---
 import { KINDS } from "../lib/content.js";
 
 interface Props {
   current?: string;
 }
 const { current } = Astro.props;
-const kinds = ["pomoc", "knowledge", "blog"] as const;
+const kinds = ["help", "knowledge", "blog"] as const;
 ---
 <nav class="kind-nav" aria-label="Centrum pomocy">
   {kinds.map((kind) => <a href={KINDS[kind].path} aria-current={kind === current ? "page" : undefined}>{KINDS[kind].name}</a>)}

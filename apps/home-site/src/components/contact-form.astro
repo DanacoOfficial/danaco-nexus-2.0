@@ -1,4 +1,4 @@
-
+---
 import site from "../data/site.json";
 import { freeApps, home } from "../lib/products.js";
 
@@ -18,7 +18,7 @@ const apps = [home, ...freeApps];
   </div>
   <div class="field">
     <label for="contact-app">Dotyczy aplikacji</label>
-    <select id="contact-app" name="aplikacja">
+    <select id="contact-app" name="app">
       <option value="">Ogólne pytanie</option>
       {apps.map((app) => <option value={app.id}>{app.name}</option>)}
     </select>
@@ -36,7 +36,7 @@ const apps = [home, ...freeApps];
   </div>
   <div class="field field--trap" aria-hidden="true">
     <label for="contact-trap">Nie wypełniaj tego pola</label>
-    <input id="contact-trap" name="strona" type="text" tabindex="-1" autocomplete="off">
+    <input id="contact-trap" name="page" type="text" tabindex="-1" autocomplete="off">
   </div>
   <p class="form-alert form-alert--error" role="alert" data-form-error hidden></p>
   <p class="form-alert form-alert--success" role="status" data-form-success hidden>Dziękujemy, wiadomość dotarła do zespołu Nexus. Odpowiemy na podany adres e-mail.</p>

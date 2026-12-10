@@ -1,9 +1,9 @@
-
+---
 import ArticlePage from "../../../components/article-page.astro";
 import { itemsOfKind } from "../../../lib/content.js";
 
 export function getStaticPaths() {
-  return itemsOfKind("pomoc").map((entry) => ({ params: { app: entry.app, slug: entry.slug }, props: { entry } }));
+  return itemsOfKind("help").map((entry) => ({ params: { app: entry.app, slug: entry.slug }, props: { entry } }));
 }
 const { entry } = Astro.props;
 ---

@@ -1,4 +1,4 @@
-
+---
 import sitemap from "../data/sitemap.json";
 import { loginUrl, signupUrl } from "../lib/urls.js";
 import Icon from "./icon.astro";
@@ -12,7 +12,7 @@ const current = (key: string) => (key === section ? "page" : undefined);
 ---
 <header class="nav">
   <div class="container nav__inner">
-    <a class="nav__logo" href="/"><img src="/marka/logo/logo-horizontal-on-dark.svg" alt="Nexus, strona główna" width="152" height="24" data-logo></a>
+    <a class="nav__logo" href="/"><img src="/brand/logo/logo-horizontal-on-dark.svg" alt="Nexus, strona główna" width="152" height="24" data-logo></a>
     <nav class="nav__links" aria-label="Główna">
       {sitemap.navigation.map((item) => <a href={item.path} aria-current={current(item.key)}>{item.label}</a>)}
     </nav>

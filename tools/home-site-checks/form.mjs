@@ -54,12 +54,12 @@ try {
   {
     const { page, requests, close } = await open();
     const names = await page.$$eval("[data-contact-form] [name]", (nodes) => nodes.map((node) => node.name));
-    check("pola formularza: name, email, subject, message, strona, aplikacja", FIELDS.every((field) => names.includes(field)), names.join(","));
-    const unlabeled = await page.$$eval("[data-contact-form] input:not([name=strona]), [data-contact-form] select, [data-contact-form] textarea", (nodes) => nodes.filter((node) => !document.querySelector(`label[for="${node.id}"]`)).map((node) => node.name));
+    check("pola formularza: name, email, subject, message, page, app", FIELDS.every((field) => names.includes(field)), names.join(","));
+    const unlabeled = await page.$$eval("[data-contact-form] input:not([name=page]), [data-contact-form] select, [data-contact-form] textarea", (nodes) => nodes.filter((node) => !document.querySelector(`label[for="${node.id}"]`)).map((node) => node.name));
     check("każde widoczne pole ma etykietę", unlabeled.length === 0, unlabeled.join(","));
-    const trap = await page.$eval("[name=strona]", (node) => ({ tab: node.tabIndex, hidden: node.closest("[aria-hidden=true]") !== null, auto: node.autocomplete }));
+    const trap = await page.$eval("[name=page]", (node) => ({ tab: node.tabIndex, hidden: node.closest("[aria-hidden=true]") !== null, auto: node.autocomplete }));
     check("pole-pułapka poza kolejnością Tab, ukryte dla czytników", trap.tab === -1 && trap.hidden && trap.auto === "off");
-    check("pole-pułapka poza widocznym obszarem", (await page.$eval("[name=strona]", (node) => node.getBoundingClientRect().right)) < 0);
+    check("pole-pułapka poza widocznym obszarem", (await page.$eval("[name=page]", (node) => node.getBoundingClientRect().right)) < 0);
     const maxima = await page.$$eval("[name=name], [name=subject], [name=message]", (nodes) => nodes.map((node) => node.maxLength));
     check("limity długości 120, 200, 5000 w polach", maxima.join() === "120,200,5000", maxima.join());
 
@@ -81,7 +81,7 @@ try {
   }
   {
     const { page, requests, close } = await open(() => ({ delay: 300 }), "?app=mail");
-    check("adres ?app=mail wybiera aplikację", (await page.inputValue("[name=aplikacja]")) === "mail");
+    check("adres ?app=mail wybiera aplikację", (await page.inputValue("[name=app]")) === "mail");
     await fill(page, VALID);
     await page.keyboard.press("Tab");
     await page.focus("[name=subject]");
@@ -95,7 +95,7 @@ try {
     const sent = requests[0];
     const body = JSON.parse(sent.body);
     check("żądanie: POST JSON z nagłówkiem X-Nexus-Request: 1", sent.headers["content-type"].startsWith("application/json") && sent.headers["x-nexus-request"] === "1");
-    check("ciało: name, email, subject, message, strona pusta, aplikacja, zrodlo", Object.keys(body).sort().join() === [...FIELDS, "sourceName"].sort().join() && body.page === "" && body.app === "mail" && body.sourceName === `${server.url}/contact` && body.name === VALID.name);
+    check("ciało: name, email, subject, message, page pusta, app, sourceName", Object.keys(body).sort().join() === [...FIELDS, "sourceName"].sort().join() && body.page === "" && body.app === "mail" && body.sourceName === `${server.url}/contact` && body.name === VALID.name);
     check("przycisk po zakończeniu znów aktywny", !(await page.$eval("[data-submit]", (node) => node.disabled)));
     await close();
   }
@@ -104,7 +104,7 @@ try {
     await fill(page, VALID);
     await page.click("[data-submit]");
     await page.waitForSelector("[data-form-success]:not([hidden])");
-    check("bez wyboru aplikacji pole aplikacja ma wartość null", JSON.parse(requests[0].body).app === null);
+    check("bez wyboru aplikacji pole app ma wartość null", JSON.parse(requests[0].body).app === null);
     await close();
   }
   {
@@ -150,7 +150,7 @@ try {
     const page = await context.newPage();
     await page.goto(`${server.url}/contact`, { waitUntil: "networkidle" });
     check("360 px: brak przewijania poziomego", await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
-    const small = await page.$$eval("[data-contact-form] input:not([name=strona]), [data-contact-form] select, [data-contact-form] textarea, [data-submit]", (nodes) => nodes.filter((node) => node.getBoundingClientRect().height < 24).length);
+    const small = await page.$$eval("[data-contact-form] input:not([name=page]), [data-contact-form] select, [data-contact-form] textarea, [data-submit]", (nodes) => nodes.filter((node) => node.getBoundingClientRect().height < 24).length);
     check("cele dotyku co najmniej 24 px (WCAG 2.5.8)", small === 0);
     await context.close();
   }

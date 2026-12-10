@@ -14,7 +14,7 @@ import { mkdirSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 
-const webDirectory = join(dirname(fileURLToPath(import.meta.url)), "..", "apps", "home-site");
+const webDirectory = join(dirname(fileURLToPath(import.meta.url)), "..", "..", "apps", "home-site");
 const STAGES = ["production", "staging"];
 
 function buildStage(stage) {

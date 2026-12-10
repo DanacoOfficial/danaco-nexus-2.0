@@ -1,4 +1,4 @@
-
+---
 import Layout from "../layouts/layout.astro";
 import Breadcrumbs from "../components/breadcrumbs.astro";
 import { loadDownloads } from "../lib/downloads.js";
@@ -41,15 +41,15 @@ const jsonLd = [{ "@type": "WebPage", name: "Pobierz Nexus" }, ...applications, 
               </ul>
               <p>{item.requirements}</p>
               <p class="download__sum"><span>SHA-256</span> <code>{item.sha256}</code></p>
-              <a class="button button--primary" href={item.address} rel="noopener" aria-label={`Pobierz ${item.appName} na ${item.platformLabel}, plik ${item.format.toUpperCase()}`}>Pobierz file {item.format.toUpperCase()}</a>
+              <a class="button button--primary" href={item.address} rel="noopener" aria-label={`Pobierz ${item.appName} na ${item.platformLabel}, plik ${item.format.toUpperCase()}`}>Pobierz plik {item.format.toUpperCase()}</a>
             </li>
           ))}
         </ul>
       ) : (
         <div class="card empty-state" role="status">
           <h3>Pliki instalacyjne pojawią się tutaj wraz z pierwszym wydaniem</h3>
-          <p>Do tego czasu korzystaj z aplikacji Nexus w przeglądarce. Wystarczy account Nexus Home.</p>
-          <a class="button button--primary" href={signupUrl({ page: path })}>Załóż account</a>
+          <p>Do tego czasu korzystaj z aplikacji Nexus w przeglądarce. Wystarczy konto Nexus Home.</p>
+          <a class="button button--primary" href={signupUrl({ page: path })}>Załóż konto</a>
         </div>
       )}
     </div>

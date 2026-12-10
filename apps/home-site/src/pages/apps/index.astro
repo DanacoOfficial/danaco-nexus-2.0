@@ -1,4 +1,4 @@
-
+---
 import Layout from "../../layouts/layout.astro";
 import Breadcrumbs from "../../components/breadcrumbs.astro";
 import AppCard from "../../components/app-card.astro";
@@ -13,13 +13,13 @@ const itemList = {
   itemListElement: freeApps.map((app, index) => ({ "@type": "ListItem", position: index + 1, name: app.name, url: absoluteUrl(`/apps/${app.id}`) })),
 };
 ---
-<Layout title={appsPage.seo.tytul} description={appsPage.seo.opis} path="/apps" section="apps" jsonLd={[itemList, breadcrumbs([{ name: "Nexus", path: "/" }, { name: "Aplikacje", path: "/apps" }])]}>
+<Layout title={appsPage.seo.title} description={appsPage.seo.description} path="/apps" section="apps" jsonLd={[itemList, breadcrumbs([{ name: "Nexus", path: "/" }, { name: "Aplikacje", path: "/apps" }])]}>
   <section class="hero">
     <div class="container">
       <Breadcrumbs items={trail} />
-      <h1 class="title-xl">{appsPage.naglowek}</h1>
-      <p class="lead">{appsPage.opis}</p>
-      <div class="hero__actions"><a class="button button--primary" href={signupUrl({ page: "/apps" })}>{appsPage.wezwanie}</a></div>
+      <h1 class="title-xl">{appsPage.heading}</h1>
+      <p class="lead">{appsPage.description}</p>
+      <div class="hero__actions"><a class="button button--primary" href={signupUrl({ page: "/apps" })}>{appsPage.callToAction}</a></div>
     </div>
   </section>
   <section class="section" aria-label="Lista aplikacji">

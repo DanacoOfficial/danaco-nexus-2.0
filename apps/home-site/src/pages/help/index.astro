@@ -1,4 +1,4 @@
-
+---
 import Layout from "../../layouts/layout.astro";
 import ContentHero from "../../components/content-hero.astro";
 import KindNav from "../../components/kind-nav.astro";
@@ -10,10 +10,10 @@ const categories = helpCategories();
 const trail = [{ name: "Nexus", path: "/" }, { name: "Pomoc", path: "/help" }];
 const articles = categories.flatMap((category) => category.articles);
 ---
-<Layout title="Pomoc" description={KINDS.pomoc.description} path="/help" section="help" jsonLd={[collectionPage({ name: "Pomoc", path: "/help", items: articles }), breadcrumbs(trail)]}>
-  <ContentHero trail={[trail[0], { name: "Pomoc" }]} title="Pomoc" lead={KINDS.pomoc.description}>
+<Layout title="Pomoc" description={KINDS.help.description} path="/help" section="help" jsonLd={[collectionPage({ name: "Pomoc", path: "/help", items: articles }), breadcrumbs(trail)]}>
+  <ContentHero trail={[trail[0], { name: "Pomoc" }]} title="Pomoc" lead={KINDS.help.description}>
     <SearchForm id="help-search" />
-    <KindNav current="pomoc" />
+    <KindNav current="help" />
   </ContentHero>
   <section class="section" aria-labelledby="categories">
     <div class="container">

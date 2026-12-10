@@ -25,7 +25,7 @@ const LOCAL_RULES = [
   { pattern: /\b(?:z|ze|w|we|do|od|dla|na|o|przez|pod|po|bez|za|u|przy|nad|dzięki)[  ]+Danaco[  ]Nexus(?![\p{L}])/u, message: "nazwa „Danaco Nexus” bez końcówki przypadka" },
 ];
 const TRAILING_PERIOD = /\.\s*$/;
-const HEADING_FIELDS = /(^|\.)(naglowek|tytul|haslo)$|\.seo\.tytul$/;
+const HEADING_FIELDS = /(^|\.)(heading|title|tagline)$/;
 
 /** Teksty dokumentów prawnych jako zdania: bez znaczników pogrubienia, bez fragmentów kodu, komórki tabel jako osobne wiersze. */
 function legalTexts() {

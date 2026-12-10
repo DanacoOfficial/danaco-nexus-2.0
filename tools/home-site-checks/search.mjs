@@ -17,7 +17,7 @@ import { serve } from "./release/serve.mjs";
 
 const TOP_RESULTS = 3;
 const KIND_PATHS = { knowledge: "/wiedza", blog: "/blog", page: "/pages" };
-const itemPath = (item) => (item.kind === "pomoc" ? `/help/${item.app}/${item.slug}` : `${KIND_PATHS[item.kind]}/${item.slug}`);
+const itemPath = (item) => (item.kind === "help" ? `/help/${item.app}/${item.slug}` : `${KIND_PATHS[item.kind]}/${item.slug}`);
 
 /**
  * Wyszukiwarka /help/search (website.md, rozdział „Centrum pomocy — miejsce i kontrakt treści”): fraza z tytułu każdej indeksowanej pozycji

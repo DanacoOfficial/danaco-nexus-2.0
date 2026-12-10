@@ -1,4 +1,4 @@
-
+---
 import Layout from "../../../layouts/layout.astro";
 import Breadcrumbs from "../../../components/breadcrumbs.astro";
 import PremiumButton from "../../../components/premium-button.astro";
@@ -13,14 +13,14 @@ const jsonLd = [
 ];
 const toolCount = toolCatalog.domains.reduce((sum, domain) => sum + domain.tools.length, 0);
 ---
-<Layout title={toolsPage.seo.tytul} description={toolsPage.seo.opis} path={path} jsonLd={jsonLd} section="premium">
+<Layout title={toolsPage.seo.title} description={toolsPage.seo.description} path={path} jsonLd={jsonLd} section="premium">
   <section class="hero">
     <div class="container">
       <Breadcrumbs items={trail} />
       <p class="eyebrow">Nexus Premium</p>
-      <h1 class="title-xl">{toolsPage.seo.tytul}</h1>
-      <p class="lead">{agentPage.narzedzia.opis}</p>
-      <p class="lead">{toolCount} narzędzi w {toolCatalog.domains.length} dziedzinach, a do tego {toolCatalog.liczbaProgramow} specjalistycznych programów uruchamianych w odizolowanym środowisku.</p>
+      <h1 class="title-xl">{toolsPage.seo.title}</h1>
+      <p class="lead">{agentPage.tools.description}</p>
+      <p class="lead">{toolCount} narzędzi w {toolCatalog.domains.length} dziedzinach, a do tego {toolCatalog.programCount} specjalistycznych programów uruchamianych w odizolowanym środowisku.</p>
       <nav class="tools-nav" aria-label="Dziedziny narzędzi">
         {toolCatalog.domains.map((domain) => <a class="chip" href={`#${domain.id}`}>{domain.title}</a>)}
       </nav>
@@ -29,13 +29,13 @@ const toolCount = toolCatalog.domains.reduce((sum, domain) => sum + domain.tools
   {toolCatalog.domains.map((domain) => (
     <section class="section" id={domain.id} aria-labelledby={`${domain.id}-title`}>
       <div class="container">
-        <div class="section__head"><h2 class="title-lg" id={`${domain.id}-title`}>{domain.title}</h2><p class="lead">{domain.opis}</p></div>
+        <div class="section__head"><h2 class="title-lg" id={`${domain.id}-title`}>{domain.title}</h2><p class="lead">{domain.description}</p></div>
         <ul class="grid">
           {domain.tools.map((tool) => (
             <li class="card tool">
               <h3>{tool.name}</h3>
               <p>{tool.description}</p>
-              <dl><dt>Przykładowe command</dt><dd class="example">{tool.przyklad}</dd></dl>
+              <dl><dt>Przykładowe polecenie</dt><dd class="example">{tool.example}</dd></dl>
             </li>
           ))}
         </ul>

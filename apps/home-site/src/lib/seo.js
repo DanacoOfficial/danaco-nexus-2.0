@@ -106,7 +106,7 @@ export function metaDescription(text) {
   return `${cut.slice(0, cut.lastIndexOf(" ")).replace(/[\s,;:.\u2013\u2014-]+$/, "")}…`;
 }
 
-const ARTICLE_TYPES = { pomoc: "TechArticle", knowledge: "Article", blog: "BlogPosting", page: "WebPage" };
+const ARTICLE_TYPES = { help: "TechArticle", knowledge: "Article", blog: "BlogPosting", page: "WebPage" };
 
 /** Graf strony pozycji treści: typ według rodzaju (architektura witryny, rozdział „Mapa stron”). */
 export const contentItem = (entry) => ({

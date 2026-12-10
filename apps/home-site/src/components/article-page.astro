@@ -1,4 +1,4 @@
-
+---
 import Layout from "../layouts/layout.astro";
 import ContentHero from "./content-hero.astro";
 import EntryCard from "./entry-card.astro";
@@ -10,21 +10,21 @@ interface Props {
 }
 const { entry } = Astro.props;
 const kind = KINDS[entry.kind];
-const category = entry.kind === "pomoc" ? helpCategories().find((item) => item.id === entry.app) : undefined;
+const category = entry.kind === "help" ? helpCategories().find((item) => item.id === entry.app) : undefined;
 const siblings = category ? category.articles : itemsOfKind(entry.kind);
 const index = siblings.findIndex((item: any) => item.id === entry.id);
-const previous = entry.kind === "pomoc" ? siblings[index - 1] : undefined;
-const next = entry.kind === "pomoc" ? siblings[index + 1] : undefined;
+const previous = entry.kind === "help" ? siblings[index - 1] : undefined;
+const next = entry.kind === "help" ? siblings[index + 1] : undefined;
 const byId = new Map(allItems().map((item: any) => [item.id, item]));
 const linked = entry.related.map((id: string) => byId.get(id)).filter(Boolean);
-const seeAlso = (linked.length ? linked : entry.kind === "pomoc" ? [] : siblings.filter((item: any) => item.id !== entry.id)).slice(0, 3);
+const seeAlso = (linked.length ? linked : entry.kind === "help" ? [] : siblings.filter((item: any) => item.id !== entry.id)).slice(0, 3);
 const trail = [
   { name: "Nexus", path: "/" },
   ...(entry.kind === "page" ? [] : [{ name: kind.name, path: kind.path }]),
   ...(category ? [{ name: category.name, path: category.path }] : []),
   { name: entry.title, path: entry.path },
 ];
-const showSide = entry.kind === "pomoc" || entry.headings.length >= 3;
+const showSide = entry.kind === "help" || entry.headings.length >= 3;
 const modified = machineDate(entry.updatedAt) !== machineDate(entry.publishedAt);
 const jsonLd = [contentItem(entry), breadcrumbs(trail)];
 const description = metaDescription(entry.seo.description ?? entry.excerpt);

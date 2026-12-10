@@ -1,4 +1,4 @@
-
+---
 import Layout from "../../layouts/layout.astro";
 import ContentHero from "../../components/content-hero.astro";
 import KindNav from "../../components/kind-nav.astro";
@@ -12,7 +12,7 @@ const description = "Przeszukaj pomoc, centrum wiedzy i blog Nexus: wpisz słowo
 <Layout title="Wyszukiwarka" description={description} path="/help/search" section="help" noindex jsonLd={[{ "@type": "SearchResultsPage", name: "Wyszukiwarka", url: absoluteUrl("/help/search") }, breadcrumbs(trail)]}>
   <ContentHero trail={[trail[0], trail[1], { name: "Wyszukiwarka" }]} title="Wyszukiwarka" lead={description}>
     <SearchForm id="search-input" />
-    <KindNav current="pomoc" />
+    <KindNav current="help" />
   </ContentHero>
   <section class="section" aria-label="Wyniki wyszukiwania">
     <div class="container">

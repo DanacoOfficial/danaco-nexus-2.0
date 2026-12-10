@@ -1,4 +1,4 @@
-
+---
 import Layout from "../layouts/layout.astro";
 import Breadcrumbs from "./breadcrumbs.astro";
 import Icon from "./icon.astro";
@@ -13,20 +13,20 @@ interface Props {
 const { entry } = Astro.props;
 const path = entryPath(entry);
 const trail = [{ name: "Nexus", path: "/" }, ...(entry.id === "home" ? [] : [{ name: "Aplikacje", path: "/apps" }]), { name: entry.name }];
-const linked = (entry.connections ?? []).map((link: any) => ({ ...link, target: findEntry(link.z) }));
+const linked = (entry.connections ?? []).map((link: any) => ({ ...link, target: findEntry(link.app) }));
 const jsonLd = [
   softwareApplication({ entry, path }),
   breadcrumbs(trail.map((item) => ({ name: item.name, path: item.path ?? path }))),
   ...(entry.questions?.length ? [faqPage(entry.questions)] : []),
 ];
 ---
-<Layout title={entry.seo.tytul} description={entry.seo.opis} path={path} jsonLd={jsonLd} section={entry.id === "home" ? "home" : "apps"}>
+<Layout title={entry.seo.title} description={entry.seo.description} path={path} jsonLd={jsonLd} section={entry.id === "home" ? "home" : "apps"}>
   <section class="hero">
     <div class="container">
       <Breadcrumbs items={trail} />
       <h1 class="title-xl">{entry.name}</h1>
-      <p class="lead">{entry.haslo}</p>
-      <p class="lead">{entry.opis}</p>
+      <p class="lead">{entry.tagline}</p>
+      <p class="lead">{entry.description}</p>
       <div class="hero__actions">
         <a class="button button--primary" href={signupUrl({ page: path, app: entry.id === "home" ? undefined : entry.id })}>Załóż konto</a>
       </div>
@@ -42,7 +42,7 @@ const jsonLd = [
       <div class="section__head"><h2 class="title-lg" id="features">Co zyskujesz</h2></div>
       <ul class="grid">
         {entry.features.map((feature: any) => (
-          <li class="card"><span class="card__icon"><Icon name={feature.icon} /></span><h3>{feature.title}</h3><p>{feature.opis}</p></li>
+          <li class="card"><span class="card__icon"><Icon name={feature.icon} /></span><h3>{feature.title}</h3><p>{feature.description}</p></li>
         ))}
       </ul>
     </div>
@@ -53,7 +53,7 @@ const jsonLd = [
         <div class="section__head"><h2 class="title-lg" id="connections">Działa razem z innymi aplikacjami</h2></div>
         <ul class="grid">
           {linked.map((link: any) => (
-            <li class="card"><h3>{link.target.name}</h3><p>{link.opis}</p><a class="link-arrow" href={entryPath(link.target)}>Przejdź do aplikacji</a></li>
+            <li class="card"><h3>{link.target.name}</h3><p>{link.description}</p><a class="link-arrow" href={entryPath(link.target)}>Przejdź do aplikacji</a></li>
           ))}
         </ul>
       </div>
@@ -64,7 +64,7 @@ const jsonLd = [
       <div class="container premium-frame">
         <h2 id="premium">Z Nexus Premium</h2>
         <ul class="checklist">
-          {entry.premiumPoints.map((point: any) => <li><Icon name="check" /><span><strong>{point.title}.</strong> {point.opis}</span></li>)}
+          {entry.premiumPoints.map((point: any) => <li><Icon name="check" /><span><strong>{point.title}.</strong> {point.description}</span></li>)}
         </ul>
       </div>
     </section>
@@ -73,7 +73,7 @@ const jsonLd = [
     <section class="section" aria-labelledby="questions">
       <div class="container faq">
         <div class="section__head"><h2 class="title-lg" id="questions">Pytania</h2></div>
-        {entry.questions.map((item: any) => <details><summary>{item.question}</summary><p>{item.odpowiedz}</p></details>)}
+        {entry.questions.map((item: any) => <details><summary>{item.question}</summary><p>{item.answer}</p></details>)}
       </div>
     </section>
   )}

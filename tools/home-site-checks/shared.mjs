@@ -65,7 +65,7 @@ export function collectStrings(node, path = "", skip = () => false, result = [])
 }
 
 /** Pola techniczne (identyfikatory, kody, nazwy plików, ikony), które nie są tekstem dla klienta. */
-const TECHNICAL_FIELDS = new Set(["id", "kind", "area", "code", "icon", "availability", "z", "agent", "file", "poster", "ogImage", "freeLimits", "platforms", "section"]);
+const TECHNICAL_FIELDS = new Set(["id", "kind", "area", "code", "icon", "availability", "app", "agent", "file", "poster", "ogImage", "freeLimits", "platforms", "section"]);
 
 export function isCustomerText(path) {
   const last = path.replace(/\[\d+\]/g, "").split(".").pop();

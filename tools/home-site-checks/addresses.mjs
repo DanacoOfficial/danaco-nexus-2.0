@@ -22,7 +22,7 @@ const KIND_PATHS = { knowledge: "/wiedza", blog: "/blog", page: "/pages" };
 
 /** Plik strony w wariancie: adres z rozszerzeniem (kanały) to plik, pozostałe adresy to {adres}.html. */
 const fileOf = (address) => (address === "/" ? "index.html" : /\.[a-z0-9]+$/.test(address) ? address.slice(1) : `${address.slice(1)}.html`);
-const contentAddress = (item) => (item.kind === "pomoc" ? `/help/${item.app}/${item.slug}` : `${KIND_PATHS[item.kind]}/${item.slug}`);
+const contentAddress = (item) => (item.kind === "help" ? `/help/${item.app}/${item.slug}` : `${KIND_PATHS[item.kind]}/${item.slug}`);
 
 if (!existsSync(siteUrlsPath)) errors.push("brak site-urls.json obok katalogów wariantów (uruchom build:both)");
 else {

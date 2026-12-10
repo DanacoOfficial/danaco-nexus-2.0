@@ -1,4 +1,4 @@
-
+---
 import Layout from "../layouts/layout.astro";
 import ContentHero from "./content-hero.astro";
 import EntryCard from "./entry-card.astro";
@@ -22,7 +22,7 @@ const jsonLd = [collectionPage({ type: kind === "blog" ? "Blog" : "CollectionPag
   </ContentHero>
   <section class="section" aria-label={`Lista: ${info.name}`}>
     <div class="container">
-      {entries.length > 0 ? <div class="entry-list">{entries.map((entry: any) => <EntryCard entry={entry} />)}</div> : <p class="lead">Pierwsze items pojawią się tu wkrótce.</p>}
+      {entries.length > 0 ? <div class="entry-list">{entries.map((entry: any) => <EntryCard entry={entry} />)}</div> : <p class="lead">Pierwsze wpisy pojawią się tu wkrótce.</p>}
     </div>
   </section>
 </Layout>

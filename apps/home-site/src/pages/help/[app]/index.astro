@@ -1,4 +1,4 @@
-
+---
 import Layout from "../../../layouts/layout.astro";
 import ContentHero from "../../../components/content-hero.astro";
 import EntryCard from "../../../components/entry-card.astro";
@@ -15,7 +15,7 @@ const description = `Artykuły pomocy: ${category.name}. Instrukcje krok po krok
 ---
 <Layout title={`Pomoc: ${category.name}`} description={description} path={category.path} section="help" jsonLd={[collectionPage({ name: `Pomoc: ${category.name}`, path: category.path, items: category.articles }), breadcrumbs(trail)]}>
   <ContentHero trail={[trail[0], trail[1], { name: category.name }]} title={category.name} lead={description}>
-    <KindNav current="pomoc" />
+    <KindNav current="help" />
   </ContentHero>
   <section class="section" aria-label={`Artykuły: ${category.name}`}>
     <div class="container">

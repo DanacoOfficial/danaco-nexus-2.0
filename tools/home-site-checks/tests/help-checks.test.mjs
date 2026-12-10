@@ -28,7 +28,7 @@ const inputs = (items, types = [{ type: "validation-failed" }]) => ({ "apps/home
 
 describe("content-pages", () => {
   const files = { ...base, "blog/wpis.html": page(), "help/ai.html": page(), "help/ai/start.html": page(), "problemy/walidacja.html": page() };
-  const items = [item(), item({ kind: "pomoc", app: "ai", slug: "start" })];
+  const items = [item(), item({ kind: "help", app: "ai", slug: "start" })];
   it("przepuszcza komplet stron", () => assert.equal(runCheck("content-pages.mjs", workspace({ production: files, extra: inputs(items) })).code, 0));
   it("odrzuca pozycję bez strony", () => {
     const rest = without(files, "blog/wpis.html");
