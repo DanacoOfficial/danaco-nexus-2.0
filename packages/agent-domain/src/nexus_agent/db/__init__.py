@@ -13,7 +13,6 @@
 
 from nexus_agent.db.core import (
     ADMIN_OWNER,
-    COLUMNS,
     Base,
     Conversation,
     Database,
@@ -22,10 +21,12 @@ from nexus_agent.db.core import (
     Message,
     Run,
     RunEvent,
+    SchemaNotMigrated,
     Setting,
     StoredFile,
     ToolCall,
     UtcDateTime,
+    migrations_head,
     utcnow,
 )
 from nexus_agent.db.pending_models import PendingAction
@@ -38,7 +39,6 @@ from nexus_agent.db.research_models import (
 
 __all__ = [
     "ADMIN_OWNER",
-    "COLUMNS",
     "Base",
     "Conversation",
     "Database",
@@ -52,10 +52,12 @@ __all__ = [
     "ResearchReport",
     "Run",
     "RunEvent",
+    "SchemaNotMigrated",
     "Setting",
     "StoredFile",
     "ToolCall",
     "UtcDateTime",
+    "migrations_head",
     "utcnow",
 ]
 

@@ -18,10 +18,12 @@ oraz wywołania narzędzi.
 
 from __future__ import annotations
 
+import os
 import uuid
 from collections.abc import AsyncIterator
 from contextlib import asynccontextmanager
 from datetime import UTC, datetime
+from pathlib import Path
 from typing import Any
 
 from sqlalchemy import (
@@ -37,7 +39,6 @@ from sqlalchemy import (
     TypeDecorator,
     Uuid,
     event,
-    inspect,
     text,
 )
 from sqlalchemy.dialects.postgresql import JSONB
@@ -51,27 +52,26 @@ from sqlalchemy.orm import DeclarativeBase, Mapped, mapped_column
 
 JsonType = JSON().with_variant(JSONB(), "postgresql")
 IdType = BigInteger().with_variant(Integer(), "sqlite")
-SCHEMA_LOCK_ID = 7_314_225
 _ADMIN_OWNER_TEXT = "00000000-0000-0000-0000-0000000000a1"
-_PG_OWNER = f"UUID NOT NULL DEFAULT '{_ADMIN_OWNER_TEXT}'"
-_SQLITE_OWNER = f"TEXT NOT NULL DEFAULT '{_ADMIN_OWNER_TEXT}'"
-# Kolumny dodane do istniejących tabel po pierwszym wdrożeniu: (tabela, kolumna, typ PostgreSQL,
-# typ SQLite). create_all nie zmienia istniejących tabel – te kolumny dodaje create_schema.
-COLUMNS: list[tuple[str, str, str, str]] = [
-    ("conversations", "meta", "JSONB NOT NULL DEFAULT '{}'::jsonb", "JSON NOT NULL DEFAULT '{}'"),
-    # Pole zawiera właściciela wpisu. Domyślna wartość to konto administratora: istniejące rozmowy,
-    # pliki powstały przed podziałem na konta i należą do niego.
-    *(
-        (table, "owner_id", _PG_OWNER, _SQLITE_OWNER)
-        for table in ("conversations", "files", "pending_actions")
-    ),
-    # Pole zawiera powód zakończenia przebiegu przez serwer (brak kredytów, bezczynny agent).
-    ("runs", "end_reason", "VARCHAR(30)", "VARCHAR(30)"),
-    ("runs", "attempt", "INTEGER NOT NULL DEFAULT 0", "INTEGER NOT NULL DEFAULT 0"),
-    # Pole oznacza rozmowę incognito (nexus.incognito): jest poza listą, eksportem i bazą wiedzy, a
-    # po końcu zostaje skasowana.
-    ("conversations", "incognito", "BOOLEAN NOT NULL DEFAULT false", "BOOLEAN NOT NULL DEFAULT 0"),
-]
+
+#: Katalog migracji Alembic bazy agenta; wydanie bez drzewa repozytorium podaje go zmienną
+#: ``DANACO_NEXUS_2_MIGRATIONS_DIR``.
+MIGRATIONS_DIRECTORY = Path(
+    os.environ.get("DANACO_NEXUS_2_MIGRATIONS_DIR")
+    or Path(__file__).resolve().parents[5] / "databases" / "migrations" / "agent"
+)
+
+
+class SchemaNotMigrated(RuntimeError):
+    """Wyjątek oznacza bazę PostgreSQL, której schemat nie jest na ostatniej rewizji migracji."""
+
+
+def migrations_head(directory: Path = MIGRATIONS_DIRECTORY) -> str | None:
+    """Funkcja zwraca ostatnią rewizję migracji z katalogu ``versions``."""
+    from alembic.config import Config
+    from alembic.script import ScriptDirectory
+
+    return ScriptDirectory.from_config(Config(str(directory / "alembic.ini"))).get_current_head()
 
 
 def _sqlite_pragmas(connection: Any, _record: Any) -> None:
@@ -81,12 +81,11 @@ def _sqlite_pragmas(connection: Any, _record: Any) -> None:
     cursor.close()
 
 
-def _existing_columns(connection: Any) -> dict[str, set[str]]:
-    inspector = inspect(connection)
-    return {
-        table: {column["name"] for column in inspector.get_columns(table)}
-        for table in inspector.get_table_names()
-    }
+def _schema_revision(connection: Any) -> str | None:
+    """Funkcja zwraca rewizję migracji zapisaną w ``alembic_version`` albo ``None``."""
+    if not connection.dialect.has_table(connection, "alembic_version"):
+        return None
+    return connection.execute(text("SELECT version_num FROM alembic_version")).scalar()
 
 
 def utcnow() -> datetime:
@@ -264,22 +263,23 @@ class Database:
         self.sessions = async_sessionmaker(self.engine, expire_on_commit=False)
 
     async def create_schema(self) -> None:
-        """Tworzy brakujące tabele i kolumny; w PostgreSQL pod blokadą doradczą (API i worker)."""
-        columns = COLUMNS
+        """Metoda przygotowuje schemat bazy.
+
+        SQLite (testy i rozwój) dostaje tabele wprost z modeli. Schemat PostgreSQL tworzą wyłącznie
+        migracje Alembic w kroku aktywacji wydania (``alembic -c databases/migrations/agent/
+        alembic.ini upgrade head``); metoda sprawdza wtedy, że baza jest na ostatniej rewizji.
+        """
         async with self.engine.begin() as connection:
-            postgres = connection.dialect.name == "postgresql"
-            if postgres:
-                await connection.execute(text(f"SELECT pg_advisory_xact_lock({SCHEMA_LOCK_ID})"))
-            await connection.run_sync(Base.metadata.create_all)
-            existing = await connection.run_sync(_existing_columns)
-            for table, column, pg_type, sqlite_type in columns:
-                if table in existing and column not in existing[table]:
-                    await connection.execute(
-                        text(
-                            f"ALTER TABLE {table} ADD COLUMN {column} "
-                            f"{pg_type if postgres else sqlite_type}"
-                        )
-                    )
+            if connection.dialect.name != "postgresql":
+                await connection.run_sync(Base.metadata.create_all)
+                return
+            current = await connection.run_sync(_schema_revision)
+        head = migrations_head()
+        if current != head:
+            raise SchemaNotMigrated(
+                f"schemat bazy agenta ma rewizję {current or 'brak'}, oczekiwana {head}: uruchom "
+                "alembic -c databases/migrations/agent/alembic.ini upgrade head"
+            )
 
     @asynccontextmanager
     async def session(self) -> AsyncIterator[AsyncSession]:

@@ -110,18 +110,6 @@ class ResearchReport(Base):
     )
     created_at: Mapped[datetime] = mapped_column(UtcDateTime(), default=utcnow)
 
-
-# Kolumna dopisywana do istniejącej instalacji: kolekcje sprzed podziału na konta należą
-# do administratora, tak samo jak jego rozmowy i pliki.
-COLUMNS: list[tuple[str, str, str, str]] = [
-    (
-        "research_collections",
-        "owner_id",
-        "UUID NOT NULL DEFAULT '00000000-0000-0000-0000-0000000000a1'",
-        "TEXT NOT NULL DEFAULT '00000000-0000-0000-0000-0000000000a1'",
-    ),
-]
-
 # Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
 # Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
 # Support: support@danaco-group.pl

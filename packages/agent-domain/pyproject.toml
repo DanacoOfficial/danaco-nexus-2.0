@@ -18,6 +18,7 @@ dependencies = [
     "mcp>=2.2,<3",
     "redis>=5.2,<8",
     "sqlalchemy[asyncio]>=2.0.54,<2.1",
+    "alembic>=1.18,<2",
     "asyncpg>=0.31,<1",
     "pydantic>=2.13,<3",
     "pydantic-settings>=2.12,<3",
