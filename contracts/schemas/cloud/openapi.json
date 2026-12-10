@@ -322,6 +322,48 @@
         "title": "MoveRequest",
         "type": "object"
       },
+      "PremiumExtensionEvent": {
+        "properties": {
+          "extension_id": {
+            "maxLength": 120,
+            "minLength": 1,
+            "title": "Extension Id",
+            "type": "string"
+          },
+          "kind": {
+            "enum": [
+              "viewed",
+              "activated"
+            ],
+            "title": "Kind",
+            "type": "string"
+          },
+          "session_id": {
+            "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$",
+            "title": "Session Id",
+            "type": "string"
+          },
+          "surface": {
+            "enum": [
+              "web",
+              "pwa",
+              "desktop",
+              "mobile",
+              "one_webui"
+            ],
+            "title": "Surface",
+            "type": "string"
+          }
+        },
+        "required": [
+          "extension_id",
+          "kind",
+          "surface",
+          "session_id"
+        ],
+        "title": "PremiumExtensionEvent",
+        "type": "object"
+      },
       "Problem": {
         "additionalProperties": true,
         "description": "Błąd RFC 9457 z katalogu problems.json; pola rozszerzeń zależą od typu.",
@@ -1383,6 +1425,42 @@
           }
         },
         "summary": "Read Me"
+      }
+    },
+    "/api/cloud/v1/premium-extension-events": {
+      "post": {
+        "operationId": "record_premium_extension_event_api_cloud_v1_premium_extension_events_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PremiumExtensionEvent"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "202": {
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Record Premium Extension Event"
       }
     },
     "/api/cloud/v1/search": {

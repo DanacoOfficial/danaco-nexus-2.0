@@ -37,6 +37,10 @@ build-backend = "hatchling.build"
 [tool.hatch.build.targets.wheel]
 packages = ["src/nexus_cloud"]
 
+# Deklaracja punktów rozszerzeń Premium leży w kontraktach repozytorium i trafia do pakietu.
+[tool.hatch.build.targets.wheel.force-include]
+"../../contracts/schemas/cloud/premium-extensions.json" = "nexus_cloud/data/premium-extensions.json"
+
 [dependency-groups]
 dev = ["pytest>=9", "pytest-cov>=7", "ruff>=0.15", "mypy>=1.19", "types-defusedxml>=0.7"]
 
