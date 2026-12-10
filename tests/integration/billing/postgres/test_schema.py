@@ -19,7 +19,7 @@ PAYMENT_TABLES = {
     "plans", "stripe_customers", "subscriptions", "subscription_items", "coupons",
     "stripe_events", "invoices", "credit_notes", "credit_balances", "credit_ledger",
     "credit_ledger_history", "credit_reservations", "credit_charged_tool_calls",
-    "idempotency_requests", "import_skipped_records", "funnel_test_accounts", "funnel_entry_sources", "funnel_events",
+    "idempotency_requests", "funnel_test_accounts", "funnel_entry_sources", "funnel_events",
     "margin_parameters",
 }  # fmt: skip
 ENTITLEMENT_TABLES = {

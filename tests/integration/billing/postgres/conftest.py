@@ -20,7 +20,7 @@ from sqlalchemy.engine import URL
 from sqlalchemy.ext.asyncio import AsyncEngine, create_async_engine
 
 DATA_TABLES = (
-    "idempotency_requests", "import_skipped_records", "stripe_customers", "subscriptions",
+    "idempotency_requests", "stripe_customers", "subscriptions",
     "credit_balances", "credit_ledger", "credit_ledger_history", "credit_reservations",
     "account_projection", "stripe_events", "funnel_test_accounts", "funnel_entry_sources",
     "funnel_events", "margin_parameters", "subject_entitlements",
