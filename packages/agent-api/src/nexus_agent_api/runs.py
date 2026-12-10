@@ -17,7 +17,7 @@ import json
 import time
 import uuid
 from collections.abc import AsyncIterator
-from typing import Any, Literal
+from typing import Any
 
 from fastapi import APIRouter, Depends, Header, HTTPException, Request, status
 from fastapi.responses import StreamingResponse
@@ -30,6 +30,8 @@ from sqlalchemy import select, update
 from nexus_agent_api.access import current_owner, require_access
 from nexus_agent_api.conversation_support import ACTIVE_STATUSES, DEFAULT_TITLE
 from nexus_agent_api.messages import SendMessage, SiteContext, submit_message
+from nexus_agent_api.modes import mode_allowed
+from nexus_agent_api.run_view import run_state
 
 router = APIRouter(
     prefix="/runs",
@@ -57,7 +59,7 @@ class StartRun(BaseModel):
     conversation_id: uuid.UUID | None = None
     incognito: bool = False
     source_app: str = Field("agent", pattern=r"^[a-z][a-z0-9-]{0,39}$")
-    mode: Literal["chat", "research", "documents"] = "chat"
+    mode: str = Field("chat", pattern=r"^[a-z][a-z0-9_]{0,39}$")
     input: RunInput
     context_refs: list[dict[str, Any]] = Field(default_factory=list, max_length=50)
     site_context: SiteContext | None = None
@@ -127,6 +129,10 @@ async def start_run(
     )
     if not message.text.strip() and not message.file_ids:
         raise HTTPException(status.HTTP_422_UNPROCESSABLE_ENTITY, "Wiadomość jest pusta.")
+    if not mode_allowed(payload.mode, payload.source_app):
+        raise HTTPException(
+            status.HTTP_422_UNPROCESSABLE_CONTENT, "Tryb nie jest dostępny dla tej aplikacji."
+        )
     extra: dict[str, Any] = {"source_app": payload.source_app, "mode": payload.mode}
     if payload.context_refs:
         extra["context_refs"] = payload.context_refs
@@ -168,16 +174,11 @@ async def _run(request: Request, run_id: uuid.UUID, owner: uuid.UUID) -> Run:
 async def get_run(
     run_id: uuid.UUID, request: Request, owner: uuid.UUID = Depends(current_owner)
 ) -> dict[str, Any]:
-    """Stan zadania; oczekujące podaje miejsce w kolejce, rozpoczęte — czas oczekiwania na start."""
+    """Funkcja zwraca stan przebiegu w polach kontraktu; oczekujący podaje też miejsce w kolejce."""
     run = await _run(request, run_id, owner)
     return {
-        "id": str(run.id),
-        "status": run.status,
-        "error": run.error,
-        "usage": run.usage,
-        "conversation_id": str(run.conversation_id),
-        "pozycja": await run_queue.position(request.app.state.database, run),
-        "oczekiwanie_s": run_queue.wait_s(run),
+        **run_state(run),
+        "queue_position": await run_queue.position(request.app.state.database, run),
     }
 
 

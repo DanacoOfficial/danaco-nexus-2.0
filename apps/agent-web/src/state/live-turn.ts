@@ -9,7 +9,7 @@
 // Version:          1.0.0, 2026-12-10
 // License:          see the LICENSE file or https://www.danaco-group.pl
 
-import type { RunStatus } from "../api/types.ts";
+import type { HistoryTool, RunStatus } from "../api/types.ts";
 
 /** Interfejs opisuje wywołanie narzędzia widoczne w trwającej odpowiedzi. */
 export interface ToolActivity {
@@ -66,10 +66,23 @@ function startTool(turn: LiveTurn, data: Record<string, unknown>): LiveTurn {
   return { ...turn, status: "running", tools: [...turn.tools, tool] };
 }
 
+function finalToolStatus(raw: string): ToolActivity["status"] {
+  return raw === "error" || raw === "cancelled" ? raw : "ok";
+}
+
+/** Funkcja zamienia narzędzia zapisane w historii na pozycje listy działań agenta. */
+export function historyTools(tools: HistoryTool[] | undefined): ToolActivity[] {
+  return (tools ?? []).map((tool) => ({
+    id: tool.tool_use_id,
+    name: tool.name,
+    status: tool.status === "running" ? "running" : finalToolStatus(tool.status),
+    summary: tool.summary,
+  }));
+}
+
 function finishTool(turn: LiveTurn, data: Record<string, unknown>): LiveTurn {
   const id = text(data["tool_use_id"]);
-  const raw = text(data["status"]);
-  const status: ToolActivity["status"] = raw === "error" || raw === "cancelled" ? raw : "ok";
+  const status = finalToolStatus(text(data["status"]));
   const tools = turn.tools.map((tool) => (tool.id === id ? { ...tool, status, summary: text(data["summary"]) } : tool));
   return { ...turn, tools };
 }

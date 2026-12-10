@@ -35,9 +35,11 @@ function shellContext(): Json {
   return { ...base, apps: [agent, ...apps] };
 }
 
-function historyItem(id: number, role: "user" | "assistant", text: string, minute: number): Json {
-  return { id, role, run_id: null, text, file_refs: [], created_at: `2026-12-10T09:${String(minute).padStart(2, "0")}:00Z` };
+function historyItem(id: number, role: "user" | "assistant", text: string, minute: number, tools: Json[] = []): Json {
+  return { id, role, run_id: null, text, file_refs: [], created_at: `2026-12-10T09:${String(minute).padStart(2, "0")}:00Z`, tools };
 }
+
+const SEARCH_TOOL = { tool_use_id: "t1", name: "Wyszukiwanie w sieci", status: "ok", summary: "12 ofert, 3 spełniają warunki", duration_ms: 2400 };
 
 /** Klasa przechowuje stan mocka BFF agenta: rozmowy, historię, przebiegi i zapis żądań. */
 export class AgentState {
@@ -90,7 +92,7 @@ function startRun(state: AgentState, route: Route, request: Request): Promise<vo
   const runId = `5d2c1f60-1111-4b8a-9c3e-${String(state.runs).padStart(12, "0")}`;
   const items = state.history[id] ?? [];
   items.push(historyItem((state.nextId += 1), "user", text, 20));
-  items.push(historyItem((state.nextId += 1), "assistant", "Znalazłem trzy hotele w pobliżu Rynku w cenie do 450 zł za noc.", 21));
+  items.push(historyItem((state.nextId += 1), "assistant", "Znalazłem trzy hotele w pobliżu Rynku w cenie do 450 zł za noc.", 21, [SEARCH_TOOL]));
   state.history[id] = items;
   return json(route, { run_id: runId, conversation_id: id, status: "queued", appended: false, replayed: false }, 202);
 }

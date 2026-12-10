@@ -27,7 +27,10 @@ Agenci budowy Nexus 2.0, potok `nexus-platform`, właściciel.
 | `src/nexus_agent_api/turns.py` | składanie historii w tury do wyświetlenia | krok `agent-nexus.01` | tak |
 | `src/nexus_agent_api/runs.py` | przebiegi i ich strumień zdarzeń | krok `agent-nexus.01` | tak |
 | `src/nexus_agent_api/commands.py` | lista poleceń „/” dla menu | krok `agent-nexus.01` | tak |
-| `src/nexus_agent_api/history.py` | historia wypowiedzi rozmowy stronami z kursorem `before_id` | krok `agent-nexus.02` | tak |
+| `src/nexus_agent_api/history.py` | historia wypowiedzi rozmowy stronami z kursorem `before_id` i narzędziami przebiegu przy ostatniej odpowiedzi | krok `agent-nexus.02` | tak |
+| `src/nexus_agent_api/run_list.py` | lista przebiegów konta z kursorem i filtrami (`GET /runs`) | krok `agent-nexus.02` | tak |
+| `src/nexus_agent_api/run_view.py` | pola stanu przebiegu z kontraktu (`start_s`, `credits_charged`, `credit_limit_per_run`) | krok `agent-nexus.02` | tak |
+| `src/nexus_agent_api/modes.py` | rejestr trybów przebiegu z aplikacjami wywołującymi i trasa `GET /modes` | krok `agent-nexus.02` | tak |
 | `src/nexus_agent_api/routing.py` | prefiks `/api/agent/v1` i lista routerów do zamontowania | krok `agent-nexus.02` | tak |
 
 ## Sprzątanie

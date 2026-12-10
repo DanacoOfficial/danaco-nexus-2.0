@@ -10,7 +10,7 @@
 // License:          see the LICENSE file or https://www.danaco-group.pl
 
 import { describe, expect, it } from "vitest";
-import { applyEvent, isFinished, parseEvent, startTurn, turnText, type RunEvent } from "../src/state/live-turn.ts";
+import { applyEvent, historyTools, isFinished, parseEvent, startTurn, turnText, type RunEvent } from "../src/state/live-turn.ts";
 import { conversationHash, parseRoute } from "../src/route.ts";
 
 function play(events: RunEvent[]) {
@@ -18,6 +18,18 @@ function play(events: RunEvent[]) {
 }
 
 describe("odpowiedź ze zdarzeń przebiegu", () => {
+  it("zamienia narzędzia z historii na listę działań z ujednoliconym stanem", () => {
+    const tools = historyTools([
+      { tool_use_id: "a", name: "web_search", status: "ok", summary: "5 źródeł", duration_ms: 10 },
+      { tool_use_id: "b", name: "read_page", status: "error", summary: "", duration_ms: 5 },
+      { tool_use_id: "c", name: "make_pdf", status: "running", summary: "", duration_ms: 0 },
+      { tool_use_id: "d", name: "inne", status: "done", summary: "", duration_ms: 0 },
+    ]);
+    expect(tools.map((tool) => tool.status)).toEqual(["ok", "error", "running", "ok"]);
+    expect(tools[0]).toEqual({ id: "a", name: "web_search", status: "ok", summary: "5 źródeł" });
+    expect(historyTools(undefined)).toEqual([]);
+  });
+
   it("składa tekst z delt i oddziela akapity zdarzeniem text.block", () => {
     const turn = play([
       { event: "run.started", data: {} },

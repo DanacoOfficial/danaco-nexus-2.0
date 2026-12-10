@@ -27,6 +27,17 @@ export interface HistoryItem {
   text: string;
   file_refs: string[];
   created_at: string;
+  /** Pole wymienia narzędzia przebiegu; usługa dołącza je do ostatniej odpowiedzi przebiegu. */
+  tools?: HistoryTool[];
+}
+
+/** Interfejs opisuje wywołanie narzędzia zapisane w historii przebiegu. */
+export interface HistoryTool {
+  tool_use_id: string;
+  name: string;
+  status: string;
+  summary: string;
+  duration_ms: number;
 }
 
 /** Interfejs opisuje stronę historii z kursorem starszej strony. */

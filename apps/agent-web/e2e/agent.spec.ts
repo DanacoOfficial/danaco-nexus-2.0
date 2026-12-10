@@ -49,6 +49,9 @@ test("otwiera rozmowę, wysyła polecenie i pokazuje odpowiedź ze strumienia z 
   await view.getByRole("textbox", { name: "Polecenie dla agenta" }).fill("Znajdź hotele blisko Rynku do 450 zł");
   await view.getByRole("textbox", { name: "Polecenie dla agenta" }).press("Enter");
   await expect(view.getByText("Znalazłem trzy hotele w pobliżu Rynku w cenie do 450 zł za noc.")).toBeVisible();
+  const actions = view.getByRole("list", { name: "Działania agenta" });
+  await expect(actions).toContainText("Wyszukiwanie w sieci");
+  await expect(actions).toContainText("12 ofert, 3 spełniają warunki");
   expect(state.requests).toContain("POST /runs");
   expect(state.requests.some((request) => request.startsWith("GET /runs/") && request.endsWith("/events"))).toBe(true);
   await expect(view.getByRole("textbox", { name: "Polecenie dla agenta" })).toHaveValue("");

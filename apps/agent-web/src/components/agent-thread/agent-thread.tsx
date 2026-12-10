@@ -14,7 +14,7 @@ import { Button, Dialog, IconButton, Menu, Spinner, type MenuItemData } from "@n
 import { IconArrowLeft, IconMoreVertical } from "@nexus/design-icons/react";
 import type { AgentApi } from "../../api/client.ts";
 import type { HistoryItem } from "../../api/types.ts";
-import { isFinished, turnText, type LiveTurn } from "../../state/live-turn.ts";
+import { historyTools, isFinished, turnText, type LiveTurn } from "../../state/live-turn.ts";
 import { useAgentThread } from "../../state/use-agent-thread.ts";
 import { useRunStream } from "../../state/use-run-stream.ts";
 import { AgentComposer } from "../agent-composer/agent-composer.tsx";
@@ -121,7 +121,18 @@ function isEmpty(thread: ReturnType<typeof useAgentThread>, turn: LiveTurn | nul
 }
 
 function renderHistory(items: HistoryItem[]) {
-  return items.map((item) => <AgentMessage key={item.id} role={item.role} text={item.text} createdAt={item.created_at} />);
+  return items.map((item) => {
+    const tools = historyTools(item.tools);
+    return (
+      <AgentMessage
+        key={item.id}
+        role={item.role}
+        text={item.text}
+        createdAt={item.created_at}
+        footer={tools.length > 0 ? <ToolActivity tools={tools} /> : undefined}
+      />
+    );
+  });
 }
 
 /** Komponent pokazuje rozmowę z agentem: historię, trwającą odpowiedź ze strumienia i pole polecenia. */
