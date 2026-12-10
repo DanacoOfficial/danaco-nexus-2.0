@@ -43,6 +43,10 @@ Testy integracyjne modułu (procesy, piaskownica, API) leżą w `tests/integrati
 | Katalog | Zakres |
 |---|---|
 | `tests/research/` | wydobywanie treści stron i PDF, ochrona przed SSRF, pobieranie z przekierowaniami i limitami, wyszukiwanie w sieci, bazy prac naukowych (OpenAlex, Semantic Scholar, arXiv, Crossref), baza wiedzy |
+| `tests/creative/` | tłumaczenie segmentów i dokumentów DOCX, PPTX, PDF, TXT z zachowaniem formatowania, strony użytkownika (ścieżki, limity, wersje, publikacja, rozdział kont, uwagi przed publikacją), obróbka obrazów (tło, gumka, maski), zadania w tle modułów twórczych |
+| `tests/engine/` | odpowiedzi Nexusa na polecenia „/” liczone lokalnie (pomoc, tytuł, kontekst, zużycie, stan, zadania, podagenci, podsumowanie konta) |
+| `tests/tools/` | narzędzia bazy wiedzy agenta: zapis źródeł i notatek, odczyt kolekcji, zasłanianie znaków wieloznacznych, rozdział kont |
+| `tests/test_knowledge.py` | indeks wektorowy dokumentów na Qdrant w pamięci z atrapą osadzeń: podział na fragmenty, zastępowanie wersji pliku, rozdział kont |
 
 ## Sprzątanie
 Zawartość zarządzana przez git i kroki planu.

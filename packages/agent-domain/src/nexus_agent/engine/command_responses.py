@@ -27,7 +27,8 @@ from nexus_agent.engine.commands import Decision, for_menu
 
 
 def _thousand(count: float) -> str:
-    return f"{count / 1000:.1f} tys.".replace(".", ",") if count >= 1000 else str(int(count))
+    # Przecinek dziesiętny tylko w liczbie; kropka skrótu „tys.” zostaje.
+    return f"{count / 1000:.1f}".replace(".", ",") + " tys." if count >= 1000 else str(int(count))
 
 
 async def local_response(

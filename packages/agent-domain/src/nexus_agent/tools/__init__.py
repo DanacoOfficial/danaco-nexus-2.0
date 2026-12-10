@@ -21,7 +21,11 @@ import pkgutil
 
 from nexus_agent.tools.base import registry
 
-HELPERS = frozenset({"base", "common", "transkrypcja_proces"})
+#: Moduły pakietu, które nie rejestrują narzędzi: wspólne typy i pomocnicze funkcje, proces
+#: transkrypcji uruchamiany osobno oraz serwer narzędzi. Serwer importuje ``file_service``, a ten
+#: ``tools.base``; import serwera przy ładowaniu pakietu tworzył cykl importów dla każdego, kto
+#: importował ``file_service`` przed pakietem ``tools``.
+HELPERS = frozenset({"base", "common", "server", "transcription_worker"})
 
 for _info in sorted(pkgutil.iter_modules(__path__), key=lambda item: item.name):
     if _info.name not in HELPERS and not _info.name.startswith("_"):
