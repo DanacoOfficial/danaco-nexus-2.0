@@ -2,7 +2,7 @@
 // Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
 // https://github.com/DanacoOfficial | support@danaco-group.pl
 //
-// Module:           packages/agent-sse-client/src/sse.test.ts
+// Module:           packages/agent-sse-client/tests/sse.test.ts
 // Responsibility:   Implements sse.test.
 // Dependencies:     none
 // Author:           Danaco Official
@@ -10,7 +10,7 @@
 // License:          see the LICENSE file or https://www.danaco-group.pl
 
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { fetchEventStream, SseParser, type SseMessage } from "../shell/sse";
+import { fetchEventStream, SseParser, type SseMessage } from "../src/index.ts";
 
 describe("SseParser", () => {
   it("składa zdarzenia z dowolnie podzielonych kawałków", () => {
@@ -75,9 +75,9 @@ describe("fetchEventStream", () => {
     await done;
     stop();
     expect(received).toEqual(["run.started", "run.completed"]);
-    expect(calls[0].Authorization).toBe("Bearer nxd_test");
-    expect(calls[0]["Last-Event-ID"]).toBeUndefined();
-    expect(calls[1]["Last-Event-ID"]).toBe("1");
+    expect(calls[0]?.Authorization).toBe("Bearer nxd_test");
+    expect(calls[0]?.["Last-Event-ID"]).toBeUndefined();
+    expect(calls[1]?.["Last-Event-ID"]).toBe("1");
   });
 
   it("kończy przy 401 bez ponawiania", async () => {

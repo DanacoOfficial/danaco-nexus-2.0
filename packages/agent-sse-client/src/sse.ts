@@ -57,27 +57,30 @@ export class SseParser {
   }
 
   private line(line: string): SseMessage | null {
-    if (line === "") {
-      this.lastEventId = this.pendingId;
-      if (this.data.length === 0) {
-        this.event = "";
-        return null;
-      }
-      const message = { id: this.lastEventId, event: this.event || "message", data: this.data.join("\n") };
-      this.event = "";
-      this.data = [];
-      return message;
-    }
-    if (line.startsWith(":")) return null;
-    const colon = line.indexOf(":");
-    const field = colon === -1 ? line : line.slice(0, colon);
-    let value = colon === -1 ? "" : line.slice(colon + 1);
-    if (value.startsWith(" ")) value = value.slice(1);
-    if (field === "event") this.event = value;
-    else if (field === "data") this.data.push(value);
-    else if (field === "id" && !value.includes("\0")) this.pendingId = value;
-    else if (field === "retry" && /^\d+$/.test(value)) this.retry = Number(value);
+    if (line === "") return this.dispatch();
+    if (!line.startsWith(":")) this.field(line);
     return null;
+  }
+
+  /** Pusty wiersz kończy zdarzenie: bez pól `data:` zdarzenie przepada, ale jego `id:` zostaje. */
+  private dispatch(): SseMessage | null {
+    this.lastEventId = this.pendingId;
+    const { event, data } = this;
+    this.event = "";
+    this.data = [];
+    if (data.length === 0) return null;
+    return { id: this.lastEventId, event: event || "message", data: data.join("\n") };
+  }
+
+  private field(line: string): void {
+    const colon = line.indexOf(":");
+    const name = colon === -1 ? line : line.slice(0, colon);
+    const raw = colon === -1 ? "" : line.slice(colon + 1);
+    const value = raw.startsWith(" ") ? raw.slice(1) : raw;
+    if (name === "event") this.event = value;
+    else if (name === "data") this.data.push(value);
+    else if (name === "id" && !value.includes("\0")) this.pendingId = value;
+    else if (name === "retry" && /^\d+$/.test(value)) this.retry = Number(value);
   }
 }
 
@@ -102,84 +105,129 @@ export interface FetchStreamOptions {
   maxAttempts?: number;
 }
 
-/** Czyta strumień zdarzeń fetch-em i wznawia połączenie od ostatniego zdarzenia (Last-Event-ID). */
-export function fetchEventStream(url: string, options: FetchStreamOptions): () => void {
-  const controller = new AbortController();
-  const doFetch = options.fetchImpl ?? fetch.bind(globalThis);
-  const parser = new SseParser();
-  const retryMs = options.retryMs ?? 1000;
-  const maxRetryMs = options.maxRetryMs ?? 15_000;
-  const maxAttempts = options.maxAttempts ?? 10;
-  let closed = false;
+/** Zbiór zawiera statusy odpowiedzi, które kończą śledzenie od razu, bez ponowień. */
+const FATAL_STATUSES = new Set([401, 403, 404]);
 
-  const wait = (ms: number) =>
-    new Promise<void>((resolve) => {
+/** Interfejs opisuje wynik połączenia: status odpowiedzi (0 przy zerwaniu) i liczbę zdarzeń. */
+interface Attempt {
+  status: number;
+  messages: number;
+  fatal: boolean;
+}
+
+/** Klasa śledzi jeden strumień: łączy się, czyta zdarzenia i ponawia z rosnącym odstępem. */
+class StreamFollower {
+  private readonly url: string;
+  private readonly options: FetchStreamOptions;
+  private readonly controller = new AbortController();
+  private readonly parser = new SseParser();
+  private readonly doFetch: typeof fetch;
+  private readonly retryMs: number;
+  private readonly maxRetryMs: number;
+  private readonly maxAttempts: number;
+  private closed = false;
+
+  constructor(url: string, options: FetchStreamOptions) {
+    this.url = url;
+    this.options = options;
+    this.doFetch = options.fetchImpl ?? fetch.bind(globalThis);
+    this.retryMs = options.retryMs ?? 1000;
+    this.maxRetryMs = options.maxRetryMs ?? 15_000;
+    this.maxAttempts = options.maxAttempts ?? 10;
+  }
+
+  stop(): void {
+    this.closed = true;
+    this.controller.abort();
+  }
+
+  async run(): Promise<void> {
+    // Zmienna liczy nieudane połączenia z rzędu. Połączenie, które przyniosło choć jedno zdarzenie,
+    // zeruje licznik — zwykłe zerwanie w trakcie długiego zadania nie zbliża do końca śledzenia.
+    let failed = 0;
+    while (!this.closed) {
+      const attempt = await this.attempt();
+      if (this.closed) return;
+      failed = attempt.messages > 0 ? 0 : failed + 1;
+      if (attempt.fatal || failed >= this.maxAttempts) {
+        this.finish(attempt.status);
+        return;
+      }
+      await this.wait(this.delay(attempt.messages, failed));
+    }
+  }
+
+  private async attempt(): Promise<Attempt> {
+    const result: Attempt = { status: 0, messages: 0, fatal: false };
+    this.parser.reset();
+    try {
+      const response = await this.doFetch(this.url, this.request());
+      result.status = response.status;
+      result.fatal = FATAL_STATUSES.has(response.status);
+      if (result.fatal) return result;
+      if (!response.ok || !response.body) throw new Error(`HTTP ${response.status}`);
+      await this.read(response.body, result);
+    } catch {
+      /* Przy zerwanym połączeniu następuje ponowienie. */
+    }
+    return result;
+  }
+
+  private request(): RequestInit {
+    const headers: Record<string, string> = { ...this.options.headers, Accept: "text/event-stream" };
+    if (this.parser.lastEventId) headers["Last-Event-ID"] = this.parser.lastEventId;
+    return {
+      headers,
+      signal: this.controller.signal,
+      cache: "no-store",
+      credentials: this.options.credentials ?? "same-origin",
+    };
+  }
+
+  private async read(body: ReadableStream<Uint8Array>, result: Attempt): Promise<void> {
+    const reader = body.getReader();
+    const decoder = new TextDecoder();
+    while (!this.closed) {
+      const { done, value } = await reader.read();
+      if (done) return;
+      this.deliver(decoder.decode(value, { stream: true }), result);
+    }
+  }
+
+  private deliver(text: string, result: Attempt): void {
+    for (const message of this.parser.push(text)) {
+      if (this.closed) return;
+      result.messages += 1;
+      this.options.onMessage(message);
+    }
+  }
+
+  private delay(messages: number, failed: number): number {
+    if (messages > 0) return this.parser.retry ?? this.retryMs;
+    return Math.min(this.retryMs * 2 ** (failed - 1), this.maxRetryMs);
+  }
+
+  private finish(status: number): void {
+    this.closed = true;
+    this.options.onFatal?.(status);
+  }
+
+  private wait(ms: number): Promise<void> {
+    return new Promise<void>((resolve) => {
       const timer = setTimeout(resolve, ms);
-      controller.signal.addEventListener("abort", () => {
+      this.controller.signal.addEventListener("abort", () => {
         clearTimeout(timer);
         resolve();
       });
     });
+  }
+}
 
-  const koniec = (status: number) => {
-    closed = true;
-    options.onFatal?.(status);
-  };
-
-  const run = async () => {
-    // Zmienna liczy nieudane połączenia z rzędu. Połączenie, które przyniosło choć jedno zdarzenie, zeruje
-    // licznik — zwykłe zerwanie w trakcie długiego zadania nie zbliża do końca śledzenia.
-    let nieudane = 0;
-    while (!closed) {
-      let status = 0;
-      let wiadomosci = 0;
-      parser.reset();
-      try {
-        const headers: Record<string, string> = { ...options.headers, Accept: "text/event-stream" };
-        if (parser.lastEventId) headers["Last-Event-ID"] = parser.lastEventId;
-        const response = await doFetch(url, {
-          headers,
-          signal: controller.signal,
-          cache: "no-store",
-          credentials: options.credentials ?? "same-origin",
-        });
-        status = response.status;
-        if (status === 401 || status === 403 || status === 404) {
-          if (!closed) koniec(status);
-          return;
-        }
-        if (!response.ok || !response.body) throw new Error(`HTTP ${status}`);
-        const reader = response.body.getReader();
-        const decoder = new TextDecoder();
-        while (!closed) {
-          const { done, value } = await reader.read();
-          if (done) break;
-          for (const message of parser.push(decoder.decode(value, { stream: true }))) {
-            if (closed) break;
-            wiadomosci += 1;
-            options.onMessage(message);
-          }
-        }
-      } catch {
-        /* Przy zerwanym połączeniu następuje ponowienie niżej. */
-      }
-      if (closed) return;
-      nieudane = wiadomosci > 0 ? 0 : nieudane + 1;
-      if (nieudane >= maxAttempts) {
-        koniec(status);
-        return;
-      }
-      await wait(
-        wiadomosci > 0 ? (parser.retry ?? retryMs) : Math.min(retryMs * 2 ** (nieudane - 1), maxRetryMs),
-      );
-    }
-  };
-  void run();
-
-  return () => {
-    closed = true;
-    controller.abort();
-  };
+/** Czyta strumień zdarzeń fetch-em i wznawia połączenie od ostatniego zdarzenia (Last-Event-ID). */
+export function fetchEventStream(url: string, options: FetchStreamOptions): () => void {
+  const follower = new StreamFollower(url, options);
+  void follower.run();
+  return () => follower.stop();
 }
 
 // Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
