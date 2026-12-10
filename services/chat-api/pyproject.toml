@@ -19,7 +19,9 @@ dependencies = [
   "sqlalchemy[asyncio]>=2.0",
   "psycopg[binary]>=3.2",
   "prometheus-client>=0.21",
+  "alembic>=1.18",
   "nexus-api-contracts",
+  "nexus-events",
 ]
 
 [project.scripts]
@@ -33,7 +35,7 @@ build-backend = "hatchling.build"
 packages = ["src/nexus_chat"]
 
 [dependency-groups]
-dev = ["pytest>=9", "pytest-asyncio>=1.3", "pytest-cov>=7", "ruff>=0.15", "mypy>=1.19", "httpx>=0.28", "nexus-app-contract", "nexus-events"]
+dev = ["pytest>=9", "pytest-asyncio>=1.3", "pytest-cov>=7", "ruff>=0.15", "mypy>=1.19", "httpx>=0.28", "nexus-app-contract"]
 
 [tool.uv.sources]
 nexus-api-contracts = { workspace = true }

@@ -15,6 +15,7 @@ from pathlib import Path
 from nexus_chat.config import Settings
 from nexus_chat.openapi import build_document, render
 from nexus_chat.runtime import Runtime
+from nexus_events.config import EventBusSettings
 
 TARGET = Path(__file__).resolve().parents[1] / "contracts" / "schemas" / "chat" / "openapi.json"
 
@@ -27,6 +28,9 @@ def offline_settings() -> Settings:
         api_port=9350,
         internal_port=9351,
         database_url="postgresql+psycopg://offline@/offline",
+        issuer="https://identity.offline.invalid",
+        jwks_url="https://identity.offline.invalid/.well-known/jwks.json",
+        event_bus=EventBusSettings(environment="test", valkey_socket="/nonexistent/valkey.sock"),
     )
 
 

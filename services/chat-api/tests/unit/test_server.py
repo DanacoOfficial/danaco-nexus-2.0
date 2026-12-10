@@ -70,6 +70,8 @@ def test_main_starts_service_with_loaded_settings(
     secret.write_text("postgresql+psycopg://chat@127.0.0.1:1/nexus_chat", encoding="utf-8")
     monkeypatch.setenv("DANACO_NEXUS_2_ENVIRONMENT", "test")
     monkeypatch.setenv("DANACO_NEXUS_2_CHAT_DATABASE_URL_FILE", str(secret))
+    monkeypatch.setenv("DANACO_NEXUS_2_ISSUER", "https://identity.test.invalid")
+    monkeypatch.setenv("DANACO_NEXUS_2_EVENTS_VALKEY_SOCKET", str(tmp_path / "valkey.sock"))
     started: list[Runtime] = []
 
     async def fake_serve(runtime: Runtime) -> None:
@@ -79,6 +81,7 @@ def test_main_starts_service_with_loaded_settings(
     monkeypatch.setattr(server, "serve", fake_serve)
     server.main()
     assert started[0].settings.environment == "test"
+
 
 # Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
 # Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl

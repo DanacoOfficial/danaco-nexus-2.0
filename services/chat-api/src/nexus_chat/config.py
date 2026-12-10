@@ -20,11 +20,19 @@ from dataclasses import dataclass
 from importlib import metadata
 from pathlib import Path
 
+from nexus_events import config as bus_config
+from nexus_events.config import EventBusSettings
+
 from nexus_chat import ports
 
 CREDENTIALS_DIRECTORY = "CREDENTIALS_DIRECTORY"
-ENVIRONMENT = "DANACO_NEXUS_2_ENVIRONMENT"
+ENVIRONMENT = bus_config.ENVIRONMENT_VARIABLE
+ISSUER = "DANACO_NEXUS_2_ISSUER"
+JWKS_URL = "DANACO_NEXUS_2_JWKS_URL"
 DATABASE_URL_FILE = "DANACO_NEXUS_2_CHAT_DATABASE_URL_FILE"
+EDIT_WINDOW = "DANACO_NEXUS_2_CHAT_EDIT_WINDOW_SECONDS"
+#: Wiadomość można domyślnie edytować przez tyle sekund od wysłania.
+DEFAULT_EDIT_WINDOW_SECONDS = 900
 API_PORT = "DANACO_NEXUS_2_CHAT_API_PORT"
 INTERNAL_PORT = "DANACO_NEXUS_2_CHAT_INTERNAL_PORT"
 VERSION = "DANACO_NEXUS_2_CHAT_VERSION"
@@ -32,7 +40,7 @@ LISTEN_HOST = "127.0.0.1"
 PACKAGE_NAME = "nexus-chat-api"
 MIN_PORT = 1024
 MAX_PORT = 65535
-REQUIRED = (ENVIRONMENT, DATABASE_URL_FILE)
+REQUIRED = (ENVIRONMENT, DATABASE_URL_FILE, ISSUER, bus_config.SOCKET_VARIABLE)
 
 
 class SettingsError(ValueError):
@@ -46,6 +54,10 @@ class Settings:
     api_port: int
     internal_port: int
     database_url: str
+    issuer: str
+    jwks_url: str
+    event_bus: EventBusSettings
+    edit_window_seconds: int = DEFAULT_EDIT_WINDOW_SECONDS
 
     @classmethod
     def from_environment(cls, environ: Mapping[str, str] | None = None) -> "Settings":
@@ -85,6 +97,27 @@ def _port(environ: Mapping[str, str], variable: str, default: int) -> int:
     return int(raw)
 
 
+def _event_bus(environ: Mapping[str, str]) -> EventBusSettings:
+    password_variable = bus_config.PASSWORD_FILE_VARIABLE
+    return EventBusSettings(
+        environment=environ[ENVIRONMENT],
+        valkey_socket=environ[bus_config.SOCKET_VARIABLE],
+        valkey_username=environ.get(bus_config.USERNAME_VARIABLE),
+        valkey_password=read_secret(environ, password_variable)
+        if environ.get(password_variable)
+        else None,
+    )
+
+
+def _edit_window(environ: Mapping[str, str]) -> int:
+    raw = environ.get(EDIT_WINDOW)
+    if raw is None:
+        return DEFAULT_EDIT_WINDOW_SECONDS
+    if not raw.isdigit():
+        raise ValueError(f"{EDIT_WINDOW} musi być liczbą sekund")
+    return int(raw)
+
+
 def _build(environ: Mapping[str, str]) -> Settings:
     api_port = _port(environ, API_PORT, ports.API_PORT)
     internal_port = _port(environ, INTERNAL_PORT, ports.INTERNAL_PORT)
@@ -93,13 +126,19 @@ def _build(environ: Mapping[str, str]) -> Settings:
     database_url = read_secret(environ, DATABASE_URL_FILE)
     if not database_url:
         raise ValueError(f"plik wskazany zmienną {DATABASE_URL_FILE} jest pusty")
+    issuer = environ[ISSUER].rstrip("/")
     return Settings(
         environment=environ[ENVIRONMENT],
         version=environ.get(VERSION) or metadata.version(PACKAGE_NAME),
         api_port=api_port,
         internal_port=internal_port,
         database_url=database_url,
+        issuer=issuer,
+        jwks_url=environ.get(JWKS_URL) or f"{issuer}/.well-known/jwks.json",
+        event_bus=_event_bus(environ),
+        edit_window_seconds=_edit_window(environ),
     )
+
 
 # Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
 # Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl

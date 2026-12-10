@@ -16,12 +16,18 @@ import pytest
 
 from nexus_chat.config import Settings, SettingsError
 
+BASE = {
+    "DANACO_NEXUS_2_ENVIRONMENT": "test",
+    "DANACO_NEXUS_2_ISSUER": "https://identity.test.invalid/",
+    "DANACO_NEXUS_2_EVENTS_VALKEY_SOCKET": "/run/valkey/events.sock",
+}
+
 
 @pytest.fixture
 def environ(tmp_path: Path) -> dict[str, str]:
     secret = tmp_path / "database-url"
     secret.write_text("postgresql+psycopg://chat@127.0.0.1/nexus_chat\n", encoding="utf-8")
-    return {"DANACO_NEXUS_2_ENVIRONMENT": "test", "DANACO_NEXUS_2_CHAT_DATABASE_URL_FILE": str(secret)}
+    return {**BASE, "DANACO_NEXUS_2_CHAT_DATABASE_URL_FILE": str(secret)}
 
 
 def test_defaults_come_from_ports_and_package_metadata(environ: dict[str, str]) -> None:
@@ -30,6 +36,18 @@ def test_defaults_come_from_ports_and_package_metadata(environ: dict[str, str]) 
     assert (settings.api_port, settings.internal_port) == (9350, 9351)
     assert settings.database_url == "postgresql+psycopg://chat@127.0.0.1/nexus_chat"
     assert settings.version
+    assert settings.issuer == "https://identity.test.invalid"
+    assert settings.jwks_url == "https://identity.test.invalid/.well-known/jwks.json"
+    assert settings.event_bus.valkey_socket == "/run/valkey/events.sock"
+    assert settings.edit_window_seconds == 900
+
+
+def test_edit_window_must_be_a_number_of_seconds(environ: dict[str, str]) -> None:
+    environ["DANACO_NEXUS_2_CHAT_EDIT_WINDOW_SECONDS"] = "600"
+    assert Settings.from_environment(environ).edit_window_seconds == 600
+    environ["DANACO_NEXUS_2_CHAT_EDIT_WINDOW_SECONDS"] = "kwadrans"
+    with pytest.raises(SettingsError, match="EDIT_WINDOW_SECONDS"):
+        Settings.from_environment(environ)
 
 
 def test_explicit_values_override_defaults(environ: dict[str, str]) -> None:
@@ -55,6 +73,7 @@ def test_missing_variables_are_listed_by_name() -> None:
         Settings.from_environment({})
     assert "DANACO_NEXUS_2_ENVIRONMENT" in str(raised.value)
     assert "DANACO_NEXUS_2_CHAT_DATABASE_URL_FILE" in str(raised.value)
+    assert "DANACO_NEXUS_2_ISSUER" in str(raised.value)
 
 
 @pytest.mark.parametrize("value", ["abc", "80", "70000"])
@@ -76,7 +95,7 @@ def test_relative_secret_path_is_resolved_from_credentials_directory(
     (tmp_path / "url").write_text("postgresql+psycopg://chat@127.0.0.1/db", encoding="utf-8")
     settings = Settings.from_environment(
         {
-            "DANACO_NEXUS_2_ENVIRONMENT": "test",
+            **BASE,
             "DANACO_NEXUS_2_CHAT_DATABASE_URL_FILE": "url",
             "CREDENTIALS_DIRECTORY": str(tmp_path),
         }
@@ -93,11 +112,10 @@ def test_empty_secret_file_is_rejected(environ: dict[str, str]) -> None:
 def test_unreadable_secret_error_names_variable_but_not_path(tmp_path: Path) -> None:
     missing = tmp_path / "nie-ma-tego-pliku"
     with pytest.raises(SettingsError) as raised:
-        Settings.from_environment(
-            {"DANACO_NEXUS_2_ENVIRONMENT": "test", "DANACO_NEXUS_2_CHAT_DATABASE_URL_FILE": str(missing)}
-        )
+        Settings.from_environment({**BASE, "DANACO_NEXUS_2_CHAT_DATABASE_URL_FILE": str(missing)})
     assert "DANACO_NEXUS_2_CHAT_DATABASE_URL_FILE" in str(raised.value)
     assert str(missing) not in str(raised.value)
+
 
 # Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
 # Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
