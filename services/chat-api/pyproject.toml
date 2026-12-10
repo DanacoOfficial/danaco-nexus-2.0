@@ -27,6 +27,7 @@ dependencies = [
 
 [project.scripts]
 nexus-chat-api = "nexus_chat.server:main"
+nexus-chat-worker = "nexus_chat.worker:main"
 
 [build-system]
 requires = ["hatchling"]

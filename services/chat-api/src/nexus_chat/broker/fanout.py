@@ -162,6 +162,14 @@ def _presence_key(sub: str) -> str:
     return f"chat:presence:{sub}"
 
 
+async def is_online(runtime: Runtime, sub: str) -> bool:
+    """Funkcja mówi, czy konto ma otwarte połączenie z brokerem (wpis obecności nie wygasł)."""
+    try:
+        return bool(await runtime.cache.exists(_presence_key(sub)))
+    except ValkeyError:
+        return False
+
+
 async def _announce_presence(runtime: Runtime, sub: str, state: str) -> None:
     async with runtime.sessions() as session:
         privacy = await user_settings.privacy(session, sub)
