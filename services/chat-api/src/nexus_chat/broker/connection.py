@@ -35,6 +35,7 @@ from nexus_chat.broker import fanout, inbox, protocol
 from nexus_chat.broker.dispatch import Dispatcher
 from nexus_chat.broker.protocol import ClientFrame, FrameError
 from nexus_chat.runtime import Runtime
+from nexus_chat.service import moderation
 
 log = logging.getLogger(__name__)
 
@@ -147,6 +148,11 @@ class Connection:
         except ProblemError as error:
             self.request_close(protocol.CLOSE_UNAUTHORIZED, "brak ważnego tokenu")
             raise Closed from error
+        async with self.runtime.sessions() as session:
+            sanction = await moderation.sanction(session, self.claims.sub)
+        if sanction == "suspend":
+            self.request_close(protocol.CLOSE_FORBIDDEN, "konto zawieszone w czacie")
+            raise Closed
         return frame
 
     async def _resume(self, hello: ClientFrame) -> tuple[bool, str | None]:

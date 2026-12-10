@@ -10,7 +10,7 @@
 # License:          see the LICENSE file or https://www.danaco-group.pl
 """Zapytania SQL ustawień prywatności konta w czacie (`app.chat_user_settings`)."""
 
-from dataclasses import dataclass
+from dataclasses import asdict, dataclass
 
 from sqlalchemy import text
 from sqlalchemy.ext.asyncio import AsyncSession
@@ -23,21 +23,34 @@ class Privacy:
     read_receipts: bool = True
     presence_visible: bool = True
     last_seen_visible: bool = True
+    who_can_message: str = "contacts_and_requests"
 
 
 async def privacy(session: AsyncSession, sub: str) -> Privacy:
     row = (
         await session.execute(
             text(
-                "SELECT read_receipts, presence_visible, last_seen_visible "
+                "SELECT read_receipts, presence_visible, last_seen_visible, who_can_message "
                 "FROM app.chat_user_settings WHERE user_id = :s"
             ),
             {"s": sub},
         )
     ).first()
-    if row is None:
-        return Privacy()
-    return Privacy(read_receipts=row[0], presence_visible=row[1], last_seen_visible=row[2])
+    return Privacy() if row is None else Privacy(*row)
+
+
+async def save(session: AsyncSession, sub: str, settings: Privacy) -> None:
+    await session.execute(
+        text(
+            "INSERT INTO app.chat_user_settings (user_id, read_receipts, presence_visible, "
+            "last_seen_visible, who_can_message) VALUES (:s, :read_receipts, :presence_visible, "
+            ":last_seen_visible, :who_can_message) ON CONFLICT (user_id) DO UPDATE SET "
+            "read_receipts = EXCLUDED.read_receipts, presence_visible = EXCLUDED.presence_visible, "
+            "last_seen_visible = EXCLUDED.last_seen_visible, "
+            "who_can_message = EXCLUDED.who_can_message"
+        ),
+        {"s": sub, **asdict(settings)},
+    )
 
 
 # Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.

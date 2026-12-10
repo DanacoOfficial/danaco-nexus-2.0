@@ -196,7 +196,7 @@ Trasy na porcie wewnętrznym (`+1`, `+3`; tylko `127.0.0.1`, nigdy w Caddy). Zak
 | GET | `/api/chat/v1/internal/search-acl-groups?user_id=` i `?cursor=&limit=` | grupy `chat:conversation:<id>` z aktywnymi członkami (`docs/architecture/search.md` 3.3.4) | `nexus-search-service` |
 | GET | `/api/chat/v1/internal/notification-previews/{message_id}?user_id=` | podgląd dla centrum powiadomień (kontrakt `docs/adr/0007-notifications.md`): nadawca, początek treści ≤ 120 znaków, `recipient_active` | `nexus-home-service` |
 | GET | `/api/chat/v1/internal/reports?state=&cursor=`, `/api/chat/v1/internal/reports/{id}` | kolejka zgłoszeń i zgłoszenie z kopią zgłoszonych wiadomości (`evidence`) | `nexus-platform-service` (panel operatora, `docs/adr/0015-support-and-operations.md`, rozdział „API panelu operatora”, nagłówek `X-Nexus-Operator`) |
-| POST | `/api/chat/v1/internal/reports/{id}/resolution` | `{decision, powod, until?}`; `decision` ∈ {`dismiss`, `remove_content`, `mute`, `suspend`}; `mute`/`suspend` zakłada wiersz `chat_sanctions` | `nexus-platform-service` |
+| POST | `/api/chat/v1/internal/reports/{id}/resolution` | `{decision, reason, until?}`; `decision` ∈ {`dismiss`, `remove_content`, `mute`, `suspend`}; `mute`/`suspend` zakłada wiersz `chat_sanctions` | `nexus-platform-service` |
 | GET | `/metrics` | Prometheus | sieć wewnętrzna |
 
 ### 5.2 Protokół brokera WebSocket

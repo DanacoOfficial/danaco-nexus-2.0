@@ -16,16 +16,17 @@ from fastapi import APIRouter, FastAPI
 
 from nexus_chat import ports
 from nexus_chat.app import new_app
-from nexus_chat.routes import metrics
+from nexus_chat.routes import internal_reports, metrics
 from nexus_chat.runtime import Runtime
 
 
 def create_internal_app(runtime: Runtime, routers: Sequence[APIRouter] = ()) -> FastAPI:
     app = new_app(runtime, "Nexus Chat API (wewnętrzne)")
     app.include_router(metrics.router)
-    for router in routers:
+    for router in (internal_reports.router, *routers):
         app.include_router(router, prefix=ports.INTERNAL_PREFIX)
     return app
+
 
 # Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
 # Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl

@@ -25,6 +25,7 @@ from nexus_events.outbox import Outbox
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from nexus_chat.repository import conversations as store
+from nexus_chat.repository import user_settings
 from nexus_chat.repository.conversations import Conversation, Member
 from nexus_chat.service import events
 
@@ -86,6 +87,10 @@ async def create_direct(
     if existing is not None:
         await store.update_membership(session, existing.id, actor.sub, {"hidden_at": None})
         return existing, False
+    if (await user_settings.privacy(session, other)).who_can_message == "contacts_only":
+        raise ProblemError(
+            "conflict", "To konto przyjmuje wiadomości tylko od kontaktów.", conflict="state"
+        )
     conversation_id = uuid7()
     await store.insert(session, conversation_id, "direct", None, actor.sub, key)
     await store.add_member(session, conversation_id, actor.sub, "member", "active", 1)

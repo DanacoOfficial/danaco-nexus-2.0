@@ -30,6 +30,7 @@ from nexus_chat.repository.conversations import Conversation, Member
 from nexus_chat.repository.messages import Message
 from nexus_chat.service import events
 from nexus_chat.service.conversations import Actor, require_member
+from nexus_chat.service.moderation import require_not_sanctioned
 
 __all__ = ["MAX_BODY", "Draft", "Message", "delete", "edit", "history", "mark_read", "send"]
 
@@ -93,6 +94,7 @@ async def send(
     conversation, _ = await require_member(session, conversation_id, actor.sub)
     if conversation.closed_at is not None:
         raise ProblemError("conflict", "Grupa jest zamknięta.", conflict="state")
+    await require_not_sanctioned(session, actor.sub)
     body = _check_body(draft.body)
     members = await conversation_store.members(session, conversation_id)
     await _check_direct_peer(session, conversation, members, actor.sub)

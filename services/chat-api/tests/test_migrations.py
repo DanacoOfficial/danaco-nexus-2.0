@@ -22,6 +22,7 @@ from support.postgres import PostgresCluster
 TABLES = {
     "event_outbox", "processed_events", "chat_conversations", "chat_members", "chat_messages",
     "chat_hidden_messages", "chat_read_cursors", "chat_user_settings", "chat_blocks",
+    "chat_reports", "chat_sanctions",
 }  # fmt: skip
 
 

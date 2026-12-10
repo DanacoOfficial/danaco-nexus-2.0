@@ -18,7 +18,7 @@ from nexus_chat import ports
 from nexus_chat.errors import install_error_handlers
 from nexus_chat.http_metrics import HttpMetricsMiddleware
 from nexus_chat.request_context import RequestIdMiddleware
-from nexus_chat.routes import conversations, health, messages, socket
+from nexus_chat.routes import conversations, health, messages, premium, privacy, socket
 from nexus_chat.runtime import Runtime
 
 
@@ -42,7 +42,14 @@ def new_app(runtime: Runtime, title: str) -> FastAPI:
 def create_api_app(runtime: Runtime, routers: Sequence[APIRouter] = ()) -> FastAPI:
     app = new_app(runtime, "Nexus Chat API")
     app.include_router(health.router)
-    for router in (conversations.router, messages.router, socket.router, *routers):
+    for router in (
+        conversations.router,
+        messages.router,
+        privacy.router,
+        premium.router,
+        socket.router,
+        *routers,
+    ):
         app.include_router(router, prefix=ports.API_PREFIX)
     return app
 
