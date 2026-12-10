@@ -400,6 +400,105 @@
         "title": "Problem",
         "type": "object"
       },
+      "Quota": {
+        "description": "Model opisuje stan przestrzeni konta.",
+        "properties": {
+          "allowance_bytes": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Allowance Bytes"
+          },
+          "available_bytes": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Available Bytes"
+          },
+          "components": {
+            "anyOf": [
+              {
+                "additionalProperties": {
+                  "type": "integer"
+                },
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Components"
+          },
+          "limit_bytes": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Limit Bytes"
+          },
+          "measured_at": {
+            "format": "date-time",
+            "title": "Measured At",
+            "type": "string"
+          },
+          "state": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "State"
+          },
+          "total_used_bytes": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Total Used Bytes"
+          },
+          "used_by_source": {
+            "additionalProperties": {
+              "type": "integer"
+            },
+            "title": "Used By Source",
+            "type": "object"
+          },
+          "used_bytes": {
+            "title": "Used Bytes",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "allowance_bytes",
+          "used_bytes",
+          "available_bytes",
+          "used_by_source",
+          "measured_at"
+        ],
+        "title": "Quota",
+        "type": "object"
+      },
       "ReadinessBody": {
         "properties": {
           "checks": {
@@ -1593,6 +1692,24 @@
           }
         },
         "summary": "Record Premium Extension Event"
+      }
+    },
+    "/api/cloud/v1/quota": {
+      "get": {
+        "operationId": "quota_api_cloud_v1_quota_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Quota"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Quota"
       }
     },
     "/api/cloud/v1/search": {

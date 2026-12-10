@@ -21,7 +21,7 @@ from collections.abc import AsyncIterator
 from dataclasses import dataclass
 from datetime import UTC, datetime
 from email.utils import parsedate_to_datetime
-from typing import Final
+from typing import Final, Literal
 from urllib.parse import quote, unquote, urlsplit
 from xml.etree.ElementTree import Element
 from xml.sax.saxutils import escape
@@ -77,6 +77,12 @@ CHUNKS_BODY: Final = (
 VERSIONS_BODY: Final = (
     b'<?xml version="1.0"?><d:propfind xmlns:d="DAV:"><d:prop>'
     b"<d:getcontentlength/><d:getlastmodified/><d:getetag/></d:prop></d:propfind>"
+)
+
+SIZE_BODY: Final = (
+    b'<?xml version="1.0"?>'
+    b'<d:propfind xmlns:d="DAV:" xmlns:oc="http://owncloud.org/ns"><d:prop>'
+    b"<oc:size/></d:prop></d:propfind>"
 )
 
 #: Nextcloud zgłasza ujemną wartość ``quota-available-bytes`` dla konta bez kwoty.
@@ -527,6 +533,21 @@ class DavClient:
         used = int(_text(prop, f"{DAV}quota-used-bytes") or "0")
         available = int(_text(prop, f"{DAV}quota-available-bytes") or str(UNLIMITED))
         return Space(used_bytes=used, available_bytes=None if available < 0 else available)
+
+    async def collection_size(self, kind: Literal["trash", "versions"]) -> int:
+        """Metoda zwraca ``oc:size`` kosza albo wersji konta; brak właściwości oznacza 0."""
+        url = f"{self._trashbin}/trash" if kind == "trash" else f"{self._versions}/versions"
+        response = await self._request(
+            "PROPFIND",
+            "/",
+            url=url,
+            headers={"Depth": "0", "Content-Type": "application/xml; charset=utf-8"},
+            content=SIZE_BODY,
+        )
+        prop = ElementTree.fromstring(response.content).find(
+            f"{DAV}response/{DAV}propstat/{DAV}prop"
+        )
+        return int((_text(prop, f"{OC}size") if prop is not None else "") or "0")
 
     def _upload_url(self, upload_id: str, part: str = "") -> str:
         return f"{self._uploads}/{quote(upload_id, safe='')}" + (f"/{part}" if part else "")

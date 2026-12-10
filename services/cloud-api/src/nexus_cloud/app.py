@@ -23,6 +23,7 @@ from nexus_cloud.api import (
     health,
     me,
     premium_extension_events,
+    quota,
     shares,
     sync_info,
     trash,
@@ -69,6 +70,7 @@ def create_api_app(runtime: Runtime, routers: Sequence[APIRouter] = ()) -> FastA
     app.include_router(premium_extension_events.router, prefix=ports.API_PREFIX)
     app.include_router(devices.router, prefix=ports.API_PREFIX)
     app.include_router(sync_info.router, prefix=ports.API_PREFIX)
+    app.include_router(quota.router, prefix=ports.API_PREFIX)
     for router in routers:
         app.include_router(router, prefix=ports.API_PREFIX)
     return app

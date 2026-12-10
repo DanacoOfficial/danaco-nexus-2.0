@@ -297,9 +297,9 @@ NIEZNANE — do sprawdzenia w kroku „Kwota dynamiczna Nextclouda”: czy `quot
 
 | Tabela | Kolumny (klucze) | Rola |
 |---|---|---|
-| `storage_usage_reports` | **`user_id` uuid PK**, `nextcloud_uid` text, `reported_bytes` bigint, `measured_at` timestamptz, `reported_at` timestamptz NULL, `pending_since` timestamptz NULL, `breakdown` jsonb (`files`, `photos`, `chat`, `wallet`, `mail_exports`, `profile_backups`, `trash`, `versions`), `quota_bytes` bigint, `quota_applied_at` timestamptz NULL, `quota_pending_since` timestamptz NULL | ostatni pomiar i raport składowej `cloud` (nazwa z rozdziału „Mapa” w `docs/adr/0004-shared-data-and-sync.md`), ostatnio ustawiona kwota Nextclouda i kolejka przeliczenia |
+| `storage_usage_reports` | **`user_id` text PK** FK — `cloud_accounts.sub` (`ON DELETE CASCADE`), `nextcloud_uid` text, `measured_bytes` bigint, `measured_at` timestamptz, `reported_bytes` bigint NULL, `reported_at` timestamptz NULL, `pending_since` timestamptz NULL, `breakdown` jsonb (`files`, `photos`, `chat`, `wallet`, `mail_exports`, `profile_backups`, `trash`, `versions`), `quota_bytes` bigint NULL, `quota_applied_at` timestamptz NULL, `quota_pending_since` timestamptz NULL | ostatni pomiar i raport składowej `cloud` (nazwa z rozdziału „Mapa” w `docs/adr/0004-shared-data-and-sync.md`), ostatnio ustawiona kwota Nextclouda i kolejka przeliczenia |
 
-Migracja Alembic `0003_storage_usage_reports` (tylko dodająca). Wiersz usuwany przez konsumenta usunięcia konta (rozdział „Usuwanie konta i eksport”).
+Migracja Alembic `0006_storage_usage_reports` (tylko dodająca; numery `0003`–`0005` zajęły `upload_sessions`, `audit_log` i `device_webdav_credentials`). Wiersz usuwany przez konsumenta usunięcia konta (rozdział „Usuwanie konta i eksport”).
 
 ### 4.5 Stan przestrzeni dla aplikacji — `GET /api/cloud/v1/quota`
 

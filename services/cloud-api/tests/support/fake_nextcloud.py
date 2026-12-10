@@ -448,6 +448,13 @@ class FakeNextcloud:
             return 401, {}, b""
         area, _, rest = rest.strip("/").partition("/")
         file_raw, _, version_id = rest.partition("/")
+        if area == "versions" and not file_raw and method == "PROPFIND":
+            total = sum(
+                len(content)
+                for stored in account.versions.values()
+                for content, _ in stored.values()
+            )
+            return self._collection_size(f"{VERSIONS_PREFIX}{user}/versions/", total)
         node_path = next(
             (name for name, node in account.tree.items() if str(node.file_id) == file_raw), None
         )
@@ -618,11 +625,26 @@ class FakeNextcloud:
         del account.trash[item_id]
         return 201, {}, b""
 
+    @staticmethod
+    def _collection_size(href: str, total: int) -> Reply:
+        document = (
+            '<?xml version="1.0"?><d:multistatus xmlns:d="DAV:" xmlns:oc="http://owncloud.org/ns">'
+            f"<d:response><d:href>{quote(href)}</d:href><d:propstat><d:prop>"
+            f"<d:resourcetype><d:collection/></d:resourcetype><oc:size>{total}</oc:size></d:prop>"
+            "<d:status>HTTP/1.1 200 OK</d:status></d:propstat></d:response></d:multistatus>"
+        )
+        return 207, {"Content-Type": "application/xml; charset=utf-8"}, document.encode()
+
     def _trash_listing(self, user: str, account: Account) -> Reply:
         base = f"{TRASHBIN_PREFIX}{user}/trash/"
+        total = sum(
+            len(node.content or b"")
+            for item in account.trash.values()
+            for node in item.nodes.values()
+        )
         folder = (
             f"<d:response><d:href>{quote(base)}</d:href><d:propstat><d:prop>"
-            "<d:resourcetype><d:collection/></d:resourcetype></d:prop>"
+            f"<d:resourcetype><d:collection/></d:resourcetype><oc:size>{total}</oc:size></d:prop>"
             "<d:status>HTTP/1.1 200 OK</d:status></d:propstat></d:response>"
         )
         responses = [folder]
